@@ -50,10 +50,12 @@ jobs:
         run: python -m pytest validation/tests -q
 
       - name: Run full validation report
-        # The committed results use the full coverage grid (200 replicates per
-        # cell, 3600 datasets per split). CI only needs to prove the pipeline
-        # runs, so the coverage sample is reduced to keep the job short.
+        # The committed results use the full grids: 200 replicates per coverage
+        # cell (3600 datasets per split) and 5000 replicates per heterogeneity
+        # level. CI only needs to prove the pipeline runs, so both are reduced.
         env:
           ECOLAB_COVERAGE_REPLICATES: "20"
+          ECOLAB_HETEROGENEITY_REPLICATES: "40"
+          ECOLAB_HETEROGENEITY_SWEEP: "20"
           ECOLAB_VALIDATION_WORKERS: "2"
         run: python validation/run_validation.py all --out validation/results

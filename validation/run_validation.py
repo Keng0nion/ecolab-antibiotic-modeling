@@ -92,15 +92,30 @@ def _environment() -> dict:
     }
 
 
+def _env_int(name: str, fallback: int) -> int:
+    value = os.environ.get(name)
+    if value and value.isdigit() and int(value) > 0:
+        return int(value)
+    return fallback
+
+
 def _coverage_replicates(quick: bool) -> int:
     """Coverage sample size, overridable for CI or a constrained machine."""
 
     if quick:
         return 6
-    override = os.environ.get("ECOLAB_COVERAGE_REPLICATES")
-    if override and override.isdigit() and int(override) > 0:
-        return int(override)
-    return COVERAGE_REPLICATES
+    return _env_int("ECOLAB_COVERAGE_REPLICATES", COVERAGE_REPLICATES)
+
+
+def _heterogeneity_replicates(quick: bool) -> tuple[int, int]:
+    """Heterogeneity study size (main levels, curve sweep)."""
+
+    if quick:
+        return 200, 40
+    return (
+        _env_int("ECOLAB_HETEROGENEITY_REPLICATES", 5000),
+        _env_int("ECOLAB_HETEROGENEITY_SWEEP", 800),
+    )
 
 
 def _scale_scenarios(scenarios: list[Scenario], factor: float) -> list[Scenario]:
@@ -727,10 +742,12 @@ def main(argv: list[str] | None = None) -> int:
 
     if "external" in stages:
         print("[6/6] 外部数据集验证（独立研究）...", flush=True)
+        replicates, sweep = _heterogeneity_replicates(args.quick)
         results["external"] = run_external_validation(
             parameters,
             point_count=args.point_count,
-            heterogeneity_replicates=200 if args.quick else 5000,
+            heterogeneity_replicates=replicates,
+            heterogeneity_sweep_replicates=sweep,
         )
         summary = results["external"]["summary"]
         print(

@@ -164,6 +164,7 @@ def run_external_validation(
     parameters: GrowthModelParameters | None = None,
     point_count: int = 5,
     heterogeneity_replicates: int = 0,
+    heterogeneity_sweep_replicates: int = 0,
 ) -> dict:
     parameters = parameters or load_growth_model_parameters()
     dataset = load_external_dataset()
@@ -285,7 +286,10 @@ def run_external_validation(
     if heterogeneity_replicates > 0:
         from ..parameter_recovery.heterogeneity import run_heterogeneity_study
 
-        heterogeneity = run_heterogeneity_study(replicates=heterogeneity_replicates)
+        heterogeneity = run_heterogeneity_study(
+            replicates=heterogeneity_replicates,
+            sweep_replicates=heterogeneity_sweep_replicates or heterogeneity_replicates,
+        )
 
     return {
         "kind": "ecolab.validation.external",

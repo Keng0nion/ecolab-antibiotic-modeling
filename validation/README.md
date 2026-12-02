@@ -81,11 +81,20 @@ python validation/run_validation.py all --no-write
 python -m pytest validation/tests
 ```
 
-覆盖率阶段默认用 4 个工作进程；内存紧张时可用环境变量进一步限制：
+覆盖率与异质性阶段默认用 4 个工作进程；内存紧张或需要缩短运行时可用环境变量调整：
 
 ```bash
 ECOLAB_VALIDATION_WORKERS=2 python validation/run_validation.py coverage
+
+# 覆盖率每个单元重复数（默认 200 → 3600 个数据集/拆分）
+ECOLAB_COVERAGE_REPLICATES=20 python validation/run_validation.py coverage
+
+# 异质性模拟每个水平重复数与曲线数扫描重复数（默认 5000 / 800）
+ECOLAB_HETEROGENEITY_REPLICATES=200 ECOLAB_HETEROGENEITY_SWEEP=50 \
+  python validation/run_validation.py external
 ```
+
+`results/` 里提交的数字用的是完整规模（覆盖率 200/单元、异质性 5000/水平）。CI 只验证流程能跑通，因此用缩减规模。
 
 `results/summary.md` 是自动生成的完整报告，`results/*.json` 是机器可读的明细。
 
