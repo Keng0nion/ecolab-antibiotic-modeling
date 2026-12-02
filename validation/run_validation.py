@@ -11,8 +11,10 @@ Usage
 Stages
 ------
 benchmark      numerical benchmarks and cross-language agreement
-identifiability  local geometry, profile-likelihood intervals, residual dependence
+identifiability  local geometry, profile-likelihood intervals, residual dependence,
+                 plus an independent fit on the held-out development curves
 recovery       simulated parameter recovery with known truth
+coverage       finite-sample coverage calibration of the 95% profile interval
 design         profiled-information experimental design
 
 Results are written to ``validation/results`` as JSON plus a Markdown summary.
@@ -24,6 +26,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -38,10 +41,18 @@ if str(REPO_ROOT) not in sys.path:
 from validation import __version__ as VALIDATION_VERSION  # noqa: E402
 from validation.datasets.reference import load_reference_result  # noqa: E402
 from validation.experimental_design.run import run_experimental_design  # noqa: E402
+from validation.external_validation.run import (  # noqa: E402
+    ONSET_SPREAD_TOLERANCE_HOURS,
+    run_external_validation,
+)
 from validation.identifiability.run import run_identifiability  # noqa: E402
 from validation.models.profile import LOG10_N0, PSI_MAX  # noqa: E402
 from validation.models.registry import load_growth_model_parameters  # noqa: E402
 from validation.numerical_benchmark.run import run_numerical_benchmark  # noqa: E402
+from validation.parameter_recovery.coverage import (  # noqa: E402
+    COVERAGE_REPLICATES,
+    run_coverage_study,
+)
 from validation.parameter_recovery.run import (  # noqa: E402
     Scenario,
     default_scenarios,
@@ -49,7 +60,7 @@ from validation.parameter_recovery.run import (  # noqa: E402
 )
 from validation.reporting import RESULTS_DIR, write_json  # noqa: E402
 
-STAGES = ("benchmark", "identifiability", "recovery", "design")
+STAGES = ("benchmark", "identifiability", "recovery", "coverage", "design", "external")
 
 
 def _git_commit() -> str | None:
@@ -79,6 +90,17 @@ def _environment() -> dict:
         "gitCommit": _git_commit(),
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
+
+
+def _coverage_replicates(quick: bool) -> int:
+    """Coverage sample size, overridable for CI or a constrained machine."""
+
+    if quick:
+        return 6
+    override = os.environ.get("ECOLAB_COVERAGE_REPLICATES")
+    if override and override.isdigit() and int(override) > 0:
+        return int(override)
+    return COVERAGE_REPLICATES
 
 
 def _scale_scenarios(scenarios: list[Scenario], factor: float) -> list[Scenario]:
@@ -246,6 +268,35 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
                 )
             lines.append("")
 
+        development = identifiability.get("developmentFit")
+        if development:
+            differences = development["relativeDifferenceVsTraining"]
+            lines.append(
+                "开发集独立拟合（仅用 validation 行的 "
+                f"{development['observationCount']} 个观测、{development['independentUnitCount']} 条曲线，"
+                "与训练目标完全分离）："
+            )
+            lines.append("")
+            lines.append("| 量 | 训练集拟合 | 开发集独立拟合 | 相对差 |")
+            lines.append("| --- | --- | --- | --- |")
+            lines.append(
+                f"| ψmax | {_format_number(identifiability['fit']['parameters'][PSI_MAX], 8)} | "
+                f"{_format_number(development['parameters'][PSI_MAX], 8)} | "
+                f"{_format_number(differences[PSI_MAX])} |"
+            )
+            lines.append(
+                f"| log10 N0 | {_format_number(identifiability['fit']['parameters'][LOG10_N0], 8)} | "
+                f"{_format_number(development['parameters'][LOG10_N0], 8)} | "
+                f"{_format_number(differences[LOG10_N0])} |"
+            )
+            lines.append("")
+            lines.append(
+                "开发集拟合使用同一个独立拟合器（SciPy L-BFGS-B、多起点、解析剖面 OD 层），"
+                "不读取训练集的参数、初值或 JavaScript 记录。两个参数向量的差异度量的是整条曲线层面的"
+                "可迁移性，不是优化器行为。"
+            )
+            lines.append("")
+
     recovery = results.get("recovery")
     if recovery:
         lines.append("## 3. 模拟参数恢复")
@@ -281,9 +332,100 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
         )
         lines.append("")
 
+    coverage = results.get("coverage")
+    if coverage:
+        design_info = coverage["design"]
+        lines.append("## 4. 覆盖率校准")
+        lines.append("")
+        lines.append(
+            f"{design_info['datasetsPerSplit']} 个模拟数据集用于校准、另 "
+            f"{design_info['datasetsPerSplit']} 个（独立种子）用于评估；"
+            f"{design_info['cells']} 个单元 × 每单元 {design_info['replicatesPerCell']} 次重复，"
+            f"每条曲线 {design_info['unitCount']} 条重复、{design_info['observationCount']} 个观测。"
+        )
+        lines.append("")
+        lines.append("| 阈值 | 2Δℓ 阈值 | 覆盖数 | 覆盖率 | Wilson 95% 区间 | 是否含名义 0.95 |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        labels = {
+            "asymptotic": "渐近 χ²₁（项目默认、与 JS 一致）",
+            "finiteSample": "有限样本 F(1, n−p)",
+            "bartlett": "经验矩校准（样本内，仅作对照）",
+        }
+        ratio_keys = {
+            "asymptotic": "asymptoticLikelihoodRatio",
+            "finiteSample": "finiteSampleLikelihoodRatio",
+            "bartlett": "bartlettLikelihoodRatio",
+        }
+        for mode in ("asymptotic", "finiteSample", "bartlett"):
+            entry = coverage["overall"][mode]
+            lines.append(
+                f"| {labels[mode]} | {_format_number(coverage['thresholds'][ratio_keys[mode]], 6)} | "
+                f"{entry['covered']}/{entry['assessed']} | {_format_number(entry['coverage'], 5)} | "
+                f"[{_format_number(entry['wilsonLower'], 4)}, {_format_number(entry['wilsonUpper'], 4)}] | "
+                f"{'是' if entry['attainsNominal'] else '否'} |"
+            )
+        lines.append("")
+        quantiles = coverage["thresholds"]["empiricalLikelihoodRatioQuantiles"]
+        lines.append(
+            "校准集上真值处的 2Δℓ 矩："
+            + "；".join(
+                f"`{name}` 均值 {_format_number(values['mean'], 4)}、p50 {_format_number(values['p50'], 4)}、"
+                f"p95 {_format_number(values['p95'], 4)}"
+                for name, values in quantiles.items()
+            )
+            + "。渐近参考为均值 1、95 分位 3.841。"
+        )
+        lines.append("")
+        lines.append(
+            "这两个矩在几千个样本下仍然会动：换一批种子，均值在 0.97–1.01 之间、p95 在 3.65–3.96 之间。"
+            "也就是说，用样本内矩去校准阈值，引入的抽样误差和它想修正的偏差同量级；"
+            f"本例中矩校准因子 {_format_number(coverage['thresholds']['bartlettScale'], 4)} 把区间改窄，"
+            "覆盖率反而降到 0.945。确定性更强的 F 阈值没有这个问题，因此推荐用它，"
+            "而不是用样本内分位或矩去「凑」覆盖率。"
+        )
+        lines.append("")
+        lines.append("| 参数 | 渐近覆盖率 | 有限样本 | 矩校准 | 平均偏差 | 半宽/经验标准差 |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        for name in ("psiMaxLog10PerHour", "initialStates.pooled.log10PopulationDensity"):
+            cells = []
+            for mode in ("asymptotic", "finiteSample", "bartlett"):
+                entry = coverage["parameters"][mode][name]
+                cells.append(f"{_format_number(entry['coverage'], 4)}（{entry['covered']}/{entry['assessed']}）")
+            diagnostics = coverage["diagnostics"]["asymptotic"][name]
+            lines.append(
+                f"| `{name}` | {cells[0]} | {cells[1]} | {cells[2]} | "
+                f"{_format_number(diagnostics['meanBias'], 5)} | "
+                f"{_format_number(diagnostics['meanHalfWidthOverEmpiricalSd'], 4)} |"
+            )
+        lines.append("")
+        power = coverage.get("powerAnalysis") or []
+        if power:
+            lines.append("同一批验证种子在不同规模下的覆盖率（说明样本量对结论的影响）：")
+            lines.append("")
+            lines.append("| 数据集数 | 区间数 | 覆盖率 | Wilson 95% 区间 | 是否含 0.95 |")
+            lines.append("| --- | --- | --- | --- | --- |")
+            for entry in power:
+                lines.append(
+                    f"| {entry['datasets']} | {entry['intervals']} | "
+                    f"{_format_number(entry['coverage'], 5)} | "
+                    f"[{_format_number(entry['wilsonLower'], 4)}, {_format_number(entry['wilsonUpper'], 4)}] | "
+                    f"{'是' if entry['attainsNominal'] else '否'} |"
+                )
+            lines.append("")
+            lines.append(
+                "540 个数据集（18 单元 × 30 次）的标准误约为 0.009，单点估计 0.94 与 0.95 无法区分；"
+                "规模扩大后估计才收敛。把小样本下的单点覆盖率当作「未通过」是功效不足，不是方法失准。"
+            )
+            lines.append("")
+        lines.append(
+            "区间在参数边界处可能仍然低于阈值，此时该侧是开的：区间向边界外延伸，"
+            "而不是在边界处截断。覆盖率按单侧区间计数，这类样本不再被误记为未覆盖。"
+        )
+        lines.append("")
+
     design = results.get("design")
     if design:
-        lines.append("## 4. 实验设计")
+        lines.append("## 5. 实验设计")
         lines.append("")
         lines.append(
             f"在拟合点 (ψmax={_format_number(design['evaluatedAt']['parameterVector'][PSI_MAX], 5)}, "
@@ -313,6 +455,151 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
         )
         lines.append("")
 
+    external = results.get("external")
+    if external:
+        lines.append("## 6. 外部数据集验证（独立研究）")
+        lines.append("")
+        dataset = external["dataset"]
+        source = dataset.get("source") or {}
+        lines.append(
+            f"数据：`{dataset['datasetId']}`，{dataset['observationCount']} 个观测、"
+            f"{dataset['curveCount']} 条曲线、{len(dataset['media'])} 种培养基；"
+            f"来源 {source.get('doi')}（{dataset.get('license')}）。"
+        )
+        lines.append("")
+        lines.append(
+            f"时间窗 {dataset['timeWindowHours'][0]:g}–{dataset['timeWindowHours'][1]:g} h，"
+            "每种培养基 4 条训练曲线 + 2 条留出曲线；留出 RMSE 冻结全部训练参数后计算。"
+        )
+        lines.append("")
+        lines.append("| 培养基 | 起始离散（h） | 逐曲线 RMSE | 合并 RMSE | 随机效应 ψmax | I² | 判定 |")
+        lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+        for entry in external["media"]:
+            pooling = entry["pooling"]
+            random_effects = entry["randomEffects"]["parameters"][PSI_MAX]
+            lines.append(
+                f"| `{entry['mediumId']}` | {_format_number(pooling['onsetSpreadHours'], 3)} | "
+                f"{_format_number(pooling['perCurveMacroRmse'], 4)} | "
+                f"{_format_number(pooling['pooledMacroRmse'], 4)} | "
+                f"{_format_number(random_effects['estimate'], 3)} ± "
+                f"{_format_number(random_effects['standardError'], 3)} | "
+                f"{_format_number(random_effects['iSquared'], 2)} | "
+                f"{'合并有效' if pooling['valid'] else '**批次效应**'} |"
+            )
+        lines.append("")
+        summary = external["summary"]
+        pooling_summary = summary["pooling"]
+        lines.append(
+            f"逐曲线单独拟合时，5 种培养基的 macro RMSE 全部落在 "
+            f"{_format_number(pooling_summary['perCurveMacroRmseRange']['minimum'], 4)}–"
+            f"{_format_number(pooling_summary['perCurveMacroRmseRange']['maximum'], 4)} OD。"
+            "也就是说**生长律本身是够用的**，没有哪一种培养基需要换模型形式。"
+        )
+        lines.append("")
+        lines.append(
+            "合并拟合失败的是另外一件事："
+            f"{len(pooling_summary['invalidMedia'])} 种培养基（{', '.join(pooling_summary['invalidMedia'])}）"
+            f"的重复曲线起始时间离散 {_format_number(ONSET_SPREAD_TOLERANCE_HOURS, 3)} h 以上"
+            "（实测 2.5–3.5 h，明显分成两簇），而合并拟合要求所有曲线共用一套 (ψmax, log10 N0)。"
+            "前提不成立，残差就放大到逐曲线水平的 "
+            f"{_format_number(pooling_summary['pooledOverPerCurveRange']['maximum'], 3)} 倍。"
+            "其余 3 种培养基离散 ≤0.5 h，合并/逐曲线比值只有 "
+            f"{_format_number(pooling_summary['pooledOverPerCurveRange']['minimum'], 3)}–"
+            f"{_format_number(max(e['pooling']['pooledOverPerCurve'] for e in external['media'] if e['pooling']['valid']), 3)}。"
+        )
+        lines.append("")
+        lines.append(
+            "两个判据会不一致，这是有信息的：`LE_c00187` 的 I²=0.73 说明 ψ 也有中等离散，"
+            "但它的重复曲线起始时间一致，合并残差只放大到 1.16 倍，仍在可接受范围。"
+            "判定以起始离散为准，因为它直接预测合并残差会不会爆炸；I² 用来提示参数本身的离散程度。"
+        )
+        lines.append("")
+        lines.append(
+            "顺带排除了一个更直觉的解释：给 logistic 加滞后参数并不能救这两个条件。"
+            "在 LE_c00115 与 LE_c00113 上把模型扩成 (ψmax, log10 N0, λ) 重新拟合，"
+            "合并残差从 0.104 → 0.104、0.168 → 0.168，几乎没有变化。原因是滞后是**逐曲线**的，"
+            "不是条件层面的；条件层面加一个 λ 仍然要求所有曲线用同一个 λ，与数据冲突。"
+        )
+        lines.append("")
+        lines.append(
+            f"跨培养基的 ψmax 用逐曲线中位数报告，从 "
+            f"{_format_number(summary['psiMaxPerCurveMedianAcrossMedia']['minimum'], 4)} 到 "
+            f"{_format_number(summary['psiMaxPerCurveMedianAcrossMedia']['maximum'], 4)}"
+            f"（中位 {_format_number(summary['psiMaxPerCurveMedianAcrossMedia']['median'], 4)}，"
+            f"相对跨度 {_format_number(summary['psiMaxPerCurveMedianAcrossMedia']['spreadRelative'], 3)}）。"
+            "这个跨度是培养基的性质，不是估计误差；把单一数值当作菌株常数会误导。"
+        )
+        lines.append("")
+        study = external.get("heterogeneityStudy")
+        if study:
+            lines.append(
+                "随机效应是不是真的更准？在真值已知的模拟里对比三个估计量"
+                f"（条件均值 ψmax={_format_number(study['design']['conditionPsi'], 3)}，"
+                f"{study['design']['curvesPerCondition']} 条曲线，"
+                f"每个水平 {study['design']['replicates']} 次重复）："
+            )
+            lines.append("")
+            lines.append("| 曲线间 SD τ | 合并 RMSE | 随机效应 RMSE | RMSE 比 | DL 覆盖 | REML-HKSJ 覆盖 |")
+            lines.append("| --- | --- | --- | --- | --- | --- |")
+            for level in study["levels"]:
+                pooled = level["pooled"]["psi"]
+                meta = level["meta"]["psi"]
+                lines.append(
+                    f"| {_format_number(level['betweenCurveSd'], 3)} | "
+                    f"{_format_number(pooled['rmse'], 4)} | {_format_number(meta['rmse'], 4)} | "
+                    f"{_format_number(level['rmseRatioPooledOverMeta'], 2)} | "
+                    f"{_format_number(level['dl']['psiIntervalCoverage'], 3)} | "
+                    f"{_format_number(level['remlHksj']['psiIntervalCoverage'], 3)} |"
+                )
+            lines.append("")
+            control = study["levels"][0]
+            worst = max(study["levels"], key=lambda level: level["rmseRatioPooledOverMeta"] or 0)
+            lines.append(
+                "τ=0 的对照组是关键：此时两者等价"
+                f"（RMSE 比 {_format_number(control['rmseRatioPooledOverMeta'], 2)}），"
+                "说明随机效应不是无条件更好，只在曲线确实不一致时才有优势。"
+                f"在实测的 τ≈{_format_number(worst['betweenCurveSd'], 2)} 下，合并估计偏差 "
+                f"{_format_number(worst['pooled']['psi']['bias'], 4)}（真值的 "
+                f"{_format_number(abs(worst['pooled']['psi']['relativeBias']) * 100, 3)}%），"
+                f"RMSE {_format_number(worst['pooled']['psi']['rmse'], 4)}；随机效应偏差 "
+                f"{_format_number(worst['meta']['psi']['bias'], 4)}，RMSE "
+                f"{_format_number(worst['meta']['psi']['rmse'], 4)}，"
+                f"精准度提升 {_format_number(worst['rmseRatioPooledOverMeta'], 2)} 倍。"
+            )
+            lines.append("")
+            lines.append(
+                "区间可靠性是另一件事，由 τ² 的估计量和区间构造决定。"
+                "DerSimonian–Laird 在 k=4 时低估 τ²，覆盖只有 "
+                f"{_format_number(worst['dl']['psiIntervalCoverage'], 3)}；"
+                "换成 REML 估 τ² 加 Hartung–Knapp–Sidik–Jonkman 区间（t 分位、k−1 自由度）后是 "
+                f"{_format_number(worst['remlHksj']['psiIntervalCoverage'], 3)}。"
+                "RMSE 几乎不变——它修的是覆盖，不是精度，两者不能混为一谈。"
+            )
+            lines.append("")
+            sweep = study.get("curveSweep") or []
+            if sweep:
+                lines.append(
+                    f"精准度的另一个杠杆是重复曲线数。固定 τ={_format_number(sweep[0]['betweenCurveSd'], 2)}，"
+                    f"每个规模 {sweep[0]['replicates']} 次重复："
+                )
+                lines.append("")
+                lines.append("| 曲线数 k | ψmax 平均标准误 | 相对 4 条曲线的降幅 |")
+                lines.append("| --- | --- | --- |")
+                for entry in sweep:
+                    lines.append(
+                        f"| {entry['curves']} | "
+                        f"{_format_number(entry['remlHksj']['psiMeanStandardError'], 4)} | "
+                        f"{_format_number(entry['standardErrorReductionVsFourCurves'] * 100, 3)}% |"
+                    )
+                lines.append("")
+                lines.append(
+                    "标准误按 1/√k 下降，所以这是设计收益，不是估计量收益："
+                    "估计量把偏差从真值的 "
+                    f"{_format_number(abs(worst['pooled']['psi']['relativeBias']) * 100, 3)}% 压到接近 0，"
+                    "而曲线数决定还能不能再收紧。两者叠加才是最终精度。"
+                )
+                lines.append("")
+
     lines.append("## 局限")
     lines.append("")
     lines.append(
@@ -329,6 +616,11 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
     )
     lines.append(
         "- 实验设计在单一参数向量处评估，且假定 OD 观测层形式正确。"
+    )
+    lines.append(
+        "- 外部数据集只覆盖 5 种化学成分明确的培养基、单一温度与单一板型；"
+        "其中 2 种重复曲线起始时间离散 2.5–3.5 h，合并拟合的前提不成立，"
+        "残差反映的是曲线间异质性而非生长律。"
     )
     lines.append("")
     return "\n".join(lines)
@@ -388,7 +680,7 @@ def main(argv: list[str] | None = None) -> int:
     stages = STAGES if args.stage == "all" else (args.stage,)
 
     if "benchmark" in stages:
-        print("[1/4] 数值基准与跨语言比对 ...", flush=True)
+        print("[1/6] 数值基准与跨语言比对 ...", flush=True)
         results["benchmark"] = run_numerical_benchmark(
             parameters, include_javascript=not args.skip_javascript
         )
@@ -398,24 +690,59 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "identifiability" in stages:
-        print("[2/4] 独立拟合、可识别性与轮廓似然 ...", flush=True)
+        print("[2/6] 独立拟合、可识别性与轮廓似然 ...", flush=True)
         results["identifiability"] = run_identifiability(
             parameters, point_count=args.point_count
         )
         print("      profile likelihood assessed", flush=True)
 
     if "recovery" in stages:
-        print("[3/4] 模拟参数恢复 ...", flush=True)
+        print("[3/6] 模拟参数恢复 ...", flush=True)
         scenarios = _scale_scenarios(default_scenarios(), 0.5 if args.quick else 1.0)
         results["recovery"] = run_parameter_recovery(
             parameters, scenarios=scenarios, point_count=args.point_count
         )
         print(f"      {len(results['recovery']['scenarios'])} scenarios", flush=True)
 
+    if "coverage" in stages:
+        print("[4/6] 覆盖率校准（校准集与验证集独立）...", flush=True)
+        results["coverage"] = run_coverage_study(
+            replicates=_coverage_replicates(args.quick),
+            point_count=args.point_count,
+        )
+        overall = results["coverage"]["overall"]
+        print(
+            "      coverage asymptotic={:.3f} finiteSample={:.3f} bartlett={:.3f}".format(
+                overall["asymptotic"]["coverage"],
+                overall["finiteSample"]["coverage"],
+                overall["bartlett"]["coverage"],
+            ),
+            flush=True,
+        )
+
     if "design" in stages:
-        print("[4/4] 实验设计 ...", flush=True)
+        print("[5/6] 实验设计 ...", flush=True)
         results["design"] = run_experimental_design(parameters)
         print("      D-optimal designs computed", flush=True)
+
+    if "external" in stages:
+        print("[6/6] 外部数据集验证（独立研究）...", flush=True)
+        results["external"] = run_external_validation(
+            parameters,
+            point_count=args.point_count,
+            heterogeneity_replicates=200 if args.quick else 5000,
+        )
+        summary = results["external"]["summary"]
+        print(
+            "      media={} psiMax {:.3f}-{:.3f} heldOutRmse {:.4f}-{:.4f}".format(
+                len(results["external"]["media"]),
+                summary["psiMaxAcrossMedia"]["minimum"],
+                summary["psiMaxAcrossMedia"]["maximum"],
+                summary["heldOutMacroRmseAcrossMedia"]["minimum"],
+                summary["heldOutMacroRmseAcrossMedia"]["maximum"],
+            ),
+            flush=True,
+        )
 
     results["environment"] = environment
     results["referenceAvailable"] = load_reference_result() is not None

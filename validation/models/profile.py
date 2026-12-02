@@ -46,6 +46,76 @@ DEFAULT_LATENT_BOUNDS: dict[str, tuple[float, float]] = {
 #: 0.5 * chi2.ppf(0.95, df=1); the 95% profile-likelihood threshold.
 PROFILE_THRESHOLD_95 = 1.920729410347062
 
+#: Number of estimated quantities behind the Gaussian likelihood: two latent
+#: parameters plus ``baselineOd``, ``scaleOd`` and the residual scale.
+DEFAULT_ESTIMATED_PARAMETER_COUNT = 5
+
+
+def finite_sample_threshold(
+    observation_count: int,
+    parameter_count: int = DEFAULT_ESTIMATED_PARAMETER_COUNT,
+    confidence: float = 0.95,
+) -> float | None:
+    """Finite-sample likelihood-ratio threshold on the ``0.5 * LR`` scale.
+
+    The asymptotic reference for a one-degree-of-freedom likelihood ratio is
+    ``0.5 * chi2.ppf(confidence, 1)``. For a Gaussian model with ``p`` estimated
+    parameters the exact reference is instead ``0.5 * F(1, n - p)``, which is
+    slightly larger. The difference is small but it is the reason a nominal 95%
+    profile interval built on the chi-square quantile under-covers by roughly one
+    percentage point when the design is modest.
+
+    Returns ``None`` when the residual degrees of freedom are not positive.
+    """
+
+    from scipy.stats import f as f_distribution
+
+    degrees_of_freedom = int(observation_count) - int(parameter_count)
+    if degrees_of_freedom <= 0:
+        return None
+    return float(0.5 * f_distribution.ppf(confidence, 1, degrees_of_freedom))
+
+
+def calibrated_threshold(
+    likelihood_ratios_at_truth: Sequence[float], confidence: float = 0.95
+) -> float | None:
+    """Empirical quantile threshold from ``2 * (nll - nll_mle)`` values.
+
+    Reported as a diagnostic only. The 95th percentile of a heavy-tailed
+    statistic needs far more than a few thousand draws to stabilise, so this
+    number is useful for showing where the reference distribution sits but not
+    for building the interval. :func:`bartlett_threshold` is the stable version.
+    """
+
+    values = [float(value) for value in likelihood_ratios_at_truth if value is not None and math.isfinite(value)]
+    if len(values) < 20:
+        return None
+    return float(0.5 * np.quantile(np.asarray(values, dtype=float), confidence))
+
+
+def bartlett_threshold(
+    likelihood_ratios_at_truth: Sequence[float], confidence: float = 0.95
+) -> float | None:
+    """Moment-scaled ("Bartlett") finite-sample threshold on the ``0.5 * LR`` scale.
+
+    Under the asymptotic reference ``E[2 * (nll - nll_mle)] = 1``. A finite-sample
+    design typically has a mean slightly above one, and dividing the statistic by
+    that mean restores the reference distribution to first order. The mean is far
+    more stable than an empirical 95th percentile: with a few thousand datasets
+    the quantile still moves by tenths, while the mean is pinned to a few
+    hundredths. Returns ``None`` when there are too few values.
+    """
+
+    from scipy.stats import chi2
+
+    values = [float(value) for value in likelihood_ratios_at_truth if value is not None and math.isfinite(value)]
+    if len(values) < 20:
+        return None
+    scale = float(np.mean(values))
+    if not math.isfinite(scale) or scale <= 0:
+        return None
+    return float(0.5 * scale * chi2.ppf(confidence, 1))
+
 
 def gaussian_profile_nll(sum_squared_error: float, observation_count: int) -> float | None:
     """Maximized-scale Gaussian negative log-likelihood (up to a constant)."""
@@ -473,6 +543,12 @@ def profile_parameter(
         "profileMinimumNegativeLogLikelihood": minimum,
         "likelihoodRatioThreshold95": threshold,
         "profileCompatibleRange95": {"lower": lower_crossing, "upper": upper_crossing},
+        # A profile that is still below the threshold at a parameter bound is
+        # *open* on that side: the support interval extends to the bound rather
+        # than stopping at it. Reporting the flags keeps a one-sided interval
+        # distinguishable from a failed computation.
+        "openLower": bool(left_open),
+        "openUpper": bool(right_open),
         "gridOnlyRange95": grid_only,
         "rootRefinement": {
             "enabled": bool(refine),
@@ -511,6 +587,7 @@ def profile_latent_model(
     bounds: Mapping[str, tuple[float, float]] | None = None,
     point_count: int = 5,
     refine: bool = True,
+    threshold: float = PROFILE_THRESHOLD_95,
 ) -> dict:
     """Profile both latent parameters around an existing fit."""
 
@@ -536,6 +613,7 @@ def profile_latent_model(
             observation_count=int(values.size),
             point_count=point_count,
             refine=refine,
+            threshold=threshold,
             mle_objective=float(fit["sumSquaredError"]),
         )
         for target in LATENT_PARAMETER_NAMES
@@ -549,7 +627,7 @@ def profile_latent_model(
         "status": status,
         "method": "profile_likelihood_gaussian_ssr_sigma_profiled",
         "pointCount": point_count,
-        "likelihoodRatioThreshold95": PROFILE_THRESHOLD_95,
+        "likelihoodRatioThreshold95": threshold,
         "rootRefinementEnabled": bool(refine),
         "parameters": profiles,
     }

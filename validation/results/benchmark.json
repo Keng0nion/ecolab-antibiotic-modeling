@@ -14,7 +14,7 @@
       "benchmark": "analytic_vs_dop853",
       "drugId": "ciprofloxacin",
       "caseCount": 28,
-      "maximumAbsoluteDifferenceLog10": 1.5116796703296131e-12,
+      "maximumAbsoluteDifferenceLog10": 1.5143442055887135e-12,
       "toleranceLog10": 1e-08,
       "passed": true,
       "worstCases": [
@@ -23,8 +23,8 @@
           "durationHours": 8.0,
           "netGrowthLog10PerHour": 0.4300428509485446,
           "analyticLog10": 7.904059923942047,
-          "integratedLog10": 7.904059923943558,
-          "absoluteDifference": 1.5116796703296131e-12
+          "integratedLog10": 7.904059923943561,
+          "absoluteDifference": 1.5143442055887135e-12
         },
         {
           "concentrationXzMic": 0.5,
@@ -47,16 +47,16 @@
           "durationHours": 4.0,
           "netGrowthLog10PerHour": 0.2225517224292788,
           "analyticLog10": 5.39011397580313,
-          "integratedLog10": 5.390113975803048,
-          "absoluteDifference": 8.260059303211165e-14
+          "integratedLog10": 5.390113975803043,
+          "absoluteDifference": 8.704148513061227e-14
         },
         {
-          "concentrationXzMic": 8.0,
-          "durationHours": 8.0,
-          "netGrowthLog10PerHour": -2.304104913891132,
-          "analyticLog10": -13.932839311129054,
-          "integratedLog10": -13.932839311129065,
-          "absoluteDifference": 1.0658141036401503e-14
+          "concentrationXzMic": 0.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 4.9300196170646995,
+          "integratedLog10": 4.930019617064698,
+          "absoluteDifference": 1.7763568394002505e-15
         }
       ],
       "cases": [
@@ -65,8 +65,8 @@
           "durationHours": 0.25,
           "netGrowthLog10PerHour": 0.4300428509485446,
           "analyticLog10": 4.607506855169562,
-          "integratedLog10": 4.607506855169562,
-          "absoluteDifference": 0.0
+          "integratedLog10": 4.607506855169561,
+          "absoluteDifference": 8.881784197001252e-16
         },
         {
           "concentrationXzMic": 0.0,
@@ -89,8 +89,8 @@
           "durationHours": 8.0,
           "netGrowthLog10PerHour": 0.4300428509485446,
           "analyticLog10": 7.904059923942047,
-          "integratedLog10": 7.904059923943558,
-          "absoluteDifference": 1.5116796703296131e-12
+          "integratedLog10": 7.904059923943561,
+          "absoluteDifference": 1.5143442055887135e-12
         },
         {
           "concentrationXzMic": 0.5,
@@ -105,16 +105,16 @@
           "durationHours": 1.0,
           "netGrowthLog10PerHour": 0.2225517224292788,
           "analyticLog10": 4.722542529715062,
-          "integratedLog10": 4.722542529715062,
-          "absoluteDifference": 0.0
+          "integratedLog10": 4.722542529715061,
+          "absoluteDifference": 8.881784197001252e-16
         },
         {
           "concentrationXzMic": 0.5,
           "durationHours": 4.0,
           "netGrowthLog10PerHour": 0.2225517224292788,
           "analyticLog10": 5.39011397580313,
-          "integratedLog10": 5.390113975803048,
-          "absoluteDifference": 8.260059303211165e-14
+          "integratedLog10": 5.390113975803043,
+          "absoluteDifference": 8.704148513061227e-14
         },
         {
           "concentrationXzMic": 0.5,
@@ -169,39 +169,39 @@
           "durationHours": 1.0,
           "netGrowthLog10PerHour": -0.43069401411680003,
           "analyticLog10": 4.0693059858832,
-          "integratedLog10": 4.069305985883201,
-          "absoluteDifference": 8.881784197001252e-16
+          "integratedLog10": 4.0693059858832,
+          "absoluteDifference": 0.0
         },
         {
           "concentrationXzMic": 2.0,
           "durationHours": 4.0,
           "netGrowthLog10PerHour": -0.43069401411680003,
           "analyticLog10": 2.7772239435327997,
-          "integratedLog10": 2.777223943532801,
-          "absoluteDifference": 1.3322676295501878e-15
+          "integratedLog10": 2.7772239435328,
+          "absoluteDifference": 4.440892098500626e-16
         },
         {
           "concentrationXzMic": 2.0,
           "durationHours": 8.0,
           "netGrowthLog10PerHour": -0.43069401411680003,
           "analyticLog10": 1.0544478870655998,
-          "integratedLog10": 1.054447887065602,
-          "absoluteDifference": 2.220446049250313e-15
+          "integratedLog10": 1.0544478870655996,
+          "absoluteDifference": 2.220446049250313e-16
         },
         {
           "concentrationXzMic": 4.0,
           "durationHours": 0.25,
           "netGrowthLog10PerHour": -1.1855236655894,
           "analyticLog10": 4.20361908360265,
-          "integratedLog10": 4.20361908360265,
-          "absoluteDifference": 0.0
+          "integratedLog10": 4.203619083602651,
+          "absoluteDifference": 8.881784197001252e-16
         },
         {
           "concentrationXzMic": 4.0,
           "durationHours": 1.0,
           "netGrowthLog10PerHour": -1.1855236655894,
           "analyticLog10": 3.3144763344106,
-          "integratedLog10": 3.3144763344105996,
+          "integratedLog10": 3.3144763344106005,
           "absoluteDifference": 4.440892098500626e-16
         },
         {
@@ -209,16 +209,16 @@
           "durationHours": 4.0,
           "netGrowthLog10PerHour": -1.1855236655894,
           "analyticLog10": -0.2420946623575997,
-          "integratedLog10": -0.24209466235760146,
-          "absoluteDifference": 1.7763568394002505e-15
+          "integratedLog10": -0.24209466235760013,
+          "absoluteDifference": 4.440892098500626e-16
         },
         {
           "concentrationXzMic": 4.0,
           "durationHours": 8.0,
           "netGrowthLog10PerHour": -1.1855236655894,
           "analyticLog10": -4.984189324715199,
-          "integratedLog10": -4.984189324715203,
-          "absoluteDifference": 3.552713678800501e-15
+          "integratedLog10": -4.984189324715201,
+          "absoluteDifference": 1.7763568394002505e-15
         },
         {
           "concentrationXzMic": 8.0,
@@ -233,24 +233,24 @@
           "durationHours": 1.0,
           "netGrowthLog10PerHour": -2.304104913891132,
           "analyticLog10": 2.195895086108868,
-          "integratedLog10": 2.195895086108867,
-          "absoluteDifference": 1.3322676295501878e-15
+          "integratedLog10": 2.195895086108868,
+          "absoluteDifference": 0.0
         },
         {
           "concentrationXzMic": 8.0,
           "durationHours": 4.0,
           "netGrowthLog10PerHour": -2.304104913891132,
           "analyticLog10": -4.716419655564527,
-          "integratedLog10": -4.716419655564533,
-          "absoluteDifference": 5.329070518200751e-15
+          "integratedLog10": -4.716419655564528,
+          "absoluteDifference": 8.881784197001252e-16
         },
         {
           "concentrationXzMic": 8.0,
           "durationHours": 8.0,
           "netGrowthLog10PerHour": -2.304104913891132,
           "analyticLog10": -13.932839311129054,
-          "integratedLog10": -13.932839311129065,
-          "absoluteDifference": 1.0658141036401503e-14
+          "integratedLog10": -13.932839311129054,
+          "absoluteDifference": 0.0
         },
         {
           "concentrationXzMic": 32.0,
@@ -265,24 +265,24 @@
           "durationHours": 1.0,
           "netGrowthLog10PerHour": -4.764921225919386,
           "analyticLog10": -0.2649212259193856,
-          "integratedLog10": -0.2649212259193847,
-          "absoluteDifference": 8.881784197001252e-16
+          "integratedLog10": -0.26492122591938605,
+          "absoluteDifference": 4.440892098500626e-16
         },
         {
           "concentrationXzMic": 32.0,
           "durationHours": 4.0,
           "netGrowthLog10PerHour": -4.764921225919386,
           "analyticLog10": -14.559684903677542,
-          "integratedLog10": -14.559684903677539,
-          "absoluteDifference": 3.552713678800501e-15
+          "integratedLog10": -14.559684903677542,
+          "absoluteDifference": 0.0
         },
         {
           "concentrationXzMic": 32.0,
           "durationHours": 8.0,
           "netGrowthLog10PerHour": -4.764921225919386,
           "analyticLog10": -33.619369807355085,
-          "integratedLog10": -33.61936980735508,
-          "absoluteDifference": 7.105427357601002e-15
+          "integratedLog10": -33.619369807355085,
+          "absoluteDifference": 0.0
         }
       ]
     },
@@ -386,40 +386,40 @@
     {
       "benchmark": "od_layer_crosscheck",
       "caseCount": 200,
-      "maximumSumSquaredErrorDifference": 6.938893903907228e-18,
-      "maximumParameterDifference": 4.440892098500626e-16,
+      "maximumSumSquaredErrorDifference": 7.806255641895632e-18,
+      "maximumParameterDifference": 4.996003610813204e-16,
       "tolerance": 1e-08,
       "passed": true,
       "worstCases": [
         {
           "observationCount": 340,
-          "sseDifference": 6.938893903907228e-18,
-          "baselineDifference": 2.2898349882893854e-16,
-          "scaleDifference": 3.885780586188048e-16
+          "sseDifference": 7.806255641895632e-18,
+          "baselineDifference": 1.0408340855860843e-16,
+          "scaleDifference": 1.1102230246251565e-16
         },
         {
           "observationCount": 352,
-          "sseDifference": 5.204170427930421e-18,
-          "baselineDifference": 2.7755575615628914e-17,
+          "sseDifference": 6.5052130349130266e-18,
+          "baselineDifference": 3.469446951953614e-18,
           "scaleDifference": 2.7755575615628914e-16
         },
         {
-          "observationCount": 385,
+          "observationCount": 309,
+          "sseDifference": 5.204170427930421e-18,
+          "baselineDifference": 5.551115123125783e-17,
+          "scaleDifference": 9.71445146547012e-17
+        },
+        {
+          "observationCount": 377,
           "sseDifference": 4.7704895589362195e-18,
-          "baselineDifference": 7.632783294297951e-17,
-          "scaleDifference": 1.1102230246251565e-16
-        },
-        {
-          "observationCount": 302,
-          "sseDifference": 4.336808689942018e-18,
           "baselineDifference": 4.163336342344337e-17,
-          "scaleDifference": 5.551115123125783e-17
+          "scaleDifference": 1.1102230246251565e-16
         },
         {
-          "observationCount": 277,
+          "observationCount": 258,
           "sseDifference": 3.903127820947816e-18,
-          "baselineDifference": 1.3877787807814457e-16,
-          "scaleDifference": 1.1102230246251565e-16
+          "baselineDifference": 2.7755575615628914e-17,
+          "scaleDifference": 5.551115123125783e-17
         }
       ]
     },

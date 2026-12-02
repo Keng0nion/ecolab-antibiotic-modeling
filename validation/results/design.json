@@ -3,10 +3,10 @@
   "schemaVersion": "1.0.0",
   "evaluatedAt": {
     "parameterVector": {
-      "psiMaxLog10PerHour": 0.4230542896046526,
-      "initialStates.pooled.log10PopulationDensity": 4.619695688427436
+      "psiMaxLog10PerHour": 0.4230543246492815,
+      "initialStates.pooled.log10PopulationDensity": 4.619695314171623
     },
-    "scaleOd": 0.2463416653979033,
+    "scaleOd": 0.24634166297795734,
     "replicateCount": 8,
     "assumedSigmaOd": 0.004,
     "sourceOfParameters": "independent fit to the canonical training data",
@@ -21,12 +21,12 @@
   },
   "referenceDesign": {
     "name": "full_grid_44",
-    "logDeterminant": 21.51546011437688,
+    "logDeterminant": 21.515459810903277,
     "standardErrors": {
-      "psiMaxLog10PerHour": 0.004251921401085249,
-      "initialStates.pooled.log10PopulationDensity": 0.04442091139323311
+      "psiMaxLog10PerHour": 0.004251921895243734,
+      "initialStates.pooled.log10PopulationDensity": 0.04442091659669534
     },
-    "correlationPsiMaxN0": -0.9936325742337002
+    "correlationPsiMaxN0": -0.9936325752764894
   },
   "designs": {
     "full_grid_44": {
@@ -79,13 +79,13 @@
         22.0
       ],
       "observationCount": 45,
-      "logDeterminant": 21.51546011437688,
+      "logDeterminant": 21.515459810903277,
       "dEfficiencyVsFullGrid": 1.0,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.004251921401085249,
-        "initialStates.pooled.log10PopulationDensity": 0.04442091139323311
+        "psiMaxLog10PerHour": 0.004251921895243734,
+        "initialStates.pooled.log10PopulationDensity": 0.04442091659669534
       },
-      "correlationPsiMaxN0": -0.9936325742337002
+      "correlationPsiMaxN0": -0.9936325752764894
     },
     "uniform_12": {
       "description": "Twelve evenly spaced samples over the same window.",
@@ -104,13 +104,13 @@
         22.0
       ],
       "observationCount": 12,
-      "logDeterminant": 18.76502600216691,
-      "dEfficiencyVsFullGrid": 0.2527847213825248,
+      "logDeterminant": 18.765025681867794,
+      "dEfficiencyVsFullGrid": 0.25278471925590845,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.008553409479750777,
-        "initialStates.pooled.log10PopulationDensity": 0.08889062131928455
+        "psiMaxLog10PerHour": 0.008553410551567902,
+        "initialStates.pooled.log10PopulationDensity": 0.08889063233893171
       },
-      "correlationPsiMaxN0": -0.9938514949318119
+      "correlationPsiMaxN0": -0.9938514960312076
     },
     "early_12": {
       "description": "Twelve samples concentrated in the first 6 h.",
@@ -129,13 +129,13 @@
         5.5
       ],
       "observationCount": 12,
-      "logDeterminant": -11.193012851167161,
-      "dEfficiencyVsFullGrid": 7.896694555197967e-08,
+      "logDeterminant": -11.19301550550692,
+      "dEfficiencyVsFullGrid": 7.896685273167414e-08,
       "standardErrors": {
-        "psiMaxLog10PerHour": 2.3547372072932227,
-        "initialStates.pooled.log10PopulationDensity": 409.2545229538832
+        "psiMaxLog10PerHour": 2.3547383416010454,
+        "initialStates.pooled.log10PopulationDensity": 409.2548682770981
       },
-      "correlationPsiMaxN0": 0.9601055585576169
+      "correlationPsiMaxN0": 0.9601055584204755
     },
     "late_12": {
       "description": "Twelve samples concentrated after 10 h.",
@@ -154,13 +154,13 @@
         15.5
       ],
       "observationCount": 12,
-      "logDeterminant": 14.699224595558984,
-      "dEfficiencyVsFullGrid": 0.033103450430823196,
+      "logDeterminant": 14.699224649249457,
+      "dEfficiencyVsFullGrid": 0.03310345634250534,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.02546842761635545,
-        "initialStates.pooled.log10PopulationDensity": 0.3343486179438725
+        "psiMaxLog10PerHour": 0.025468427918460244,
+        "initialStates.pooled.log10PopulationDensity": 0.3343486162512729
       },
-      "correlationPsiMaxN0": -0.9971463898608947
+      "correlationPsiMaxN0": -0.9971463900531637
     },
     "d_optimal_8": {
       "description": "Greedy D-optimal selection of 8 times from the candidate pool including t = 0.",
@@ -175,13 +175,13 @@
         22.0
       ],
       "observationCount": 8,
-      "logDeterminant": 19.365395492629844,
-      "dEfficiencyVsFullGrid": 0.34128672785054465,
+      "logDeterminant": 19.365395276598615,
+      "dEfficiencyVsFullGrid": 0.3412867427720057,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.007083151176228456,
-        "initialStates.pooled.log10PopulationDensity": 0.07402329052122916
+        "psiMaxLog10PerHour": 0.007083151647932558,
+        "initialStates.pooled.log10PopulationDensity": 0.07402329574860345
       },
-      "correlationPsiMaxN0": -0.9929035766602281,
+      "correlationPsiMaxN0": -0.9929035770761059,
       "sweeps": 8,
       "selectedTimeZero": true
     },
@@ -202,13 +202,13 @@
         22.0
       ],
       "observationCount": 12,
-      "logDeterminant": 20.131117769010295,
-      "dEfficiencyVsFullGrid": 0.5004882421636676,
+      "logDeterminant": 20.131117564854662,
+      "dEfficiencyVsFullGrid": 0.500488267017406,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.006103354182405179,
-        "initialStates.pooled.log10PopulationDensity": 0.06409494444194108
+        "psiMaxLog10PerHour": 0.006103354630815471,
+        "initialStates.pooled.log10PopulationDensity": 0.06409494921729864
       },
-      "correlationPsiMaxN0": -0.9940756554313581,
+      "correlationPsiMaxN0": -0.9940756559767873,
       "sweeps": 9,
       "selectedTimeZero": true
     },
@@ -233,13 +233,13 @@
         22.0
       ],
       "observationCount": 16,
-      "logDeterminant": 20.626619583510738,
-      "dEfficiencyVsFullGrid": 0.6411958917252858,
+      "logDeterminant": 20.626619333003596,
+      "dEfficiencyVsFullGrid": 0.6411959087062241,
       "standardErrors": {
-        "psiMaxLog10PerHour": 0.00521239225770223,
-        "initialStates.pooled.log10PopulationDensity": 0.05462388937422903
+        "psiMaxLog10PerHour": 0.005212392748470162,
+        "initialStates.pooled.log10PopulationDensity": 0.05462389458175618
       },
-      "correlationPsiMaxN0": -0.993183109554869,
+      "correlationPsiMaxN0": -0.9931831104336365,
       "sweeps": 11,
       "selectedTimeZero": true
     }
@@ -260,12 +260,12 @@
       21.5,
       22.0
     ],
-    "logDeterminant": 20.130274908312384,
+    "logDeterminant": 20.130274704676996,
     "standardErrors": {
-      "psiMaxLog10PerHour": 0.0061054548344991804,
-      "initialStates.pooled.log10PopulationDensity": 0.06412118932745509
+      "psiMaxLog10PerHour": 0.006105455281816896,
+      "initialStates.pooled.log10PopulationDensity": 0.06412119408868341
     },
-    "dEfficiencyVsFullGrid": 0.500277365667123
+    "dEfficiencyVsFullGrid": 0.500277390640523
   },
   "interpretation": "D-efficiency compares the determinant of the profiled information matrix with the full 44-point design; an efficiency of 0.9 means the reduced design carries about 90% of the information per parameter in the geometric-mean sense. Ratios are dimensionless and do not depend on the assumed noise level, which only scales the standard errors."
 }

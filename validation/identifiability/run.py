@@ -207,7 +207,6 @@ def run_identifiability(
     roles = split_by_role(dataset)
     times, values, unit_ids = role_arrays(roles["training"])
     fit = fit or fit_latent_growth(times, values, unit_ids, parameters)
-
     theta = np.array([fit["parameters"][name] for name in LATENT_PARAMETER_NAMES])
     bounds = {name: DEFAULT_LATENT_BOUNDS[name] for name in LATENT_PARAMETER_NAMES}
 
@@ -232,6 +231,42 @@ def run_identifiability(
     profiles = profile_latent_model(
         times, values, parameters, fit, bounds=bounds, point_count=point_count, refine=True
     )
+
+    # Independent second fit on the held-out development curves. This is the
+    # piece that makes the check a *cross-split* replication rather than a single
+    # pooled fit: the development rows never enter the training objective, so
+    # agreement between the two parameter vectors is evidence about
+    # transportability across whole curves, not about optimisation.
+    development = None
+    development_rows = roles.get("validation") or []
+    if development_rows:
+        development_times, development_values, development_units = role_arrays(development_rows)
+        development_fit = fit_latent_growth(
+            development_times, development_values, development_units, parameters
+        )
+        development = {
+            "role": "validation",
+            "observationCount": int(development_values.size),
+            "independentUnitCount": len(set(development_units)),
+            "parameters": development_fit["parameters"],
+            "nuisance": {
+                "baselineOd": development_fit["nuisance"]["baselineOd"],
+                "scaleOd": development_fit["nuisance"]["scaleOd"],
+            },
+            "metrics": development_fit["metrics"],
+            "sumSquaredError": development_fit["sumSquaredError"],
+            "relativeDifferenceVsTraining": {
+                name: relative_difference(
+                    development_fit["parameters"][name], fit["parameters"][name]
+                )
+                for name in LATENT_PARAMETER_NAMES
+            },
+            "interpretation": (
+                "Fit performed only on the development rows with the same independent "
+                "fitter. The development split is never part of the training objective, "
+                "so a small parameter difference is a cross-curve replication check."
+            ),
+        }
 
     reference = load_reference_result()
     comparison = None
@@ -309,6 +344,7 @@ def run_identifiability(
             ),
         },
         "profileLikelihood": profiles,
+        "developmentFit": development,
         "residualDependence": residual_dependence(times, residual, unit_ids),
         "referenceComparison": comparison,
     }
