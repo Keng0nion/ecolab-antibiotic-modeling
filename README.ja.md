@@ -67,7 +67,7 @@ npm run ecolab -- help
 
 ターミナルで `Ctrl+C` を押すとサービスを停止します。デフォルトの成果物は `dist/core/` と `dist/web/`。両ビルドスクリプトは `--out-dir` を受け、隔離出力ディレクトリを指定できます。`npm run example:research` はバージョン化されたサンプルファイルを生成します。アルゴリズム変更後は、履歴の回帰差異を隠すためにサンプルを再生成しないでください。
 
-**ターミナルフロントエンド**：`node bin/ecolab.js`（または `npm run ecolab --`）を使うと、アプリ全体をブラウザなしのターミナルで実行できます。agent やスクリプトからの呼び出しに適しています。`info`、`simulate`、`qc`、`research`、`replay`、`task`、`serve` の各サブコマンドは単一の JSON ドキュメントを出力し、失敗時は stderr に構造化エラーを出して終了コード 1 になります。詳細は[ターミナル CLI](./docs/cli.md)を参照してください。agent は [AGENTS.md](./AGENTS.md) を読めばターミナル操作を把握できます。
+**ターミナルフロントエンド**：`node bin/ecolab.js`（または `npm run ecolab --`）を使うと、アプリ全体をブラウザなしのターミナルで実行できます。スクリプトやバッチ処理からの呼び出しに適しています。`info`、`simulate`、`qc`、`research`、`replay`、`task`、`serve` の各サブコマンドは単一の JSON ドキュメントを出力し、失敗時は stderr に構造化エラーを出して終了コード 1 になります。詳細は[ターミナル CLI](./docs/cli.md)を参照してください。
 
 ## コードの仕組み
 

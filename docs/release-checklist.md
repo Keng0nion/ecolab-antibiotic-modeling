@@ -117,7 +117,7 @@
 
 ### 6.1.0 浏览器记录
 
-2026-11-26，agent-browser `0.33.0`（Chromium），服务 `dist/web` 于 `http://127.0.0.1:43118`；先执行 `agent-browser skills get core`。全流程在同一真实浏览器会话内完成：
+2026-11-26，Chromium 真实浏览器会话，服务 `dist/web` 于 `http://127.0.0.1:43118`。全流程在同一真实浏览器会话内完成：
 
 - 导入：内置 BW25113 数据加载并校验 SHA-256 `67b5fc27…f03817`，528 观测 / 12 独立单元 / 0 错误，显示“精确合约 · 可运行”，一键锁定工作流启用。
 - 拟合：`small` 预设、默认种子 `1582041777`；真实 Worker 完成运行，结果页显示“拟合未收敛 · 需复核”、轮廓似然“未评估”、贴边参数 0、σ 下界“—”；completed=true / converged=false / identified=false / precisionAssessed=false；训练 352 观测 / 8 单元，开发比较 176 / 4；终止原因 `maximum_evaluations`。

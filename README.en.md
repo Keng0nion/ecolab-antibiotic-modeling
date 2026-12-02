@@ -67,7 +67,7 @@ npm run ecolab -- help
 
 Press `Ctrl+C` in the terminal to stop the server. Default outputs are `dist/core/` and `dist/web/`; both build scripts accept `--out-dir` to specify an isolated output directory. `npm run example:research` generates versioned example files — after changing the algorithms, do not regenerate examples to mask historical regression differences.
 
-**Terminal front end**: `node bin/ecolab.js` (or `npm run ecolab --`) runs the whole application in the terminal, which suits agents and scripts; the `info`, `simulate`, `qc`, `research`, `replay`, `task`, and `serve` subcommands each print a single JSON document, and failures print a structured error on stderr with exit code 1. See [Terminal CLI](./docs/cli.md) for the full reference; agents should read [AGENTS.md](./AGENTS.md) for a terminal quick start.
+**Terminal front end**: `node bin/ecolab.js` (or `npm run ecolab --`) runs the whole application in the terminal, which suits scripts and batch jobs; the `info`, `simulate`, `qc`, `research`, `replay`, `task`, and `serve` subcommands each print a single JSON document, and failures print a structured error on stderr with exit code 1. See [Terminal CLI](./docs/cli.md) for the full reference.
 
 ## How the code works
 

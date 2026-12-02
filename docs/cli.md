@@ -1,6 +1,6 @@
 # 终端前端 CLI / Terminal front end
 
-Ecolab 6.2.0 除了浏览器应用，还提供终端前端 `ecolab`，让整个应用都可以在终端运行，方便 agent 与脚本直接调用。它不新增任何科学语义：所有计算都复用浏览器应用使用的同一份科学核心、分析引擎、任务协议与导出函数。详见 [Learn / Sandbox](./interactive-app.md) 与 [Research Workspace](./research-workspace.md) 了解浏览器端对应功能。agent 速览见仓库根目录的 [AGENTS.md](../AGENTS.md)。
+Ecolab 6.2.0 除了浏览器应用，还提供终端前端 `ecolab`，让整个应用都可以在终端运行，方便脚本与批处理直接调用。它不新增任何科学语义：所有计算都复用浏览器应用使用的同一份科学核心、分析引擎、任务协议与导出函数。详见 [Learn / Sandbox](./interactive-app.md) 与 [Research Workspace](./research-workspace.md) 了解浏览器端对应功能。
 
 ## 中文
 
