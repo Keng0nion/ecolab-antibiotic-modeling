@@ -1,0 +1,4617 @@
+{
+  "kind": "ecolab.validation.parameter_recovery",
+  "schemaVersion": "1.0.0",
+  "fitter": "scipy_lbfgsb_multistart_profiled_nuisance",
+  "profilePointCount": 5,
+  "baseSeed": 20261202,
+  "scenarios": [
+    {
+      "scenario": {
+        "name": "registry_nominal",
+        "description": "Truth equal to the registry-derived growth rate and the fitted initial density; noise equal to the observed residual scale.",
+        "truth": {
+          "psiMaxLog10PerHour": 0.4300428509485446,
+          "initialStates.pooled.log10PopulationDensity": 4.62,
+          "baselineOd": 0.0827,
+          "scaleOd": 0.2463
+        },
+        "noiseSigmaOd": 0.004,
+        "unitCount": 8,
+        "replicates": 24,
+        "unitOffsets": false,
+        "offsetSigmaOd": 0.0,
+        "misspecified": false,
+        "tags": [
+          "primary",
+          "matches_observed_residual_scale"
+        ]
+      },
+      "parameters": {
+        "psiMaxLog10PerHour": {
+          "truth": 0.4300428509485446,
+          "estimates": {
+            "count": 24,
+            "mean": 0.4287360987147595,
+            "bias": -0.0013067522337851245,
+            "relativeBias": -0.0030386558709273362,
+            "rmse": 0.005551069621300452,
+            "standardDeviation": 0.005511105550575904,
+            "monteCarloStandardErrorOfMean": 0.0011249497097942597
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 22,
+            "coverage": 0.9166666666666666,
+            "meanWidth": 0.016893988003713716,
+            "monteCarloStandardError": 0.056416933365527513
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 5,
+            "coverage": 0.20833333333333334,
+            "meanWidth": 0.0017840160432563864,
+            "monteCarloStandardError": 0.08289816934939807
+          },
+          "atBoundCount": 0
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "truth": 4.62,
+          "estimates": {
+            "count": 24,
+            "mean": 4.632608881478681,
+            "bias": 0.012608881478681333,
+            "relativeBias": 0.0027291951252556997,
+            "rmse": 0.056320996707194336,
+            "standardDeviation": 0.05607204165402272,
+            "monteCarloStandardErrorOfMean": 0.011445657574036648
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 22,
+            "coverage": 0.9166666666666666,
+            "meanWidth": 0.17393468718171456,
+            "monteCarloStandardError": 0.056416933365527513
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 5,
+            "coverage": 0.20833333333333334,
+            "meanWidth": 0.023877013583795386,
+            "monteCarloStandardError": 0.08289816934939807
+          },
+          "atBoundCount": 0
+        }
+      },
+      "nuisance": {
+        "baselineOd": {
+          "count": 24,
+          "mean": 0.08269861476796209,
+          "bias": -1.3852320379093008e-06,
+          "relativeBias": -1.675008510168441e-05,
+          "rmse": 0.0004117475521978886,
+          "standardDeviation": 0.0004206009711247912,
+          "monteCarloStandardErrorOfMean": 8.585481371456831e-05
+        },
+        "scaleOd": {
+          "count": 24,
+          "mean": 0.24644845141785124,
+          "bias": 0.0001484514178512475,
+          "relativeBias": 0.0006027260164484266,
+          "rmse": 0.0006514913920305349,
+          "standardDeviation": 0.0006479961436502358,
+          "monteCarloStandardErrorOfMean": 0.00013227165893619228
+        }
+      },
+      "convergedReplicates": 24,
+      "records": [
+        {
+          "replicate": 0,
+          "seed": 20654202,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42624974917156305,
+            "initialStates.pooled.log10PopulationDensity": 4.659918195158214
+          },
+          "nuisance": {
+            "baselineOd": 0.08221573651193412,
+            "scaleOd": 0.24614910861314784
+          },
+          "macroRmse": 0.0038468307654769694,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41816879204398133,
+              "upper": 0.4345487997479502
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.574478672206203,
+              "upper": 4.743140861079117
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4254424593342382,
+              "upper": 0.42720218506886787
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.646000726316687,
+              "upper": 4.669118426994514
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 1,
+          "seed": 20654203,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4227489775461475,
+            "initialStates.pooled.log10PopulationDensity": 4.687081444239755
+          },
+          "nuisance": {
+            "baselineOd": 0.08269226109983674,
+            "scaleOd": 0.24635787982361235
+          },
+          "macroRmse": 0.003995150852451862,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41442659910170515,
+              "upper": 0.4313088584872389
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.598829605511957,
+              "upper": 4.772917990658325
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4219285439639591,
+              "upper": 0.4237222684471873
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.672552332991375,
+              "upper": 4.6966620271262105
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 2,
+          "seed": 20654204,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4251957739948111,
+            "initialStates.pooled.log10PopulationDensity": 4.678920398950279
+          },
+          "nuisance": {
+            "baselineOd": 0.08275719009519245,
+            "scaleOd": 0.2463552117501927
+          },
+          "macroRmse": 0.004330041994250776,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41617668739278524,
+              "upper": 0.43448799931965487
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.583601326857738,
+              "upper": 4.771472608880209
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4243183181766868,
+              "upper": 0.42628671769486454
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.663105152687426,
+              "upper": 4.689408044539796
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 3,
+          "seed": 20654205,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42925748199037067,
+            "initialStates.pooled.log10PopulationDensity": 4.627883051835087
+          },
+          "nuisance": {
+            "baselineOd": 0.0827959973048592,
+            "scaleOd": 0.24616688415353824
+          },
+          "macroRmse": 0.003920523202588501,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42099998036580266,
+              "upper": 0.4377421792436037
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.540386643368656,
+              "upper": 4.713057817760513
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.428436262855704,
+              "upper": 0.4302059186626094
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.613610082198132,
+              "upper": 4.637237231804862
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 4,
+          "seed": 20654206,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42941566672635106,
+            "initialStates.pooled.log10PopulationDensity": 4.634733955158267
+          },
+          "nuisance": {
+            "baselineOd": 0.08199247670371337,
+            "scaleOd": 0.2467263867113866
+          },
+          "macroRmse": 0.00406715425887655,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42086790963648935,
+              "upper": 0.4382091498712301
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.544435801843074,
+              "upper": 4.7225390776589835
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4285746712879713,
+              "upper": 0.4304231912239596
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6199023224656885,
+              "upper": 4.6444242276094245
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 5,
+          "seed": 20654207,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4185414190859043,
+            "initialStates.pooled.log10PopulationDensity": 4.733147341453938
+          },
+          "nuisance": {
+            "baselineOd": 0.08256697624883316,
+            "scaleOd": 0.24684884801634238
+          },
+          "macroRmse": 0.004083465771881827,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4101741945755039,
+              "upper": 0.42715006011466855
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.644322888246329,
+              "upper": 4.8195119378864115
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.417717506152038,
+              "upper": 0.4195485809908925
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.718443415085253,
+              "upper": 4.742962925424475
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 6,
+          "seed": 20654208,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4292059997859089,
+            "initialStates.pooled.log10PopulationDensity": 4.633244252489086
+          },
+          "nuisance": {
+            "baselineOd": 0.08263361295398775,
+            "scaleOd": 0.2466172086823986
+          },
+          "macroRmse": 0.003646323406583143,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4215563294830016,
+              "upper": 0.437051215861185
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.552625726684671,
+              "upper": 4.711877533780211
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4284291261163734,
+              "upper": 0.4301159823137138
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.620187771255391,
+              "upper": 4.641816187649161
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 7,
+          "seed": 20654209,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43924537148286263,
+            "initialStates.pooled.log10PopulationDensity": 4.529627151104065
+          },
+          "nuisance": {
+            "baselineOd": 0.08331758819367469,
+            "scaleOd": 0.24541170817165364
+          },
+          "macroRmse": 0.00401115993123221,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4303901603375161,
+              "upper": 0.4483570681314636
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.436017343265404,
+              "upper": 4.620630951495929
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43837797947178214,
+              "upper": 0.44020571906153616
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5143122802355276,
+              "upper": 4.5394552585288634
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 8,
+          "seed": 20654210,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42319640961138977,
+            "initialStates.pooled.log10PopulationDensity": 4.687948779509289
+          },
+          "nuisance": {
+            "baselineOd": 0.082682377513772,
+            "scaleOd": 0.24680138507420674
+          },
+          "macroRmse": 0.004148314270476643,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4146056861669159,
+              "upper": 0.43203612812146003
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.596923755755915,
+              "upper": 4.776442216513666
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4223525498241043,
+              "upper": 0.42421196363541597
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.672942372949909,
+              "upper": 4.69791157405571
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 9,
+          "seed": 20654211,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4317987251715419,
+            "initialStates.pooled.log10PopulationDensity": 4.598911373135077
+          },
+          "nuisance": {
+            "baselineOd": 0.08263645013344201,
+            "scaleOd": 0.24663980573969296
+          },
+          "macroRmse": 0.0037370632439386246,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4237228162299335,
+              "upper": 0.44009260305177716
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.513460524189691,
+              "upper": 4.682142778054261
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43099246553901305,
+              "upper": 0.4327020881291471
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5850349767148195,
+              "upper": 4.607944496268797
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 10,
+          "seed": 20654212,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42260622804301623,
+            "initialStates.pooled.log10PopulationDensity": 4.689816547363346
+          },
+          "nuisance": {
+            "baselineOd": 0.08236369829596693,
+            "scaleOd": 0.24747639884282321
+          },
+          "macroRmse": 0.004012329932737769,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4142784506999793,
+              "upper": 0.43116946080574087
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.601736348704529,
+              "upper": 4.775504906463869
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4217828366237073,
+              "upper": 0.42359047588707066
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.675332040180574,
+              "upper": 4.699401427608676
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 11,
+          "seed": 20654213,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4276151261718793,
+            "initialStates.pooled.log10PopulationDensity": 4.64745334759363
+          },
+          "nuisance": {
+            "baselineOd": 0.08273480820780063,
+            "scaleOd": 0.24653841618650751
+          },
+          "macroRmse": 0.0035710597898080602,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42003448243100683,
+              "upper": 0.4353884467784566
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.567373037845255,
+              "upper": 4.725570469732775
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42684446867780274,
+              "upper": 0.42851084745404333
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.63447313738833,
+              "upper": 4.655989727198729
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 12,
+          "seed": 20654214,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42906315085000246,
+            "initialStates.pooled.log10PopulationDensity": 4.6298883781344475
+          },
+          "nuisance": {
+            "baselineOd": 0.0825230279890404,
+            "scaleOd": 0.24685886746477895
+          },
+          "macroRmse": 0.0036799682839909935,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42134239699403797,
+              "upper": 0.4369834442581109
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5484101019720855,
+              "upper": 4.709339754165161
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42828135807624584,
+              "upper": 0.42997061803850856
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.61668411803869,
+              "upper": 4.63855037927905
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 13,
+          "seed": 20654215,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43436397368136953,
+            "initialStates.pooled.log10PopulationDensity": 4.568061576838829
+          },
+          "nuisance": {
+            "baselineOd": 0.08285458774546464,
+            "scaleOd": 0.24647858815347948
+          },
+          "macroRmse": 0.004112549519403794,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42553376644651064,
+              "upper": 0.443452861940601
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.474429134692863,
+              "upper": 4.65905822059312
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4335003205869248,
+              "upper": 0.43531972171227573
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.552689001842431,
+              "upper": 4.5779773997882565
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 14,
+          "seed": 20654216,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42555091938907164,
+            "initialStates.pooled.log10PopulationDensity": 4.66527687877939
+          },
+          "nuisance": {
+            "baselineOd": 0.08223398146257657,
+            "scaleOd": 0.24755650274601715
+          },
+          "macroRmse": 0.004005611458746441,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4171088032107258,
+              "upper": 0.43423436920885633
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.575920353375396,
+              "upper": 4.752180254411253
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42471959000225573,
+              "upper": 0.4265363431984962
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.650594353864296,
+              "upper": 4.6749389534087165
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 15,
+          "seed": 20654217,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4235790244270461,
+            "initialStates.pooled.log10PopulationDensity": 4.683311384397595
+          },
+          "nuisance": {
+            "baselineOd": 0.08274502229795316,
+            "scaleOd": 0.24662638909053522
+          },
+          "macroRmse": 0.003974496923102679,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41525116890859554,
+              "upper": 0.43214215365006237
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.595240708764736,
+              "upper": 4.768993664439989
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4227561646842812,
+              "upper": 0.42456277915657475
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.668833642649111,
+              "upper": 4.692870982766187
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 16,
+          "seed": 20654218,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43851972479436696,
+            "initialStates.pooled.log10PopulationDensity": 4.524269153826676
+          },
+          "nuisance": {
+            "baselineOd": 0.08355257746874531,
+            "scaleOd": 0.24509596528997413
+          },
+          "macroRmse": 0.003935083188582098,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4297999855491685,
+              "upper": 0.4474912073913782
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.431781066370766,
+              "upper": 4.614189371309834
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43766547117387117,
+              "upper": 0.4394304044411227
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.509145122069756,
+              "upper": 4.533930499343676
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 17,
+          "seed": 20654219,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4370049277995039,
+            "initialStates.pooled.log10PopulationDensity": 4.550655283204929
+          },
+          "nuisance": {
+            "baselineOd": 0.08305876866728623,
+            "scaleOd": 0.24538538078435077
+          },
+          "macroRmse": 0.003879611140414042,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4284636299060684,
+              "upper": 0.4457878326372224
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.460261220119246,
+              "upper": 4.638590278327012
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43616297654419595,
+              "upper": 0.4379340258355557
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.535920035040848,
+              "upper": 4.5601484835587565
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 18,
+          "seed": 20654220,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4271250735894717,
+            "initialStates.pooled.log10PopulationDensity": 4.648953046928182
+          },
+          "nuisance": {
+            "baselineOd": 0.08246182443751846,
+            "scaleOd": 0.24659819438820876
+          },
+          "macroRmse": 0.004010897382644629,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4186699306960048,
+              "upper": 0.4358224836986426
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.559471453980264,
+              "upper": 4.73597193459822
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42629275259542904,
+              "upper": 0.42810461855389526
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6342512365091855,
+              "upper": 4.6585749328732815
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 19,
+          "seed": 20654221,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4368732421201331,
+            "initialStates.pooled.log10PopulationDensity": 4.550220660254209
+          },
+          "nuisance": {
+            "baselineOd": 0.08271127029519953,
+            "scaleOd": 0.24602010464029775
+          },
+          "macroRmse": 0.003871244414109167,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4284167881567331,
+              "upper": 0.4455668217550126
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.460739622086269,
+              "upper": 4.637289334130621
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43603753969414105,
+              "upper": 0.4377935571192156
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.535657790656662,
+              "upper": 4.559609470849335
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 20,
+          "seed": 20654222,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43174657447659626,
+            "initialStates.pooled.log10PopulationDensity": 4.60775655102091
+          },
+          "nuisance": {
+            "baselineOd": 0.08290788176624408,
+            "scaleOd": 0.2458534665237015
+          },
+          "macroRmse": 0.0037924448839665743,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42364094103308003,
+              "upper": 0.4400708993137355
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.522183249008913,
+              "upper": 4.691108543964617
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.43093678708379474,
+              "upper": 0.4326823765984318
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.59386584817757,
+              "upper": 4.616834826705351
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 21,
+          "seed": 20654223,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42249406522534644,
+            "initialStates.pooled.log10PopulationDensity": 4.69554375225159
+          },
+          "nuisance": {
+            "baselineOd": 0.08176781804715158,
+            "scaleOd": 0.24773149757069612
+          },
+          "macroRmse": 0.003969683140051713,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4143941124496119,
+              "upper": 0.4308164682527239
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6097754456370446,
+              "upper": 4.779047269781293
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42168707702821945,
+              "upper": 0.42346813531005456
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6814772398133675,
+              "upper": 4.704867866063396
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 22,
+          "seed": 20654224,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4290829793733851,
+            "initialStates.pooled.log10PopulationDensity": 4.62282691326911
+          },
+          "nuisance": {
+            "baselineOd": 0.08316587663765362,
+            "scaleOd": 0.24656531094744363
+          },
+          "macroRmse": 0.004117533415732365,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4203315213720924,
+              "upper": 0.43809032538837106
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.529951297583201,
+              "upper": 4.713095167625361
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4282259045800481,
+              "upper": 0.4300645410635021
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.607552459499591,
+              "upper": 4.6328120768474506
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 23,
+          "seed": 20654225,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4291857846461882,
+            "initialStates.pooled.log10PopulationDensity": 4.627163738592459
+          },
+          "nuisance": {
+            "baselineOd": 0.08339494435324346,
+            "scaleOd": 0.245903324663443
+          },
+          "macroRmse": 0.003678909280681991,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4213826216672989,
+              "upper": 0.4371926299145315
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.544565649427279,
+              "upper": 4.707680526547884
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4283986204938777,
+              "upper": 0.43008507600787726
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.613774037829794,
+              "upper": 4.635942396178829
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "slow_growth",
+        "description": "Slower growth (≈69 min doubling) from a higher initial density.",
+        "truth": {
+          "psiMaxLog10PerHour": 0.3,
+          "initialStates.pooled.log10PopulationDensity": 5.2,
+          "baselineOd": 0.0827,
+          "scaleOd": 0.2463
+        },
+        "noiseSigmaOd": 0.004,
+        "unitCount": 8,
+        "replicates": 24,
+        "unitOffsets": false,
+        "offsetSigmaOd": 0.0,
+        "misspecified": false,
+        "tags": [
+          "primary"
+        ]
+      },
+      "parameters": {
+        "psiMaxLog10PerHour": {
+          "truth": 0.3,
+          "estimates": {
+            "count": 24,
+            "mean": 0.3001540660167834,
+            "bias": 0.00015406601678341625,
+            "relativeBias": 0.0005135533892780542,
+            "rmse": 0.0025329213518970103,
+            "standardDeviation": 0.002582608234163071,
+            "monteCarloStandardErrorOfMean": 0.000527172698267485
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 24,
+            "coverage": 1.0,
+            "meanWidth": 0.011252728782446554,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 4,
+            "coverage": 0.16666666666666666,
+            "meanWidth": 0.0015970397995402827,
+            "monteCarloStandardError": 0.07607257743127308
+          },
+          "atBoundCount": 0
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "truth": 5.2,
+          "estimates": {
+            "count": 24,
+            "mean": 5.197050198720597,
+            "bias": -0.0029498012794029194,
+            "relativeBias": -0.0005672694768082537,
+            "rmse": 0.031775588556654584,
+            "standardDeviation": 0.03231884684555762,
+            "monteCarloStandardErrorOfMean": 0.006597056987231156
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 24,
+            "coverage": 1.0,
+            "meanWidth": 0.14189611975805086,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 3,
+            "coverage": 0.125,
+            "meanWidth": 0.016557968406639405,
+            "monteCarloStandardError": 0.06750771560841522
+          },
+          "atBoundCount": 0
+        }
+      },
+      "nuisance": {
+        "baselineOd": {
+          "count": 24,
+          "mean": 0.08269857250817712,
+          "bias": -1.4274918228723843e-06,
+          "relativeBias": -1.7261086129049388e-05,
+          "rmse": 0.0002992384238531149,
+          "standardDeviation": 0.00030567091695457815,
+          "monteCarloStandardErrorOfMean": 6.239481464561399e-05
+        },
+        "scaleOd": {
+          "count": 24,
+          "mean": 0.2464132169398181,
+          "bias": 0.00011321693981811154,
+          "relativeBias": 0.00045967088842107815,
+          "rmse": 0.0006020116994838962,
+          "standardDeviation": 0.0006039867641973753,
+          "monteCarloStandardErrorOfMean": 0.00012328828197318942
+        }
+      },
+      "convergedReplicates": 24,
+      "records": [
+        {
+          "replicate": 0,
+          "seed": 20812202,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29871813221313703,
+            "initialStates.pooled.log10PopulationDensity": 5.2178343600473305
+          },
+          "nuisance": {
+            "baselineOd": 0.08266299930374538,
+            "scaleOd": 0.24662037076437435
+          },
+          "macroRmse": 0.0034804858920237684,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29388556045721226,
+              "upper": 0.3036491143988704
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.155655436179046,
+              "upper": 5.278757744336934
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2980896594243552,
+              "upper": 0.299522156288066
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.208120842992418,
+              "upper": 5.222245844328657
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 1,
+          "seed": 20812203,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29810665403294373,
+            "initialStates.pooled.log10PopulationDensity": 5.218119206921395
+          },
+          "nuisance": {
+            "baselineOd": 0.08227758317335793,
+            "scaleOd": 0.24740110545983418
+          },
+          "macroRmse": 0.0038337071092914912,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2928217109605173,
+              "upper": 0.30350989525897665
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.149839400241461,
+              "upper": 5.284889909521057
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2974517252655301,
+              "upper": 0.29898610246327884
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.207147917870734,
+              "upper": 5.222713081612765
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 2,
+          "seed": 20812204,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29565286070891333,
+            "initialStates.pooled.log10PopulationDensity": 5.2560061191469805
+          },
+          "nuisance": {
+            "baselineOd": 0.08179091198742143,
+            "scaleOd": 0.24762995645109345
+          },
+          "macroRmse": 0.004107368243900295,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2900445634576231,
+              "upper": 0.3013956587779805
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1837893528691925,
+              "upper": 5.326517062512189
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2949805551994635,
+              "upper": 0.2965936738274982
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.244246346964254,
+              "upper": 5.260661311089117
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 3,
+          "seed": 20812205,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3017788752166988,
+            "initialStates.pooled.log10PopulationDensity": 5.177758396095023
+          },
+          "nuisance": {
+            "baselineOd": 0.08272503893320533,
+            "scaleOd": 0.2459709694745338
+          },
+          "macroRmse": 0.0038336604908970453,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29636755307256113,
+              "upper": 0.3073138912563104
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1079212594333665,
+              "upper": 5.246020025878017
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3011142867205087,
+              "upper": 0.3026736141529766
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.166335252030106,
+              "upper": 5.182450098046659
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 4,
+          "seed": 20812206,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.2994315324150509,
+            "initialStates.pooled.log10PopulationDensity": 5.212020707414029
+          },
+          "nuisance": {
+            "baselineOd": 0.08270012408846963,
+            "scaleOd": 0.24631987249086737
+          },
+          "macroRmse": 0.004044818438225767,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2937626270322589,
+              "upper": 0.305237259351545
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.138823700336183,
+              "upper": 5.283476110407887
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29875434347529567,
+              "upper": 0.3003760282142046
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.199932174680773,
+              "upper": 5.2167411829965475
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 5,
+          "seed": 20812207,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3025827535619456,
+            "initialStates.pooled.log10PopulationDensity": 5.163588278061645
+          },
+          "nuisance": {
+            "baselineOd": 0.08308271948366201,
+            "scaleOd": 0.24639091253367906
+          },
+          "macroRmse": 0.004190102975503958,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.296643295604475,
+              "upper": 0.30867082670578605
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.08680991472983,
+              "upper": 5.238475827272284
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3018849726167062,
+              "upper": 0.30356990155574065
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1504747857740325,
+              "upper": 5.16852152991389
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 6,
+          "seed": 20812208,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.2983138431216792,
+            "initialStates.pooled.log10PopulationDensity": 5.214316428541249
+          },
+          "nuisance": {
+            "baselineOd": 0.08289753889733799,
+            "scaleOd": 0.24663853962594157
+          },
+          "macroRmse": 0.0038571601287105363,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.292970447084041,
+              "upper": 0.3037786143686444
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.145318335263979,
+              "upper": 5.281769048797659
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2976555660515532,
+              "upper": 0.29920332505098735
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.203175667498686,
+              "upper": 5.2189369926477704
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 7,
+          "seed": 20812209,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.2995607027970134,
+            "initialStates.pooled.log10PopulationDensity": 5.202827613035745
+          },
+          "nuisance": {
+            "baselineOd": 0.08289891989591149,
+            "scaleOd": 0.24643674079768277
+          },
+          "macroRmse": 0.004130211130587002,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29378215089599335,
+              "upper": 0.30547995970617253
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.128197215101366,
+              "upper": 5.27566914376602
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29887487458489453,
+              "upper": 0.3005225098316575
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.190395267656288,
+              "upper": 5.207630314246578
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 8,
+          "seed": 20812210,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.2996043315824893,
+            "initialStates.pooled.log10PopulationDensity": 5.205727692843057
+          },
+          "nuisance": {
+            "baselineOd": 0.08280633447669318,
+            "scaleOd": 0.24634525475688
+          },
+          "macroRmse": 0.004057125378664149,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.293912160580979,
+              "upper": 0.30543374284203606
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1321916005173325,
+              "upper": 5.277516395781792
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2989249247445933,
+              "upper": 0.30055205287665154
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.193546693683279,
+              "upper": 5.210478053711267
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 9,
+          "seed": 20812211,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3025491881185974,
+            "initialStates.pooled.log10PopulationDensity": 5.170265025740658
+          },
+          "nuisance": {
+            "baselineOd": 0.08250324743502963,
+            "scaleOd": 0.24602037286525366
+          },
+          "macroRmse": 0.004092492053480754,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2967886121450718,
+              "upper": 0.30844874824958396
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.095916853165341,
+              "upper": 5.242847751656872
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3018623484867516,
+              "upper": 0.3035029691516841
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.15777867765881,
+              "upper": 5.175105751321514
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 10,
+          "seed": 20812212,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3032602863318052,
+            "initialStates.pooled.log10PopulationDensity": 5.16002780214473
+          },
+          "nuisance": {
+            "baselineOd": 0.08264694617422093,
+            "scaleOd": 0.24637008524622941
+          },
+          "macroRmse": 0.00405065728010693,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29757117607614925,
+              "upper": 0.30908476119766415
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.086682966839204,
+              "upper": 5.231653723885845
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.30257636206857436,
+              "upper": 0.3041996982612756
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.147741568178845,
+              "upper": 5.164870120805339
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 11,
+          "seed": 20812213,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3011318442329298,
+            "initialStates.pooled.log10PopulationDensity": 5.188268698956598
+          },
+          "nuisance": {
+            "baselineOd": 0.0826204160972261,
+            "scaleOd": 0.2462161095617389
+          },
+          "macroRmse": 0.0041900229205775385,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29526601535941194,
+              "upper": 0.3071429800724672
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.112448198548361,
+              "upper": 5.262239297500236
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3004404865703268,
+              "upper": 0.3021080425394847
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.175491815480503,
+              "upper": 5.1931166970322815
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 12,
+          "seed": 20812214,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.2966367397927079,
+            "initialStates.pooled.log10PopulationDensity": 5.2362416522866875
+          },
+          "nuisance": {
+            "baselineOd": 0.08285462268456094,
+            "scaleOd": 0.2465434097716828
+          },
+          "macroRmse": 0.0037379117687350123,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2914609253843609,
+              "upper": 0.3019264695657855
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1693015199874,
+              "upper": 5.301724874737494
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2959894376061516,
+              "upper": 0.2975006227276826
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.225587037993971,
+              "upper": 5.240759011900282
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 13,
+          "seed": 20812215,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.30202358451723615,
+            "initialStates.pooled.log10PopulationDensity": 5.170709540310234
+          },
+          "nuisance": {
+            "baselineOd": 0.08277742551497128,
+            "scaleOd": 0.2463260288507881
+          },
+          "macroRmse": 0.003921591842846014,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29645335737946416,
+              "upper": 0.3077248652589811
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.098700028961221,
+              "upper": 5.241047021176451
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3013500732867819,
+              "upper": 0.3029455353130111
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.158765273865897,
+              "upper": 5.175470310355223
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 14,
+          "seed": 20812216,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3028770618739455,
+            "initialStates.pooled.log10PopulationDensity": 5.163420247753071
+          },
+          "nuisance": {
+            "baselineOd": 0.08292004569541,
+            "scaleOd": 0.2458558044048501
+          },
+          "macroRmse": 0.003797224382602877,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29755161115029144,
+              "upper": 0.3083216366221979
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.094789473406462,
+              "upper": 5.230536395038412
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.30221557119348424,
+              "upper": 0.30375442039171985
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.152230747611399,
+              "upper": 5.168112842212734
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 15,
+          "seed": 20812217,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.297189429209608,
+            "initialStates.pooled.log10PopulationDensity": 5.230739336063954
+          },
+          "nuisance": {
+            "baselineOd": 0.08254029730075442,
+            "scaleOd": 0.24707208248465373
+          },
+          "macroRmse": 0.004437345275561928,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2910991385030577,
+              "upper": 0.30343699221440296
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.15196592723609,
+              "upper": 5.307508193030851
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2964856450302782,
+              "upper": 0.29821248032792147
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.2174165654595575,
+              "upper": 5.235634977383602
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 16,
+          "seed": 20812218,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3018201043791833,
+            "initialStates.pooled.log10PopulationDensity": 5.178856708670376
+          },
+          "nuisance": {
+            "baselineOd": 0.08238335115704645,
+            "scaleOd": 0.24686431964311983
+          },
+          "macroRmse": 0.003976150043094027,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29624143415937304,
+              "upper": 0.30752981292306003
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.106874619958505,
+              "upper": 5.249173171914368
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3011454065352771,
+              "upper": 0.30274329866137534
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1669539356376415,
+              "upper": 5.183610911719454
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 17,
+          "seed": 20812219,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29706008812986284,
+            "initialStates.pooled.log10PopulationDensity": 5.235324844324271
+          },
+          "nuisance": {
+            "baselineOd": 0.0822438895426461,
+            "scaleOd": 0.24773523114383922
+          },
+          "macroRmse": 0.003985147880217172,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29156225444251355,
+              "upper": 0.3026859907623211
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.164326181487144,
+              "upper": 5.304688394800688
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29639326185901527,
+              "upper": 0.29797728012876595
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.223800232924663,
+              "upper": 5.2399684310098715
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 18,
+          "seed": 20812220,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29935808302439415,
+            "initialStates.pooled.log10PopulationDensity": 5.215658941805876
+          },
+          "nuisance": {
+            "baselineOd": 0.08271533017122829,
+            "scaleOd": 0.245503067625229
+          },
+          "macroRmse": 0.003983028148013231,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29376583596389744,
+              "upper": 0.30508272687041976
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.143706278318174,
+              "upper": 5.28593499437508
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29868407689238424,
+              "upper": 0.30028827165772504
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.203869228783605,
+              "upper": 5.220350883310155
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 19,
+          "seed": 20812221,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.29583777705470754,
+            "initialStates.pooled.log10PopulationDensity": 5.252744722821935
+          },
+          "nuisance": {
+            "baselineOd": 0.08275453641623763,
+            "scaleOd": 0.24639415139436172
+          },
+          "macroRmse": 0.00399274152216888,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29038662218140254,
+              "upper": 0.30141534466345593
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.182470932559969,
+              "upper": 5.321409027214955
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.29517267220605975,
+              "upper": 0.29675010891661496
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.241408167120178,
+              "upper": 5.2573538820824295
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 20,
+          "seed": 20812222,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.30339651205571155,
+            "initialStates.pooled.log10PopulationDensity": 5.153961133249925
+          },
+          "nuisance": {
+            "baselineOd": 0.0828910662538122,
+            "scaleOd": 0.246025778881648
+          },
+          "macroRmse": 0.003737994885544305,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2980978734669827,
+              "upper": 0.3088129942738635
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.085639163877182,
+              "upper": 5.220782731654753
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.30273652035890947,
+              "upper": 0.30426852500236745
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.142810062396822,
+              "upper": 5.158660035856967
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 21,
+          "seed": 20812223,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3011452461296502,
+            "initialStates.pooled.log10PopulationDensity": 5.177105734826113
+          },
+          "nuisance": {
+            "baselineOd": 0.08326920258619108,
+            "scaleOd": 0.24625888861435288
+          },
+          "macroRmse": 0.003923860186721386,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2956230229153906,
+              "upper": 0.3067961940224058
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.105732226129794,
+              "upper": 5.246836269871039
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3004733935436656,
+              "upper": 0.30205976287926717
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.1653327964308815,
+              "upper": 5.181862058079369
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 22,
+          "seed": 20812224,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.30482337662380776,
+            "initialStates.pooled.log10PopulationDensity": 5.139510150963263
+          },
+          "nuisance": {
+            "baselineOd": 0.08292186701655899,
+            "scaleOd": 0.24544421928615406
+          },
+          "macroRmse": 0.0041112355804264885,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2989465924173363,
+              "upper": 0.3108462863697235
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.06359365403334,
+              "upper": 5.213570453487565
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.30412978509211747,
+              "upper": 0.3057978698826471
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.126477483562401,
+              "upper": 5.144436807078207
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 23,
+          "seed": 20812225,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.3008385772787828,
+            "initialStates.pooled.log10PopulationDensity": 5.1881714272702055
+          },
+          "nuisance": {
+            "baselineOd": 0.08288132591055274,
+            "scaleOd": 0.24553393442684604
+          },
+          "macroRmse": 0.003989409351209618,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.2952324607513743,
+              "upper": 0.30657772648780157
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.115745054064816,
+              "upper": 5.258902598819535
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.300162399117968,
+              "upper": 0.30176905301700907
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 5.17618913136429,
+              "upper": 5.192927786638704
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "fast_growth_low_density",
+        "description": "Faster growth (≈35 min doubling) from a lower initial density.",
+        "truth": {
+          "psiMaxLog10PerHour": 0.6,
+          "initialStates.pooled.log10PopulationDensity": 3.8,
+          "baselineOd": 0.0827,
+          "scaleOd": 0.2463
+        },
+        "noiseSigmaOd": 0.004,
+        "unitCount": 8,
+        "replicates": 24,
+        "unitOffsets": false,
+        "offsetSigmaOd": 0.0,
+        "misspecified": false,
+        "tags": [
+          "primary"
+        ]
+      },
+      "parameters": {
+        "psiMaxLog10PerHour": {
+          "truth": 0.6,
+          "estimates": {
+            "count": 24,
+            "mean": 0.599635505891207,
+            "bias": -0.00036449410879302313,
+            "relativeBias": -0.0006074901813217053,
+            "rmse": 0.005451273091777503,
+            "standardDeviation": 0.00555605637738254,
+            "monteCarloStandardErrorOfMean": 0.001134125258893633
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 24,
+            "coverage": 1.0,
+            "meanWidth": 0.026900660279552513,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 3,
+            "coverage": 0.125,
+            "meanWidth": 0.0019437857381365646,
+            "monteCarloStandardError": 0.06750771560841522
+          },
+          "atBoundCount": 0
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "truth": 3.8,
+          "estimates": {
+            "count": 24,
+            "mean": 3.802940556426824,
+            "bias": 0.0029405564268243367,
+            "relativeBias": 0.0007738306386379834,
+            "rmse": 0.048491871249776095,
+            "standardDeviation": 0.049443667078074835,
+            "monteCarloStandardErrorOfMean": 0.01009264627944422
+          },
+          "coverageRefined": {
+            "assessed": 24,
+            "covered": 24,
+            "coverage": 1.0,
+            "meanWidth": 0.23566506376242582,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 24,
+            "covered": 5,
+            "coverage": 0.20833333333333334,
+            "meanWidth": 0.036730201396133456,
+            "monteCarloStandardError": 0.08289816934939807
+          },
+          "atBoundCount": 0
+        }
+      },
+      "nuisance": {
+        "baselineOd": {
+          "count": 24,
+          "mean": 0.08258508335402362,
+          "bias": -0.00011491664597637619,
+          "relativeBias": -0.0013895604108388898,
+          "rmse": 0.00038469949050146845,
+          "standardDeviation": 0.00037503093781198203,
+          "monteCarloStandardErrorOfMean": 7.65528696164005e-05
+        },
+        "scaleOd": {
+          "count": 24,
+          "mean": 0.24647850328576212,
+          "bias": 0.0001785032857621327,
+          "relativeBias": 0.0007247392844585169,
+          "rmse": 0.0004902875480663456,
+          "standardDeviation": 0.00046645951230543154,
+          "monteCarloStandardErrorOfMean": 9.521564923464986e-05
+        }
+      },
+      "convergedReplicates": 24,
+      "records": [
+        {
+          "replicate": 0,
+          "seed": 20503202,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6049214468259243,
+            "initialStates.pooled.log10PopulationDensity": 3.7542050210114906
+          },
+          "nuisance": {
+            "baselineOd": 0.08342332983291983,
+            "scaleOd": 0.24548889491556722
+          },
+          "macroRmse": 0.0037995168712231997,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5921608713347695,
+              "upper": 0.6180825647959847
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6389557439947913,
+              "upper": 3.8659824691448765
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6036003769930314,
+              "upper": 0.6054514861845981
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7297083310684194,
+              "upper": 3.7651651487292632
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 1,
+          "seed": 20503203,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6024371027621889,
+            "initialStates.pooled.log10PopulationDensity": 3.774855177018422
+          },
+          "nuisance": {
+            "baselineOd": 0.08235571668492223,
+            "scaleOd": 0.24678456039133623
+          },
+          "macroRmse": 0.003872476678911849,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5893986727589696,
+              "upper": 0.6158972403683453
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.65694508577222,
+              "upper": 3.889103264444921
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6010820329450555,
+              "upper": 0.6029775179069939
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7497415424143954,
+              "upper": 3.786022653645763
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 2,
+          "seed": 20503204,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5901502453657995,
+            "initialStates.pooled.log10PopulationDensity": 3.8918173642034937
+          },
+          "nuisance": {
+            "baselineOd": 0.0824235752515694,
+            "scaleOd": 0.24643058542269322
+          },
+          "macroRmse": 0.0038269044332419387,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5775842805616165,
+              "upper": 0.6031149315401223
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7784593928520755,
+              "upper": 4.001723884241998
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5888208892640752,
+              "upper": 0.590725888831626
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.869775266610466,
+              "upper": 3.902680560645933
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 3,
+          "seed": 20503205,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.601317650071631,
+            "initialStates.pooled.log10PopulationDensity": 3.790112247879928
+          },
+          "nuisance": {
+            "baselineOd": 0.08288360823097435,
+            "scaleOd": 0.2465350686201625
+          },
+          "macroRmse": 0.003976147863696293,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5880088958033514,
+              "upper": 0.6150658183406543
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.669839804868023,
+              "upper": 3.906579922757954
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5999279792811186,
+              "upper": 0.6018712833237894
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7644263332158974,
+              "upper": 3.8015010397197075
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 4,
+          "seed": 20503206,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5950058339787162,
+            "initialStates.pooled.log10PopulationDensity": 3.831481692140771
+          },
+          "nuisance": {
+            "baselineOd": 0.08317182159120307,
+            "scaleOd": 0.24615872258637136
+          },
+          "macroRmse": 0.004170309545650768,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5812608167872142,
+              "upper": 0.6092244007507218
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7067047169498526,
+              "upper": 3.952141047701068
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5935478076512709,
+              "upper": 0.5955862018180608
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.8048678934920175,
+              "upper": 3.8432875714906682
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 5,
+          "seed": 20503207,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6001013207321794,
+            "initialStates.pooled.log10PopulationDensity": 3.8013856557412766
+          },
+          "nuisance": {
+            "baselineOd": 0.08249081184008986,
+            "scaleOd": 0.24617679236632398
+          },
+          "macroRmse": 0.004056370264280278,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5866007119545052,
+              "upper": 0.614055194422795
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6790954558726785,
+              "upper": 3.9197431203406286
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5986871894170035,
+              "upper": 0.6006635607853853
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7751647504450627,
+              "upper": 3.8129513658563763
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 6,
+          "seed": 20503208,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6071530417939751,
+            "initialStates.pooled.log10PopulationDensity": 3.73515176785518
+          },
+          "nuisance": {
+            "baselineOd": 0.08242322091594487,
+            "scaleOd": 0.24631558318754893
+          },
+          "macroRmse": 0.00398324656406952,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5936126409602948,
+              "upper": 0.6211441375038402
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6126115005002575,
+              "upper": 3.8537785145449797
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6057505884709924,
+              "upper": 0.6076898905254848
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.70758354058246,
+              "upper": 3.7466916871397857
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 7,
+          "seed": 20503209,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5993822848772175,
+            "initialStates.pooled.log10PopulationDensity": 3.8034146323896727
+          },
+          "nuisance": {
+            "baselineOd": 0.08269878228283747,
+            "scaleOd": 0.24612692118784368
+          },
+          "macroRmse": 0.00391399471145302,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5863953257911345,
+              "upper": 0.6127874530856631
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.685952886886952,
+              "upper": 3.917251712362897
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5980238066793311,
+              "upper": 0.5999365978191643
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.778941437690512,
+              "upper": 3.814593162715265
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 8,
+          "seed": 20503210,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6038811875513173,
+            "initialStates.pooled.log10PopulationDensity": 3.759669063420394
+          },
+          "nuisance": {
+            "baselineOd": 0.0829886308403689,
+            "scaleOd": 0.24665849569558043
+          },
+          "macroRmse": 0.003924695726124291,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5906370092237521,
+              "upper": 0.6175566727663289
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6398157461833676,
+              "upper": 3.8757778522913346
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6025033045051936,
+              "upper": 0.6044227685549528
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.733616290377236,
+              "upper": 3.771018695884447
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 9,
+          "seed": 20503211,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5945018627031343,
+            "initialStates.pooled.log10PopulationDensity": 3.843862377211783
+          },
+          "nuisance": {
+            "baselineOd": 0.08219527856284548,
+            "scaleOd": 0.24666584843654457
+          },
+          "macroRmse": 0.004109696569653214,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5808508340078332,
+              "upper": 0.6086207878952559
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7200463201560696,
+              "upper": 3.9636152730896734
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5930542449428223,
+              "upper": 0.5950818942265462
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.8177832612185942,
+              "upper": 3.855593991957272
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 10,
+          "seed": 20503212,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6019227925626257,
+            "initialStates.pooled.log10PopulationDensity": 3.7845832760954337
+          },
+          "nuisance": {
+            "baselineOd": 0.08284915508820678,
+            "scaleOd": 0.24588576560274542
+          },
+          "macroRmse": 0.0038213331916939885,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5890983010706415,
+              "upper": 0.6151519622138698
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.66869418758398,
+              "upper": 3.8969598903023543
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6005880537626378,
+              "upper": 0.6024649360993676
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.760369644412552,
+              "upper": 3.7956187019998513
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 11,
+          "seed": 20503213,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6085088233125001,
+            "initialStates.pooled.log10PopulationDensity": 3.7234839398574233
+          },
+          "nuisance": {
+            "baselineOd": 0.08313898894775476,
+            "scaleOd": 0.24584059731011274
+          },
+          "macroRmse": 0.003863595117859735,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5953461702482046,
+              "upper": 0.622097799099583
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6043817532656686,
+              "upper": 3.8388855477935033
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6071530041103651,
+              "upper": 0.6090349092190696
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.6969772380016517,
+              "upper": 3.734722045438617
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 12,
+          "seed": 20503214,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5949512028477676,
+            "initialStates.pooled.log10PopulationDensity": 3.8490600803463693
+          },
+          "nuisance": {
+            "baselineOd": 0.08222630876216891,
+            "scaleOd": 0.24670741766565576
+          },
+          "macroRmse": 0.0037128522371924896,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5826744275354617,
+              "upper": 0.6076046188281333
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.738261248889186,
+              "upper": 3.9565928866781825
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.593664935302808,
+              "upper": 0.5955054267691765
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.8273661188913137,
+              "upper": 3.8596959902512045
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 13,
+          "seed": 20503215,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6028613273572286,
+            "initialStates.pooled.log10PopulationDensity": 3.7782689685528146
+          },
+          "nuisance": {
+            "baselineOd": 0.08252101634482178,
+            "scaleOd": 0.24633000459098475
+          },
+          "macroRmse": 0.004125135916363945,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5890309472662335,
+              "upper": 0.6171657701723758
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.653040320668327,
+              "upper": 3.8993881178515744
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6014147008068117,
+              "upper": 0.6034222432741403
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.75055713153108,
+              "upper": 3.7900754869158217
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 14,
+          "seed": 20503216,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6099457722986944,
+            "initialStates.pooled.log10PopulationDensity": 3.71764952757889
+          },
+          "nuisance": {
+            "baselineOd": 0.08224536096484716,
+            "scaleOd": 0.24644877605492346
+          },
+          "macroRmse": 0.003942345181792497,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.596548272455897,
+              "upper": 0.6237828082188444
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.596513531033656,
+              "upper": 3.8349738831065086
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6085657074959948,
+              "upper": 0.610472558760939
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.690256848466471,
+              "upper": 3.7290638352160803
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 15,
+          "seed": 20503217,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6012075299983023,
+            "initialStates.pooled.log10PopulationDensity": 3.7926060871112344
+          },
+          "nuisance": {
+            "baselineOd": 0.08300127213173739,
+            "scaleOd": 0.24612246747194072
+          },
+          "macroRmse": 0.004068310107413906,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5874758147700998,
+              "upper": 0.615409719945443
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.668222489567569,
+              "upper": 3.912905118335378
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5997706521142206,
+              "upper": 0.6017681853236482
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7654490866258117,
+              "upper": 3.804320996819061
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 16,
+          "seed": 20503218,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5921576160306289,
+            "initialStates.pooled.log10PopulationDensity": 3.8750437119657453
+          },
+          "nuisance": {
+            "baselineOd": 0.08234417621194001,
+            "scaleOd": 0.2467497705528195
+          },
+          "macroRmse": 0.003882061206523255,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5795326375683375,
+              "upper": 0.6051827192036842
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7612026299703434,
+              "upper": 3.985424686032861
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5908254352406768,
+              "upper": 0.5927319742670205
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.852669484016153,
+              "upper": 3.885947560943528
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 17,
+          "seed": 20503219,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6054327152750472,
+            "initialStates.pooled.log10PopulationDensity": 3.7531193279850203
+          },
+          "nuisance": {
+            "baselineOd": 0.08254941660117238,
+            "scaleOd": 0.24653266061692464
+          },
+          "macroRmse": 0.0037109343565134064,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5929285028356238,
+              "upper": 0.6183213621464031
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.640163958203702,
+              "upper": 3.8627367759764666
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6041403190554189,
+              "upper": 0.605955836518931
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7294116663425014,
+              "upper": 3.763895381910391
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 18,
+          "seed": 20503220,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5951616570301463,
+            "initialStates.pooled.log10PopulationDensity": 3.8387362834207526
+          },
+          "nuisance": {
+            "baselineOd": 0.08251756320694134,
+            "scaleOd": 0.24719789296795155
+          },
+          "macroRmse": 0.003986716769889024,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5820727347032898,
+              "upper": 0.6086790414829176
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7203033294620296,
+              "upper": 3.953449881692609
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5937825258412168,
+              "upper": 0.5957310604853921
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.814425348252199,
+              "upper": 3.8500032409497056
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 19,
+          "seed": 20503221,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5981609279225697,
+            "initialStates.pooled.log10PopulationDensity": 3.8105526072309304
+          },
+          "nuisance": {
+            "baselineOd": 0.08262508876236291,
+            "scaleOd": 0.2465716008894878
+          },
+          "macroRmse": 0.004066699968894414,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5846329020917743,
+              "upper": 0.6121467977903222
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.687849766185329,
+              "upper": 3.9292771944925904
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5967387867433495,
+              "upper": 0.5987277257806362
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7843325000614496,
+              "upper": 3.8221538746398735
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 20,
+          "seed": 20503222,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5929368711658795,
+            "initialStates.pooled.log10PopulationDensity": 3.863183721491292
+          },
+          "nuisance": {
+            "baselineOd": 0.08216527317514666,
+            "scaleOd": 0.2471052753983036
+          },
+          "macroRmse": 0.004090570508891397,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5795133346528762,
+              "upper": 0.6068090017236447
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7417343320479253,
+              "upper": 3.9807416949385264
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5915088188221423,
+              "upper": 0.5935213839632424
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.838227667109988,
+              "upper": 3.87475724698597
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 21,
+          "seed": 20503223,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5945690131807831,
+            "initialStates.pooled.log10PopulationDensity": 3.842607586882868
+          },
+          "nuisance": {
+            "baselineOd": 0.08200936148694085,
+            "scaleOd": 0.24714212796955995
+          },
+          "macroRmse": 0.004023719481887534,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5813547113069877,
+              "upper": 0.6082210849180751
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.723019525103904,
+              "upper": 3.958402804212915
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5931730646974192,
+              "upper": 0.5951441108240948
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.8179552340333363,
+              "upper": 3.8539863789230773
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 22,
+          "seed": 20503224,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.6017906045704982,
+            "initialStates.pooled.log10PopulationDensity": 3.7842276130041785
+          },
+          "nuisance": {
+            "baselineOd": 0.08272541202028505,
+            "scaleOd": 0.2460588653982174
+          },
+          "macroRmse": 0.004119996781371882,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.588017557352854,
+              "upper": 0.6160337468718583
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.659362145259361,
+              "upper": 3.9050121927839085
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.6003469749498608,
+              "upper": 0.60235383518474
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.7567710385439317,
+              "upper": 3.7960201315899402
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 23,
+          "seed": 20503225,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.5927933111742122,
+            "initialStates.pooled.log10PopulationDensity": 3.8714956238484177
+          },
+          "nuisance": {
+            "baselineOd": 0.08206883075856539,
+            "scaleOd": 0.24744938355869067
+          },
+          "macroRmse": 0.004234340584524378,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.5789352866926156,
+              "upper": 0.6071318723587324
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.746070727663043,
+              "upper": 3.992760394120823
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.59131238904371,
+              "upper": 0.5933931694048045
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 3.8452880730246948,
+              "upper": 3.8834238095677946
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "high_noise",
+        "description": "Nominal truth with three times the observation noise.",
+        "truth": {
+          "psiMaxLog10PerHour": 0.4300428509485446,
+          "initialStates.pooled.log10PopulationDensity": 4.62,
+          "baselineOd": 0.0827,
+          "scaleOd": 0.2463
+        },
+        "noiseSigmaOd": 0.012,
+        "unitCount": 8,
+        "replicates": 20,
+        "unitOffsets": false,
+        "offsetSigmaOd": 0.0,
+        "misspecified": false,
+        "tags": [
+          "primary",
+          "wide_intervals_expected"
+        ]
+      },
+      "parameters": {
+        "psiMaxLog10PerHour": {
+          "truth": 0.4300428509485446,
+          "estimates": {
+            "count": 20,
+            "mean": 0.4256582776453525,
+            "bias": -0.004384573303192085,
+            "relativeBias": -0.01019566606797681,
+            "rmse": 0.009652216982359196,
+            "standardDeviation": 0.008822269049547764,
+            "monteCarloStandardErrorOfMean": 0.001972719331058126
+          },
+          "coverageRefined": {
+            "assessed": 20,
+            "covered": 19,
+            "coverage": 0.95,
+            "meanWidth": 0.05116737990982463,
+            "monteCarloStandardError": 0.04873397172404484
+          },
+          "coverageGridOnly": {
+            "assessed": 20,
+            "covered": 8,
+            "coverage": 0.4,
+            "meanWidth": 0.00605028447408647,
+            "monteCarloStandardError": 0.10954451150103323
+          },
+          "atBoundCount": 0
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "truth": 4.62,
+          "estimates": {
+            "count": 20,
+            "mean": 4.6591636885541,
+            "bias": 0.03916368855410024,
+            "relativeBias": 0.008476988864523862,
+            "rmse": 0.10124358670029021,
+            "standardDeviation": 0.09578742553876166,
+            "monteCarloStandardErrorOfMean": 0.021418719489437046
+          },
+          "coverageRefined": {
+            "assessed": 20,
+            "covered": 20,
+            "coverage": 1.0,
+            "meanWidth": 0.5276339473625582,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 20,
+            "covered": 11,
+            "coverage": 0.55,
+            "meanWidth": 0.12519207545031003,
+            "monteCarloStandardError": 0.11124297730643495
+          },
+          "atBoundCount": 0
+        }
+      },
+      "nuisance": {
+        "baselineOd": {
+          "count": 20,
+          "mean": 0.08291714251260376,
+          "bias": 0.0002171425126037685,
+          "relativeBias": 0.0026256652068170315,
+          "rmse": 0.0017276082571042017,
+          "standardDeviation": 0.0017584321423343187,
+          "monteCarloStandardErrorOfMean": 0.0003931973804080122
+        },
+        "scaleOd": {
+          "count": 20,
+          "mean": 0.24630379308226558,
+          "bias": 3.793082265585168e-06,
+          "relativeBias": 1.5400252803837466e-05,
+          "rmse": 0.002089306011038994,
+          "standardDeviation": 0.002143579205635334,
+          "monteCarloStandardErrorOfMean": 0.00047931888189556065
+        }
+      },
+      "convergedReplicates": 20,
+      "records": [
+        {
+          "replicate": 0,
+          "seed": 20368202,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42452603892606083,
+            "initialStates.pooled.log10PopulationDensity": 4.662050830312107
+          },
+          "nuisance": {
+            "baselineOd": 0.08312242613796056,
+            "scaleOd": 0.24583041722845975
+          },
+          "macroRmse": 0.012693703710975331,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3991488158417473,
+              "upper": 0.4521958137239613
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.375306526883759,
+              "upper": 4.9252629459378845
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4217802658772102,
+              "upper": 0.4280587442155607
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.581449773943486,
+              "upper": 4.715572152618434
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 1,
+          "seed": 20368203,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4347585164476902,
+            "initialStates.pooled.log10PopulationDensity": 4.540976068322821
+          },
+          "nuisance": {
+            "baselineOd": 0.08472880728512219,
+            "scaleOd": 0.24491274723061474
+          },
+          "macroRmse": 0.011351414424188019,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4105386185043776,
+              "upper": 0.46101504201793775
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.269630694989148,
+              "upper": 4.791532821981111
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4323024868442121,
+              "upper": 0.4375995763439214
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.465768769566244,
+              "upper": 4.584584932157345
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 2,
+          "seed": 20368204,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4236464988570965,
+            "initialStates.pooled.log10PopulationDensity": 4.6823425623189765
+          },
+          "nuisance": {
+            "baselineOd": 0.08375479180375775,
+            "scaleOd": 0.24515186703924666
+          },
+          "macroRmse": 0.011530603961989013,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40059039753387665,
+              "upper": 0.44856671474653814
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.425424596806097,
+              "upper": 4.9202469768157115
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42124186761231525,
+              "upper": 0.42695303138899093
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.615878941983349,
+              "upper": 4.727678793331411
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 3,
+          "seed": 20368205,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42001846116400054,
+            "initialStates.pooled.log10PopulationDensity": 4.7301573553310705
+          },
+          "nuisance": {
+            "baselineOd": 0.08329856489627102,
+            "scaleOd": 0.24621083884783343
+          },
+          "macroRmse": 0.011891190490041049,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.39573309827978964,
+              "upper": 0.4464282849107223
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.459344466391978,
+              "upper": 4.979394913784907
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41741226604968895,
+              "upper": 0.4237652180851577
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.657703660668599,
+              "upper": 4.781793769480186
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 4,
+          "seed": 20368206,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.41985249965604415,
+            "initialStates.pooled.log10PopulationDensity": 4.708717395130318
+          },
+          "nuisance": {
+            "baselineOd": 0.08316512925058347,
+            "scaleOd": 0.24614273180337948
+          },
+          "macroRmse": 0.012293376029076097,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3955904846891603,
+              "upper": 0.4462545336705751
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.4366135590907625,
+              "upper": 4.959068632054333
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41724094514661875,
+              "upper": 0.42336737203694275
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.635113763666037,
+              "upper": 4.759684692111621
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 5,
+          "seed": 20368207,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4050295616985006,
+            "initialStates.pooled.log10PopulationDensity": 4.875562171458546
+          },
+          "nuisance": {
+            "baselineOd": 0.0810111674320157,
+            "scaleOd": 0.24886004212344656
+          },
+          "macroRmse": 0.012082032463096864,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.38203522044631844,
+              "upper": 0.42994266428866046
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.618282839958744,
+              "upper": 5.113225372196914
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40242461365462046,
+              "upper": 0.40862617279961133
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.810690133988636,
+              "upper": 4.931738551011487
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 6,
+          "seed": 20368208,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42698796679660506,
+            "initialStates.pooled.log10PopulationDensity": 4.628577889031662
+          },
+          "nuisance": {
+            "baselineOd": 0.0846672755618175,
+            "scaleOd": 0.24570135422786735
+          },
+          "macroRmse": 0.011781215994153965,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40285990074688327,
+              "upper": 0.4531668838662738
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.357124338372576,
+              "upper": 4.878939639308119
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42447460191891745,
+              "upper": 0.4300458486715398
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.554840798142073,
+              "upper": 4.675687954422256
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 7,
+          "seed": 20368209,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.44025403545958763,
+            "initialStates.pooled.log10PopulationDensity": 4.493305714403313
+          },
+          "nuisance": {
+            "baselineOd": 0.08551256954618167,
+            "scaleOd": 0.24421383040568875
+          },
+          "macroRmse": 0.012817571934273539,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4127641534886185,
+              "upper": 0.4704646039988174
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.181614270795918,
+              "upper": 4.777171548002369
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4374174911204767,
+              "upper": 0.4437395425713009
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.395387209021644,
+              "upper": 4.545232305417903
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 8,
+          "seed": 20368210,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4307459136418783,
+            "initialStates.pooled.log10PopulationDensity": 4.575126003934013
+          },
+          "nuisance": {
+            "baselineOd": 0.08543302540807296,
+            "scaleOd": 0.2428796260781032
+          },
+          "macroRmse": 0.01247871068541528,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4042357674724183,
+              "upper": 0.4597167328662915
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.273527679678968,
+              "upper": 4.851388330803227
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42790017331168506,
+              "upper": 0.43387218161632707
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.485860369440782,
+              "upper": 4.629050938192198
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 9,
+          "seed": 20368211,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4419881542876959,
+            "initialStates.pooled.log10PopulationDensity": 4.488135688548854
+          },
+          "nuisance": {
+            "baselineOd": 0.08356158201940361,
+            "scaleOd": 0.24481384642336948
+          },
+          "macroRmse": 0.011184716195332059,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4180700610192254,
+              "upper": 0.46784176078399276
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.221584427503206,
+              "upper": 4.734895922495145
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4396229289335911,
+              "upper": 0.44494735095325144
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.414376913048632,
+              "upper": 4.528823085649893
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 10,
+          "seed": 20368212,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42676361501825244,
+            "initialStates.pooled.log10PopulationDensity": 4.679702876701487
+          },
+          "nuisance": {
+            "baselineOd": 0.0807447915852238,
+            "scaleOd": 0.24798748098202242
+          },
+          "macroRmse": 0.011529693241078,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40283170299954785,
+              "upper": 0.4527432949637016
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.413657384055928,
+              "upper": 4.924960815331954
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4242892807585775,
+              "upper": 0.4305439612825147
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.608685488678868,
+              "upper": 4.727188648112965
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 11,
+          "seed": 20368213,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.41570349733334816,
+            "initialStates.pooled.log10PopulationDensity": 4.758994268179438
+          },
+          "nuisance": {
+            "baselineOd": 0.07922336116070408,
+            "scaleOd": 0.2509875674829427
+          },
+          "macroRmse": 0.012508716802724484,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.39144057365292606,
+              "upper": 0.44216532218209575
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.487381968291166,
+              "upper": 5.0083727847134405
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.413068236855841,
+              "upper": 0.4194358244458669
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.685809250683214,
+              "upper": 4.812133665673017
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 12,
+          "seed": 20368214,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42932866501071854,
+            "initialStates.pooled.log10PopulationDensity": 4.636841262406842
+          },
+          "nuisance": {
+            "baselineOd": 0.08425037758849027,
+            "scaleOd": 0.2444386308326541
+          },
+          "macroRmse": 0.012097083947198555,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40416647681610074,
+              "upper": 0.456744623925053
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.3540878699151735,
+              "upper": 4.896488486494508
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4266874571666861,
+              "upper": 0.4330353462809963
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5574674883205315,
+              "upper": 4.687512705157207
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 13,
+          "seed": 20368215,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.415629048919458,
+            "initialStates.pooled.log10PopulationDensity": 4.772652690441783
+          },
+          "nuisance": {
+            "baselineOd": 0.08324137175296475,
+            "scaleOd": 0.24676172678521624
+          },
+          "macroRmse": 0.012290612890368667,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3914547817276544,
+              "upper": 0.4419568481748524
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.501447329376554,
+              "upper": 5.021947442087328
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41298949695484843,
+              "upper": 0.41942883379215284
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.700174200252498,
+              "upper": 4.826772333728862
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 14,
+          "seed": 20368216,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4309055839775531,
+            "initialStates.pooled.log10PopulationDensity": 4.61764920469629
+          },
+          "nuisance": {
+            "baselineOd": 0.08387796044782375,
+            "scaleOd": 0.24366478685573428
+          },
+          "macroRmse": 0.011619301613350612,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4055730637037707,
+              "upper": 0.45852966120388766
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.334312031508268,
+              "upper": 4.877717447668452
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42827665687630784,
+              "upper": 0.4345223193344011
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.537648990694706,
+              "upper": 4.667370151014391
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 15,
+          "seed": 20368217,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42470405635882336,
+            "initialStates.pooled.log10PopulationDensity": 4.649689313226536
+          },
+          "nuisance": {
+            "baselineOd": 0.08236621296456628,
+            "scaleOd": 0.24578498382784542
+          },
+          "macroRmse": 0.012421703909669995,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3992353039422354,
+              "upper": 0.45251193733298045
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.362498605603001,
+              "upper": 4.913037496632255
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42196112380198014,
+              "upper": 0.42811256325582514
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.568332269228973,
+              "upper": 4.702424945223419
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 16,
+          "seed": 20368218,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4290627669678371,
+            "initialStates.pooled.log10PopulationDensity": 4.645239937034576
+          },
+          "nuisance": {
+            "baselineOd": 0.08130126682509062,
+            "scaleOd": 0.24635942391944898
+          },
+          "macroRmse": 0.011554640730289027,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4048804670333698,
+              "upper": 0.4553080269176477
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.375760328788714,
+              "upper": 4.893809290548453
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42656425914995433,
+              "upper": 0.432679529194952
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.572500603696949,
+              "upper": 4.692475521475849
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 17,
+          "seed": 20368219,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42779085385971427,
+            "initialStates.pooled.log10PopulationDensity": 4.65368379199319
+          },
+          "nuisance": {
+            "baselineOd": 0.07984577541550311,
+            "scaleOd": 0.250578424941996
+          },
+          "macroRmse": 0.012000491145524454,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4036864378491827,
+              "upper": 0.4539825377436375
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.384817026575695,
+              "upper": 4.901424516722276
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42530705352539605,
+              "upper": 0.43144371029499784
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.581026043044368,
+              "upper": 4.700838037425115
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 18,
+          "seed": 20368220,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.41511227726018535,
+            "initialStates.pooled.log10PopulationDensity": 4.77188197113326
+          },
+          "nuisance": {
+            "baselineOd": 0.08205065262769648,
+            "scaleOd": 0.24844877167303822
+          },
+          "macroRmse": 0.01152897902308302,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.3923222800449808,
+              "upper": 0.43975753940672285
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.518487072558745,
+              "upper": 5.00631344644545
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41266324637687274,
+              "upper": 0.41849342038286885
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.707556478373427,
+              "upper": 4.820203326897802
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 19,
+          "seed": 20368221,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4303575412659993,
+            "initialStates.pooled.log10PopulationDensity": 4.6119867764769245
+          },
+          "nuisance": {
+            "baselineOd": 0.08318574054282576,
+            "scaleOd": 0.24634676293640356
+          },
+          "macroRmse": 0.012038870532150886,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.405819620314744,
+              "upper": 0.45703199757907087
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.336913996690607,
+              "upper": 4.8652971310623325
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42782249818997975,
+              "upper": 0.4337820926603295
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.535962922920826,
+              "upper": 4.659309069268678
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "curve_random_intercept",
+        "description": "Stress case: each curve carries an unmodelled random intercept. The fitter assumes iid residuals, so this measures the cost of ignoring between-curve offsets.",
+        "truth": {
+          "psiMaxLog10PerHour": 0.4300428509485446,
+          "initialStates.pooled.log10PopulationDensity": 4.62,
+          "baselineOd": 0.0827,
+          "scaleOd": 0.2463
+        },
+        "noiseSigmaOd": 0.004,
+        "unitCount": 8,
+        "replicates": 16,
+        "unitOffsets": true,
+        "offsetSigmaOd": 0.006,
+        "misspecified": true,
+        "tags": [
+          "stress",
+          "model_misspecification"
+        ]
+      },
+      "parameters": {
+        "psiMaxLog10PerHour": {
+          "truth": 0.4300428509485446,
+          "estimates": {
+            "count": 16,
+            "mean": 0.42871785255958494,
+            "bias": -0.001324998388959664,
+            "relativeBias": -0.00308108456177592,
+            "rmse": 0.004877260719289749,
+            "standardDeviation": 0.00484776802450293,
+            "monteCarloStandardErrorOfMean": 0.0012119420061257324
+          },
+          "coverageRefined": {
+            "assessed": 16,
+            "covered": 16,
+            "coverage": 1.0,
+            "meanWidth": 0.030693993128106514,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 16,
+            "covered": 3,
+            "coverage": 0.1875,
+            "meanWidth": 0.003189522771561898,
+            "monteCarloStandardError": 0.09757809372497497
+          },
+          "atBoundCount": 0
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "truth": 4.62,
+          "estimates": {
+            "count": 16,
+            "mean": 4.634168443689864,
+            "bias": 0.01416844368986414,
+            "relativeBias": 0.0030667627034337967,
+            "rmse": 0.04700892407091094,
+            "standardDeviation": 0.04629291258309339,
+            "monteCarloStandardErrorOfMean": 0.011573228145773348
+          },
+          "coverageRefined": {
+            "assessed": 16,
+            "covered": 16,
+            "coverage": 1.0,
+            "meanWidth": 0.3159452806018816,
+            "monteCarloStandardError": 0.0
+          },
+          "coverageGridOnly": {
+            "assessed": 16,
+            "covered": 5,
+            "coverage": 0.3125,
+            "meanWidth": 0.05435575699978201,
+            "monteCarloStandardError": 0.11587810136086973
+          },
+          "atBoundCount": 0
+        }
+      },
+      "nuisance": {
+        "baselineOd": {
+          "count": 16,
+          "mean": 0.08447660188891067,
+          "bias": 0.00177660188891067,
+          "relativeBias": 0.021482489587795285,
+          "rmse": 0.0029435791133465916,
+          "standardDeviation": 0.0024239568147636863,
+          "monteCarloStandardErrorOfMean": 0.0006059892036909216
+        },
+        "scaleOd": {
+          "count": 16,
+          "mean": 0.24629966285309127,
+          "bias": -3.371469087243284e-07,
+          "relativeBias": -1.3688465640451823e-06,
+          "rmse": 0.00045417199260977005,
+          "standardDeviation": 0.0004690666877427598,
+          "monteCarloStandardErrorOfMean": 0.00011726667193568995
+        }
+      },
+      "convergedReplicates": 16,
+      "records": [
+        {
+          "replicate": 0,
+          "seed": 20885202,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42397534494056666,
+            "initialStates.pooled.log10PopulationDensity": 4.6810771925685675
+          },
+          "nuisance": {
+            "baselineOd": 0.0860001162929695,
+            "scaleOd": 0.24599626277035697
+          },
+          "macroRmse": 0.007520171740640517,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4074130766505954,
+              "upper": 0.4414906587723566
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.500711061875257,
+              "upper": 4.851737118390953
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42240973009164756,
+              "upper": 0.42600009509071274
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.643398531717293,
+              "upper": 4.706365249313337
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 1,
+          "seed": 20885203,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4389176286248895,
+            "initialStates.pooled.log10PopulationDensity": 4.53316894082709
+          },
+          "nuisance": {
+            "baselineOd": 0.08977808669004211,
+            "scaleOd": 0.24526946135139538
+          },
+          "macroRmse": 0.005170274171567053,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42633552671625874,
+              "upper": 0.45202719629060967
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.398389164171119,
+              "upper": 4.662576539528738
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4377631582153,
+              "upper": 0.44027361612118526
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.508390451069574,
+              "upper": 4.548336460084608
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 2,
+          "seed": 20885204,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.433011895666957,
+            "initialStates.pooled.log10PopulationDensity": 4.595694435150616
+          },
+          "nuisance": {
+            "baselineOd": 0.08303421095793506,
+            "scaleOd": 0.24653884525960948
+          },
+          "macroRmse": 0.005902011434224384,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4201355759112018,
+              "upper": 0.44644876001772493
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.457680356049094,
+              "upper": 4.72801799619528
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4318267280419769,
+              "upper": 0.4344817732807139
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.570151825103441,
+              "upper": 4.611840583196684
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 3,
+          "seed": 20885205,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4306941196024204,
+            "initialStates.pooled.log10PopulationDensity": 4.621117230381506
+          },
+          "nuisance": {
+            "baselineOd": 0.0796105231784861,
+            "scaleOd": 0.24623429509071953
+          },
+          "macroRmse": 0.007889627981788508,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41313324353580283,
+              "upper": 0.4493217814254649
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.429660224811342,
+              "upper": 4.801715249762307
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42904837463204365,
+              "upper": 0.4328755154628254
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.579393704901782,
+              "upper": 4.647538703802054
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 4,
+          "seed": 20885206,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4227912030274561,
+            "initialStates.pooled.log10PopulationDensity": 4.694628803220478
+          },
+          "nuisance": {
+            "baselineOd": 0.08539186842638843,
+            "scaleOd": 0.2472283340245604
+          },
+          "macroRmse": 0.0061769973327683685,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40912849489300246,
+              "upper": 0.4370991615678282
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5473529463930475,
+              "upper": 4.835339277446289
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4215186494035262,
+              "upper": 0.4244047281683303
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.66673679396943,
+              "upper": 4.713427714343387
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 5,
+          "seed": 20885207,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.42476875073360415,
+            "initialStates.pooled.log10PopulationDensity": 4.666398530296681
+          },
+          "nuisance": {
+            "baselineOd": 0.08385861914312634,
+            "scaleOd": 0.24599644287020112
+          },
+          "macroRmse": 0.009137064203554876,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4035190431980541,
+              "upper": 0.44761062354546727
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.431135432237764,
+              "upper": 4.885432565182359
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4226375447268456,
+              "upper": 0.42756290605310204
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6085398623204386,
+              "upper": 4.704716727435604
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 6,
+          "seed": 20885208,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4295131806586341,
+            "initialStates.pooled.log10PopulationDensity": 4.631387851706529
+          },
+          "nuisance": {
+            "baselineOd": 0.08423562130898768,
+            "scaleOd": 0.245886637484155
+          },
+          "macroRmse": 0.007404822381741068,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4126738867745069,
+              "upper": 0.44733335179294703
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.448326260396165,
+              "upper": 4.804497510784156
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42793897120721786,
+              "upper": 0.4315983253964266
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.59255354740602,
+              "upper": 4.656260137002686
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 7,
+          "seed": 20885209,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4271564182847799,
+            "initialStates.pooled.log10PopulationDensity": 4.6372686483326255
+          },
+          "nuisance": {
+            "baselineOd": 0.08637132949024648,
+            "scaleOd": 0.24689574086915614
+          },
+          "macroRmse": 0.004992735778691039,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41610277557239683,
+              "upper": 0.4386244131521046
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.518813873807025,
+              "upper": 4.751487739401108
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4261195750295277,
+              "upper": 0.4283629066364126
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.616582354591319,
+              "upper": 4.650744311460609
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 8,
+          "seed": 20885210,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43385985130921156,
+            "initialStates.pooled.log10PopulationDensity": 4.5903173858561495
+          },
+          "nuisance": {
+            "baselineOd": 0.08184301722850468,
+            "scaleOd": 0.24653959079737994
+          },
+          "macroRmse": 0.005703690022374188,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4210643536726174,
+              "upper": 0.4472021406624662
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.453331282425762,
+              "upper": 4.721744744400324
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4326804917076121,
+              "upper": 0.4353104458523412
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.565110420729364,
+              "upper": 4.606285335175687
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 9,
+          "seed": 20885211,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4253411496308725,
+            "initialStates.pooled.log10PopulationDensity": 4.660964431027086
+          },
+          "nuisance": {
+            "baselineOd": 0.08509851804102198,
+            "scaleOd": 0.24622654989864123
+          },
+          "macroRmse": 0.006240493304470737,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41155429433908963,
+              "upper": 0.43977634391127174
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.512226019127839,
+              "upper": 4.803094598928719
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4240587101065282,
+              "upper": 0.42691551102316766
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.632708343490012,
+              "upper": 4.679647138624743
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 10,
+          "seed": 20885212,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4243988764738749,
+            "initialStates.pooled.log10PopulationDensity": 4.6764215475843205
+          },
+          "nuisance": {
+            "baselineOd": 0.08226985966882802,
+            "scaleOd": 0.2465499817643284
+          },
+          "macroRmse": 0.005238091970581434,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4126814735596415,
+              "upper": 0.4365838398025278
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.550760815725738,
+              "upper": 4.797312453677397
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4233025765919318,
+              "upper": 0.4257457847915961
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.654062155018387,
+              "upper": 4.6913086668918815
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 11,
+          "seed": 20885213,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4366990905157488,
+            "initialStates.pooled.log10PopulationDensity": 4.559179748692481
+          },
+          "nuisance": {
+            "baselineOd": 0.08752482121098598,
+            "scaleOd": 0.24645342563913772
+          },
+          "macroRmse": 0.006248175297395393,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42267209785887555,
+              "upper": 0.4513879653131322
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.408276961396941,
+              "upper": 4.703353770791951
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4354160060610639,
+              "upper": 0.43828417100114647
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.530042616369771,
+              "upper": 4.577080013163648
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 12,
+          "seed": 20885214,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4273606584086446,
+            "initialStates.pooled.log10PopulationDensity": 4.646181794063871
+          },
+          "nuisance": {
+            "baselineOd": 0.08417298583529492,
+            "scaleOd": 0.24650744773983158
+          },
+          "macroRmse": 0.0053661248131581605,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.41548009614854314,
+              "upper": 0.43972173677996074
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.518798030784735,
+              "upper": 4.768666783297863
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4262548738126352,
+              "upper": 0.4287064644208595
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.623378630548118,
+              "upper": 4.6610720308857525
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 13,
+          "seed": 20885215,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.4251762470611842,
+            "initialStates.pooled.log10PopulationDensity": 4.67251226191097
+          },
+          "nuisance": {
+            "baselineOd": 0.0833646330743201,
+            "scaleOd": 0.24661881178906261
+          },
+          "macroRmse": 0.008176446486731005,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40710775574549846,
+              "upper": 0.44437202149209154
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.4751521822633,
+              "upper": 4.858416178089562
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4234403281112823,
+              "upper": 0.4274868168135063
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.629190478670899,
+              "upper": 4.70154282282322
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 14,
+          "seed": 20885216,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.425268060617986,
+            "initialStates.pooled.log10PopulationDensity": 4.668870930609669
+          },
+          "nuisance": {
+            "baselineOd": 0.08599520014924517,
+            "scaleOd": 0.245799260474017
+          },
+          "macroRmse": 0.007956762944923548,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.40715343424783257,
+              "upper": 0.44452185265176747
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.470707221720781,
+              "upper": 4.855433357190394
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42353083103630745,
+              "upper": 0.42754806038990467
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.6251802627458645,
+              "upper": 4.6979436291685195
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        },
+        {
+          "replicate": 15,
+          "seed": 20885217,
+          "status": "FIT_COMPLETED",
+          "estimates": {
+            "psiMaxLog10PerHour": 0.43055316539652827,
+            "initialStates.pooled.log10PopulationDensity": 4.611505366809196
+          },
+          "nuisance": {
+            "baselineOd": 0.08307621952618804,
+            "scaleOd": 0.24605351782690804
+          },
+          "macroRmse": 0.006967186843471354,
+          "intervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.4141463456950365,
+              "upper": 0.4478835173909372
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.432987551450499,
+              "upper": 4.780607991199115
+            }
+          },
+          "gridOnlyIntervals": {
+            "psiMaxLog10PerHour": {
+              "lower": 0.42902638412829047,
+              "upper": 0.4324481767464965
+            },
+            "initialStates.pooled.log10PopulationDensity": {
+              "lower": 4.5741164628497835,
+              "upper": 4.635119030125588
+            }
+          },
+          "atBound": {
+            "psiMaxLog10PerHour": false,
+            "initialStates.pooled.log10PopulationDensity": false
+          }
+        }
+      ]
+    }
+  ],
+  "interpretation": "Recovery statistics are conditional on the generating model, the sampling design and the parameter bounds. Coverage figures carry Monte Carlo error that is reported alongside each estimate and are not a coverage certificate."
+}

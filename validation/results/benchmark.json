@@ -1,0 +1,510 @@
+{
+  "kind": "ecolab.validation.numerical_benchmark",
+  "schemaVersion": "1.0.0",
+  "model": {
+    "id": "ecolab.single-population.regoes-logistic",
+    "version": "1.0.0",
+    "parameterSet": "ecolab.bw25113-m9-regoes-transferred@1.0.0",
+    "psiMaxLog10PerHour": 0.4300428509485446,
+    "carryingCapacityLog10": 9.0
+  },
+  "allPassed": true,
+  "benchmarks": [
+    {
+      "benchmark": "analytic_vs_dop853",
+      "drugId": "ciprofloxacin",
+      "caseCount": 28,
+      "maximumAbsoluteDifferenceLog10": 1.5116796703296131e-12,
+      "toleranceLog10": 1e-08,
+      "passed": true,
+      "worstCases": [
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 7.904059923942047,
+          "integratedLog10": 7.904059923943558,
+          "absoluteDifference": 1.5116796703296131e-12
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 6.279599956127349,
+          "integratedLog10": 6.27959995612707,
+          "absoluteDifference": 2.788880237858393e-13
+        },
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 6.2194646787766885,
+          "integratedLog10": 6.219464678776468,
+          "absoluteDifference": 2.2026824808563106e-13
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 5.39011397580313,
+          "integratedLog10": 5.390113975803048,
+          "absoluteDifference": 8.260059303211165e-14
+        },
+        {
+          "concentrationXzMic": 8.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": -2.304104913891132,
+          "analyticLog10": -13.932839311129054,
+          "integratedLog10": -13.932839311129065,
+          "absoluteDifference": 1.0658141036401503e-14
+        }
+      ],
+      "cases": [
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 4.607506855169562,
+          "integratedLog10": 4.607506855169562,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 4.9300196170646995,
+          "integratedLog10": 4.930019617064698,
+          "absoluteDifference": 1.7763568394002505e-15
+        },
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 6.2194646787766885,
+          "integratedLog10": 6.219464678776468,
+          "absoluteDifference": 2.2026824808563106e-13
+        },
+        {
+          "concentrationXzMic": 0.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "analyticLog10": 7.904059923942047,
+          "integratedLog10": 7.904059923943558,
+          "absoluteDifference": 1.5116796703296131e-12
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 4.555636053513639,
+          "integratedLog10": 4.555636053513639,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 4.722542529715062,
+          "integratedLog10": 4.722542529715062,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 5.39011397580313,
+          "integratedLog10": 5.390113975803048,
+          "absoluteDifference": 8.260059303211165e-14
+        },
+        {
+          "concentrationXzMic": 0.5,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": 0.2225517224292788,
+          "analyticLog10": 6.279599956127349,
+          "integratedLog10": 6.27959995612707,
+          "absoluteDifference": 2.788880237858393e-13
+        },
+        {
+          "concentrationXzMic": 1.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": 0.0,
+          "analyticLog10": 4.5,
+          "integratedLog10": 4.5,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 1.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": 0.0,
+          "analyticLog10": 4.5,
+          "integratedLog10": 4.5,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 1.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": 0.0,
+          "analyticLog10": 4.5,
+          "integratedLog10": 4.5,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 1.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": 0.0,
+          "analyticLog10": 4.5,
+          "integratedLog10": 4.5,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 2.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": -0.43069401411680003,
+          "analyticLog10": 4.3923264964708,
+          "integratedLog10": 4.3923264964708,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 2.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": -0.43069401411680003,
+          "analyticLog10": 4.0693059858832,
+          "integratedLog10": 4.069305985883201,
+          "absoluteDifference": 8.881784197001252e-16
+        },
+        {
+          "concentrationXzMic": 2.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": -0.43069401411680003,
+          "analyticLog10": 2.7772239435327997,
+          "integratedLog10": 2.777223943532801,
+          "absoluteDifference": 1.3322676295501878e-15
+        },
+        {
+          "concentrationXzMic": 2.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": -0.43069401411680003,
+          "analyticLog10": 1.0544478870655998,
+          "integratedLog10": 1.054447887065602,
+          "absoluteDifference": 2.220446049250313e-15
+        },
+        {
+          "concentrationXzMic": 4.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "analyticLog10": 4.20361908360265,
+          "integratedLog10": 4.20361908360265,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 4.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "analyticLog10": 3.3144763344106,
+          "integratedLog10": 3.3144763344105996,
+          "absoluteDifference": 4.440892098500626e-16
+        },
+        {
+          "concentrationXzMic": 4.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "analyticLog10": -0.2420946623575997,
+          "integratedLog10": -0.24209466235760146,
+          "absoluteDifference": 1.7763568394002505e-15
+        },
+        {
+          "concentrationXzMic": 4.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "analyticLog10": -4.984189324715199,
+          "integratedLog10": -4.984189324715203,
+          "absoluteDifference": 3.552713678800501e-15
+        },
+        {
+          "concentrationXzMic": 8.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": -2.304104913891132,
+          "analyticLog10": 3.923973771527217,
+          "integratedLog10": 3.923973771527217,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 8.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": -2.304104913891132,
+          "analyticLog10": 2.195895086108868,
+          "integratedLog10": 2.195895086108867,
+          "absoluteDifference": 1.3322676295501878e-15
+        },
+        {
+          "concentrationXzMic": 8.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": -2.304104913891132,
+          "analyticLog10": -4.716419655564527,
+          "integratedLog10": -4.716419655564533,
+          "absoluteDifference": 5.329070518200751e-15
+        },
+        {
+          "concentrationXzMic": 8.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": -2.304104913891132,
+          "analyticLog10": -13.932839311129054,
+          "integratedLog10": -13.932839311129065,
+          "absoluteDifference": 1.0658141036401503e-14
+        },
+        {
+          "concentrationXzMic": 32.0,
+          "durationHours": 0.25,
+          "netGrowthLog10PerHour": -4.764921225919386,
+          "analyticLog10": 3.3087696935201536,
+          "integratedLog10": 3.3087696935201536,
+          "absoluteDifference": 0.0
+        },
+        {
+          "concentrationXzMic": 32.0,
+          "durationHours": 1.0,
+          "netGrowthLog10PerHour": -4.764921225919386,
+          "analyticLog10": -0.2649212259193856,
+          "integratedLog10": -0.2649212259193847,
+          "absoluteDifference": 8.881784197001252e-16
+        },
+        {
+          "concentrationXzMic": 32.0,
+          "durationHours": 4.0,
+          "netGrowthLog10PerHour": -4.764921225919386,
+          "analyticLog10": -14.559684903677542,
+          "integratedLog10": -14.559684903677539,
+          "absoluteDifference": 3.552713678800501e-15
+        },
+        {
+          "concentrationXzMic": 32.0,
+          "durationHours": 8.0,
+          "netGrowthLog10PerHour": -4.764921225919386,
+          "analyticLog10": -33.619369807355085,
+          "integratedLog10": -33.61936980735508,
+          "absoluteDifference": 7.105427357601002e-15
+        }
+      ]
+    },
+    {
+      "benchmark": "compositional_invariance",
+      "singleStepLog10": 2.4158359152992,
+      "maximumAbsoluteDifferenceLog10": 8.43769498715119e-15,
+      "toleranceLog10": 1e-09,
+      "passed": true,
+      "cases": [
+        {
+          "pieces": 2,
+          "log10AfterSplitting": 2.4158359152991995,
+          "absoluteDifference": 4.440892098500626e-16
+        },
+        {
+          "pieces": 3,
+          "log10AfterSplitting": 2.4158359152991995,
+          "absoluteDifference": 4.440892098500626e-16
+        },
+        {
+          "pieces": 4,
+          "log10AfterSplitting": 2.4158359152992,
+          "absoluteDifference": 0.0
+        },
+        {
+          "pieces": 8,
+          "log10AfterSplitting": 2.4158359152992,
+          "absoluteDifference": 0.0
+        },
+        {
+          "pieces": 16,
+          "log10AfterSplitting": 2.4158359152991977,
+          "absoluteDifference": 2.220446049250313e-15
+        },
+        {
+          "pieces": 64,
+          "log10AfterSplitting": 2.4158359152992084,
+          "absoluteDifference": 8.43769498715119e-15
+        }
+      ]
+    },
+    {
+      "benchmark": "boundary_semantics",
+      "stateContinuousAtBoundary": true,
+      "stateJumpLog10": 0.0,
+      "concentrationRightContinuous": true,
+      "reportedRateAtBoundary": -1.1855236655894,
+      "expectedRateAfterDose": -1.1855236655894,
+      "rateRightContinuous": true,
+      "driftAcross1e-9Hours": 1.1855236792257529e-09,
+      "passed": true,
+      "rows": [
+        {
+          "timeHours": 0.0,
+          "concentrationMgPerL": 0.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "log10PopulationDensity": 6.0
+        },
+        {
+          "timeHours": 0.999999999,
+          "concentrationMgPerL": 0.0,
+          "netGrowthLog10PerHour": 0.4300428509485446,
+          "log10PopulationDensity": 6.429308731764101
+        },
+        {
+          "timeHours": 1.0,
+          "concentrationMgPerL": 0.068,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "log10PopulationDensity": 6.429308732192988
+        },
+        {
+          "timeHours": 1.000000001,
+          "concentrationMgPerL": 0.068,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "log10PopulationDensity": 6.429308731007464
+        },
+        {
+          "timeHours": 2.0,
+          "concentrationMgPerL": 0.068,
+          "netGrowthLog10PerHour": -1.1855236655894,
+          "log10PopulationDensity": 5.2437850666035875
+        }
+      ]
+    },
+    {
+      "benchmark": "pharmacodynamic_invariants",
+      "drugId": "ciprofloxacin",
+      "psiAtZero": 0.4300428509485446,
+      "psiMax": 0.4300428509485446,
+      "psiAtZeroEqualsPsiMax": true,
+      "psiAtZMic": 0.0,
+      "psiAtZMicIsZero": true,
+      "psiAtHugeConcentration": -6.499999986813256,
+      "psiMin": -6.5,
+      "approachesPsiMin": true,
+      "monotoneDecreasing": true,
+      "maximumTextbookVersusLogSpaceDifference": 1.7763568394002505e-15,
+      "passed": true
+    },
+    {
+      "benchmark": "od_layer_crosscheck",
+      "caseCount": 200,
+      "maximumSumSquaredErrorDifference": 6.938893903907228e-18,
+      "maximumParameterDifference": 4.440892098500626e-16,
+      "tolerance": 1e-08,
+      "passed": true,
+      "worstCases": [
+        {
+          "observationCount": 340,
+          "sseDifference": 6.938893903907228e-18,
+          "baselineDifference": 2.2898349882893854e-16,
+          "scaleDifference": 3.885780586188048e-16
+        },
+        {
+          "observationCount": 352,
+          "sseDifference": 5.204170427930421e-18,
+          "baselineDifference": 2.7755575615628914e-17,
+          "scaleDifference": 2.7755575615628914e-16
+        },
+        {
+          "observationCount": 385,
+          "sseDifference": 4.7704895589362195e-18,
+          "baselineDifference": 7.632783294297951e-17,
+          "scaleDifference": 1.1102230246251565e-16
+        },
+        {
+          "observationCount": 302,
+          "sseDifference": 4.336808689942018e-18,
+          "baselineDifference": 4.163336342344337e-17,
+          "scaleDifference": 5.551115123125783e-17
+        },
+        {
+          "observationCount": 277,
+          "sseDifference": 3.903127820947816e-18,
+          "baselineDifference": 1.3877787807814457e-16,
+          "scaleDifference": 1.1102230246251565e-16
+        }
+      ]
+    },
+    {
+      "benchmark": "log_odds_versus_fraction_form",
+      "maximumAbsoluteDifferenceLog10": 1.7763568394002505e-15,
+      "toleranceLog10": 1e-10,
+      "passed": true,
+      "cases": 30,
+      "worstCases": [
+        {
+          "initialLog10": 0.5,
+          "durationHours": 0.5,
+          "absoluteDifference": 1.7763568394002505e-15
+        },
+        {
+          "initialLog10": 3.0,
+          "durationHours": 0.5,
+          "absoluteDifference": 8.881784197001252e-16
+        },
+        {
+          "initialLog10": 3.0,
+          "durationHours": 2.0,
+          "absoluteDifference": 8.881784197001252e-16
+        },
+        {
+          "initialLog10": 3.0,
+          "durationHours": 8.0,
+          "absoluteDifference": 8.881784197001252e-16
+        },
+        {
+          "initialLog10": 4.5,
+          "durationHours": 0.0001,
+          "absoluteDifference": 8.881784197001252e-16
+        }
+      ]
+    },
+    {
+      "benchmark": "closed_form_versus_piecewise",
+      "maximumAbsoluteDifferenceLog10": 1.7763568394002505e-15,
+      "toleranceLog10": 1e-10,
+      "passed": true,
+      "sampleCount": 45
+    },
+    {
+      "benchmark": "javascript_cross_check",
+      "status": "completed",
+      "nodeVersion": "v22.22.2",
+      "sampleCount": 31,
+      "maximumPopulationDifferenceLog10": 4.440892098500626e-15,
+      "maximumRateDifference": 0.0,
+      "toleranceLog10": 1e-10,
+      "passed": true,
+      "worstCases": [
+        {
+          "timeHours": 2.5,
+          "concentrationMgPerL": 0.0,
+          "populationDifferenceLog10": 4.440892098500626e-15,
+          "rateDifference": 0.0
+        },
+        {
+          "timeHours": 2.1666666666666665,
+          "concentrationMgPerL": 0.0,
+          "populationDifferenceLog10": 3.552713678800501e-15,
+          "rateDifference": 0.0
+        },
+        {
+          "timeHours": 2.25,
+          "concentrationMgPerL": 0.0,
+          "populationDifferenceLog10": 3.552713678800501e-15,
+          "rateDifference": 0.0
+        },
+        {
+          "timeHours": 2.3333333333333335,
+          "concentrationMgPerL": 0.0,
+          "populationDifferenceLog10": 3.552713678800501e-15,
+          "rateDifference": 0.0
+        },
+        {
+          "timeHours": 2.4166666666666665,
+          "concentrationMgPerL": 0.0,
+          "populationDifferenceLog10": 3.552713678800501e-15,
+          "rateDifference": 0.0
+        }
+      ]
+    }
+  ]
+}

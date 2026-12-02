@@ -1,0 +1,271 @@
+{
+  "kind": "ecolab.validation.experimental_design",
+  "schemaVersion": "1.0.0",
+  "evaluatedAt": {
+    "parameterVector": {
+      "psiMaxLog10PerHour": 0.4230542896046526,
+      "initialStates.pooled.log10PopulationDensity": 4.619695688427436
+    },
+    "scaleOd": 0.2463416653979033,
+    "replicateCount": 8,
+    "assumedSigmaOd": 0.004,
+    "sourceOfParameters": "independent fit to the canonical training data",
+    "localDesignCaveat": "Information is evaluated at one parameter vector. D-optimality here is local to this estimate and is not a global guarantee."
+  },
+  "candidatePool": {
+    "timeCount": 45,
+    "minimumHours": 0.0,
+    "maximumHours": 22.0,
+    "stepHours": 0.5,
+    "includesTimeZero": true
+  },
+  "referenceDesign": {
+    "name": "full_grid_44",
+    "logDeterminant": 21.51546011437688,
+    "standardErrors": {
+      "psiMaxLog10PerHour": 0.004251921401085249,
+      "initialStates.pooled.log10PopulationDensity": 0.04442091139323311
+    },
+    "correlationPsiMaxN0": -0.9936325742337002
+  },
+  "designs": {
+    "full_grid_44": {
+      "description": "Every 0.5 h from 0.5 to 22 h (the source design).",
+      "timesHours": [
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5,
+        5.0,
+        5.5,
+        6.0,
+        6.5,
+        7.0,
+        7.5,
+        8.0,
+        8.5,
+        9.0,
+        9.5,
+        10.0,
+        10.5,
+        11.0,
+        11.5,
+        12.0,
+        12.5,
+        13.0,
+        13.5,
+        14.0,
+        14.5,
+        15.0,
+        15.5,
+        16.0,
+        16.5,
+        17.0,
+        17.5,
+        18.0,
+        18.5,
+        19.0,
+        19.5,
+        20.0,
+        20.5,
+        21.0,
+        21.5,
+        22.0
+      ],
+      "observationCount": 45,
+      "logDeterminant": 21.51546011437688,
+      "dEfficiencyVsFullGrid": 1.0,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.004251921401085249,
+        "initialStates.pooled.log10PopulationDensity": 0.04442091139323311
+      },
+      "correlationPsiMaxN0": -0.9936325742337002
+    },
+    "uniform_12": {
+      "description": "Twelve evenly spaced samples over the same window.",
+      "timesHours": [
+        0.0,
+        2.0,
+        4.0,
+        6.0,
+        8.0,
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        20.0,
+        22.0
+      ],
+      "observationCount": 12,
+      "logDeterminant": 18.76502600216691,
+      "dEfficiencyVsFullGrid": 0.2527847213825248,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.008553409479750777,
+        "initialStates.pooled.log10PopulationDensity": 0.08889062131928455
+      },
+      "correlationPsiMaxN0": -0.9938514949318119
+    },
+    "early_12": {
+      "description": "Twelve samples concentrated in the first 6 h.",
+      "timesHours": [
+        0.0,
+        0.5,
+        1.0,
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5,
+        5.0,
+        5.5
+      ],
+      "observationCount": 12,
+      "logDeterminant": -11.193012851167161,
+      "dEfficiencyVsFullGrid": 7.896694555197967e-08,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 2.3547372072932227,
+        "initialStates.pooled.log10PopulationDensity": 409.2545229538832
+      },
+      "correlationPsiMaxN0": 0.9601055585576169
+    },
+    "late_12": {
+      "description": "Twelve samples concentrated after 10 h.",
+      "timesHours": [
+        10.0,
+        10.5,
+        11.0,
+        11.5,
+        12.0,
+        12.5,
+        13.0,
+        13.5,
+        14.0,
+        14.5,
+        15.0,
+        15.5
+      ],
+      "observationCount": 12,
+      "logDeterminant": 14.699224595558984,
+      "dEfficiencyVsFullGrid": 0.033103450430823196,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.02546842761635545,
+        "initialStates.pooled.log10PopulationDensity": 0.3343486179438725
+      },
+      "correlationPsiMaxN0": -0.9971463898608947
+    },
+    "d_optimal_8": {
+      "description": "Greedy D-optimal selection of 8 times from the candidate pool including t = 0.",
+      "timesHours": [
+        0.0,
+        0.5,
+        9.0,
+        9.5,
+        11.0,
+        11.5,
+        21.5,
+        22.0
+      ],
+      "observationCount": 8,
+      "logDeterminant": 19.365395492629844,
+      "dEfficiencyVsFullGrid": 0.34128672785054465,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.007083151176228456,
+        "initialStates.pooled.log10PopulationDensity": 0.07402329052122916
+      },
+      "correlationPsiMaxN0": -0.9929035766602281,
+      "sweeps": 8,
+      "selectedTimeZero": true
+    },
+    "d_optimal_12": {
+      "description": "Greedy D-optimal selection of 12 times from the candidate pool including t = 0.",
+      "timesHours": [
+        0.0,
+        0.5,
+        9.0,
+        9.5,
+        10.0,
+        10.5,
+        11.0,
+        11.5,
+        12.0,
+        21.0,
+        21.5,
+        22.0
+      ],
+      "observationCount": 12,
+      "logDeterminant": 20.131117769010295,
+      "dEfficiencyVsFullGrid": 0.5004882421636676,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.006103354182405179,
+        "initialStates.pooled.log10PopulationDensity": 0.06409494444194108
+      },
+      "correlationPsiMaxN0": -0.9940756554313581,
+      "sweeps": 9,
+      "selectedTimeZero": true
+    },
+    "d_optimal_16": {
+      "description": "Greedy D-optimal selection of 16 times from the candidate pool including t = 0.",
+      "timesHours": [
+        0.0,
+        0.5,
+        1.0,
+        8.5,
+        9.0,
+        9.5,
+        10.0,
+        10.5,
+        11.0,
+        11.5,
+        12.0,
+        12.5,
+        20.5,
+        21.0,
+        21.5,
+        22.0
+      ],
+      "observationCount": 16,
+      "logDeterminant": 20.626619583510738,
+      "dEfficiencyVsFullGrid": 0.6411958917252858,
+      "standardErrors": {
+        "psiMaxLog10PerHour": 0.00521239225770223,
+        "initialStates.pooled.log10PopulationDensity": 0.05462388937422903
+      },
+      "correlationPsiMaxN0": -0.993183109554869,
+      "sweeps": 11,
+      "selectedTimeZero": true
+    }
+  },
+  "timeZeroSensitivity": {
+    "description": "Greedy 12-point design restricted to the source window (0.5-22 h, no t=0).",
+    "timesHours": [
+      0.5,
+      1.0,
+      9.0,
+      9.5,
+      10.0,
+      10.5,
+      11.0,
+      11.5,
+      12.0,
+      21.0,
+      21.5,
+      22.0
+    ],
+    "logDeterminant": 20.130274908312384,
+    "standardErrors": {
+      "psiMaxLog10PerHour": 0.0061054548344991804,
+      "initialStates.pooled.log10PopulationDensity": 0.06412118932745509
+    },
+    "dEfficiencyVsFullGrid": 0.500277365667123
+  },
+  "interpretation": "D-efficiency compares the determinant of the profiled information matrix with the full 44-point design; an efficiency of 0.9 means the reduced design carries about 90% of the information per parameter in the geometric-mean sense. Ratios are dimensionless and do not depend on the assumed noise level, which only scales the standard errors."
+}
