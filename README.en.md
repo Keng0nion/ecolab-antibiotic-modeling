@@ -517,6 +517,7 @@ Suggested reading order for first-time readers:
 - [Release checklist](./docs/release-checklist.md)
 - [Data candidate review](./docs/data-candidate-review.md)
 - [Technical blueprints](./blueprints/README.md)
+- [Independent Python validation program](./validation/README.md)
 
 ## License and data attribution
 

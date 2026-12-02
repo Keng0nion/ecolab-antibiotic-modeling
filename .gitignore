@@ -32,3 +32,14 @@ data/raw/figshare-bw25113-growth-v1/*
 # Logs
 *.log
 npm-debug.log*
+
+# Python validation program (validation/): caches only.
+# Generated reports under validation/results/ are tracked on purpose.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local agent workspace data (not part of the project)
+.workbuddy-ai/

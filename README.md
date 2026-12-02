@@ -493,6 +493,8 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 - [应用测试](./src/app/tests/)：项目动作、状态、任务协议/取消、存储冲突和恢复关联。
 - [发布测试](./scripts/tests/)：版本、构建边界、历史示例冻结、发布审计与重复构建。
 
+另有一个独立的 [Python 验证程序](./validation/README.md)：它从方程重新实现科学核心，用 SciPy 独立拟合、模拟参数恢复与轮廓似然求根，并把结果与 JavaScript 记录值逐项比对。它检验的是跨语言数值可复现性，不扩大上述任何科学结论。
+
 `npm test` 运行全量；`npm run test:release` 运行发布子集；`npm run audit:release` 检查现有构建产物；`npm run check:reproducible` 独立验证重复构建。软件测试不能证明菌株/培养条件匹配、实验泛化、置信覆盖率或临床有效性；历史执行结果和未完成的人工浏览器/可访问性/性能验证见 [发布检查表](./docs/release-checklist.md)。
 
 首次读代码建议依次看：
@@ -524,6 +526,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 - [发布检查表](./docs/release-checklist.md)
 - [数据准入审查](./docs/data-candidate-review.md)
 - [技术蓝图](./blueprints/README.md)
+- [独立 Python 验证程序](./validation/README.md)
 
 ## 许可证与数据归属
 
