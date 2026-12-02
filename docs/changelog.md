@@ -1,5 +1,26 @@
 # Changelog
 
+## 6.2.1 — 2026-12-02
+
+Application `6.2.1`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.1](./release-notes-6.2.1.md).
+
+### Independent Python validation program
+
+- Added `validation/`, a NumPy/SciPy re-implementation of the scientific core built from the equations rather than from the JavaScript source, with deliberately different optimizers (multi-start L-BFGS-B against the browser's differential evolution plus Nelder–Mead). It covers numerical benchmarks, profile-likelihood checks, simulated parameter recovery and D-optimal experimental design, and compares every result against the JavaScript implementation.
+- Cross-language agreement is tighter than the pass/fail tolerances: analytic versus DOP853 integration `1.5e-12` log10 units; Python trajectory versus the JavaScript CLI trajectory `4.4e-15` log10 units with a growth-rate difference of exactly zero; independent fit versus the recorded JavaScript values `6.5e-7` relative on `psiMax` and `log10 N0`.
+- The program reproduces the profile-endpoint interpolation trap in a second language: the five-point grid reports `psiMax` as `±0.35%` while root refinement gives `±3.7%`, and synthetic coverage moves from `5/24` to `22/24`.
+- Real residuals show lag-1 autocorrelation `0.78` and Durbin–Watson `0.39`, so IID profile intervals are optimistic; the report states this instead of presenting the intervals as coverage guarantees.
+- A separate workflow, `.github/workflows/validate-python.yml`, runs the pytest suite and the four validation stages on changes to `validation/`, `data/` and `src/model/` or `src/analysis/`.
+
+### Repository scope
+
+- Removed `AGENTS.md`, `docs/superpowers/` and `experiments/bw25113-replication/`, including its IB IA formatted report. The repository now contains the application, its data, its documentation and the validation program.
+
+### Versioned examples and replay
+
+- The current example is `data/examples/ecolab-stage6-research-6.2.1.{json,md}`, regenerated with the `precision` preset. The `6.2.0` pair is byte-frozen (`4648e4ce…`, `833a0816…`) and added to the hash-checked historical set alongside `5.0.0`, `6.0.0` and `6.1.0`.
+- Replay now requires application `6.2.1` and analysis `2.2.0` exactly. Packages produced by `6.2.0` are inspect-only under this build and are refused with `UNSUPPORTED_SOFTWARE_VERSION`, consistent with the existing exact-replay rule.
+
 ## 6.2.0 — 2026-11-26
 
 Application `6.2.0`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.0](./release-notes-6.2.0.md) and [analysis 2.2.0](./release-notes-analysis-2.2.0.md).

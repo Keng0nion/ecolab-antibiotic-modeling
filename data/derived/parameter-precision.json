@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "kind": "ecolab.parameter-precision",
   "generatedFrom": {
-    "applicationVersion": "6.2.0",
+    "applicationVersion": "6.2.1",
     "seed": 1582041777,
     "createdAt": "2026-11-26T00:00:00.000Z"
   },

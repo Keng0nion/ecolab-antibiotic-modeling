@@ -6,7 +6,7 @@
 - [英文版](README.en.md)
 - [日文版](README.ja.md)
 
-# Ecolab 6.2.0
+# Ecolab 6.2.1
 
 ![Ecolab 学习界面截图](./docs/screenshot.png)
 
@@ -37,7 +37,7 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 
 ## 版本契约
 
-- 应用：`6.2.0`
+- 应用：`6.2.1`
 - 科学核心：`2.0.0`（教学动力学不变）
 - 分析引擎：`2.2.0`（拟合识别性门槛、轮廓诊断、端点求根与相关残差敏感性）
 - 模型：`ecolab.single-population.regoes-logistic@1.0.0`
@@ -71,7 +71,7 @@ npm run ecolab -- help
 
 ## 代码原理
 
-以下按当前 `6.2.0` 源码解释实际数据流、数学计算和工程约束。链接指向具体实现；论文说明方法依据，不能替代本项目的条件匹配实验验证。应用不依赖 React、第三方优化器或远端计算服务，而是使用原生 JavaScript ES Modules、DOM/SVG、Web Worker 与 IndexedDB。
+以下按当前 `6.2.1` 源码解释实际数据流、数学计算和工程约束。链接指向具体实现；论文说明方法依据，不能替代本项目的条件匹配实验验证。应用不依赖 React、第三方优化器或远端计算服务，而是使用原生 JavaScript ES Modules、DOM/SVG、Web Worker 与 IndexedDB。
 
 ### 1. 分层结构与调用链
 
@@ -316,7 +316,7 @@ MAE         = ΣuΣj |euj| / Σu nu
 
 固定 `small`、种子 `123456789` 的实际记录：CV 选中均值基线，开发 macro RMSE 为 **0.00304756 OD**、MAE 为 **0.00239205 OD**；原潜在模型 macro RMSE 为 **0.00833386 OD**，且未收敛。直接 Logistic/Gompertz 也未在各 CV 折收敛，因此这不是新模型提高预测精度的证据。
 
-源码：[CV 与冻结比较](./src/analysis/growth-comparison.js)、[指标汇总](./src/analysis/metrics.js)、[版本化实际结果](./data/examples/ecolab-stage6-research-6.2.0.md)。
+源码：[CV 与冻结比较](./src/analysis/growth-comparison.js)、[指标汇总](./src/analysis/metrics.js)、[版本化实际结果](./data/examples/ecolab-stage6-research-6.2.1.md)。
 
 #### 4.4 拟合状态与拒绝条件
 
@@ -465,7 +465,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 因此必须区分：**完整性通过 ≠ 来源真实；可复算 ≠ 复算匹配；复算匹配 ≠ 科学有效或参数已识别。** `replayable` 只表示可尝试，`matched` 才表示规定比较规则下的结果相符。
 
-浏览器导入版本化示例时，应使用 [6.2.0 示例 JSON](./data/examples/ecolab-stage6-research-6.2.0.json) 内的 `researchPackage`，而不是外层示例 wrapper；浏览器自己导出的研究包可直接导入。
+浏览器导入版本化示例时，应使用 [6.2.1 示例 JSON](./data/examples/ecolab-stage6-research-6.2.1.json) 内的 `researchPackage`，而不是外层示例 wrapper；浏览器自己导出的研究包可直接导入。
 
 源码：[严格检查、兼容判定和复算比较](./src/analysis/research-replay.js)、[封闭数值警告模板](./src/analysis/replay-warning-equivalence.js)。
 
@@ -507,7 +507,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 ## 文档
 
-- [本次详细更新说明](./docs/release-notes-6.2.0.md)
+- [本次详细更新说明](./docs/release-notes-6.2.1.md)
 - [6.0.0 历史更新说明](./docs/release-notes-6.0.0.md)
 - [变更日志](./docs/changelog.md)
 - [预测带覆盖率研究](./docs/prediction-band-coverage.md)
@@ -534,8 +534,8 @@ Ecolab 自有代码以 [MIT License](./LICENSE) 发布，版权所有 © 2026 Ke
 
 版本化生成示例：
 
-- [Current 6.2.0 Markdown](./data/examples/ecolab-stage6-research-6.2.0.md)
-- [Current 6.2.0 JSON](./data/examples/ecolab-stage6-research-6.2.0.json)
+- [Current 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
+- [Current 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
 - [Historical 6.0.0 Markdown](./data/examples/ecolab-stage6-research-6.0.0.md)
 - [Historical 6.0.0 JSON](./data/examples/ecolab-stage6-research-6.0.0.json)
 - [Frozen historical 5.0.0 Markdown](./data/examples/ecolab-stage5-small-research-5.0.0.md)

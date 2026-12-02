@@ -2,7 +2,7 @@
 
 ## 定位与版本
 
-Ecolab `6.2.0` 在 `#/research` 提供本地优先的真实数据工作区。分析引擎为 `2.2.0`，implementation `ecolab-research-analysis-v2`，稳定 ID 仍为 `ecolab.stage4.analysis`；教学科学核心 `2.0.0`、模型 `1.0.0` 不变。
+Ecolab `6.2.1` 在 `#/research` 提供本地优先的真实数据工作区。分析引擎为 `2.2.0`，implementation `ecolab-research-analysis-v2`，稳定 ID 仍为 `ecolab.stage4.analysis`；教学科学核心 `2.0.0`、模型 `1.0.0` 不变。
 
 新版保留现有潜在种群模型的 OD 校准，增加直接 OD Logistic/Gompertz 比较、整训练轨迹交叉验证及联合 bootstrap、严格研究包检查与同版显式复算。原留出曲线已在此前版本中查看，因此本版一律称**开发集比较**，不是未触碰测试或外部验证。功能完成、优化收敛、参数可识别性与统计精度分开报告。
 
@@ -129,7 +129,7 @@ CSV 防电子表格公式注入，不承诺任意文本的字节级无损往返�
 
 数据自包含不等于独立可执行；精确依赖仍必需。旧包缺输入或版本不兼容时只检查查看，拒绝复算。哈希不证明来源真实性；`replayable` 表示允许尝试复算，不表示已经确认科学结论一致。
 
-生成示例的 JSON 是 wrapper，不是研究包 schema；若从 [6.2.0 当前示例](../data/examples/ecolab-stage6-research-6.2.0.json) 或 [6.0.0 历史示例](../data/examples/ecolab-stage6-research-6.0.0.json) 导入，使用其中 `researchPackage` 字段。
+生成示例的 JSON 是 wrapper，不是研究包 schema；若从 [6.2.1 当前示例](../data/examples/ecolab-stage6-research-6.2.1.json) 或 [6.0.0 历史示例](../data/examples/ecolab-stage6-research-6.0.0.json) 导入，使用其中 `researchPackage` 字段。
 
 ## 复现与验证
 

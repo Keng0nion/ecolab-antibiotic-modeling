@@ -6,7 +6,7 @@
 - [English](README.en.md)
 - [Japanese](README.ja.md)
 
-# Ecolab 6.2.0
+# Ecolab 6.2.1
 
 ![Screenshot of the Ecolab learning interface](./docs/screenshot.png)
 
@@ -37,7 +37,7 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 
 ## Version contract
 
-- App: `6.2.0`
+- App: `6.2.1`
 - Scientific core: `2.0.0` (teaching dynamics unchanged)
 - Analysis engine: `2.2.0` (fit-identifiability gates, profile diagnostics, root-refined endpoints, and dependence sensitivity)
 - Model: `ecolab.single-population.regoes-logistic@1.0.0`
@@ -71,7 +71,7 @@ Press `Ctrl+C` in the terminal to stop the server. Default outputs are `dist/cor
 
 ## How the code works
 
-The following explains the actual data flow, mathematical computation, and engineering constraints of the current `6.2.0` source. Links point to concrete implementations; the papers explain the methodological basis and cannot replace this project's condition-matched experimental validation. The app does not depend on React, third-party optimizers, or remote compute services — it uses native JavaScript ES Modules, DOM/SVG, Web Workers, and IndexedDB.
+The following explains the actual data flow, mathematical computation, and engineering constraints of the current `6.2.1` source. Links point to concrete implementations; the papers explain the methodological basis and cannot replace this project's condition-matched experimental validation. The app does not depend on React, third-party optimizers, or remote compute services — it uses native JavaScript ES Modules, DOM/SVG, Web Workers, and IndexedDB.
 
 ### 1. Layered structure and call chain
 
@@ -313,7 +313,7 @@ After the frozen selection, candidates are refit on all training trajectories; t
 
 Actual record for fixed `small`, seed `123456789`: CV selected the mean baseline; development macro RMSE **0.00304756 OD**, MAE **0.00239205 OD**; the original latent model's macro RMSE was **0.00833386 OD**, non-converged. Direct Logistic/Gompertz also did not converge in each CV fold, so this is not evidence of the new models improving prediction accuracy.
 
-Source: [CV and frozen comparison](./src/analysis/growth-comparison.js), [metric aggregation](./src/analysis/metrics.js), [versioned actual results](./data/examples/ecolab-stage6-research-6.2.0.md).
+Source: [CV and frozen comparison](./src/analysis/growth-comparison.js), [metric aggregation](./src/analysis/metrics.js), [versioned actual results](./data/examples/ecolab-stage6-research-6.2.1.md).
 
 #### 4.4 Fit status and refusal conditions
 
@@ -458,7 +458,7 @@ The cross-runtime patch only handles duplicate numeric text for closed warning t
 
 Therefore the distinctions are mandatory: **integrity passing ≠ provenance real; replayable ≠ replay matched; replay matched ≠ scientifically valid or parameters identified.** `replayable` only means it can be attempted; `matched` means the results agree under the specified comparison rules.
 
-When importing a versioned example in the browser, use the `researchPackage` inside the [6.2.0 example JSON](./data/examples/ecolab-stage6-research-6.2.0.json), not the outer example wrapper; research packages exported by the browser itself can be imported directly.
+When importing a versioned example in the browser, use the `researchPackage` inside the [6.2.1 example JSON](./data/examples/ecolab-stage6-research-6.2.1.json), not the outer example wrapper; research packages exported by the browser itself can be imported directly.
 
 Source: [strict checks, compatibility decisions, and replay comparison](./src/analysis/research-replay.js), [closed numeric warning templates](./src/analysis/replay-warning-equivalence.js).
 
@@ -498,7 +498,7 @@ Suggested reading order for first-time readers:
 
 ## Documentation
 
-- [Detailed update notes for this release](./docs/release-notes-6.2.0.md)
+- [Detailed update notes for this release](./docs/release-notes-6.2.1.md)
 - [6.0.0 historical release notes](./docs/release-notes-6.0.0.md)
 - [Changelog](./docs/changelog.md)
 - [Prediction-band coverage study](./docs/prediction-band-coverage.md)
@@ -525,8 +525,8 @@ Ecolab's own code is released under the [MIT License](./LICENSE), copyright © 2
 
 Versioned generated examples:
 
-- [Current 6.2.0 Markdown](./data/examples/ecolab-stage6-research-6.2.0.md)
-- [Current 6.2.0 JSON](./data/examples/ecolab-stage6-research-6.2.0.json)
+- [Current 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
+- [Current 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
 - [Historical 6.0.0 Markdown](./data/examples/ecolab-stage6-research-6.0.0.md)
 - [Historical 6.0.0 JSON](./data/examples/ecolab-stage6-research-6.0.0.json)
 - [Frozen historical 5.0.0 Markdown](./data/examples/ecolab-stage5-small-research-5.0.0.md)

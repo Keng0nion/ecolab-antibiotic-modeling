@@ -19,7 +19,7 @@ test("version gate rejects stale application/analysis identities and changes to 
     await cp(resolve(rootPath, path), resolve(fixturePath, path));
   }));
   for (const [path, oldText, newText, message] of [
-    ["src/app/version.js", '"6.2.0"', '"6.0.0"', /Application version mismatch/],
+    ["src/app/version.js", '"6.2.1"', '"6.0.0"', /Application version mismatch/],
     ["src/analysis/version.js", '"2.2.0"', '"2.0.0"', /analysis.*2\.2\.0/i],
     ["src/analysis/version.js", '"ecolab.stage4.analysis"', '"ecolab.stage6.analysis"', /stable.*ecolab\.stage4\.analysis/i],
     ["src/analysis/version.js", '"ecolab-research-analysis-v2"', '"ecolab-stage4-analysis-v1"', /implementation.*ecolab-research-analysis-v2/i],

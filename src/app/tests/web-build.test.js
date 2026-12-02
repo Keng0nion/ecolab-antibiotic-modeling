@@ -97,7 +97,7 @@ test("web build emits importable Stage 6 assets in a temporary directory with de
   assert.equal(typeof researchApi.runEcolabStage4ResearchWorkflow, "function");
   assert.equal(typeof workerApi.dispatchTask, "function");
   assert.equal(typeof taskClientApi.TaskClient, "function");
-  assert.equal(versionApi.APPLICATION_VERSION, "6.2.0");
+  assert.equal(versionApi.APPLICATION_VERSION, "6.2.1");
   const [upgradeApi, replayApi, growthApi, analysisVersion] = await Promise.all([
     import(`${new URL("src/analysis/research-upgrade.js", web).href}?test=${buildId}`),
     import(`${new URL("src/analysis/research-replay.js", web).href}?test=${buildId}`),

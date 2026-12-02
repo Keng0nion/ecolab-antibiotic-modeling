@@ -6,7 +6,7 @@
 
 Ecolab 分开维护三个版本面：
 
-- 应用与发布 `6.2.0`：UI、发布线、文档、部署或整体产品契约变化时升级。
+- 应用与发布 `6.2.1`：UI、发布线、文档、部署或整体产品契约变化时升级。
 - 科学核心引擎 `2.0.0`，教学模型 `1.0.0`：模型实现、单位、状态、协议或数值语义变化时分别升级。
 - 分析引擎 `2.2.0`：拟合、指标、评价、不确定性或敏感性算法契约变化时升级；当前 implementation 为 `ecolab-research-analysis-v2`，稳定 ID 仍是 `ecolab.stage4.analysis`。
 
@@ -53,7 +53,7 @@ Ecolab 分开维护三个版本面：
 
 Ecolab versions the application release, scientific core, and analysis engine separately. The root `package.json` is the sole authority for the application version. `src/app/version.js` is the browser-importable mirror checked by `npm run check:version`, while `build-core.js` reads the root package directly.
 
-Scientific core `2.0.0` and teaching model `1.0.0` remain unchanged. Application `6.2.0` includes analysis `2.2.0` (`ecolab-research-analysis-v2`), retaining stable engine ID `ecolab.stage4.analysis`. Preserve historical artifacts, pin replay dependencies exactly, and compare the complete recomputed manifest as well as scientific output. Previously inspected holdouts remain development data; higher budgets and passing software tests do not establish scientific validation.
+Scientific core `2.0.0` and teaching model `1.0.0` remain unchanged. Application `6.2.1` includes analysis `2.2.0` (`ecolab-research-analysis-v2`), retaining stable engine ID `ecolab.stage4.analysis`. Preserve historical artifacts, pin replay dependencies exactly, and compare the complete recomputed manifest as well as scientific output. Previously inspected holdouts remain development data; higher budgets and passing software tests do not establish scientific validation.
 
 `data/raw/` stays out of the published build, but `data/raw/figshare-bw25113-growth-v1/acquisition.json` is tracked on purpose: `npm run audit:data` requires it, and the XLSX payloads next to it are optional local downloads. Never commit the workbooks; keep the manifest.
 

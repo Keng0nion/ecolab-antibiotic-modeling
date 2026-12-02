@@ -15,8 +15,8 @@ if (!match) throw new Error("src/app/version.js must export a literal APPLICATIO
 if (match[1] !== packageJson.version) {
   throw new Error(`Application version mismatch: package.json=${packageJson.version}, src/app/version.js=${match[1]}.`);
 }
-if (packageJson.version !== "6.2.0") {
-  throw new Error(`Stage 6.2 requires application version 6.2.0; found ${packageJson.version}.`);
+if (packageJson.version !== "6.2.1") {
+  throw new Error(`Stage 6.2 requires application version 6.2.1; found ${packageJson.version}.`);
 }
 
 if (analysis.ANALYSIS_ENGINE_VERSION !== "2.2.0") {

@@ -19,7 +19,7 @@ import {
 import { ANALYSIS_ENGINE_VERSION, ANALYSIS_IMPLEMENTATION_ID } from "./version.js";
 
 export const RESEARCH_WORKFLOW_IMPLEMENTATION_ID = "ecolab-research-development-v2";
-const APPLICATION_VERSION = "6.2.0";
+const APPLICATION_VERSION = "6.2.1";
 const SCIENTIFIC_FIELDS = Object.freeze([
   "dataset", "model", "split", "parameterSpace", "seeds", "training", "identifiability",
   "lockedPlan", "validation", "analyses", "growthComparison", "capability", "warnings", "researchAssessment",
@@ -401,7 +401,7 @@ function buildArtifacts(result, legacy, options) {
 /**
  * Development-only, pure v2 research workflow; no I/O or registry resolution.
  * Required: datasetInput (source text or JSON object), resolvedModel, runId,
- * createdAt (ISO timestamp), datasetVersion. applicationVersion defaults to 6.2.0
+ * createdAt (ISO timestamp), datasetVersion. applicationVersion defaults to 6.2.1
  * and other versions are rejected. contentHash defaults to SHA-256 of the exact
  * text; object input is canonicalized to NEW source text and any supplied hash
  * must match that text. The bundled legacy dataset/model restrictions still apply.

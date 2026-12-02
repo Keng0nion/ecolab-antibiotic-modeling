@@ -1,5 +1,42 @@
 # Ecolab release checklist / 发布检查表
 
+## 6.2.1 发布记录 / 6.2.1 release record
+
+更新：2026-12-02；应用 `6.2.1`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.1.md](./release-notes-6.2.1.md)。
+
+本轮是应用层发布：方程、参数默认值、优化器、数据集与分析结果均未改变，只有应用版本号、回放契约的应用版本要求、版本化示例与文档随之更新。
+
+### 版本与契约
+
+- [x] 应用 `6.2.0` → `6.2.1`：`package.json`、`src/app/version.js`、`scripts/check-version.js`、`scripts/audit-release.js`、回放契约（`research-upgrade.js` / `research-replay.js`）与全部相关测试同步。
+- [x] 回放契约现要求应用 `6.2.1` + 分析 `2.2.0`；`6.2.0` 生成的研究包在本构建下为 inspect-only，返回 `UNSUPPORTED_SOFTWARE_VERSION`，与 6.1.0 包在 6.2.0 下的处理一致。
+- [x] 当前示例改为 `data/examples/ecolab-stage6-research-6.2.1.{json,md}`（`precision` 预设、分析 `2.2.0`）。
+- [x] `6.2.0` 示例加入字节冻结集合（JSON `4648e4ce…`、MD `833a0816…`），`scripts/audit-release.js` 与生成脚本的冻结列表同步为 8 个历史文件；`5.0.0` / `6.0.0` / `6.1.0` 六个历史文件字节未变。
+
+### 本轮验证
+
+本机 macOS（Darwin，Node `v22.22.2`）。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `npm run check:syntax` | 通过。 |
+| `npm run check:version` | 通过：应用 `6.2.1`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
+| `npm test` | **630 项：629 通过 / 0 失败 / 1 跳过**，约 240 秒。 |
+| `npm run test:release` | **86/86 通过**，0 失败，约 135 秒。 |
+| `npm run example:research` | 生成 `6.2.1` 示例；`6.2.0` 及更早历史文件字节未变。 |
+| `npm run benchmark:precision` | 产物仅 `applicationVersion` 由 `6.2.0` 变为 `6.2.1`，数值逐项相同。 |
+| `npm run benchmark:coverage` | 同上，仅版本字段变化。 |
+| `npm run benchmark:external` | 同上，仅版本字段变化。 |
+| `build-core.js` + `build-web.js` + `audit-release.js`（临时目录） | 发布审计通过（application 6.2.1）；`preset=precision`，科学回放匹配；38 个 Markdown 链接通过；Core 7.32 MiB、Web 7.86 MiB，最大单文件 4.10 MiB。 |
+| `npm run audit:data` | **未通过**：本地缺少 `data/raw/figshare-bw25113-growth-v1/` 下三个被 gitignore 的 XLSX 载荷，报 `ENOENT`。这是全新克隆的既有状态（6.2.0 记录亦注明"文件在位时通过"），与本次版本变更无关；需要时先运行 `npm run data:acquire:figshare`。 |
+
+三个基准产物重跑后与提交版本逐字节比较，差异仅为 `applicationVersion` 一行，可作为"本轮无数值漂移"的证据。
+
+### 分发
+
+- 离线压缩包 `ecolab-6.2.1-dist.zip` 作为资产附加到 GitHub Release；内容为 `core/`、`web/` 与 `release-manifest.sha256`，由 `build-core` / `build-web` / `audit-release` 生成并校验。
+- Pages 继续从 `main` 自动部署 `dist/web/`。
+
 ## 6.2.0 发布记录 / 6.2.0 release record
 
 更新：2026-11-26；应用 `6.2.0`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.0.md](./release-notes-6.2.0.md) 与 [release-notes-analysis-2.2.0.md](./release-notes-analysis-2.2.0.md)。

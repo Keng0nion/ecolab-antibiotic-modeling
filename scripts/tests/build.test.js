@@ -24,7 +24,7 @@ test("core package keeps release/core/model identities separate and includes imp
   const core = pathToFileURL(`${corePath}/`);
   const pkg = JSON.parse(await readFile(new URL("package.json", core), "utf8"));
   assert.equal(pkg.name, "@ecolab/scientific-core");
-  assert.equal(pkg.version, "6.2.0");
+  assert.equal(pkg.version, "6.2.1");
   assert.deepEqual(Object.keys(pkg.exports).sort(), [".", "./analysis", "./model"]);
   const [model, analysis] = await Promise.all([
     import(new URL("model/version.js", core)), import(new URL("analysis/version.js", core)),
