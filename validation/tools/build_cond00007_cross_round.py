@@ -48,6 +48,13 @@ SOURCE_FILES = {
         "md5": "c24e2d5b0b54c79a55b11d8868e73ad8",
         "sha256": "d81c738fdf7885195203de9b8b28bc221cf81992dffe1288c42b81aa6876d921",
     },
+    "Round03": {
+        "name": "BW25113_Growth_Round03.xlsx",
+        "file_id": 53453717,
+        "bytes": 907347,
+        "md5": "768d06fe1a8b5790fa690ec8ad330a5a",
+        "sha256": "48d262491f3842b4ce3733232ce5314d52e0b8f151ffd2f0b3732cb99ea0b992",
+    },
     "Round04": {
         "name": "BW25113_Growth_Round04.xlsx",
         "file_id": 53453720,

@@ -97,42 +97,109 @@ def run_batch_effect(parameters=None) -> dict:
     dataset = load_cross_round()
     grouped = _group(dataset)
 
-    rounds = {round_id: _round_summary(curves, parameters) for round_id, curves in grouped.items()}
+    rounds = {
+        round_id: _round_summary(curves, parameters)
+        for round_id, curves in sorted(grouped.items())
+    }
     ordered = sorted(rounds.items(), key=lambda item: item[0])
+
+    # Three-level variance decomposition. The levels are nested, so each one
+    # answers a different question:
+    #   within-curve  : how well one curve pins down its own parameters
+    #   between-curve : how far curves inside one round sit from each other
+    #   between-round : how far round means sit from each other
+    means = np.array([entry["randomEffects"]["estimate"] for _, entry in ordered], dtype=float)
+    within_round_sd = np.array(
+        [entry["psi"]["standardDeviation"] for _, entry in ordered if entry["psi"]["standardDeviation"] is not None],
+        dtype=float,
+    )
+    within_round_se = np.array(
+        [entry["randomEffects"]["standardError"] for _, entry in ordered
+         if entry["randomEffects"]["standardError"] is not None],
+        dtype=float,
+    )
+    weights = np.array([entry["curveCount"] for _, entry in ordered], dtype=float)
+
+    between_round_sd = float(means.std(ddof=1)) if len(means) > 1 else None
+    # Curve-level spread inside a round, weighted by curve count.
+    between_curve_sd = (
+        float(np.sqrt(np.sum(weights * within_round_sd**2) / np.sum(weights)))
+        if within_round_sd.size
+        else None
+    )
+    within_curve_sd = (
+        float(np.sum(weights * within_round_se) / np.sum(weights)) if within_round_se.size else None
+    )
+
+    variance_components = {
+        "betweenRound": {
+            "standardDeviation": between_round_sd,
+            "variance": between_round_sd**2 if between_round_sd is not None else None,
+            "roundCount": len(means),
+        },
+        "betweenCurveWithinRound": {
+            "standardDeviation": between_curve_sd,
+            "variance": between_curve_sd**2 if between_curve_sd is not None else None,
+        },
+        "withinCurve": {
+            "standardDeviation": within_curve_sd,
+            "variance": within_curve_sd**2 if within_curve_sd is not None else None,
+        },
+    }
+    total_variance = sum(
+        entry["variance"] for entry in variance_components.values() if entry["variance"] is not None
+    )
+    if total_variance > 0:
+        for entry in variance_components.values():
+            entry["share"] = (
+                float(entry["variance"] / total_variance) if entry["variance"] is not None else None
+            )
+
+    # Pairwise round contrasts, for the two-round case and for completeness with three.
+    pairwise = []
+    for index in range(len(ordered)):
+        for other in range(index + 1, len(ordered)):
+            first_id, first = ordered[index]
+            second_id, second = ordered[other]
+            difference = abs(
+                second["randomEffects"]["estimate"] - first["randomEffects"]["estimate"]
+            )
+            se_first = first["randomEffects"]["standardError"] or 0.0
+            se_second = second["randomEffects"]["standardError"] or 0.0
+            combined = float(np.sqrt(se_first**2 + se_second**2))
+            pairwise.append(
+                {
+                    "rounds": [first_id, second_id],
+                    "difference": float(difference),
+                    "combinedWithinStandardError": combined,
+                    "zScore": float(difference / combined) if combined > 0 else None,
+                    "significantlyDifferent": bool(combined > 0 and difference / combined > 1.96),
+                }
+            )
 
     between = None
     if len(ordered) >= 2:
-        first_id, first = ordered[0]
-        second_id, second = ordered[1]
-        difference = abs(second["randomEffects"]["estimate"] - first["randomEffects"]["estimate"])
-        se_first = first["randomEffects"]["standardError"] or 0.0
-        se_second = second["randomEffects"]["standardError"] or 0.0
-        combined = float(np.sqrt(se_first**2 + se_second**2))
-        z_score = difference / combined if combined > 0 else None
-        # With two rounds the between-round SD is estimated as |difference|/sqrt(2),
-        # which is the method-of-moments value for a symmetric two-group split.
-        sd_estimate = difference / np.sqrt(2.0)
+        largest = max(pairwise, key=lambda entry: entry["difference"])
         between = {
-            "rounds": [first_id, second_id],
-            "difference": difference,
-            "combinedWithinStandardError": combined,
-            "zScore": z_score,
-            "betweenRoundStandardDeviation": float(sd_estimate),
-            "significantlyDifferent": bool(z_score is not None and abs(z_score) > 1.96),
+            "rounds": largest["rounds"],
+            "difference": largest["difference"],
+            "combinedWithinStandardError": largest["combinedWithinStandardError"],
+            "zScore": largest["zScore"],
+            "betweenRoundStandardDeviation": between_round_sd,
+            "significantlyDifferent": bool(
+                between_round_sd is not None and between_round_sd > 0
+            ),
+            "pairwise": pairwise,
         }
 
     implication = None
-    if between is not None:
-        within = min(
-            rounds[round_id]["randomEffects"]["standardError"] or float("inf")
-            for round_id in between["rounds"]
-        )
-        between_sd = between["betweenRoundStandardDeviation"]
-        total = float(np.sqrt(within**2 + between_sd**2))
+    if between is not None and between_round_sd is not None and within_curve_sd:
+        total = float(np.sqrt(between_round_sd**2 + within_curve_sd**2))
         implication = {
-            "withinRoundStandardError": float(within),
-            "betweenRoundStandardDeviation": float(between_sd),
-            "ratio": float(between_sd / within) if within > 0 else None,
+            "withinRoundStandardError": within_curve_sd,
+            "betweenRoundStandardDeviation": between_round_sd,
+            "betweenCurveStandardDeviation": between_curve_sd,
+            "ratio": float(between_round_sd / within_curve_sd) if within_curve_sd > 0 else None,
             "trueUncertainty": total,
             "interpretation": (
                 "The within-round standard error is what more curves buy. The between-round "
@@ -143,7 +210,7 @@ def run_batch_effect(parameters=None) -> dict:
 
     return {
         "kind": "ecolab.validation.batch_effect",
-        "schemaVersion": "1.0.0",
+        "schemaVersion": "1.1.0",
         "dataset": {
             "id": DATASET_ID,
             "conditionId": dataset["metadata"].get("conditionId"),
@@ -153,10 +220,11 @@ def run_batch_effect(parameters=None) -> dict:
         },
         "rounds": rounds,
         "betweenRound": between,
+        "varianceComponents": variance_components,
         "implication": implication,
         "interpretation": (
             "Curves from one round share a batch offset. The between-round difference here is "
-            "measured, not modelled: the same medium, the same nominal protocol, two rounds."
+            "measured, not modelled: the same medium, the same nominal protocol, several rounds."
         ),
     }
 

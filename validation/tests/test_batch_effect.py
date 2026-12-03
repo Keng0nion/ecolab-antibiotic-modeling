@@ -17,13 +17,14 @@ def report():
     return run_batch_effect()
 
 
-def test_dataset_declares_both_rounds_and_its_source():
+def test_dataset_declares_all_rounds_and_its_source():
     dataset = load_cross_round()
     metadata = dataset["metadata"]
     assert metadata["conditionId"] == "Cond00007"
     assert metadata["source"]["datasetDoi"] == "10.6084/m9.figshare.28342064.v1"
     counts = metadata["selection"]["curvesPerRound"]
     assert counts["Round01"] == 12
+    assert counts["Round03"] == 48
     assert counts["Round04"] == 504
 
 
@@ -36,10 +37,31 @@ def test_every_source_file_carries_verified_digests():
 
 
 def test_both_rounds_are_summarised(report):
-    assert set(report["rounds"]) == {"Round01", "Round04"}
+    assert set(report["rounds"]) == {"Round01", "Round03", "Round04"}
     for entry in report["rounds"].values():
         assert entry["curveCount"] > 0
         assert entry["randomEffects"]["standardError"] is not None
+
+
+def test_variance_components_are_ordered_and_complete(report):
+    components = report["varianceComponents"]
+    within = components["withinCurve"]["standardDeviation"]
+    between_round = components["betweenRound"]["standardDeviation"]
+    between_curve = components["betweenCurveWithinRound"]["standardDeviation"]
+    # Measurement error < batch offset < biological spread between curves.
+    assert within < between_round < between_curve
+    total_share = sum(entry["share"] for entry in components.values())
+    assert abs(total_share - 1.0) < 1e-6
+
+
+def test_every_pairwise_contrast_is_reported(report):
+    pairs = report["betweenRound"]["pairwise"]
+    assert len(pairs) == 3
+    assert {tuple(entry["rounds"]) for entry in pairs} == {
+        ("Round01", "Round03"),
+        ("Round01", "Round04"),
+        ("Round03", "Round04"),
+    }
 
 
 def test_rounds_differ_by_many_standard_errors(report):

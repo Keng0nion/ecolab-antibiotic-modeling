@@ -14,14 +14,14 @@
   },
   "files": {
     "figshare-cond00007-cross-round-v1.json": {
-      "bytes": 5659287,
-      "md5": "6505e85e03b4f6973036640b9a788f71",
-      "sha256": "baf31ec7d17ea06812e34ff023d13bfd873721c26bdffa80ac29193d2770ab03"
+      "bytes": 6196010,
+      "md5": "bb067d7cae071a607a2664094a3f12d9",
+      "sha256": "2f785634ec112a901d1f6dc1df615585291e102dc4eb6b259f83f2df245da2dc"
     },
     "figshare-cond00007-cross-round-v1.csv": {
-      "bytes": 834254,
-      "md5": "a368c3703812fe0469f286574e8ab629",
-      "sha256": "dc1632e4827d42b9503aaeef65820c0ff85a027538265d9d5d57b9990b00de6a"
+      "bytes": 913346,
+      "md5": "8d331a1e64fedcd00291393c3d53f6ff",
+      "sha256": "ffc52989033eade7666233924068990a56e675943c1fe80a22e56f1e6243a597"
     }
   },
   "verification": {
@@ -31,6 +31,12 @@
         "bytes": 1004441,
         "md5": "c24e2d5b0b54c79a55b11d8868e73ad8",
         "sha256": "d81c738fdf7885195203de9b8b28bc221cf81992dffe1288c42b81aa6876d921"
+      },
+      "Round03": {
+        "name": "BW25113_Growth_Round03.xlsx",
+        "bytes": 907347,
+        "md5": "768d06fe1a8b5790fa690ec8ad330a5a",
+        "sha256": "48d262491f3842b4ce3733232ce5314d52e0b8f151ffd2f0b3732cb99ea0b992"
       },
       "Round04": {
         "name": "BW25113_Growth_Round04.xlsx",

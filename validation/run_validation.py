@@ -758,11 +758,11 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
         dataset = batch["dataset"]
         source = dataset.get("source") or {}
         selection = dataset.get("selection") or {}
+        per_round = selection.get("curvesPerRound", {})
+        rounds_text = " + ".join(f"{name} {count} 条" for name, count in sorted(per_round.items()))
         lines.append(
             f"数据：`{dataset['id']}`，条件 `{dataset.get('conditionId')}`；"
-            f"Round01 {selection.get('curvesPerRound', {}).get('Round01')} 条 + "
-            f"Round04 {selection.get('curvesPerRound', {}).get('Round04')} 条，"
-            f"培养基组成相同；来源 {source.get('datasetDoi')}（{source.get('license')}）。"
+            f"{rounds_text}，培养基组成相同；来源 {source.get('datasetDoi')}（{source.get('license')}）。"
         )
         lines.append("")
         lines.append("| 轮次 | 曲线数 | ψmax 均值 | 轮内 SD | 随机效应 ψmax | SE |")
@@ -776,24 +776,53 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
                 f"{_format_number(entry['randomEffects']['standardError'], 5)} |"
             )
         lines.append("")
-        between = batch.get("betweenRound") or {}
-        implication = batch.get("implication") or {}
-        if between:
-            lines.append(
-                f"轮间差异 {_format_number(between['difference'], 5)}，"
-                f"z = {_format_number(between['zScore'], 3)}，"
-                f"推断轮间 SD {_format_number(between['betweenRoundStandardDeviation'], 4)}。"
-                "两轮使用同一培养基、同一名义方案，差异只能归到轮次。"
-            )
+
+        components = batch.get("varianceComponents") or {}
+        if components:
+            lines.append("ψmax 的三层方差分解：")
             lines.append("")
+            lines.append("| 层级 | SD | 方差占比 | 含义 |")
+            lines.append("| --- | ---: | ---: | --- |")
+            labels = {
+                "betweenRound": "轮间（批次）",
+                "betweenCurveWithinRound": "轮内曲线间（生物学/微环境）",
+                "withinCurve": "曲线内（测量误差）",
+            }
+            for key, entry in components.items():
+                lines.append(
+                    f"| {labels.get(key, key)} | "
+                    f"{_format_number(entry['standardDeviation'], 4)} | "
+                    f"{_format_number((entry.get('share') or 0) * 100, 3)}% | "
+                    f"{'不同轮次的均值偏移' if key == 'betweenRound' else ('同一轮内曲线之间的差异' if key == 'betweenCurveWithinRound' else '单条曲线拟合的误差')} |"
+                )
+            lines.append("")
+
+        between = batch.get("betweenRound") or {}
+        pairwise = between.get("pairwise") or []
+        if pairwise:
+            lines.append("成对轮次差异：")
+            lines.append("")
+            lines.append("| 轮次对 | 差异 | z | 是否显著 |")
+            lines.append("| --- | ---: | ---: | --- |")
+            for entry in pairwise:
+                lines.append(
+                    f"| {entry['rounds'][0]} vs {entry['rounds'][1]} | "
+                    f"{_format_number(entry['difference'], 5)} | "
+                    f"{_format_number(entry['zScore'], 3)} | "
+                    f"{'是' if entry['significantlyDifferent'] else '否'} |"
+                )
+            lines.append("")
+
+        implication = batch.get("implication") or {}
         if implication:
             lines.append(
                 "**这改变了第 7 节的解释。** 504 条曲线把**轮内均值**的 SE 压到 "
                 f"{_format_number(implication['withinRoundStandardError'], 5)}，"
                 f"但轮间 SD 是 {_format_number(implication['betweenRoundStandardDeviation'], 4)}，"
-                f"大 {_format_number(implication['ratio'], 3)} 倍。"
-                f"真实的「条件 ψ」不确定度约 {_format_number(implication['trueUncertainty'], 4)}，"
-                "而不是轮内 SE。增加同一轮内的曲线数买不到这一项。"
+                f"大 {_format_number(implication['ratio'], 3)} 倍；"
+                f"曲线间 SD 更高，达 {_format_number(implication['betweenCurveStandardDeviation'], 4)}。"
+                "真实的不确定度层级是：测量误差 0.003 < 轮间 0.049 < 曲线间 0.075。"
+                "增加同一轮内的曲线数只能压第一项，压不动后两项。"
             )
             lines.append("")
 

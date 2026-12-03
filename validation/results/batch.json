@@ -1,6 +1,6 @@
 {
   "kind": "ecolab.validation.batch_effect",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "dataset": {
     "id": "figshare-cond00007-cross-round-v1",
     "conditionId": "Cond00007",
@@ -24,10 +24,11 @@
       "minimumObservationCount": 40,
       "curvesPerRound": {
         "Round01": 12,
-        "Round04": 504
+        "Round04": 504,
+        "Round03": 48
       },
-      "curveCount": 516,
-      "observationCount": 22272
+      "curveCount": 564,
+      "observationCount": 24384
     },
     "verification": {
       "sourceFiles": {
@@ -36,6 +37,12 @@
           "bytes": 1004441,
           "md5": "c24e2d5b0b54c79a55b11d8868e73ad8",
           "sha256": "d81c738fdf7885195203de9b8b28bc221cf81992dffe1288c42b81aa6876d921"
+        },
+        "Round03": {
+          "name": "BW25113_Growth_Round03.xlsx",
+          "bytes": 907347,
+          "md5": "768d06fe1a8b5790fa690ec8ad330a5a",
+          "sha256": "48d262491f3842b4ce3733232ce5314d52e0b8f151ffd2f0b3732cb99ea0b992"
         },
         "Round04": {
           "name": "BW25113_Growth_Round04.xlsx",
@@ -77,6 +84,30 @@
         "iSquared": 0.9892675165718278
       }
     },
+    "Round03": {
+      "curveCount": 48,
+      "psi": {
+        "mean": 0.4481383063510802,
+        "standardDeviation": 0.048564539712443414,
+        "minimum": 0.39893507175333215,
+        "maximum": 0.6531668334373153
+      },
+      "log10N0": {
+        "mean": 4.252347310100732,
+        "standardDeviation": 0.37932068333642005
+      },
+      "macroRmse": {
+        "median": 0.008821875631461279,
+        "maximum": 0.028186365495779308
+      },
+      "randomEffects": {
+        "estimate": 0.44802267594932227,
+        "standardError": 0.0043813601987186535,
+        "remlHksjStandardError": 0.007001053774461052,
+        "betweenCurveVariance": 0.0009186418589630609,
+        "iSquared": 0.9979342419671103
+      }
+    },
     "Round04": {
       "curveCount": 504,
       "psi": {
@@ -110,15 +141,66 @@
     "difference": 0.09546514939884299,
     "combinedWithinStandardError": 0.004384546864773586,
     "zScore": 21.773093627036125,
-    "betweenRoundStandardDeviation": 0.06750405450690873,
-    "significantlyDifferent": true
+    "betweenRoundStandardDeviation": 0.04942691255479243,
+    "significantlyDifferent": true,
+    "pairwise": [
+      {
+        "rounds": [
+          "Round01",
+          "Round03"
+        ],
+        "difference": 0.06995560311117793,
+        "combinedWithinStandardError": 0.005770413609253643,
+        "zScore": 12.123152315978635,
+        "significantlyDifferent": true
+      },
+      {
+        "rounds": [
+          "Round01",
+          "Round04"
+        ],
+        "difference": 0.09546514939884299,
+        "combinedWithinStandardError": 0.004384546864773586,
+        "zScore": 21.773093627036125,
+        "significantlyDifferent": true
+      },
+      {
+        "rounds": [
+          "Round03",
+          "Round04"
+        ],
+        "difference": 0.025509546287665052,
+        "combinedWithinStandardError": 0.004931451345128343,
+        "zScore": 5.172827328584574,
+        "significantlyDifferent": true
+      }
+    ]
+  },
+  "varianceComponents": {
+    "betweenRound": {
+      "standardDeviation": 0.04942691255479243,
+      "variance": 0.0024430196846990976,
+      "roundCount": 3,
+      "share": 0.3001930306518888
+    },
+    "betweenCurveWithinRound": {
+      "standardDeviation": 0.07542556197397395,
+      "variance": 0.005689015399089784,
+      "share": 0.6990540374169658
+    },
+    "withinCurve": {
+      "standardDeviation": 0.0024753752153921452,
+      "variance": 6.127482456977709e-06,
+      "share": 0.0007529319311452783
+    }
   },
   "implication": {
-    "withinRoundStandardError": 0.0022633813594823537,
-    "betweenRoundStandardDeviation": 0.06750405450690873,
-    "ratio": 29.82442805058147,
-    "trueUncertainty": 0.06754198894058537,
+    "withinRoundStandardError": 0.0024753752153921452,
+    "betweenRoundStandardDeviation": 0.04942691255479243,
+    "betweenCurveStandardDeviation": 0.07542556197397395,
+    "ratio": 19.96744261130622,
+    "trueUncertainty": 0.04948885902055204,
     "interpretation": "The within-round standard error is what more curves buy. The between-round standard deviation is what they cannot buy. A deployed parameter should carry the total, not the within-round term."
   },
-  "interpretation": "Curves from one round share a batch offset. The between-round difference here is measured, not modelled: the same medium, the same nominal protocol, two rounds."
+  "interpretation": "Curves from one round share a batch offset. The between-round difference here is measured, not modelled: the same medium, the same nominal protocol, several rounds."
 }
