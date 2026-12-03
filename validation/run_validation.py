@@ -59,9 +59,10 @@ from validation.parameter_recovery.run import (  # noqa: E402
     run_parameter_recovery,
 )
 from validation.replicates.run import run_replicates  # noqa: E402
+from validation.batch_effect.run import run_batch_effect  # noqa: E402
 from validation.reporting import RESULTS_DIR, write_json  # noqa: E402
 
-STAGES = ("benchmark", "identifiability", "recovery", "coverage", "design", "external", "replicates")
+STAGES = ("benchmark", "identifiability", "recovery", "coverage", "design", "external", "replicates", "batch")
 
 
 def _git_commit() -> str | None:
@@ -733,15 +734,68 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
             f"{reduction} |"
         )
         lines.append("")
-        lines.append(
+        caveat = (
             "点估计几乎不动（相对差 "
             f"{_format_number(replicates['comparison']['psiRelativeDifference'] * 100, 3)}%），"
             "标准误的下降来自样本量，不是换了估计量。**关键区分**：随机效应 SE 是"
-            "**条件均值**的精度；单条未来曲线的预测不确定度应取曲线间 SD（约 "
+            "**轮内均值**的精度；单条未来曲线的预测不确定度应取曲线间 SD（约 "
             f"{_format_number(headline['betweenCurveStandardDeviation'], 3)}），"
-            "比它大一个数量级。两者不能混用。"
+            "比它大一个数量级。"
+        )
+        if results.get("batch"):
+            caveat += (
+                "此外，轮内均值本身还带轮间偏移：第 8 节测得轮间 SD 约 "
+                f"{_format_number((results['batch'].get('betweenRound') or {}).get('betweenRoundStandardDeviation'), 3)}，"
+                "比这里的 SE 大近 30 倍。"
+            )
+        lines.append(caveat)
+        lines.append("")
+
+    batch = results.get("batch")
+    if batch:
+        lines.append("## 8. 跨轮次批次效应（Cond00007）")
+        lines.append("")
+        dataset = batch["dataset"]
+        source = dataset.get("source") or {}
+        selection = dataset.get("selection") or {}
+        lines.append(
+            f"数据：`{dataset['id']}`，条件 `{dataset.get('conditionId')}`；"
+            f"Round01 {selection.get('curvesPerRound', {}).get('Round01')} 条 + "
+            f"Round04 {selection.get('curvesPerRound', {}).get('Round04')} 条，"
+            f"培养基组成相同；来源 {source.get('datasetDoi')}（{source.get('license')}）。"
         )
         lines.append("")
+        lines.append("| 轮次 | 曲线数 | ψmax 均值 | 轮内 SD | 随机效应 ψmax | SE |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: |")
+        for round_id, entry in batch["rounds"].items():
+            lines.append(
+                f"| {round_id} | {entry['curveCount']} | "
+                f"{_format_number(entry['psi']['mean'], 5)} | "
+                f"{_format_number(entry['psi']['standardDeviation'], 4)} | "
+                f"{_format_number(entry['randomEffects']['estimate'], 5)} | "
+                f"{_format_number(entry['randomEffects']['standardError'], 5)} |"
+            )
+        lines.append("")
+        between = batch.get("betweenRound") or {}
+        implication = batch.get("implication") or {}
+        if between:
+            lines.append(
+                f"轮间差异 {_format_number(between['difference'], 5)}，"
+                f"z = {_format_number(between['zScore'], 3)}，"
+                f"推断轮间 SD {_format_number(between['betweenRoundStandardDeviation'], 4)}。"
+                "两轮使用同一培养基、同一名义方案，差异只能归到轮次。"
+            )
+            lines.append("")
+        if implication:
+            lines.append(
+                "**这改变了第 7 节的解释。** 504 条曲线把**轮内均值**的 SE 压到 "
+                f"{_format_number(implication['withinRoundStandardError'], 5)}，"
+                f"但轮间 SD 是 {_format_number(implication['betweenRoundStandardDeviation'], 4)}，"
+                f"大 {_format_number(implication['ratio'], 3)} 倍。"
+                f"真实的「条件 ψ」不确定度约 {_format_number(implication['trueUncertainty'], 4)}，"
+                "而不是轮内 SE。增加同一轮内的曲线数买不到这一项。"
+            )
+            lines.append("")
 
     lines.append("## 局限")
     lines.append("")
@@ -823,7 +877,7 @@ def main(argv: list[str] | None = None) -> int:
     stages = STAGES if args.stage == "all" else (args.stage,)
 
     if "benchmark" in stages:
-        print("[1/7] 数值基准与跨语言比对 ...", flush=True)
+        print("[1/8] 数值基准与跨语言比对 ...", flush=True)
         results["benchmark"] = run_numerical_benchmark(
             parameters, include_javascript=not args.skip_javascript
         )
@@ -833,14 +887,14 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "identifiability" in stages:
-        print("[2/7] 独立拟合、可识别性与轮廓似然 ...", flush=True)
+        print("[2/8] 独立拟合、可识别性与轮廓似然 ...", flush=True)
         results["identifiability"] = run_identifiability(
             parameters, point_count=args.point_count
         )
         print("      profile likelihood assessed", flush=True)
 
     if "recovery" in stages:
-        print("[3/7] 模拟参数恢复 ...", flush=True)
+        print("[3/8] 模拟参数恢复 ...", flush=True)
         scenarios = _scale_scenarios(default_scenarios(), 0.5 if args.quick else 1.0)
         results["recovery"] = run_parameter_recovery(
             parameters, scenarios=scenarios, point_count=args.point_count
@@ -848,7 +902,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"      {len(results['recovery']['scenarios'])} scenarios", flush=True)
 
     if "coverage" in stages:
-        print("[4/7] 覆盖率校准（校准集与验证集独立）...", flush=True)
+        print("[4/8] 覆盖率校准（校准集与验证集独立）...", flush=True)
         results["coverage"] = run_coverage_study(
             replicates=_coverage_replicates(args.quick),
             point_count=args.point_count,
@@ -864,12 +918,12 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "design" in stages:
-        print("[5/7] 实验设计 ...", flush=True)
+        print("[5/8] 实验设计 ...", flush=True)
         results["design"] = run_experimental_design(parameters)
         print("      D-optimal designs computed", flush=True)
 
     if "external" in stages:
-        print("[6/7] 外部数据集验证（独立研究）...", flush=True)
+        print("[6/8] 外部数据集验证（独立研究）...", flush=True)
         replicates, sweep = _heterogeneity_replicates(args.quick)
         results["external"] = run_external_validation(
             parameters,
@@ -890,7 +944,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "replicates" in stages:
-        print("[7/7] 重复曲线分析（Cond00003，504 条）...", flush=True)
+        print("[7/8] 重复曲线分析（Cond00003，504 条）...", flush=True)
         results["replicates"] = run_replicates(parameters)
         headline = results["replicates"]["filters"][results["replicates"]["headlineFilter"]]
         print(
@@ -899,6 +953,21 @@ def main(argv: list[str] | None = None) -> int:
                 headline["randomEffects"]["estimate"],
                 headline["randomEffects"]["standardError"],
                 headline["randomEffects"]["betweenCurveStandardDeviation"],
+            ),
+            flush=True,
+        )
+
+    if "batch" in stages:
+        print("[8/8] 跨轮次批次效应（Cond00007，Round01 vs Round04）...", flush=True)
+        results["batch"] = run_batch_effect(parameters)
+        between = results["batch"]["betweenRound"]
+        print(
+            "      psi {:.4f} vs {:.4f}  diff={:.4f}  z={:.1f}  betweenRoundSd={:.4f}".format(
+                results["batch"]["rounds"][between["rounds"][0]]["randomEffects"]["estimate"],
+                results["batch"]["rounds"][between["rounds"][1]]["randomEffects"]["estimate"],
+                between["difference"],
+                between["zScore"],
+                between["betweenRoundStandardDeviation"],
             ),
             flush=True,
         )

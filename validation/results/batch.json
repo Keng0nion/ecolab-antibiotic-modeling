@@ -1,0 +1,124 @@
+{
+  "kind": "ecolab.validation.batch_effect",
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "figshare-cond00007-cross-round-v1",
+    "conditionId": "Cond00007",
+    "source": {
+      "title": "Bacterial growth profiles across one-thousand chemical-defined media",
+      "authors": [
+        "Honoka Aida",
+        "Bei-Wen Ying"
+      ],
+      "datasetDoi": "10.6084/m9.figshare.28342064.v1",
+      "articleDoi": "10.1038/s41597-025-05356-3",
+      "url": "https://figshare.com/articles/dataset/Bacterial_growth_profiles_across_one-thousand_chemical-defined_media/28342064",
+      "publishedDate": "2025-05-23T01:20:20Z",
+      "license": "CC-BY-4.0"
+    },
+    "selection": {
+      "timeWindowHours": [
+        0.5,
+        22.0
+      ],
+      "minimumObservationCount": 40,
+      "curvesPerRound": {
+        "Round01": 12,
+        "Round04": 504
+      },
+      "curveCount": 516,
+      "observationCount": 22272
+    },
+    "verification": {
+      "sourceFiles": {
+        "Round01": {
+          "name": "BW25113_Growth_Round01.xlsx",
+          "bytes": 1004441,
+          "md5": "c24e2d5b0b54c79a55b11d8868e73ad8",
+          "sha256": "d81c738fdf7885195203de9b8b28bc221cf81992dffe1288c42b81aa6876d921"
+        },
+        "Round04": {
+          "name": "BW25113_Growth_Round04.xlsx",
+          "bytes": 1066881,
+          "md5": "93645c7998b172a557d8e926942f4e63",
+          "sha256": "7e24eea2188306d1d40d0fc6279fae0f18f512b226dacee153d8a5e068eb97d6"
+        },
+        "evaluation": {
+          "name": "BW25113_GrowthDataEvaluation.xlsx",
+          "bytes": 769714,
+          "md5": "6df4248797486cb5ecbafd598fb7d28e",
+          "sha256": "2ae299c04f6a4de7401d3896413030db050b28691764be7940da471f351e03b1"
+        }
+      }
+    }
+  },
+  "rounds": {
+    "Round01": {
+      "curveCount": 12,
+      "psi": {
+        "mean": 0.3780847308758278,
+        "standardDeviation": 0.01531701386763859,
+        "minimum": 0.3489972478421036,
+        "maximum": 0.4075388968252297
+      },
+      "log10N0": {
+        "mean": 5.171108557554312,
+        "standardDeviation": 0.1579219838914658
+      },
+      "macroRmse": {
+        "median": 0.008991489797281815,
+        "maximum": 0.013677148356970823
+      },
+      "randomEffects": {
+        "estimate": 0.37806707283814434,
+        "standardError": 0.0037551772302973525,
+        "remlHksjStandardError": 0.004413235082439504,
+        "betweenCurveVariance": 0.00016721328096401994,
+        "iSquared": 0.9892675165718278
+      }
+    },
+    "Round04": {
+      "curveCount": 504,
+      "psi": {
+        "mean": 0.47365260159360967,
+        "standardDeviation": 0.07833308836437974,
+        "minimum": 0.35136353439705126,
+        "maximum": 0.682179881860115
+      },
+      "log10N0": {
+        "mean": 4.123905236485254,
+        "standardDeviation": 0.5969916601978702
+      },
+      "macroRmse": {
+        "median": 0.008716500299763901,
+        "maximum": 0.06509474921863272
+      },
+      "randomEffects": {
+        "estimate": 0.4735322222369873,
+        "standardError": 0.0022633813594823537,
+        "remlHksjStandardError": 0.0034876407402406207,
+        "betweenCurveVariance": 0.002577945373387311,
+        "iSquared": 0.9992508113555397
+      }
+    }
+  },
+  "betweenRound": {
+    "rounds": [
+      "Round01",
+      "Round04"
+    ],
+    "difference": 0.09546514939884299,
+    "combinedWithinStandardError": 0.004384546864773586,
+    "zScore": 21.773093627036125,
+    "betweenRoundStandardDeviation": 0.06750405450690873,
+    "significantlyDifferent": true
+  },
+  "implication": {
+    "withinRoundStandardError": 0.0022633813594823537,
+    "betweenRoundStandardDeviation": 0.06750405450690873,
+    "ratio": 29.82442805058147,
+    "trueUncertainty": 0.06754198894058537,
+    "interpretation": "The within-round standard error is what more curves buy. The between-round standard deviation is what they cannot buy. A deployed parameter should carry the total, not the within-round term."
+  },
+  "interpretation": "Curves from one round share a batch offset. The between-round difference here is measured, not modelled: the same medium, the same nominal protocol, two rounds."
+}
