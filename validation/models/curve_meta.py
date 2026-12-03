@@ -164,7 +164,9 @@ def random_effects(values: list[float], variances: list[float]) -> dict:
 
     The HKSJ interval uses a t quantile with ``k - 1`` degrees of freedom, which
     is what keeps coverage near nominal when ``k`` is small. The top-level keys
-    report the REML-HKSJ result, because that is the one to use.
+    report the DerSimonian-Laird result, because it does not require the
+    per-curve variances to be calibrated; the REML-HKSJ result is reported under
+    ``remlHksj`` for comparison.
     """
 
     from scipy.stats import norm, t as t_distribution

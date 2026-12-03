@@ -58,9 +58,10 @@ from validation.parameter_recovery.run import (  # noqa: E402
     default_scenarios,
     run_parameter_recovery,
 )
+from validation.replicates.run import run_replicates  # noqa: E402
 from validation.reporting import RESULTS_DIR, write_json  # noqa: E402
 
-STAGES = ("benchmark", "identifiability", "recovery", "coverage", "design", "external")
+STAGES = ("benchmark", "identifiability", "recovery", "coverage", "design", "external", "replicates")
 
 
 def _git_commit() -> str | None:
@@ -654,6 +655,94 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
                 )
                 lines.append("")
 
+    replicates = results.get("replicates")
+    if replicates:
+        lines.append("## 7. 重复曲线分析（Cond00003，504 条）")
+        lines.append("")
+        dataset = replicates["dataset"]
+        source = dataset.get("source") or {}
+        verification = dataset.get("verification") or {}
+        cross = verification.get("canonicalCrossCheck") or {}
+        lines.append(
+            f"数据：`{dataset['id']}`，{replicates['curveCount']} 条曲线、"
+            f"{replicates['observationCount']} 个观测；条件 `{dataset.get('conditionId')}`，"
+            f"来源 {source.get('datasetDoi')}（{source.get('license')}）。"
+        )
+        lines.append("")
+        lines.append(
+            f"源文件 MD5 与 SHA-256 已校验；{cross.get('points')} 个 canonical 观测逐点一致"
+            f"（最大差异 {_format_number(cross.get('maximumAbsoluteDifference'))}）。"
+        )
+        lines.append("")
+        lines.append("| 筛选 | 曲线数 | ψmax 均值 | 曲线间 SD | 随机效应 ψmax | SE | I² |")
+        lines.append("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for name, entry in replicates["filters"].items():
+            if entry.get("insufficient"):
+                continue
+            effects = entry["randomEffects"]
+            lines.append(
+                f"| `{name}` | {entry['curveCount']} | "
+                f"{_format_number(entry['psi']['mean'], 5)} | "
+                f"{_format_number(entry['psi']['standardDeviation'], 4)} | "
+                f"{_format_number(effects['estimate'], 5)} | "
+                f"{_format_number(effects['standardError'], 5)} | "
+                f"{_format_number(effects['iSquared'], 3)} |"
+            )
+        lines.append("")
+        headline = replicates["filters"][replicates["headlineFilter"]]["randomEffects"]
+        pooled = replicates["pooled"]
+        lines.append(
+            f"朴素合并（504 条当作独立重复）给出 ψmax {_format_number(pooled['psi'], 5)}、"
+            f"macro RMSE {_format_number(pooled['macroRmse'], 5)}；它忽略曲线间离散，"
+            "会把标准误报小，只作为对照。"
+        )
+        lines.append("")
+
+        identifiability_result = results.get("identifiability") or {}
+        all_fit = identifiability_result.get("allCurvesFit") or {}
+        se_training = (
+            (identifiability_result.get("estimatorPrecision") or {})
+            .get("linearisedStandardErrors", {})
+            .get(PSI_MAX)
+        )
+        se_all = (all_fit.get("linearisedStandardErrors") or {}).get(PSI_MAX)
+        psi_all = (all_fit.get("parameters") or {}).get(PSI_MAX)
+        lines.append("| 数据 | 曲线数 | ψmax | SE(ψmax) | 相对 8 条 |")
+        lines.append("| --- | ---: | ---: | ---: | ---: |")
+        lines.append(
+            f"| canonical 训练集 | 8 | "
+            f"{_format_number(identifiability_result.get('fit', {}).get('parameters', {}).get(PSI_MAX), 5)} | "
+            f"{_format_number(se_training, 5)} | — |"
+        )
+        if psi_all is not None and se_all is not None:
+            lines.append(
+                f"| 全数据（12 条） | 12 | {_format_number(psi_all, 5)} | "
+                f"{_format_number(se_all, 5)} | "
+                f"{(se_all / se_training - 1.0) * 100:.1f}% |"
+            )
+        reduction = (
+            f"{(headline['standardError'] / se_training - 1.0) * 100:.1f}%"
+            if se_training
+            else "—"
+        )
+        lines.append(
+            f"| 重复曲线（{replicates['filters'][replicates['headlineFilter']]['curveCount']} 条，随机效应） | "
+            f"{replicates['filters'][replicates['headlineFilter']]['curveCount']} | "
+            f"{_format_number(headline['estimate'], 5)} | "
+            f"{_format_number(headline['standardError'], 5)} | "
+            f"{reduction} |"
+        )
+        lines.append("")
+        lines.append(
+            "点估计几乎不动（相对差 "
+            f"{_format_number(replicates['comparison']['psiRelativeDifference'] * 100, 3)}%），"
+            "标准误的下降来自样本量，不是换了估计量。**关键区分**：随机效应 SE 是"
+            "**条件均值**的精度；单条未来曲线的预测不确定度应取曲线间 SD（约 "
+            f"{_format_number(headline['betweenCurveStandardDeviation'], 3)}），"
+            "比它大一个数量级。两者不能混用。"
+        )
+        lines.append("")
+
     lines.append("## 局限")
     lines.append("")
     lines.append(
@@ -734,7 +823,7 @@ def main(argv: list[str] | None = None) -> int:
     stages = STAGES if args.stage == "all" else (args.stage,)
 
     if "benchmark" in stages:
-        print("[1/6] 数值基准与跨语言比对 ...", flush=True)
+        print("[1/7] 数值基准与跨语言比对 ...", flush=True)
         results["benchmark"] = run_numerical_benchmark(
             parameters, include_javascript=not args.skip_javascript
         )
@@ -744,14 +833,14 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "identifiability" in stages:
-        print("[2/6] 独立拟合、可识别性与轮廓似然 ...", flush=True)
+        print("[2/7] 独立拟合、可识别性与轮廓似然 ...", flush=True)
         results["identifiability"] = run_identifiability(
             parameters, point_count=args.point_count
         )
         print("      profile likelihood assessed", flush=True)
 
     if "recovery" in stages:
-        print("[3/6] 模拟参数恢复 ...", flush=True)
+        print("[3/7] 模拟参数恢复 ...", flush=True)
         scenarios = _scale_scenarios(default_scenarios(), 0.5 if args.quick else 1.0)
         results["recovery"] = run_parameter_recovery(
             parameters, scenarios=scenarios, point_count=args.point_count
@@ -759,7 +848,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"      {len(results['recovery']['scenarios'])} scenarios", flush=True)
 
     if "coverage" in stages:
-        print("[4/6] 覆盖率校准（校准集与验证集独立）...", flush=True)
+        print("[4/7] 覆盖率校准（校准集与验证集独立）...", flush=True)
         results["coverage"] = run_coverage_study(
             replicates=_coverage_replicates(args.quick),
             point_count=args.point_count,
@@ -775,12 +864,12 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if "design" in stages:
-        print("[5/6] 实验设计 ...", flush=True)
+        print("[5/7] 实验设计 ...", flush=True)
         results["design"] = run_experimental_design(parameters)
         print("      D-optimal designs computed", flush=True)
 
     if "external" in stages:
-        print("[6/6] 外部数据集验证（独立研究）...", flush=True)
+        print("[6/7] 外部数据集验证（独立研究）...", flush=True)
         replicates, sweep = _heterogeneity_replicates(args.quick)
         results["external"] = run_external_validation(
             parameters,
@@ -796,6 +885,20 @@ def main(argv: list[str] | None = None) -> int:
                 summary["psiMaxAcrossMedia"]["maximum"],
                 summary["heldOutMacroRmseAcrossMedia"]["minimum"],
                 summary["heldOutMacroRmseAcrossMedia"]["maximum"],
+            ),
+            flush=True,
+        )
+
+    if "replicates" in stages:
+        print("[7/7] 重复曲线分析（Cond00003，504 条）...", flush=True)
+        results["replicates"] = run_replicates(parameters)
+        headline = results["replicates"]["filters"][results["replicates"]["headlineFilter"]]
+        print(
+            "      curves={} psi={:.4f} se={:.6f} betweenCurveSd={:.4f}".format(
+                results["replicates"]["curveCount"],
+                headline["randomEffects"]["estimate"],
+                headline["randomEffects"]["standardError"],
+                headline["randomEffects"]["betweenCurveStandardDeviation"],
             ),
             flush=True,
         )
