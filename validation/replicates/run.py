@@ -73,13 +73,17 @@ def _rows_to_arrays(rows: list[dict]) -> tuple[np.ndarray, np.ndarray, list[str]
     return times, values, units
 
 
-def per_curve_estimates(dataset: dict, parameters) -> list[dict]:
+def per_curve_estimates(dataset: dict, parameters, max_curves: int | None = None) -> list[dict]:
     grouped: dict[str, list[dict]] = {}
     for row in dataset["observations"]:
         grouped.setdefault(row["independentUnitId"], []).append(row)
 
+    items = list(grouped.items())
+    if max_curves is not None:
+        items = items[:max_curves]
+
     estimates = []
-    for unit_id, rows in grouped.items():
+    for unit_id, rows in items:
         rows.sort(key=lambda row: row["timeHours"])
         times, values, units = _rows_to_arrays(rows)
         fit = fit_latent_growth(times, values, units, parameters)
@@ -180,11 +184,11 @@ def _canonical_reference(parameters) -> dict:
     }
 
 
-def run_replicates(parameters=None) -> dict:
+def run_replicates(parameters=None, max_curves: int | None = None) -> dict:
     parameters = parameters or load_growth_model_parameters()
     dataset = load_replicates()
     metadata = dataset["metadata"]
-    estimates = per_curve_estimates(dataset, parameters)
+    estimates = per_curve_estimates(dataset, parameters, max_curves)
 
     psis = np.array([entry["psi"] for entry in estimates])
     n0s = np.array([entry["log10N0"] for entry in estimates])

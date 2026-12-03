@@ -51,9 +51,13 @@ def _group(dataset: dict) -> dict[str, dict[str, list[dict]]]:
     return grouped
 
 
-def _round_summary(curves: dict[str, list[dict]], parameters) -> dict:
+def _round_summary(curves: dict[str, list[dict]], parameters, max_curves: int | None = None) -> dict:
+    items = list(curves.items())
+    if max_curves is not None:
+        items = items[:max_curves]
+
     psis, n0s, rmses, variances = [], [], [], []
-    for unit_id, rows in curves.items():
+    for unit_id, rows in items:
         rows.sort(key=lambda row: row["timeHours"])
         times = np.asarray([row["timeHours"] for row in rows], dtype=float)
         values = np.asarray([row["value"] for row in rows], dtype=float)
@@ -92,13 +96,13 @@ def _round_summary(curves: dict[str, list[dict]], parameters) -> dict:
     }
 
 
-def run_batch_effect(parameters=None) -> dict:
+def run_batch_effect(parameters=None, max_curves_per_round: int | None = None) -> dict:
     parameters = parameters or load_growth_model_parameters()
     dataset = load_cross_round()
     grouped = _group(dataset)
 
     rounds = {
-        round_id: _round_summary(curves, parameters)
+        round_id: _round_summary(curves, parameters, max_curves_per_round)
         for round_id, curves in sorted(grouped.items())
     }
     ordered = sorted(rounds.items(), key=lambda item: item[0])

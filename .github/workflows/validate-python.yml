@@ -58,4 +58,10 @@ jobs:
           ECOLAB_HETEROGENEITY_REPLICATES: "40"
           ECOLAB_HETEROGENEITY_SWEEP: "20"
           ECOLAB_VALIDATION_WORKERS: "2"
+          # The replicate and batch stages fit one model per curve. On a 2-core
+          # runner the full 504 + 564 fits take over an hour, so CI runs a
+          # reduced slice to prove the pipeline, while the committed results
+          # come from the full local run.
+          ECOLAB_REPLICATES_MAX_CURVES: "80"
+          ECOLAB_BATCH_MAX_CURVES: "40"
         run: python validation/run_validation.py all --out validation/results

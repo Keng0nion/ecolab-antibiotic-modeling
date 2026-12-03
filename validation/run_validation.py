@@ -120,6 +120,15 @@ def _heterogeneity_replicates(quick: bool) -> tuple[int, int]:
     )
 
 
+def _curve_limit(name: str) -> int | None:
+    """Optional cap on per-stage curve counts, for constrained CI runners."""
+
+    value = os.environ.get(name)
+    if value and value.isdigit() and int(value) > 0:
+        return int(value)
+    return None
+
+
 def _scale_scenarios(scenarios: list[Scenario], factor: float) -> list[Scenario]:
     if factor >= 1.0:
         return scenarios
@@ -980,7 +989,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if "replicates" in stages:
         print("[7/8] 重复曲线分析（Cond00003，504 条）...", flush=True)
-        results["replicates"] = run_replicates(parameters)
+        results["replicates"] = run_replicates(
+            parameters, max_curves=_curve_limit("ECOLAB_REPLICATES_MAX_CURVES")
+        )
         headline = results["replicates"]["filters"][results["replicates"]["headlineFilter"]]
         print(
             "      curves={} psi={:.4f} se={:.6f} betweenCurveSd={:.4f}".format(
@@ -994,7 +1005,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if "batch" in stages:
         print("[8/8] 跨轮次批次效应（Cond00007，Round01 vs Round04）...", flush=True)
-        results["batch"] = run_batch_effect(parameters)
+        results["batch"] = run_batch_effect(
+            parameters, max_curves_per_round=_curve_limit("ECOLAB_BATCH_MAX_CURVES")
+        )
         between = results["batch"]["betweenRound"]
         print(
             "      psi {:.4f} vs {:.4f}  diff={:.4f}  z={:.1f}  betweenRoundSd={:.4f}".format(
