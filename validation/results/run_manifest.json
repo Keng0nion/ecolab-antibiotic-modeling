@@ -5,8 +5,8 @@
     "numpy": "1.26.4",
     "scipy": "1.13.1",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
-    "gitCommit": "2ee7b12",
-    "generatedAt": "2026-12-02T14:22:38+00:00"
+    "gitCommit": "e66fd0f",
+    "generatedAt": "2026-12-03T02:24:15+00:00"
   },
   "stages": [
     "benchmark",
@@ -15,5 +15,6 @@
     "coverage",
     "design",
     "external"
-  ]
+  ],
+  "note": "identifiability re-run at this commit; other stages carried over from the previous full run"
 }

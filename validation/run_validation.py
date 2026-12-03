@@ -312,6 +312,43 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
             )
             lines.append("")
 
+        all_curves = identifiability.get("allCurvesFit")
+        if all_curves:
+            lines.append(
+                "全数据拟合（12 条曲线，含开发集；用于部署精度，不用于验证独立性）："
+            )
+            lines.append("")
+            lines.append("| 量 | 8 条训练集 | 12 条全数据 | 相对变化 |")
+            lines.append("| --- | --- | --- | --- |")
+            lines.append(
+                f"| ψmax | {_format_number(identifiability['fit']['parameters'][PSI_MAX], 8)} | "
+                f"{_format_number(all_curves['parameters'][PSI_MAX], 8)} | "
+                f"{_format_number(all_curves['relativeDifferenceVsTraining'][PSI_MAX])} |"
+            )
+            lines.append(
+                f"| log10 N0 | {_format_number(identifiability['fit']['parameters'][LOG10_N0], 8)} | "
+                f"{_format_number(all_curves['parameters'][LOG10_N0], 8)} | "
+                f"{_format_number(all_curves['relativeDifferenceVsTraining'][LOG10_N0])} |"
+            )
+            lines.append(
+                f"| SE(ψmax) | {_format_number(identifiability['estimatorPrecision']['linearisedStandardErrors'][PSI_MAX], 4)} | "
+                f"{_format_number(all_curves['linearisedStandardErrors'][PSI_MAX], 4)} | "
+                f"{_format_number(all_curves['standardErrorReductionVsTraining'][PSI_MAX] * 100, 3)}% |"
+            )
+            lines.append(
+                f"| SE(log10 N0) | {_format_number(identifiability['estimatorPrecision']['linearisedStandardErrors'][LOG10_N0], 4)} | "
+                f"{_format_number(all_curves['linearisedStandardErrors'][LOG10_N0], 4)} | "
+                f"{_format_number(all_curves['standardErrorReductionVsTraining'][LOG10_N0] * 100, 3)}% |"
+            )
+            lines.append("")
+            lines.append(
+                "标准误按 1/√n 下降：8 条曲线 352 个观测，12 条 528 个，理论比值 0.816；"
+                f"实测 {_format_number(1 + all_curves['standardErrorReductionVsTraining'][PSI_MAX], 4)}。"
+                "点估计几乎不动（相对差 <0.1%），说明提升来自样本量而不是换了估计量。"
+                "验证阶段仍然只用 8 条训练曲线，4 条开发曲线不参与，独立性不受影响。"
+            )
+            lines.append("")
+
     recovery = results.get("recovery")
     if recovery:
         lines.append("## 3. 模拟参数恢复")

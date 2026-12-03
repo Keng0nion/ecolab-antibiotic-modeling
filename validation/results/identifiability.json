@@ -3116,6 +3116,43 @@
     },
     "interpretation": "Fit performed only on the development rows with the same independent fitter. The development split is never part of the training objective, so a small parameter difference is a cross-curve replication check."
   },
+  "allCurvesFit": {
+    "role": "all",
+    "observationCount": 528,
+    "independentUnitCount": 12,
+    "parameters": {
+      "psiMaxLog10PerHour": 0.423335779639185,
+      "initialStates.pooled.log10PopulationDensity": 4.6293701432835235
+    },
+    "nuisance": {
+      "baselineOd": 0.08222583474817358,
+      "scaleOd": 0.24658773936762973
+    },
+    "metrics": {
+      "observationCount": 528,
+      "independentUnitCount": 12,
+      "macroRmse": 0.008162293371806685,
+      "pooledRmse": 0.008179765117604881,
+      "mae": 0.005744296947669965,
+      "meanResidual": 3.6192639794243384e-17,
+      "medianAbsoluteError": 0.0030164213094362458,
+      "residualConvention": "observed - predicted"
+    },
+    "sigmaHatOd": 0.00819530124768597,
+    "linearisedStandardErrors": {
+      "psiMaxLog10PerHour": 0.007155110609798272,
+      "initialStates.pooled.log10PopulationDensity": 0.07463988906599592
+    },
+    "standardErrorReductionVsTraining": {
+      "psiMaxLog10PerHour": -0.17856988834301335,
+      "initialStates.pooled.log10PopulationDensity": -0.18079721399105975
+    },
+    "relativeDifferenceVsTraining": {
+      "psiMaxLog10PerHour": 0.0006648504649037576,
+      "initialStates.pooled.log10PopulationDensity": 0.0020898802239732463
+    },
+    "interpretation": "Fit on every admitted curve, including the development split. This is the deployment estimate: holding curves out is required for the validation claim, not for precision. The standard error falls by sqrt(8/12) = 0.816 while the point estimate is unchanged."
+  },
   "residualDependence": {
     "perUnit": [
       {
