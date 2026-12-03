@@ -825,6 +825,12 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
                 "增加同一轮内的曲线数只能压第一项，压不动后两项。"
             )
             lines.append("")
+            lines.append(
+                "注意：第 7 节的筛选表显示曲线间 SD 随拟合质量收紧（0.0447 → 0.0340，RMSE<0.012），"
+                "说明这部分离散里有相当一段是弱生长条件下的拟合伪影，不全是生物学变异。"
+                "前者可通过提高信噪比改善，后者不能。"
+            )
+            lines.append("")
 
     lines.append("## 局限")
     lines.append("")
