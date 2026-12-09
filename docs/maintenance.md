@@ -65,7 +65,7 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 `npm run test:coverage:lcov` 同时产出文本表与 `coverage.lcov`（Node 20.19.0 实测支持 `--test-reporter=lcov`，因此门禁解析 lcov，不解析文本表）。`npm run coverage:gate` 执行 `scripts/coverage-gate.js`，零依赖。
 
-四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 − 0.2pp，基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。
+四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 − 0.2pp，基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。门禁的 `overall` 只覆盖受跟踪目录，**不等于** runner 的 `all files` 行（后者还含 `bin/` 与 `scripts/` 根下的文件），两者不可互换引用。另有 `directory-missing` 规则：某个目录在报告中整体消失即失败，避免最弱的目录无声退场。
 
 **第五条规则（因实测而加）**：门禁读 runner 的 `# tests` / `# fail`，与基线的 `expectedTests` 比对；不匹配或有失败时只报 `suite-incomplete`，**跳过全部下限比较**。原因是插桩下 `kill-workflow.test.js` 与 `research-replay.test.js` 会在 600 秒预算上掷硬币：同一提交三次 `workflow_dispatch` 是 1 成功 2 失败，失败时行覆盖从 90.08 掉到 86.55，最坏 54.33。那是测试没跑完，不是回归。
 
@@ -79,7 +79,7 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 `npm run test:coverage:lcov` emits both the text table and `coverage.lcov`; Node 20.19.0 supports `--test-reporter=lcov` (verified, not assumed), so the gate parses lcov rather than the human-readable table. `npm run coverage:gate` runs `scripts/coverage-gate.js` with zero dependencies.
 
-Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter − 0.2pp, and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through.
+Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter − 0.2pp, and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through. The gate's `overall` covers the tracked directories only and is **not** the runner's `all files` line, which also counts `bin/` and the files directly under `scripts/`; never quote one as the other. A `directory-missing` rule also fails the build when a directory disappears from the report entirely, so the weakest directory cannot exit silently.
 
 **A fifth rule, added because of measurement:** the gate reads the runner's `# tests` / `# fail` and compares them with `expectedTests` in the baseline. On a mismatch or any failure it reports `suite-incomplete` only and **skips every floor comparison**. Under instrumentation `kill-workflow.test.js` and `research-replay.test.js` are a coin flip against the 600 s budget: three `workflow_dispatch` runs on one commit gave one success and two failures, and a failed run drops line coverage from 90.08 to 86.55, worst case 54.33. That is an unfinished run, not a regression.
 
@@ -93,7 +93,7 @@ Slow-test governance: ① fixed concurrency is done; ② `release.test.js` alrea
 
 `npm run test:coverage:lcov` はテキスト表と `coverage.lcov` の両方を出力します。Node 20.19.0 が `--test-reporter=lcov` に対応していることを実測で確認済みのため、ゲートは人が読む表ではなく lcov を解析します。`npm run coverage:gate` が `scripts/coverage-gate.js` を実行し、依存はありません。
 
-四つの規則：追跡対象ディレクトリの分岐カバレッジが下限以上であること、全体の分岐カバレッジが下限以上であること、読み込まれたファイルが 0% 行カバレッジであってはならないこと、一度も読み込まれていない本番ファイルの集合が増えないこと。下限 = ベースライン − 揺らぎ − 0.2pp で、ベースラインは明示的な `--update` でのみ書き換えます。以前に提案された下限（解析層の分岐 60、CLI の分岐 50）は採用しません。多くのファイルの現状より低く、回帰を通してしまうためです。
+四つの規則：追跡対象ディレクトリの分岐カバレッジが下限以上であること、全体の分岐カバレッジが下限以上であること、読み込まれたファイルが 0% 行カバレッジであってはならないこと、一度も読み込まれていない本番ファイルの集合が増えないこと。下限 = ベースライン − 揺らぎ − 0.2pp で、ベースラインは明示的な `--update` でのみ書き換えます。以前に提案された下限（解析層の分岐 60、CLI の分岐 50）は採用しません。多くのファイルの現状より低く、回帰を通してしまうためです。ゲートの `overall` は追跡対象ディレクトリのみで、runner の `all files` 行（`bin/` と `scripts/` 直下も含む）とは**異なり**、相互に引用できません。また `directory-missing` 規則により、あるディレクトリがレポートから完全に消えた場合も失敗します。
 
 **五つ目の規則（実測により追加）**：ゲートは runner の `# tests` / `# fail` を読み、ベースラインの `expectedTests` と比較します。不一致または失敗がある場合は `suite-incomplete` のみを報告し、**すべての下限比較を飛ばします**。計測付きでは `kill-workflow.test.js` と `research-replay.test.js` が 600 秒の予算に対してコイントスになります。同一コミットでの `workflow_dispatch` 3 回は 1 成功 2 失敗で、失敗時は行カバレッジが 90.08 から 86.55、最悪 54.33 まで落ちます。これは回帰ではなく、テストが終わっていない状態です。
 

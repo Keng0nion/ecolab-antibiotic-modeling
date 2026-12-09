@@ -244,3 +244,45 @@ not ok 38 - src/analysis/tests/research-replay.test.js
 | 本地整套（并发 8 与并发 4 各一次） | 超过 50 分钟未结束 |
 
 `--test-timeout=600000` 是**单个测试**的预算。它挡住了挂死，但也把两个慢文件变成了掷硬币。治理方向不是调大超时，而是拆文件（见 [维护说明](./maintenance.md) 第 5 节）。
+
+## 附：被跳过的准入测试（7 个子测试）
+
+`src/tests/real-dataset.test.js` 在公开检出里显示为 **1 条 skipped**，实际它内部有 **7 个子测试**一条都没注册。原因是结构性的：整个文件是**一个**顶层 `test()`，缺文件时先 `t.skip(...)` 再 `return`，子测试的 `t.test` 根本没执行到。
+
+```js
+if (workbookAvailability.every((exists) => !exists)) {
+  t.skip("Optional Figshare source workbooks are not included in the public repository; ...");
+  return;                       // ← 7 个子测试从这里被跳过
+}
+```
+
+跳过是**显式**的（带原因文案），不是静默：这点符合要求。但代价是 CI 只记 1 条 skipped，7 条断言从计数里消失，而日志里只有一行文案。
+
+### 7 个子测试各自保护的代码路径
+
+| # | 子测试 | 保护的生产路径 | 能否用已入库夹具替代 |
+| --- | --- | --- | --- |
+| 1 | reader exposes exact selected workbook cells and source numeric tokens | `scripts/lib/xlsx-reader.js`：`getCell().rawValue`、`getValue()`、`sheetNames`、列字母映射 | 能（合成工作簿即可，但要另写夹具） |
+| 2 | composition and evaluation join exactly by Label | `worksheetRecords`、`uniqueRecordMap`、按 Label / Assay ID / Condition ID 三键连接 | 能（需导出 `extractWorkbookData`） |
+| 3 | independent extraction is deterministic and matches the bundled artifacts | `extractFigshareDataset` 全链路 + `checksums.normalizedDataSha256` | **不能**：断言的是"真实字节产出已入库产物" |
+| 4 | all 528 normalized values are exact source cell parses with no OD-to-CFU conversion | 取值解析（不转换 OD→CFU） | **不能**：断言的是真实单元格的原始数值 |
+| 5 | complete independent units are split without leakage | training/validation 角色分配与泄漏检查 | 能（合成数据也能验证不泄漏） |
+| 6 | conditions preserve the full source composition and explicit experimental semantics | `mediumCompositionFromRecord`、`buildConditions` | 能（合成成分表也能验证字段保留） |
+| 7 | generated JSON and CSV independently pass the strict importer and are identical | `importObservationDataset` 的 JSON/CSV 双路一致 | 能，且已部分被 `dataset-import` 测试覆盖 |
+
+### 两条路线的评估与推荐
+
+**(i) 用已入库的 `validation/datasets` 与 `data/fixtures` 小样本覆盖同一路径。**
+可行，且对 #1、#2、#5、#6、#7 是够的：这些断言的是"路径通不通、字段留不留、有没有泄漏"，合成数据同样能证伪。成本是要把 `extractWorkbookData` 从 `scripts/extract-figshare-bw25113.js` 导出，并另写一个 12 列 × 44 行的合成工作簿夹具。
+
+**(ii) 另起 report-only 的 `coverage-with-raw` job，下载三份 XLSX 并校验字节数 + MD5。**
+`npm run data:acquire:figshare` 已经自带校验（`verifySourceBuffer` 比对字节数与 MD5），数据是 CC BY 4.0。代价实测：三份文件共 **4.2 MB**（752 KB + 981 KB + 2.5 MB），下载加校验在本机约 3 秒，CI 上估 10–20 秒；7 个子测试本身约 2 秒。总增量远小于一次普通测试。
+
+### 推荐：(i) 与 (ii) 都要，但分工明确
+
+- **(i) 负责"路径存在"**：#1、#2、#5、#6、#7 用合成夹具在每次 CI 上跑，不依赖下载。
+- **(ii) 负责"真实字节 → 已入库产物"**：#3、#4 这两条**本质上不可替代**。它们的价值恰恰是"这 752 KB 的真实工作簿经过这套代码，必须产出与 `data/datasets/` 里逐字节一致的结果"；换成合成数据，断言的就变成了自己编的数，等于把准入检查降级成自证。
+
+因此不建议用 (i) 取代 (ii)，也不建议用 (ii) 取代 (i)：前者会丢掉唯一的真实数据回归，后者会让 CI 依赖外网下载。**跳过必须在日志里带原因**——现状已满足，但建议把原因同时写进 job summary，否则"1 skipped"在界面上看不出是什么。
+
+> 本轮状态：分析完成，**(i) 与 (ii) 均未实现**。原因见本轮报告——插桩下整套不收敛的问题（两个文件在 600 秒预算上掷硬币）必须先解决，否则新增 job 只会放大不确定性。

@@ -199,7 +199,10 @@ export async function listProductionFiles() {
 export function parseTestSummary(text) {
   const summary = { tests: null, pass: null, fail: null, skipped: null };
   for (const line of text.split("\n")) {
-    const match = /^#\s+(tests|pass|fail|skipped)\s+(\d+)\s*$/.exec(line.trim());
+    // The TAP reporter prefixes with "#", the spec reporter with "\u2139".
+    // Accept both: the artifact is whatever reporter the workflow chose, and a
+    // silent parse failure would disable the suite-completeness rule.
+    const match = /^(?:#|\u2139)\s+(tests|pass|fail|skipped)\s+(\d+)\s*$/.exec(line.trim());
     if (match) summary[match[1]] = Number(match[2]);
   }
   return summary;
@@ -277,9 +280,11 @@ async function main() {
       generatedBy: "scripts/coverage-gate.js --update",
       nodeVersion: process.version,
       expectedTests: runSummary?.tests ?? null,
-      note: "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff.",
-      jitter: 0,
-      margin: 0.5,
+      note: "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff. "
+        + "overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: "
+        + "bin/ and scripts/ outside benchmarks are excluded on purpose.",
+      jitter: Number(optionValue("jitter") ?? 0.2),
+      margin: Number(optionValue("margin") ?? 0.5),
       overall,
       directories,
       files: perFile,
@@ -340,6 +345,20 @@ async function main() {
         floor,
         delta: round(current.branch - (previous?.branch ?? 0)),
         contributors: worstContributors(files, directory, baseline.files),
+      });
+    }
+  }
+
+  // A directory that disappears from the report is a regression too: its tests
+  // either failed or stopped being discovered. Silence here would let the
+  // weakest directory vanish without a trace.
+  for (const directory of Object.keys(baseline.directories ?? {})) {
+    if (incomplete) break;
+    if (!(directory in directories)) {
+      failures.push({
+        rule: "directory-missing",
+        directory,
+        message: `${directory} produced no coverage records at all; its tests did not run or were not discovered`,
       });
     }
   }

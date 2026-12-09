@@ -1,0 +1,698 @@
+{
+  "kind": "ecolab.coverage-baseline",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "scripts/coverage-gate.js --update",
+  "nodeVersion": "v20.19.0",
+  "expectedTests": 720,
+  "note": "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff. overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: bin/ and scripts/ outside benchmarks are excluded on purpose.",
+  "jitter": 0.2,
+  "margin": 0.5,
+  "overall": {
+    "directory": "all",
+    "files": 161,
+    "line": 92.38,
+    "branch": 84.34,
+    "function": 95.19,
+    "linesFound": 41343,
+    "branchesFound": 10574
+  },
+  "directories": {
+    "src/analysis": {
+      "directory": "src/analysis",
+      "files": 71,
+      "line": 93,
+      "branch": 84.4,
+      "function": 96.38,
+      "linesFound": 22419,
+      "branchesFound": 6435
+    },
+    "src/app": {
+      "directory": "src/app",
+      "files": 31,
+      "line": 98.42,
+      "branch": 95.26,
+      "function": 94.59,
+      "linesFound": 7296,
+      "branchesFound": 928
+    },
+    "src/app/research": {
+      "directory": "src/app/research",
+      "files": 8,
+      "line": 92.43,
+      "branch": 80.85,
+      "function": 95.55,
+      "linesFound": 2892,
+      "branchesFound": 1389
+    },
+    "src/app/workers": {
+      "directory": "src/app/workers",
+      "files": 3,
+      "line": 85.23,
+      "branch": 74.47,
+      "function": 85.05,
+      "linesFound": 1259,
+      "branchesFound": 380
+    },
+    "src/cli": {
+      "directory": "src/cli",
+      "files": 11,
+      "line": 88.71,
+      "branch": 64.59,
+      "function": 91.91,
+      "linesFound": 1692,
+      "branchesFound": 257
+    },
+    "src/model": {
+      "directory": "src/model",
+      "files": 9,
+      "line": 79.89,
+      "branch": 84.17,
+      "function": 87.88,
+      "linesFound": 721,
+      "branchesFound": 120
+    },
+    "src/registry": {
+      "directory": "src/registry",
+      "files": 1,
+      "line": 82.55,
+      "branch": 79.17,
+      "function": 100,
+      "linesFound": 275,
+      "branchesFound": 48
+    },
+    "src/experiment": {
+      "directory": "src/experiment",
+      "files": 1,
+      "line": 73.39,
+      "branch": 79.17,
+      "function": 83.33,
+      "linesFound": 124,
+      "branchesFound": 24
+    },
+    "src": {
+      "directory": "src",
+      "files": 9,
+      "line": 67.65,
+      "branch": 95.08,
+      "function": 77.36,
+      "linesFound": 680,
+      "branchesFound": 61
+    },
+    "scripts/benchmarks": {
+      "directory": "scripts/benchmarks",
+      "files": 17,
+      "line": 89.39,
+      "branch": 87.45,
+      "function": 95.71,
+      "linesFound": 3985,
+      "branchesFound": 932
+    }
+  },
+  "files": {
+    "scripts/acquire-figshare-bw25113.js": {
+      "line": 32.81,
+      "branch": 50,
+      "function": 0,
+      "branchesHit": 1
+    },
+    "scripts/audit-release.js": {
+      "line": 96.56,
+      "branch": 80.7,
+      "function": 92.86,
+      "branchesHit": 46
+    },
+    "scripts/benchmarks/conformal-cross-condition.js": {
+      "line": 98.09,
+      "branch": 83.54,
+      "function": 97.73,
+      "branchesHit": 66
+    },
+    "scripts/benchmarks/conformal-marginal-coverage.js": {
+      "line": 99.38,
+      "branch": 88.73,
+      "function": 100,
+      "branchesHit": 189
+    },
+    "scripts/benchmarks/conformal-round-aware.js": {
+      "line": 98.79,
+      "branch": 82.67,
+      "function": 100,
+      "branchesHit": 62
+    },
+    "scripts/benchmarks/conformal-round-transfer.js": {
+      "line": 99.19,
+      "branch": 89.71,
+      "function": 100,
+      "branchesHit": 61
+    },
+    "scripts/benchmarks/conformal-selection-transfer.js": {
+      "line": 96.61,
+      "branch": 88.46,
+      "function": 100,
+      "branchesHit": 69
+    },
+    "scripts/benchmarks/external-model-test.js": {
+      "line": 100,
+      "branch": 76.06,
+      "function": 100,
+      "branchesHit": 54
+    },
+    "scripts/benchmarks/lib/csv.js": {
+      "line": 100,
+      "branch": 100,
+      "function": 100,
+      "branchesHit": 20
+    },
+    "scripts/benchmarks/lib/prediction-coverage.js": {
+      "line": 99.05,
+      "branch": 87.5,
+      "function": 100,
+      "branchesHit": 133
+    },
+    "scripts/benchmarks/validate-bw25113-expanded.js": {
+      "line": 30.07,
+      "branch": 75.81,
+      "function": 55,
+      "branchesHit": 47
+    },
+    "scripts/build-core.js": {
+      "line": 95.9,
+      "branch": 50,
+      "function": 100,
+      "branchesHit": 3
+    },
+    "scripts/build-web.js": {
+      "line": 85.44,
+      "branch": 23.53,
+      "function": 100,
+      "branchesHit": 4
+    },
+    "scripts/check-reproducible-build.js": {
+      "line": 87.76,
+      "branch": 80,
+      "function": 50,
+      "branchesHit": 4
+    },
+    "scripts/check-version.js": {
+      "line": 65.85,
+      "branch": 30.77,
+      "function": 100,
+      "branchesHit": 4
+    },
+    "scripts/coverage-gate.js": {
+      "line": 86.63,
+      "branch": 77.55,
+      "function": 95.45,
+      "branchesHit": 76
+    },
+    "scripts/extract-figshare-bw25113.js": {
+      "line": 18.27,
+      "branch": 75,
+      "function": 10,
+      "branchesHit": 3
+    },
+    "scripts/lib/release-utils.js": {
+      "line": 96.23,
+      "branch": 67.74,
+      "function": 100,
+      "branchesHit": 21
+    },
+    "scripts/lib/xlsx-reader.js": {
+      "line": 11.68,
+      "branch": 100,
+      "function": 0,
+      "branchesHit": 5
+    },
+    "src/analysis/analysis-manifest.js": {
+      "line": 93.59,
+      "branch": 60.75,
+      "function": 100,
+      "branchesHit": 113
+    },
+    "src/analysis/analysis-plan.js": {
+      "line": 89.95,
+      "branch": 68.64,
+      "function": 100,
+      "branchesHit": 81
+    },
+    "src/analysis/capability.js": {
+      "line": 99.05,
+      "branch": 94.85,
+      "function": 100,
+      "branchesHit": 92
+    },
+    "src/analysis/condition-match.js": {
+      "line": 92.57,
+      "branch": 87.5,
+      "function": 90,
+      "branchesHit": 70
+    },
+    "src/analysis/dataset-import.js": {
+      "line": 84.2,
+      "branch": 85.56,
+      "function": 97.87,
+      "branchesHit": 243
+    },
+    "src/analysis/dataset-quality.js": {
+      "line": 90.88,
+      "branch": 87.39,
+      "function": 100,
+      "branchesHit": 104
+    },
+    "src/analysis/distributions.js": {
+      "line": 84.91,
+      "branch": 73.12,
+      "function": 90.91,
+      "branchesHit": 68
+    },
+    "src/analysis/fingerprint.js": {
+      "line": 77.25,
+      "branch": 88.89,
+      "function": 100,
+      "branchesHit": 56
+    },
+    "src/analysis/fitting.js": {
+      "line": 87.46,
+      "branch": 68.64,
+      "function": 100,
+      "branchesHit": 151
+    },
+    "src/analysis/growth-comparison.js": {
+      "line": 94.8,
+      "branch": 91.69,
+      "function": 99.04,
+      "branchesHit": 309
+    },
+    "src/analysis/identifiability.js": {
+      "line": 91.1,
+      "branch": 87.9,
+      "function": 96.55,
+      "branchesHit": 218
+    },
+    "src/analysis/index.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/analysis/kill-workflow.js": {
+      "line": 97.77,
+      "branch": 80.25,
+      "function": 96.89,
+      "branchesHit": 443
+    },
+    "src/analysis/likelihood.js": {
+      "line": 87.42,
+      "branch": 69.14,
+      "function": 85,
+      "branchesHit": 56
+    },
+    "src/analysis/metrics.js": {
+      "line": 78.64,
+      "branch": 61.64,
+      "function": 94.12,
+      "branchesHit": 45
+    },
+    "src/analysis/model-evaluator.js": {
+      "line": 82.63,
+      "branch": 74.71,
+      "function": 96.15,
+      "branchesHit": 130
+    },
+    "src/analysis/monte-carlo.js": {
+      "line": 75.23,
+      "branch": 51.39,
+      "function": 80.95,
+      "branchesHit": 37
+    },
+    "src/analysis/od-observation-model.js": {
+      "line": 81.46,
+      "branch": 58.97,
+      "function": 93.33,
+      "branchesHit": 23
+    },
+    "src/analysis/optimizers.js": {
+      "line": 89.82,
+      "branch": 81.93,
+      "function": 97.92,
+      "branchesHit": 136
+    },
+    "src/analysis/parameter-scan.js": {
+      "line": 75.16,
+      "branch": 60.47,
+      "function": 90,
+      "branchesHit": 52
+    },
+    "src/analysis/parameter-space.js": {
+      "line": 83.13,
+      "branch": 76.77,
+      "function": 78.26,
+      "branchesHit": 76
+    },
+    "src/analysis/predictive-diagnostics.js": {
+      "line": 93.08,
+      "branch": 84.68,
+      "function": 100,
+      "branchesHit": 105
+    },
+    "src/analysis/random.js": {
+      "line": 75.26,
+      "branch": 84,
+      "function": 78.95,
+      "branchesHit": 21
+    },
+    "src/analysis/replay-warning-equivalence.js": {
+      "line": 100,
+      "branch": 100,
+      "function": 100,
+      "branchesHit": 23
+    },
+    "src/analysis/research-replay.js": {
+      "line": 99.51,
+      "branch": 94.59,
+      "function": 100,
+      "branchesHit": 332
+    },
+    "src/analysis/research-upgrade.js": {
+      "line": 97.75,
+      "branch": 88.96,
+      "function": 95.83,
+      "branchesHit": 145
+    },
+    "src/analysis/research-workflow.js": {
+      "line": 92.54,
+      "branch": 78.38,
+      "function": 96.69,
+      "branchesHit": 330
+    },
+    "src/analysis/residual-dependence.js": {
+      "line": 93.96,
+      "branch": 62.07,
+      "function": 100,
+      "branchesHit": 54
+    },
+    "src/analysis/residuals.js": {
+      "line": 90.71,
+      "branch": 82.69,
+      "function": 83.33,
+      "branchesHit": 43
+    },
+    "src/analysis/sensitivity-local.js": {
+      "line": 75.1,
+      "branch": 50.94,
+      "function": 71.43,
+      "branchesHit": 27
+    },
+    "src/analysis/sensitivity-morris.js": {
+      "line": 89.84,
+      "branch": 78.38,
+      "function": 89.47,
+      "branchesHit": 58
+    },
+    "src/analysis/sensitivity-sobol.js": {
+      "line": 94.02,
+      "branch": 86.84,
+      "function": 100,
+      "branchesHit": 132
+    },
+    "src/analysis/split.js": {
+      "line": 88.93,
+      "branch": 72.5,
+      "function": 96.43,
+      "branchesHit": 58
+    },
+    "src/analysis/validation.js": {
+      "line": 96.85,
+      "branch": 91.59,
+      "function": 90,
+      "branchesHit": 207
+    },
+    "src/analysis/version.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/app/catalog-loader.browser.js": {
+      "line": 92.59,
+      "branch": 72.73,
+      "function": 100,
+      "branchesHit": 16
+    },
+    "src/app/course.js": {
+      "line": 100,
+      "branch": 100,
+      "function": 100,
+      "branchesHit": 6
+    },
+    "src/app/experiment.js": {
+      "line": 83.99,
+      "branch": 90,
+      "function": 89.66,
+      "branchesHit": 72
+    },
+    "src/app/export.js": {
+      "line": 77.42,
+      "branch": 66.67,
+      "function": 62.5,
+      "branchesHit": 8
+    },
+    "src/app/i18n.js": {
+      "line": 100,
+      "branch": 94.74,
+      "function": 100,
+      "branchesHit": 18
+    },
+    "src/app/persistence.js": {
+      "line": 96.04,
+      "branch": 88.52,
+      "function": 89.16,
+      "branchesHit": 108
+    },
+    "src/app/research/charts.js": {
+      "line": 99.39,
+      "branch": 91.75,
+      "function": 100,
+      "branchesHit": 189
+    },
+    "src/app/research/controller.js": {
+      "line": 79.64,
+      "branch": 77.49,
+      "function": 87.27,
+      "branchesHit": 210
+    },
+    "src/app/research/dataset-loader.js": {
+      "line": 95,
+      "branch": 68.14,
+      "function": 100,
+      "branchesHit": 77
+    },
+    "src/app/research/export.js": {
+      "line": 99.26,
+      "branch": 94.41,
+      "function": 100,
+      "branchesHit": 135
+    },
+    "src/app/research/research-worker.js": {
+      "line": 69.44,
+      "branch": 81.82,
+      "function": 66.67,
+      "branchesHit": 9
+    },
+    "src/app/research/state.js": {
+      "line": 99.13,
+      "branch": 75.47,
+      "function": 93.75,
+      "branchesHit": 40
+    },
+    "src/app/research/view.js": {
+      "line": 99.33,
+      "branch": 76.72,
+      "function": 93.81,
+      "branchesHit": 346
+    },
+    "src/app/research/xlsx-import.js": {
+      "line": 95.67,
+      "branch": 82.98,
+      "function": 100,
+      "branchesHit": 117
+    },
+    "src/app/ui-state.js": {
+      "line": 100,
+      "branch": 100,
+      "function": 100,
+      "branchesHit": 26
+    },
+    "src/app/version.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/app/workers/analysis-worker.js": {
+      "line": 83.23,
+      "branch": 64.62,
+      "function": 92.86,
+      "branchesHit": 84
+    },
+    "src/app/workers/task-client.js": {
+      "line": 81.28,
+      "branch": 75.22,
+      "function": 68.57,
+      "branchesHit": 85
+    },
+    "src/app/workers/task-protocol.js": {
+      "line": 92.12,
+      "branch": 83.21,
+      "function": 93.33,
+      "branchesHit": 114
+    },
+    "src/cli/catalog.js": {
+      "line": 93.18,
+      "branch": 100,
+      "function": 85.71,
+      "branchesHit": 7
+    },
+    "src/cli/info.js": {
+      "line": 100,
+      "branch": 38.1,
+      "function": 100,
+      "branchesHit": 8
+    },
+    "src/cli/io.js": {
+      "line": 80.42,
+      "branch": 64.52,
+      "function": 94.12,
+      "branchesHit": 20
+    },
+    "src/cli/main.js": {
+      "line": 93.06,
+      "branch": 72.09,
+      "function": 88.46,
+      "branchesHit": 31
+    },
+    "src/cli/qc.js": {
+      "line": 78.1,
+      "branch": 33.33,
+      "function": 57.14,
+      "branchesHit": 6
+    },
+    "src/cli/replay.js": {
+      "line": 100,
+      "branch": 18.18,
+      "function": 100,
+      "branchesHit": 2
+    },
+    "src/cli/research.js": {
+      "line": 87.32,
+      "branch": 40,
+      "function": 100,
+      "branchesHit": 6
+    },
+    "src/cli/serve.js": {
+      "line": 28.36,
+      "branch": 100,
+      "function": 0,
+      "branchesHit": 1
+    },
+    "src/cli/simulate.js": {
+      "line": 86.44,
+      "branch": 64.62,
+      "function": 100,
+      "branchesHit": 42
+    },
+    "src/cli/task.js": {
+      "line": 100,
+      "branch": 50,
+      "function": 100,
+      "branchesHit": 2
+    },
+    "src/experiment/run-manifest.js": {
+      "line": 73.39,
+      "branch": 79.17,
+      "function": 83.33,
+      "branchesHit": 19
+    },
+    "src/model.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/model/errors.js": {
+      "line": 68.97,
+      "branch": 75,
+      "function": 66.67,
+      "branchesHit": 3
+    },
+    "src/model/index.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/model/observe.js": {
+      "line": 100,
+      "branch": 100,
+      "function": 100,
+      "branchesHit": 6
+    },
+    "src/model/protocol.js": {
+      "line": 75.94,
+      "branch": 82.61,
+      "function": 100,
+      "branchesHit": 19
+    },
+    "src/model/regoes-logistic-v1.js": {
+      "line": 86.44,
+      "branch": 85.29,
+      "function": 100,
+      "branchesHit": 29
+    },
+    "src/model/simulate-piecewise.js": {
+      "line": 86.32,
+      "branch": 80,
+      "function": 100,
+      "branchesHit": 8
+    },
+    "src/model/units.js": {
+      "line": 77.31,
+      "branch": 80,
+      "function": 85.71,
+      "branchesHit": 16
+    },
+    "src/model/validate.js": {
+      "line": 61.86,
+      "branch": 85.71,
+      "function": 75,
+      "branchesHit": 18
+    },
+    "src/model/version.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
+    },
+    "src/registry/resolve.js": {
+      "line": 82.55,
+      "branch": 79.17,
+      "function": 100,
+      "branchesHit": 38
+    }
+  },
+  "unloadedFiles": [
+    "scripts/audit-data.js",
+    "scripts/benchmarks/parameter-precision.js",
+    "scripts/benchmarks/prediction-band-coverage.js",
+    "scripts/build-cross-condition-panel.js",
+    "scripts/clean-dist.js",
+    "scripts/generate-example-research.js",
+    "scripts/serve-static.js",
+    "scripts/smoke-safari.js",
+    "scripts/smoke-startup-chrome.js",
+    "src/analysis.js",
+    "src/app/boot-watchdog.js",
+    "src/app/charts.js",
+    "src/app/main.js"
+  ]
+}
