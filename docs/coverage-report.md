@@ -2,7 +2,7 @@
 
 更新：2026-12-09。应用 `6.2.1`、分析 `2.2.0`。数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
 
-**两个口径必须分开报告**：本地含 gitignore 的 Figshare 原始 XLSX 时 **657 项全过 / 0 失败 / 0 取消**，全文件 **行 90.01% / 分支 81.95% / 函数 93.37%**；公开检出 / CI（无原始 XLSX，`real-dataset.test.js` 的可选 admission 用例跳过）时 **650 项 / 649 通过 / 1 跳过**，全文件 **行 87.82% / 分支 82.29% / 函数 92.12%**。下面逐文件表是本地口径；CI job 报告公开口径。两者差值完全来自 `src/tests/real-dataset.test.js` 的 7 个依赖原始工作簿的子测试。
+**项目覆盖率以 CI 为准**：GitHub Actions run `48276797698`（Node 20.19.0，无沙箱 shim）实测 **650 项 / 649 通过 / 1 跳过**，全文件 **行 90.10% / 分支 83.42% / 函数 93.96%**。本机 `NODE_OPTIONS` 注入的 4 个 WorkBuddy shim `.cjs` 会混进覆盖率报告，把本机总数拉到 90.01% / 81.95% / 93.37%（657 项全过）；那 4 个文件不属于项目，勿引用为项目覆盖率。下面逐文件表来自本机报告，需排除 `sandbox-center-runtime-kit` 行。测试数差异（657 vs 650）来自 `src/tests/real-dataset.test.js` 的 7 个依赖 gitignore 原始 XLSX 的子测试。
 
 覆盖率描述的是**测试执行到的代码比例**，不是科学覆盖率，也不是模型有效性。所有统计覆盖率的边际/条件、同批/跨批、池内/样本外与 `DEVELOPMENT_ALREADY_VIEWED` 标注见 [预测带覆盖率研究](./prediction-band-coverage.md)。
 
