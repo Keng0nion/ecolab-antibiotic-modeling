@@ -28,6 +28,30 @@ function firstCentralEntryOffset(bytes) {
   return -1;
 }
 
+/** Every central-directory entry offset, in file order. */
+function centralEntryOffsets(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const end = bytes.byteLength - 22;
+  const count = view.getUint16(end + 10, true);
+  const start = view.getUint32(end + 16, true);
+  const offsets = [];
+  let offset = start;
+  for (let index = 0; index < count; index += 1) {
+    offsets.push(offset);
+    const nameLength = view.getUint16(offset + 28, true);
+    const extraLength = view.getUint16(offset + 30, true);
+    const commentLength = view.getUint16(offset + 32, true);
+    offset += 46 + nameLength + extraLength + commentLength;
+  }
+  return offsets;
+}
+
+/** Clone the bytes so each case can patch an independent copy. */
+function patchable(bytes) {
+  const copy = Uint8Array.from(bytes);
+  return { bytes: copy, view: new DataView(copy.buffer, copy.byteOffset, copy.byteLength) };
+}
+
 test("xlsxToCsv converts shared strings, inline strings, numbers, entities and sparse cells", async () => {
   const converted = await xlsxToCsv(buildXlsx(standardWorkbook()), { inflateRaw: null });
   assert.equal(converted.csv, [
@@ -123,4 +147,164 @@ test("a deflated entry whose declared size disagrees with its payload is rejecte
     xlsxToCsv(patched, { inflateRaw: inflateRawSync }),
     (error) => ["XLSX_CORRUPT", "XLSX_TRUNCATED"].includes(error.code),
   );
+});
+
+// --- Error-code and message contract -------------------------------------
+//
+// The codes below are the import path's stable user-facing contract: the
+// controller surfaces them to the research workspace, so a rename or a
+// swallowed branch is a behaviour change, not an internal refactor. Each case
+// asserts both the code and the message text.
+
+async function rejectsWith(bytes, expected, options) {
+  await assert.rejects(xlsxToCsv(bytes, options), (error) => {
+    assert.equal(error.code, expected.code);
+    if (expected.message instanceof RegExp) assert.match(error.message, expected.message);
+    else assert.equal(error.message, expected.message);
+    return true;
+  });
+}
+
+test("non-byte input is rejected with XLSX_INVALID_INPUT and a fixed message", async () => {
+  for (const input of [[], "PK", null, 42]) {
+    await rejectsWith(input, {
+      code: "XLSX_INVALID_INPUT",
+      message: "XLSX input must be a Uint8Array.",
+    });
+  }
+});
+
+test("a central directory pointing outside the file is XLSX_TRUNCATED", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  view.setUint32(bytes.byteLength - 22 + 16, bytes.byteLength + 4096, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_TRUNCATED",
+    message: "The central directory is outside the file.",
+  }, { inflateRaw: null });
+});
+
+test("an entry whose payload runs past the file end is XLSX_TRUNCATED", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  const first = centralEntryOffsets(bytes)[0];
+  view.setUint32(first + 20, bytes.byteLength + 1024, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_TRUNCATED",
+    message: /^Entry xl\/workbook\.xml is truncated\.$/u,
+  }, { inflateRaw: null });
+});
+
+test("a declared entry size over the per-entry limit is XLSX_TOO_LARGE", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  const first = centralEntryOffsets(bytes)[0];
+  view.setUint32(first + 24, 64 * 1024 * 1024 + 1, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_TOO_LARGE",
+    message: "A workbook entry exceeds the size limit.",
+  }, { inflateRaw: null });
+});
+
+test("a cumulative uncompressed size over the total limit is XLSX_TOO_LARGE", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  const justUnderPerEntryLimit = 64 * 1024 * 1024 - 1;
+  for (const offset of centralEntryOffsets(bytes)) view.setUint32(offset + 24, justUnderPerEntryLimit, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_TOO_LARGE",
+    message: "The workbook exceeds the uncompressed size limit.",
+  }, { inflateRaw: null });
+});
+
+test("a deflated workbook with no inflater is XLSX_INFLATE_REQUIRED", async () => {
+  await rejectsWith(buildXlsx(standardWorkbook(), { deflate: true }), {
+    code: "XLSX_INFLATE_REQUIRED",
+    message: "This environment cannot inflate the workbook.",
+  }, { inflateRaw: null });
+});
+
+test("a runtime without DecompressionStream reports XLSX_CORRUPT, masking XLSX_INFLATE_UNAVAILABLE", async () => {
+  // Characteristic test for current behaviour, and a recorded defect.
+  //
+  // `defaultInflateRaw` raises XLSX_INFLATE_UNAVAILABLE with an actionable
+  // "re-export the sheet as CSV" message, but it is only ever called from
+  // `readEntry`, whose catch block relabels every thrown error as
+  // XLSX_CORRUPT. The user-facing XLSX_INFLATE_UNAVAILABLE message is
+  // therefore unreachable for deflated entries; only the generic "could not be
+  // inflated" text survives. This test locks that behaviour so a future fix is
+  // a visible, deliberate change rather than a silent drift.
+  const original = Object.getOwnPropertyDescriptor(globalThis, "DecompressionStream");
+  assert.ok(original, "this runtime is expected to expose DecompressionStream");
+  delete globalThis.DecompressionStream;
+  try {
+    await rejectsWith(buildXlsx(standardWorkbook(), { deflate: true }), {
+      code: "XLSX_CORRUPT",
+      message: /^Entry xl\/workbook\.xml could not be inflated; the workbook may be damaged or truncated\.$/u,
+    });
+  } finally {
+    Object.defineProperty(globalThis, "DecompressionStream", original);
+  }
+  // The default inflater must work again once the constructor is restored.
+  const converted = await xlsxToCsv(buildXlsx(standardWorkbook(), { deflate: true }));
+  assert.match(converted.csv, /^time_hours,od600,/u);
+});
+
+test("a corrupt central directory signature is XLSX_CORRUPT", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  view.setUint32(centralEntryOffsets(bytes)[0], 0x02014b51, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_CORRUPT",
+    message: "The central directory is corrupt.",
+  }, { inflateRaw: null });
+});
+
+test("an entry without a local header is XLSX_CORRUPT", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  view.setUint32(0, 0x04034b51, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_CORRUPT",
+    message: /^Entry xl\/workbook\.xml has no local header\.$/u,
+  }, { inflateRaw: null });
+});
+
+test("a stored entry whose declared size disagrees with its payload is XLSX_CORRUPT", async () => {
+  const { bytes, view } = patchable(buildXlsx(standardWorkbook()));
+  const first = centralEntryOffsets(bytes)[0];
+  const declared = view.getUint32(first + 24, true);
+  view.setUint32(first + 24, declared - 1, true);
+  await rejectsWith(bytes, {
+    code: "XLSX_CORRUPT",
+    message: /^Entry xl\/workbook\.xml has an inconsistent stored size\.$/u,
+  }, { inflateRaw: null });
+});
+
+test("unsafe entry names are rejected by category, not by accident", async () => {
+  const cases = [
+    ["/etc/passwd", "The workbook contains an absolute entry name."],
+    ["C:/Windows/evil.xml", "The workbook contains an absolute entry name."],
+    ["xl\\worksheets\\sheet1.xml", "The workbook contains an unsafe entry name."],
+    ["xl/worksheets/\u0000.xml", "The workbook contains an unsafe entry name."],
+    ["xl/../../evil.xml", "The workbook contains a traversing entry name."],
+  ];
+  for (const [name, message] of cases) {
+    const entries = standardWorkbook();
+    entries.set(name, "<x/>");
+    await rejectsWith(buildXlsx(entries), { code: "XLSX_UNSAFE_PATH", message }, { inflateRaw: null });
+  }
+});
+
+test("a workbook without workbook.xml still converts and reports no sheet name", async () => {
+  const entries = workbookEntries({ sheetXml: SHEET, sharedStrings: ["time_hours", "od600", "A &amp; B"] });
+  entries.delete("xl/workbook.xml");
+  const converted = await xlsxToCsv(buildXlsx(entries), { inflateRaw: null });
+  assert.equal(converted.worksheetName, null);
+  assert.equal(converted.worksheetCount, 1);
+  assert.match(converted.csv, /^time_hours,od600,/u);
+});
+
+test("worksheet parts are ordered numerically, so sheet2 precedes sheet10", async () => {
+  const entries = new Map([
+    ["xl/worksheets/sheet10.xml", SHEET],
+    ["xl/worksheets/sheet2.xml", "<worksheet><sheetData><row r=\"1\"><c r=\"A1\"><v>7</v></c></row></sheetData></worksheet>"],
+  ]);
+  const converted = await xlsxToCsv(buildXlsx(entries), { inflateRaw: null });
+  assert.equal(converted.worksheetCount, 2);
+  assert.equal(converted.csv, "7");
 });
