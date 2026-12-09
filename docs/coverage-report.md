@@ -249,6 +249,8 @@ not ok 38 - src/analysis/tests/research-replay.test.js
 
 真正成立的事实是：**CI 的 2 核 runner 在并发 8 下，两个文件会撞 600 秒文件预算**（5 次运行中 3 次），而本地并发 4 不撞。因此治理方向有两条，且可以先用低成本那条：把 CI 的 `--test-concurrency` 降到 4 观察是否消除超时；无效再拆文件（见 [维护说明](./maintenance.md) 第 5 节）。
 
+支持这个方向的直接证据：本地并发 4 下最慢的**单个**测试是 355 秒（Stage 6 release 审计），而两个超时文件里最重的测试分别是 96 秒（`research-replay`）与 81 秒（`kill-workflow`）——**没有一个单测接近 600 秒**。超时是并发争抢把整个文件推过 600 秒，不是某个测试本身慢。
+
 ## 附：被跳过的准入测试（7 个子测试）
 
 `src/tests/real-dataset.test.js` 在公开检出里显示为 **1 条 skipped**，实际它内部有 **7 个子测试**一条都没注册。原因是结构性的：整个文件是**一个**顶层 `test()`，缺文件时先 `t.skip(...)` 再 `return`，子测试的 `t.test` 根本没执行到。
