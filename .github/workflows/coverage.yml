@@ -13,12 +13,19 @@ name: Report code coverage
 # node@20.19.0, not assumed).
 #
 # Concurrency is an input rather than a constant so the value can be measured
-# instead of guessed. `inputs.concurrency` defaults to 8, which is what the
-# project has always used; the experiment job sweeps 2 and 4 on the same commit.
+# instead of guessed. It defaults to 2 because 2 is the smallest value that came
+# out green on every run of a measured sweep: the 2/4 x 3 sweep in run
+# 48309186769 plus five consecutive runs at 2 (48312165343, 48312183861,
+# 48312203081, 48312220221, 48312240068), all with 725 tests, 0 failures and
+# 0 cancelled. At 8, five of fourteen runs lost files to the 600 s budget.
+# docs/coverage-report.md carries the tables; docs/maintenance.md carries the
+# adoption record. Re-measure with the experiment job before changing this
+# number again.
+#
 # The node command below mirrors package.json's test:coverage:lcov exactly,
-# except that the concurrency value is substituted. package.json stays the
-# single source for the local command; this file is the only place that varies
-# it in CI.
+# except that the concurrency value is substituted. package.json keeps 8 for
+# local runs on purpose: local and CI are separate calibers and must not be
+# quoted interchangeably.
 
 on:
   push:
@@ -34,7 +41,7 @@ on:
       concurrency:
         description: "Test concurrency for the normal job (ignored when experiment is true)"
         type: number
-        default: 8
+        default: 2
 
 permissions:
   contents: read
@@ -62,7 +69,7 @@ jobs:
 
       - name: Run full suite with built-in coverage
         env:
-          CONCURRENCY: ${{ inputs.concurrency || 8 }}
+          CONCURRENCY: ${{ inputs.concurrency || 2 }}
         run: |
           set -o pipefail
           start=$(date +%s)

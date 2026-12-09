@@ -67,24 +67,38 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 `npm run test:coverage:lcov` 同时产出文本表与 `coverage.lcov`（Node 20.19.0 实测支持 `--test-reporter=lcov`，因此门禁解析 lcov，不解析文本表）。`npm run coverage:gate` 执行 `scripts/coverage-gate.js`，零依赖。
 
-四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 − 0.2pp，基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。门禁的 `overall` 只覆盖受跟踪目录，**不等于** runner 的 `all files` 行（后者还含 `bin/` 与 `scripts/` 根下的文件），两者不可互换引用。另有 `directory-missing` 规则：某个目录在报告中整体消失即失败，避免最弱的目录无声退场。
+四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 0.2pp − 余量 0.5pp（`floor = baseline - jitter - margin`），基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。门禁的 `overall` 只覆盖受跟踪目录，**不等于** runner 的 `all files` 行（后者还含 `bin/` 与 `scripts/` 根下的文件），两者不可互换引用。另有 `directory-missing` 规则：某个目录在报告中整体消失即失败，避免最弱的目录无声退场。
 
-**第五条规则（因实测而加）**：门禁读 runner 的 `# tests` / `# fail`，与基线的 `expectedTests` 比对；不匹配或有失败时只报 `suite-incomplete`，**跳过全部下限比较**。原因是插桩下 `kill-workflow.test.js` 与 `research-replay.test.js` 会在 600 秒预算上掷硬币：同一提交三次 `workflow_dispatch` 是 1 成功 2 失败，失败时行覆盖从 90.08 掉到 86.55，最坏 54.33。那是测试没跑完，不是回归。**同一套测试在本地并发 4 下 8 分钟跑完 650 项**，所以先试把 CI 的 `--test-concurrency` 降到 4；仍撞 600 秒再拆文件。
+**第五条规则（因实测而加）**：门禁读 runner 的 `# tests` / `# fail`，与基线的 `expectedTests` 比对；不匹配或有失败时只报 `suite-incomplete`，**跳过全部下限比较**。原因是插桩下 `kill-workflow.test.js` 与 `research-replay.test.js` 会在 600 秒预算上掷硬币：并发 8 的 14 次运行里有 5 次丢文件，行覆盖从 90.08 掉到 86.55，最坏 54.33。那是测试没跑完，不是回归。**同一条规则也覆盖 `cancelled > 0` 的运行**：只要有文件被取消或超时，就只报 `infrastructure-failure`，不比较任何下限——基础设施失败不是覆盖率下降。
 
-`--report-only` 是当前状态：记录失败但不让构建失败；缺基线时也不红，而是打印醒目提示。**连续 5 次 CI 无误报后才转阻塞**，转正时在本节记录日期与 run 编号。目前已转正的运行记录如下（需要连续 5 次无**误报**；`suite-incomplete` 不算误报，因为它是真实未跑完）：
+**并发度已按实测改为 2（2026-12-09，提交 `de7926d`）**：扫描 run `48309186769` 在 {2,4} 各跑 3 次，并发 4 是 2/3 绿（第 3 次丢 2 个文件），并发 2 是 3/3 绿；随后并发 2 连续 5 次验收（`48312165343`、`48312183861`、`48312203081`、`48312220221`、`48312240068`）全部 725 项、`fail=0`、`cancelled=0`，最慢一次 job 墙钟 14m05s。因此 `.github/workflows/coverage.yml` 的默认值改为 2。**注意时长没有余量**：同一设置下扫描的第 1 次 job 墙钟是 15m02s，已越过 15 分钟 2 秒；15 分钟若是硬上限，下一步是换更大的 runner 或先出共享夹具抽取方案，而不是继续降并发。**本地 `package.json` 仍是 8，不改**：本地与 CI 是两套口径，引用时必须写明哪一套。**不拆** `kill-workflow.test.js` / `research-replay.test.js`——协议规定所有并发设置都失败才拆，而并发 2 已 8/8 全绿。全部数据（含 `nproc`、每 run 的退出状态、cancelled、超时文件、覆盖率）在 [代码覆盖率报告](./coverage-report.md) 的"并发度实验"一节。
 
-| run | 提交 | 结果 | 说明 |
-| --- | --- | --- | --- |
-| `48285201567` | `b241711` | 未评估 | 尚无基线，门禁打印提示 |
-| `48287001283` | `d0a0638` | OK | 首次带基线评估，零失败 |
-| `48288335354` | `59cdfd9` | `suite-incomplete` | 两个文件 600 秒超时，708 < 720；下限未比较，**未误报** |
-| `48290363570` | `85a6648` | OK | 第二次零失败 |
+`--report-only` 是当前状态：记录失败但不让构建失败；缺基线时也不红，而是打印醒目提示。**连续 5 次 CI 无误报后才转阻塞**，转正时在本节记录日期与 run 编号。目前全部带基线的运行记录如下（`suite-incomplete` / `infrastructure-failure` 不算误报，因为它们是真实的"没跑完"）：
 
-因此计数是 **2 / 5**。基线已由 `48285201567` 的 lcov 记录并提交。
+| run | 提交 | 并发 | 结果 | 说明 |
+| --- | --- | ---: | --- | --- |
+| `48285201567` | `b241711` | 8 | 未评估 | 尚无基线，门禁打印提示 |
+| `48287001283` | `d0a0638` | 8 | OK | 首次带基线评估，零失败 |
+| `48288335354` | `59cdfd9` | 8 | `suite-incomplete` | 708 < 720，2 个文件超时；下限未比较 |
+| `48290363570` | `85a6648` | 8 | OK | 零失败 |
+| `48291687950` | `a8b7a57` | 8 | `suite-incomplete` | 713 < 720，1 个文件超时 |
+| `48292606019` | `cc550d1` | 8 | OK | 零失败 |
+| `48292637315` | `a9f4a3a` | 8 | `suite-incomplete` | 708 < 720，3 个文件超时 |
+| `48309089748` | `f378306` | 8 | OK | 零失败 |
+| `48312154731` | `de7926d` | 8 | OK | 零失败（并发 8 的最后一次） |
+| `48312165343` | `de7926d` | 2 | OK | 零失败 |
+| `48312183861` | `de7926d` | 2 | OK | 零失败 |
+| `48312203081` | `de7926d` | 2 | OK | 零失败 |
+| `48312220221` | `de7926d` | 2 | OK | 零失败 |
+| `48312240068` | `de7926d` | 2 | **误报** | `directory-branch-floor`：`src/app/research` 80.04 < 80.15；同一提交的另外 4 次是 80.44–80.85 |
 
-单文件抖动可达 5.98pp（`scripts/lib/release-utils.js`），已决定不改，由目录级下限吸收；聚合抖动实测 0.11pp，容差取 0.2pp。数据见 [代码覆盖率报告](./coverage-report.md)。
+因此计数是 **0 / 5**：`48312240068` 是一次真实的误报（同一提交、同一并发、725 项全过、0 cancelled），它把计数清零。误报的成因是**抖动假设太紧**，不是代码回归：该目录 5 次运行的分支极差 0.81pp，而抖动项只给了 0.2pp。**在抖动假设修正之前，门禁不具备转正条件**；修正抖动是改阈值，需要单独决定与单独证据，本轮没做。
 
-慢测试治理：① 固定并发度已完成；② `release.test.js` 的逐例 `t.test` **已经存在**，早先文档的"待办"是过时描述；③ 拆 `kill-workflow.test.js` 与 `research-replay.test.js` 是**当前最优先项**，因为它们是 2/3 失败率的直接原因。拆文件会改变 lcov 的记录集合，因此顺序是：先记录基线 → 拆文件 → 重记基线，不要一次提交同时改两件事。
+基线由 `48285201567` 的 lcov 记录并提交。**已知缺口**：基线里的 `expectedTests` 是 720，而当前套件是 725 项，门禁只做"不少于"的单边比较，所以它能发现"少于 720"，发现不了"从 725 掉到 721"。补齐需要一次显式 `--update`（会把 725 和当次覆盖率一起写进基线），本轮未做，因为改基线会同时改掉上面的误报判据，两件事不能混在一次提交里。
+
+单文件抖动可达 5.98pp（`scripts/lib/release-utils.js`），已决定不改，由目录级下限吸收；聚合抖动实测 0.11pp，容差取 0.2pp。但并发 2 的 5 次同提交运行显示 `src/app/research` 的**目录**分支极差 0.81pp，已经超过 0.2 + 0.5 的容差，该目录仍会误报（见报告的观测 5）。数据见 [代码覆盖率报告](./coverage-report.md)。
+
+慢测试治理：① 固定并发度已完成，且已按实测定为 CI 2；② `release.test.js` 的逐例 `t.test` **已经存在**，早先文档的"待办"是过时描述；③ 拆 `kill-workflow.test.js` 与 `research-replay.test.js` **不做**——并发 2 下 8 次运行没有一次丢文件，拆文件的前提（所有并发设置都失败）不成立。若将来加测试或改并发后重新出现 600 秒超时，先给出共享夹具抽取方案再动手，不要直接拆：拆文件会改变 lcov 的记录集合，顺序必须是"记基线 → 拆 → 重记基线"，不能一次提交同时改两件事。
 
 ### English
 
@@ -92,15 +106,17 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 `npm run test:coverage:lcov` emits both the text table and `coverage.lcov`; Node 20.19.0 supports `--test-reporter=lcov` (verified, not assumed), so the gate parses lcov rather than the human-readable table. `npm run coverage:gate` runs `scripts/coverage-gate.js` with zero dependencies.
 
-Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter − 0.2pp, and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through. The gate's `overall` covers the tracked directories only and is **not** the runner's `all files` line, which also counts `bin/` and the files directly under `scripts/`; never quote one as the other. A `directory-missing` rule also fails the build when a directory disappears from the report entirely, so the weakest directory cannot exit silently.
+Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter 0.2pp − margin 0.5pp (`floor = baseline - jitter - margin`), and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through. The gate's `overall` covers the tracked directories only and is **not** the runner's `all files` line, which also counts `bin/` and the files directly under `scripts/`; never quote one as the other. A `directory-missing` rule also fails the build when a directory disappears from the report entirely, so the weakest directory cannot exit silently.
 
-**A fifth rule, added because of measurement:** the gate reads the runner's `# tests` / `# fail` and compares them with `expectedTests` in the baseline. On a mismatch or any failure it reports `suite-incomplete` only and **skips every floor comparison**. Under instrumentation `kill-workflow.test.js` and `research-replay.test.js` are a coin flip against the 600 s budget: three `workflow_dispatch` runs on one commit gave one success and two failures, and a failed run drops line coverage from 90.08 to 86.55, worst case 54.33. That is an unfinished run, not a regression. **The same suite finishes 650 tests in 8 minutes locally at concurrency 4**, so try lowering CI's `--test-concurrency` to 4 first; split the files only if it still hits 600 s.
+**A fifth rule, added because of measurement:** the gate reads the runner's `# tests` / `# fail` and compares them with `expectedTests` in the baseline. On a mismatch or any failure it reports `suite-incomplete` only and **skips every floor comparison**. Under instrumentation `kill-workflow.test.js` and `research-replay.test.js` are a coin flip against the 600 s budget: five of fourteen runs at concurrency 8 lost files, and a failed run drops line coverage from 90.08 to 86.55, worst case 54.33. That is an unfinished run, not a regression. **The same rule covers `cancelled > 0`**: if any file was cancelled or timed out the gate reports `infrastructure-failure` and compares no floors at all — an infrastructure failure is not a coverage drop.
 
-The gate is report-only today: it records failures without failing the build, and a missing baseline is loud but not red. It becomes blocking only after **five consecutive CI runs with no false positive**, recorded here with the date and run IDs. It has not been promoted yet, and the baseline is not recorded yet (record it once with `--update` after the first lcov-producing CI run and commit the result).
+**CI concurrency is now 2, measured rather than chosen (2026-12-09, commit `de7926d`):** sweep run `48309186769` ran {2,4} three times each; 4 went green 2/3 (the third lost two files), 2 went green 3/3. Five consecutive runs at 2 (`48312165343`, `48312183861`, `48312203081`, `48312220221`, `48312240068`) then finished 725 tests with `fail=0` and `cancelled=0`, slowest job 14m05s wall clock. `.github/workflows/coverage.yml` therefore defaults to 2. **Duration has no headroom:** the first sweep run at that same setting took 15m02s of job wall clock, two seconds past the 15-minute mark, so if 15 minutes is a hard ceiling the next lever is a larger runner or a shared-fixture extraction plan, not a lower concurrency. **Local `package.json` stays at 8 and is not changed**: local and CI are two separate calibers and a number must always say which one it came from. `kill-workflow.test.js` and `research-replay.test.js` are **not** split — the protocol only splits when every concurrency setting fails, and 2 was green 8 times out of 8. All measurements (per-run `nproc`, exit status, cancelled count, timed-out files, coverage) are in the concurrency section of the [code coverage report](./coverage-report.md).
 
-Per-file jitter reaches 5.98pp (`scripts/lib/release-utils.js`) and is deliberately left alone, absorbed by the directory floors; measured aggregate jitter is 0.11pp, so the tolerance is 0.2pp. See the [code coverage report](./coverage-report.md).
+The gate is report-only today: it records failures without failing the build, and a missing baseline is loud but not red. It becomes blocking only after **five consecutive CI runs with no false positive**, recorded here with the date and run IDs. The current count is **0 / 5**: run `48312240068` was a genuine false positive (`directory-branch-floor` for `src/app/research`, 80.04 against a floor of 80.15, on the same commit where four other runs measured 80.44–80.85). The cause is the jitter assumption, not a code regression — that directory's branch reading spans 0.81pp across five runs while the jitter term allows 0.2pp — so the gate cannot be promoted until the jitter assumption is fixed, and fixing it is a threshold change that needs its own decision and its own evidence. The baseline was recorded from run `48285201567` and committed. **Known gap:** its `expectedTests` is 720 while the suite now has 725, and the check is one-sided, so the gate can see "fewer than 720" but not "725 dropped to 721". Closing that needs an explicit `--update`, which would also rewrite the coverage numbers and therefore the false-positive verdict above; the two must not land in one commit.
 
-Slow-test governance: ① fixed concurrency is done; ② `release.test.js` already uses one `t.test` per mutation, so the earlier "pending" note was stale; ③ splitting `kill-workflow.test.js` and `research-replay.test.js` is now the top priority, because those two files cause the 2-in-3 failure rate. Splitting changes the lcov record set, so the order is: record the baseline, then split, then re-record — never both in one commit.
+Per-file jitter reaches 5.98pp (`scripts/lib/release-utils.js`) and is deliberately left alone, absorbed by the directory floors; measured aggregate jitter is 0.11pp, so the tolerance is 0.2pp. But five same-commit runs at concurrency 2 put `src/app/research`'s **directory** branch reading 0.81pp apart, beyond the 0.2 + 0.5 tolerance, so that directory still produces a false positive (observation 5 of the report). See the [code coverage report](./coverage-report.md).
+
+Slow-test governance: ① fixed concurrency is done, and CI is now 2 by measurement; ② `release.test.js` already uses one `t.test` per mutation, so the earlier "pending" note was stale; ③ splitting `kill-workflow.test.js` and `research-replay.test.js` is **not** happening — no run at concurrency 2 lost a file, so the precondition for splitting (every concurrency setting failing) does not hold. If a future test or a future concurrency change brings the 600 s timeout back, present a shared-fixture extraction plan before touching the files: splitting changes the lcov record set, so the order must be record baseline → split → re-record, never both in one commit.
 
 ### 日本語
 
@@ -108,12 +124,14 @@ Slow-test governance: ① fixed concurrency is done; ② `release.test.js` alrea
 
 `npm run test:coverage:lcov` はテキスト表と `coverage.lcov` の両方を出力します。Node 20.19.0 が `--test-reporter=lcov` に対応していることを実測で確認済みのため、ゲートは人が読む表ではなく lcov を解析します。`npm run coverage:gate` が `scripts/coverage-gate.js` を実行し、依存はありません。
 
-四つの規則：追跡対象ディレクトリの分岐カバレッジが下限以上であること、全体の分岐カバレッジが下限以上であること、読み込まれたファイルが 0% 行カバレッジであってはならないこと、一度も読み込まれていない本番ファイルの集合が増えないこと。下限 = ベースライン − 揺らぎ − 0.2pp で、ベースラインは明示的な `--update` でのみ書き換えます。以前に提案された下限（解析層の分岐 60、CLI の分岐 50）は採用しません。多くのファイルの現状より低く、回帰を通してしまうためです。ゲートの `overall` は追跡対象ディレクトリのみで、runner の `all files` 行（`bin/` と `scripts/` 直下も含む）とは**異なり**、相互に引用できません。また `directory-missing` 規則により、あるディレクトリがレポートから完全に消えた場合も失敗します。
+四つの規則：追跡対象ディレクトリの分岐カバレッジが下限以上であること、全体の分岐カバレッジが下限以上であること、読み込まれたファイルが 0% 行カバレッジであってはならないこと、一度も読み込まれていない本番ファイルの集合が増えないこと。下限 = ベースライン − 揺らぎ 0.2pp − 余裕 0.5pp（`floor = baseline - jitter - margin`）で、ベースラインは明示的な `--update` でのみ書き換えます。以前に提案された下限（解析層の分岐 60、CLI の分岐 50）は採用しません。多くのファイルの現状より低く、回帰を通してしまうためです。ゲートの `overall` は追跡対象ディレクトリのみで、runner の `all files` 行（`bin/` と `scripts/` 直下も含む）とは**異なり**、相互に引用できません。また `directory-missing` 規則により、あるディレクトリがレポートから完全に消えた場合も失敗します。
 
-**五つ目の規則（実測により追加）**：ゲートは runner の `# tests` / `# fail` を読み、ベースラインの `expectedTests` と比較します。不一致または失敗がある場合は `suite-incomplete` のみを報告し、**すべての下限比較を飛ばします**。計測付きでは `kill-workflow.test.js` と `research-replay.test.js` が 600 秒の予算に対してコイントスになります。同一コミットでの `workflow_dispatch` 3 回は 1 成功 2 失敗で、失敗時は行カバレッジが 90.08 から 86.55、最悪 54.33 まで落ちます。これは回帰ではなく、テストが終わっていない状態です。**同じテスト群はローカルの並列 4 では 8 分で 650 件を完走します**。まず CI の `--test-concurrency` を 4 に下げ、それでも 600 秒に達する場合にファイルを分割してください。
+**五つ目の規則（実測により追加）**：ゲートは runner の `# tests` / `# fail` を読み、ベースラインの `expectedTests` と比較します。不一致または失敗がある場合は `suite-incomplete` のみを報告し、**すべての下限比較を飛ばします**。計測付きでは `kill-workflow.test.js` と `research-replay.test.js` が 600 秒の予算に対してコイントスになります。並列 8 の 14 回のうち 5 回でファイルが落ち、失敗時は行カバレッジが 90.08 から 86.55、最悪 54.33 まで落ちます。これは回帰ではなく、テストが終わっていない状態です。**同じ規則は `cancelled > 0` にも適用されます**：キャンセルまたはタイムアウトしたファイルが一つでもあれば `infrastructure-failure` のみを報告し、下限は一切比較しません。インフラ障害はカバレッジ低下ではありません。
 
-現在は report-only です。失敗を記録しますがビルドは落としません。ベースラインが無い場合も赤くならず、目立つ形で警告します。**誤検知なしの CI が連続 5 回**そろってから阻塞に切り替え、その日付と run 番号をここに記録します。まだ切り替えておらず、ベースラインも未記録です（lcov を出す最初の CI の後に `--update` で一度記録してコミットします）。
+**CI の並列度は実測により 2 に変更しました（2026-12-09、コミット `de7926d`）**：スキャン run `48309186769` は {2,4} を各 3 回実行し、4 は 2/3 成功（3 回目で 2 ファイル喪失）、2 は 3/3 成功でした。続いて 2 で 5 回連続の受け入れ（`48312165343`、`48312183861`、`48312203081`、`48312220221`、`48312240068`）がすべて 725 件・`fail=0`・`cancelled=0`、最も遅い job で 14m05s でした。したがって `.github/workflows/coverage.yml` の既定値を 2 にしました。**所要時間に余裕はありません**：同じ設定のスキャン 1 回目は job で 15m02s かかり、15 分を 2 秒超えています。15 分が厳格な上限なら、次に取る手段は並列度をさらに下げることではなく、より大きな runner か共有フィクスチャ抽出の案です。**ローカルの `package.json` は 8 のままで、変更しません**：ローカルと CI は別の口径であり、数値を引くときはどちらの口径かを必ず明記します。`kill-workflow.test.js` と `research-replay.test.js` の**分割は行いません**。プロトコルは「すべての並列度設定が失敗した場合のみ分割」であり、並列 2 は 8 回すべて成功しているためです。実測値（run ごとの `nproc`、終了ステータス、cancelled、タイムアウトしたファイル、カバレッジ）は[コードカバレッジ報告](./coverage-report.md)の並列度の節にあります。
 
-単一ファイルの揺らぎは 5.98pp（`scripts/lib/release-utils.js`）に達しますが、意図的にそのままにし、ディレクトリ下限で吸収します。集合の揺らぎは実測 0.11pp のため、許容は 0.2pp です。実測値は[コードカバレッジ報告](./coverage-report.md)にあります。
+現在は report-only です。失敗を記録しますがビルドは落としません。ベースラインが無い場合も赤くならず、目立つ形で警告します。**誤検知なしの CI が連続 5 回**そろってから阻塞に切り替え、その日付と run 番号をここに記録します。現在のカウントは **0 / 5** です：run `48312240068` は実際の誤検知でした（`src/app/research` の `directory-branch-floor`、80.04 対 下限 80.15。同じコミットの他の 4 回は 80.44–80.85）。原因はコードの回帰ではなく揺らぎの仮定で、このディレクトリの分岐は 5 回で 0.81pp 動くのに、揺らぎ項は 0.2pp しかありません。したがって揺らぎの仮定を直すまで転正できず、その修正はしきい値の変更なので、独立した決定と独立した証拠が必要です。ベースラインは run `48285201567` から記録してコミット済みです。**既知の欠落**：`expectedTests` は 720 ですが現在のスイートは 725 件で、比較は片側のみのため「720 未満」は検出できても「725 から 721 への減少」は検出できません。埋めるには明示的な `--update` が必要で、それはカバレッジ数値ひいては上記の誤検知判定も書き換えるため、同じコミットにまとめてはいけません。
 
-遅いテストの治理：① 並列度の固定は完了。② `release.test.js` は既に改変ごとに `t.test` を持っており、以前の「未対応」は古い記述です。③ `kill-workflow.test.js` と `research-replay.test.js` の分割が現在の最優先です。2/3 の失敗率の直接原因だからです。分割は lcov のレコード集合を変えるため、順序は「ベースライン記録 → 分割 → 再記録」であり、一度のコミットで両方を変えてはいけません。
+単一ファイルの揺らぎは 5.98pp（`scripts/lib/release-utils.js`）に達しますが、意図的にそのままにし、ディレクトリ下限で吸収します。集合の揺らぎは実測 0.11pp のため、許容は 0.2pp です。ただし並列 2 での同一コミット 5 回では `src/app/research` の**ディレクトリ**分岐が 0.81pp 動き、0.2 + 0.5 の許容を超えるため、このディレクトリは依然として誤検知を出します（報告の観測 5）。実測値は[コードカバレッジ報告](./coverage-report.md)にあります。
+
+遅いテストの治理：① 並列度の固定は完了し、CI は実測により 2 です。② `release.test.js` は既に改変ごとに `t.test` を持っており、以前の「未対応」は古い記述です。③ `kill-workflow.test.js` と `research-replay.test.js` の分割は**行いません**。並列 2 では 8 回ともファイルを失っておらず、分割の前提（すべての並列度設定が失敗）が成立しないためです。将来テストの追加や並列度の変更で 600 秒のタイムアウトが再発した場合は、まず共有フィクスチャ抽出の案を出してから着手してください。分割は lcov のレコード集合を変えるため、順序は「ベースライン記録 → 分割 → 再記録」であり、一度のコミットで両方を変えてはいけません。
