@@ -1,0 +1,183 @@
+/**
+ * Tests for the coverage ratchet gate.
+ *
+ * The gate is only useful if its arithmetic is boring and its failure messages
+ * are specific, so these tests pin the lcov parser, the directory bucketing and
+ * the floor arithmetic directly rather than through a full coverage run.
+ */
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { aggregate, directoryOf, parseLcov } from "../coverage-gate.js";
+
+const TRACE = [
+  "TN:",
+  "SF:src/analysis/metrics.js",
+  "FN:1,metrics",
+  "FNDA:1,metrics",
+  "FNF:1",
+  "FNH:1",
+  "BRDA:1,0,0,1",
+  "BRDA:1,0,1,0",
+  "BRF:2",
+  "BRH:1",
+  "DA:1,1",
+  "DA:2,0",
+  "LF:2",
+  "LH:1",
+  "end_of_record",
+  "SF:src/cli/replay.js",
+  "BRF:4",
+  "BRH:1",
+  "LF:10",
+  "LH:10",
+  "FNF:2",
+  "FNH:2",
+  "end_of_record",
+  "SF:src/app/main.js",
+  "BRF:0",
+  "BRH:0",
+  "LF:0",
+  "LH:0",
+  "FNF:0",
+  "FNH:0",
+  "end_of_record",
+].join("\n");
+
+test("parseLcov reads per-file line, branch and function totals", () => {
+  const files = parseLcov(TRACE);
+  assert.equal(files.size, 3);
+  const metrics = files.get("src/analysis/metrics.js");
+  assert.deepEqual(
+    { linesFound: metrics.linesFound, linesHit: metrics.linesHit, branchesFound: metrics.branchesFound, branchesHit: metrics.branchesHit },
+    { linesFound: 2, linesHit: 1, branchesFound: 2, branchesHit: 1 },
+  );
+  const replay = files.get("src/cli/replay.js");
+  assert.equal(replay.branchesFound, 4);
+  assert.equal(replay.functionsHit, 2);
+});
+
+test("parseLcov ignores records that appear before any SF line", () => {
+  const files = parseLcov(["LF:99", "LH:99", "SF:src/model/version.js", "LF:1", "LH:1", "end_of_record"].join("\n"));
+  assert.equal(files.size, 1);
+  assert.equal(files.get("src/model/version.js").linesFound, 1);
+});
+
+test("directoryOf assigns a file to the longest matching tracked directory", () => {
+  assert.equal(directoryOf("src/app/research/dataset-loader.js"), "src/app/research");
+  assert.equal(directoryOf("src/app/workers/analysis-worker.js"), "src/app/workers");
+  assert.equal(directoryOf("src/app/main.js"), "src/app");
+  assert.equal(directoryOf("src/analysis.js"), "src");
+  assert.equal(directoryOf("scripts/benchmarks/lib/csv.js"), "scripts/benchmarks");
+  assert.equal(directoryOf("docs/readme.md"), null);
+});
+
+test("aggregate sums each directory and the overall totals", () => {
+  const { directories, overall } = aggregate(parseLcov(TRACE));
+  assert.deepEqual(directories["src/analysis"], {
+    directory: "src/analysis",
+    files: 1,
+    line: 50,
+    branch: 50,
+    function: 100,
+    linesFound: 2,
+    branchesFound: 2,
+  });
+  assert.equal(directories["src/cli"].branch, 25);
+  // A file with no branches reports null rather than a misleading 100%.
+  assert.equal(directories["src/app"].branch, null);
+  assert.equal(overall.branch, 33.33);
+  assert.equal(overall.line, 91.67);
+});
+
+test("the gate refuses to run without a baseline instead of passing silently", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { spawn } = await import("node:child_process");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const run = await spawnGate(["--lcov", lcov, "--baseline", join(directory, "absent.json")]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /no baseline committed/u);
+});
+
+test("the gate fails a directory below its floor and names the contributing files", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0,
+    margin: 0.5,
+    overall: { branch: 33.33 },
+    directories: {
+      "src/analysis": { branch: 90 },
+      "src/cli": { branch: 25 },
+      "src/app": { branch: null },
+    },
+    files: { "src/analysis/metrics.js": { branch: 90, branchesHit: 9 } },
+    unloadedFiles: [],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline]);
+  assert.equal(run.code, 1);
+  const summary = JSON.parse(run.stdout);
+  const failure = summary.failures.find((entry) => entry.rule === "directory-branch-floor");
+  assert.ok(failure, "expected a directory floor failure");
+  assert.equal(failure.directory, "src/analysis");
+  assert.equal(failure.floor, 89.5);
+  assert.equal(failure.branch, 50);
+  assert.deepEqual(
+    failure.contributors.map((entry) => entry.file),
+    ["src/analysis/metrics.js"],
+  );
+  assert.match(run.stderr, /src\/analysis: branch 50\.00% is below floor 89\.50%/u);
+  assert.match(run.stderr, /metrics\.js: 90\.00% -> 50\.00%/u);
+});
+
+test("report-only mode records the same failures without failing the build", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0,
+    margin: 0.5,
+    overall: { branch: 33.33 },
+    directories: { "src/analysis": { branch: 90 }, "src/cli": { branch: 25 }, "src/app": { branch: null } },
+    files: {},
+    unloadedFiles: [],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--report-only"]);
+  assert.equal(run.code, 0);
+  const summary = JSON.parse(run.stdout);
+  assert.equal(summary.mode, "report-only");
+  assert.ok(summary.failures.length > 0);
+  assert.match(run.stderr, /report-only, not failing the build/u);
+});
+
+async function spawnGate(args) {
+  const { spawn } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const gate = fileURLToPath(new URL("../coverage-gate.js", import.meta.url));
+  const root = fileURLToPath(new URL("../../", import.meta.url));
+  return new Promise((resolveRun) => {
+    const child = spawn(process.execPath, [gate, ...args], { cwd: root });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("close", (code) => resolveRun({ code, stdout, stderr }));
+  });
+}

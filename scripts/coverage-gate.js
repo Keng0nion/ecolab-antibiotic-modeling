@@ -1,0 +1,368 @@
+/**
+ * Coverage ratchet gate.
+ *
+ * Reads an lcov report produced by `node --test --experimental-test-coverage
+ * --test-reporter=lcov` (Node 20.19.0 supports that reporter; verified, so no
+ * text-report parsing and no dependency is needed) and compares per-directory
+ * aggregates against a committed baseline.
+ *
+ * Floors are derived, not chosen by hand: floor = baseline - jitter - margin.
+ * `jitter` is the measured run-to-run spread recorded in
+ * docs/coverage-report.md; `margin` defaults to 0.5pp. The suggested floors in
+ * that document are deliberately NOT used: they sit below most files' current
+ * values and would let real regressions through.
+ *
+ * Rules:
+ *   1. Per-directory branch coverage must not fall below its floor.
+ *   2. Overall branch coverage must not fall below its floor.
+ *   3. A production file that is loaded must not report 0% line coverage.
+ *   4. The set of never-loaded production files must not grow.
+ *
+ * The baseline is only ever rewritten with an explicit --update, so a coverage
+ * change is always a reviewed diff rather than an automatic slide.
+ *
+ * Usage:
+ *   node scripts/coverage-gate.js --lcov coverage.lcov [--report-only]
+ *   node scripts/coverage-gate.js --lcov coverage.lcov --update
+ */
+
+import { readFile, writeFile, readdir } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = fileURLToPath(new URL("../", import.meta.url));
+const BASELINE_PATH = path.join(projectRoot, "data/derived/coverage-baseline.json");
+
+/** Directories that get their own floor, in reporting order. */
+export const TRACKED_DIRECTORIES = Object.freeze([
+  "src/analysis",
+  "src/app",
+  "src/app/research",
+  "src/app/workers",
+  "src/cli",
+  "src/model",
+  "src/registry",
+  "src/experiment",
+  "src",
+  "scripts/benchmarks",
+]);
+
+/** Production roots that must be present in the report. */
+const PRODUCTION_ROOTS = Object.freeze(["src", "scripts"]);
+
+function optionValue(name) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? null : process.argv[index + 1] ?? null;
+}
+
+function hasFlag(name) {
+  return process.argv.includes(`--${name}`);
+}
+
+/** Parse an lcov tracefile into per-file records. */
+export function parseLcov(text) {
+  const files = new Map();
+  let current = null;
+  for (const rawLine of text.split("\n")) {
+    const line = rawLine.trim();
+    if (line === "") continue;
+    if (line.startsWith("SF:")) {
+      const name = line.slice(3);
+      current = files.get(name) ?? { file: name, linesFound: 0, linesHit: 0, branchesFound: 0, branchesHit: 0, functionsFound: 0, functionsHit: 0 };
+      files.set(name, current);
+      continue;
+    }
+    if (current === null) continue;
+    const [tag, value] = [line.slice(0, line.indexOf(":")), line.slice(line.indexOf(":") + 1)];
+    switch (tag) {
+      case "LF": current.linesFound = Number(value); break;
+      case "LH": current.linesHit = Number(value); break;
+      case "BRF": current.branchesFound = Number(value); break;
+      case "BRH": current.branchesHit = Number(value); break;
+      case "FNF": current.functionsFound = Number(value); break;
+      case "FNH": current.functionsHit = Number(value); break;
+      case "end_of_record": current = null; break;
+      default: break;
+    }
+  }
+  return files;
+}
+
+/** Directory a file belongs to, using the longest matching tracked prefix. */
+export function directoryOf(file) {
+  const normalized = file.replaceAll("\\", "/");
+  let best = null;
+  for (const directory of TRACKED_DIRECTORIES) {
+    if (normalized === directory || normalized.startsWith(`${directory}/`)) {
+      if (best === null || directory.length > best.length) best = directory;
+    }
+  }
+  return best;
+}
+
+function percent(hit, found) {
+  return found === 0 ? null : (hit / found) * 100;
+}
+
+function round(value) {
+  return value === null ? null : Math.round(value * 100) / 100;
+}
+
+/** Aggregate file records into directory buckets. */
+export function aggregate(files) {
+  const buckets = new Map();
+  const ensure = (directory) => {
+    if (!buckets.has(directory)) {
+      buckets.set(directory, {
+        directory,
+        files: 0,
+        linesFound: 0, linesHit: 0,
+        branchesFound: 0, branchesHit: 0,
+        functionsFound: 0, functionsHit: 0,
+      });
+    }
+    return buckets.get(directory);
+  };
+  for (const record of files.values()) {
+    const directory = directoryOf(record.file);
+    if (directory === null) continue;
+    const bucket = ensure(directory);
+    bucket.files += 1;
+    bucket.linesFound += record.linesFound;
+    bucket.linesHit += record.linesHit;
+    bucket.branchesFound += record.branchesFound;
+    bucket.branchesHit += record.branchesHit;
+    bucket.functionsFound += record.functionsFound;
+    bucket.functionsHit += record.functionsHit;
+  }
+  const totals = {
+    directory: "all",
+    files: 0,
+    linesFound: 0, linesHit: 0,
+    branchesFound: 0, branchesHit: 0,
+    functionsFound: 0, functionsHit: 0,
+  };
+  for (const bucket of buckets.values()) {
+    for (const key of ["files", "linesFound", "linesHit", "branchesFound", "branchesHit", "functionsFound", "functionsHit"]) {
+      totals[key] += bucket[key];
+    }
+  }
+  const describe = (bucket) => ({
+    directory: bucket.directory,
+    files: bucket.files,
+    line: round(percent(bucket.linesHit, bucket.linesFound)),
+    branch: round(percent(bucket.branchesHit, bucket.branchesFound)),
+    function: round(percent(bucket.functionsHit, bucket.functionsFound)),
+    linesFound: bucket.linesFound,
+    branchesFound: bucket.branchesFound,
+  });
+  const directories = {};
+  for (const directory of TRACKED_DIRECTORIES) {
+    if (buckets.has(directory)) directories[directory] = describe(buckets.get(directory));
+  }
+  return { directories, overall: describe(totals) };
+}
+
+/** Every production file on disk, relative to the project root. */
+export async function listProductionFiles() {
+  const found = [];
+  async function walk(relative) {
+    const absolute = path.join(projectRoot, relative);
+    const entries = await readdir(absolute, { withFileTypes: true });
+    for (const entry of entries) {
+      const child = `${relative}/${entry.name}`;
+      if (entry.isDirectory()) {
+        if (entry.name === "tests" || entry.name === "node_modules") continue;
+        await walk(child);
+        continue;
+      }
+      if (!entry.name.endsWith(".js")) continue;
+      if (entry.name.endsWith(".test.js")) continue;
+      found.push(child);
+    }
+  }
+  for (const root of PRODUCTION_ROOTS) await walk(root);
+  return found.sort();
+}
+
+function normalize(file) {
+  return path.isAbsolute(file) ? path.relative(projectRoot, file).replaceAll("\\", "/") : file.replaceAll("\\", "/");
+}
+
+async function loadBaseline(explicitPath = null) {
+  const target = explicitPath ?? BASELINE_PATH;
+  if (!existsSync(target)) return null;
+  return JSON.parse(await readFile(target, "utf8"));
+}
+
+function floorFor(entry, { jitter, margin }) {
+  if (entry === null || entry.branch === null) return null;
+  return round(entry.branch - jitter - margin);
+}
+
+/** Files that contributed the most lost branch hits in a directory. */
+function worstContributors(files, directory, baselineFiles) {
+  return [...files.values()]
+    .filter((record) => directoryOf(normalize(record.file)) === directory)
+    .map((record) => {
+      const previous = baselineFiles?.[normalize(record.file)];
+      const current = percent(record.branchesHit, record.branchesFound);
+      return {
+        file: normalize(record.file),
+        branch: round(current),
+        previousBranch: previous?.branch ?? null,
+        lostBranches: previous ? previous.branchesHit - record.branchesHit : null,
+      };
+    })
+    .filter((entry) => entry.previousBranch !== null && entry.branch < entry.previousBranch)
+    .sort((left, right) => (right.lostBranches ?? 0) - (left.lostBranches ?? 0))
+    .slice(0, 5);
+}
+
+async function main() {
+  const lcovPath = optionValue("lcov") ?? path.join(projectRoot, "coverage.lcov");
+  const baselinePath = optionValue("baseline");
+  const reportOnly = hasFlag("report-only");
+  const update = hasFlag("update");
+  if (!existsSync(lcovPath)) {
+    console.error(`coverage-gate: lcov report not found: ${lcovPath}`);
+    process.exitCode = 2;
+    return;
+  }
+  const files = parseLcov(await readFile(lcovPath, "utf8"));
+  const { directories, overall } = aggregate(files);
+  const production = await listProductionFiles();
+  const loaded = new Set([...files.keys()].map(normalize));
+  const unloaded = production.filter((file) => !loaded.has(file));
+
+  if (update) {
+    const perFile = {};
+    for (const record of files.values()) {
+      const name = normalize(record.file);
+      if (!production.includes(name)) continue;
+      perFile[name] = {
+        line: round(percent(record.linesHit, record.linesFound)),
+        branch: round(percent(record.branchesHit, record.branchesFound)),
+        function: round(percent(record.functionsHit, record.functionsFound)),
+        branchesHit: record.branchesHit,
+      };
+    }
+    const document = {
+      kind: "ecolab.coverage-baseline",
+      schemaVersion: "1.0.0",
+      generatedBy: "scripts/coverage-gate.js --update",
+      nodeVersion: process.version,
+      note: "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff.",
+      jitter: 0,
+      margin: 0.5,
+      overall,
+      directories,
+      files: perFile,
+      unloadedFiles: unloaded,
+    };
+    const target = baselinePath ?? BASELINE_PATH;
+    await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+    console.log(`coverage-gate: baseline written to ${path.relative(projectRoot, target)}`);
+    return;
+  }
+
+  const baseline = await loadBaseline(baselinePath);
+  if (baseline === null) {
+    console.error("coverage-gate: no baseline committed; run with --update once and commit the result.");
+    process.exitCode = 2;
+    return;
+  }
+  const jitter = Number(optionValue("jitter") ?? baseline.jitter ?? 0);
+  const margin = Number(optionValue("margin") ?? baseline.margin ?? 0.5);
+  const failures = [];
+
+  for (const [directory, current] of Object.entries(directories)) {
+    const previous = baseline.directories?.[directory] ?? null;
+    const floor = floorFor(previous, { jitter, margin });
+    if (floor === null) {
+      failures.push({ rule: "new-directory", directory, message: `directory ${directory} has no baseline; record it with --update` });
+      continue;
+    }
+    if (current.branch !== null && current.branch < floor) {
+      failures.push({
+        rule: "directory-branch-floor",
+        directory,
+        branch: current.branch,
+        floor,
+        delta: round(current.branch - (previous?.branch ?? 0)),
+        contributors: worstContributors(files, directory, baseline.files),
+      });
+    }
+  }
+
+  const overallFloor = floorFor(baseline.overall, { jitter, margin });
+  if (overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
+    failures.push({
+      rule: "overall-branch-floor",
+      directory: "all",
+      branch: overall.branch,
+      floor: overallFloor,
+      delta: round(overall.branch - (baseline.overall?.branch ?? 0)),
+    });
+  }
+
+  for (const record of files.values()) {
+    const name = normalize(record.file);
+    if (!production.includes(name)) continue;
+    if (record.linesFound > 0 && record.linesHit === 0) {
+      failures.push({ rule: "zero-coverage-file", directory: directoryOf(name) ?? "all", file: name, message: `${name} is loaded but reports 0% line coverage` });
+    }
+  }
+
+  const allowedUnloaded = new Set(baseline.unloadedFiles ?? []);
+  for (const file of unloaded) {
+    if (!allowedUnloaded.has(file)) {
+      failures.push({ rule: "new-unloaded-file", directory: directoryOf(file) ?? "all", file, message: `${file} is not loaded by any test and is not in the baseline allow-list` });
+    }
+  }
+
+  const summary = {
+    kind: "ecolab.coverage-gate",
+    mode: reportOnly ? "report-only" : "enforcing",
+    nodeVersion: process.version,
+    jitter,
+    margin,
+    overall,
+    directories,
+    unloadedFiles: unloaded,
+    failures,
+  };
+  console.log(JSON.stringify(summary, null, 2));
+
+  if (failures.length === 0) {
+    console.error("coverage-gate: OK — no directory, file or unloaded-set regression.");
+    return;
+  }
+  console.error(`coverage-gate: ${failures.length} failure(s)`);
+  for (const failure of failures) {
+    if (failure.rule === "directory-branch-floor") {
+      const sign = failure.delta >= 0 ? "+" : "";
+      console.error(`  ${failure.directory}: branch ${failure.branch.toFixed(2)}% is below floor ${failure.floor.toFixed(2)}% (${sign}${failure.delta.toFixed(2)}pp vs baseline)`);
+      for (const contributor of failure.contributors ?? []) {
+        console.error(`    ${contributor.file}: ${contributor.previousBranch.toFixed(2)}% -> ${contributor.branch.toFixed(2)}% (${contributor.lostBranches} branch hits lost)`);
+      }
+    } else if (failure.rule === "overall-branch-floor") {
+      console.error(`  all: branch ${failure.branch.toFixed(2)}% is below floor ${failure.floor.toFixed(2)}% (${failure.delta.toFixed(2)}pp vs baseline)`);
+    } else {
+      console.error(`  ${failure.message}`);
+    }
+  }
+  if (!reportOnly) {
+    // Set the code and return rather than calling process.exit(): exiting
+    // mid-write truncates the JSON summary on a pipe (8192-byte boundary),
+    // which would hide the very diagnostics the gate exists to print.
+    process.exitCode = 1;
+    return;
+  }
+  console.error("coverage-gate: report-only, not failing the build.");
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}
