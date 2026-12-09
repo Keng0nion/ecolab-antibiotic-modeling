@@ -793,6 +793,103 @@
     ],
     "reading": "A clear rise from distance 1 to 32+ means neighbouring assay numbers share a level shift, which is consistent with plate-by-plate reading. A flat series means label order carries no detectable level structure."
   },
+  "gapCurveSensitivity": {
+    "level": 0.8,
+    "replicates": 1000,
+    "gapCurveCount": 192,
+    "excludedCurveCount": 192,
+    "observationCountByCurve": {
+      "40": 24,
+      "41": 24,
+      "42": 72,
+      "43": 72
+    },
+    "shapeComparison": {
+      "method": "same OLS decomposition as the main study, fitted on each gap curve's available points",
+      "complete": {
+        "offset": {
+          "count": 312,
+          "mean": 2.568391546451046e-16,
+          "standardDeviation": 0.006707895706773379,
+          "quantiles": {
+            "0.05": -0.008817280302480905,
+            "0.5": -0.0009116342762550742,
+            "0.95": 0.013213730312636719
+          }
+        },
+        "timeShift": {
+          "count": 312,
+          "mean": 3.9406690161715196e-15,
+          "standardDeviation": 0.46015108618672496,
+          "quantiles": {
+            "0.05": -0.76294373305734,
+            "0.5": 0.117927162915772,
+            "0.95": 0.394092400614202
+          }
+        },
+        "slope": {
+          "count": 312,
+          "mean": 1.2909901068397653e-15,
+          "standardDeviation": 0.11877096125832996,
+          "quantiles": {
+            "0.05": -0.11447894838516325,
+            "0.5": -0.017229963525333413,
+            "0.95": 0.15916373581249066
+          }
+        }
+      },
+      "gap": {
+        "offset": {
+          "count": 192,
+          "mean": -0.0012990361827182654,
+          "standardDeviation": 0.004656841166991205,
+          "quantiles": {
+            "0.05": -0.0081504989528004,
+            "0.5": -0.0011865240900175683,
+            "0.95": 0.006677567536356921
+          }
+        },
+        "timeShift": {
+          "count": 192,
+          "mean": 0.17620061643416138,
+          "standardDeviation": 0.2176752085792744,
+          "quantiles": {
+            "0.05": -0.22365919930974285,
+            "0.5": 0.24377823434582807,
+            "0.95": 0.4457099993527145
+          }
+        },
+        "slope": {
+          "count": 192,
+          "mean": -0.016264540804343246,
+          "standardDeviation": 0.06268844265384085,
+          "quantiles": {
+            "0.05": -0.10176234823490207,
+            "0.5": -0.020420208069609404,
+            "0.95": 0.09602689708997338
+          }
+        }
+      },
+      "skippedCurveCount": 0
+    },
+    "coverage": {
+      "completeCurves": {
+        "coverage": 0.8132166666666667,
+        "pairs": 60000,
+        "scope": "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED"
+      },
+      "gapCurvesScoredOnAvailablePoints": {
+        "coverage": 0.8472447916666667,
+        "pairs": 192000,
+        "scope": "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED_missing_points_scored_as_available"
+      },
+      "radius": {
+        "mean": 0.06833150000000002,
+        "standardDeviation": 0.04710252387617364
+      }
+    },
+    "note": "The radius is calibrated only on the 312 complete curves. Gap curves are never used to fit or calibrate; they are scored with the maximum absolute residual over their available points, so a shorter series has fewer chances to exceed the radius. This is an in-pool, same-batch diagnostic on DEVELOPMENT_ALREADY_VIEWED curves, not a holdout or a coverage promise for a new batch."
+  },
   "interpretation": [
     "Marginal coverage is the only quantity split conformal guarantees; it must be read against the nominal level with its cluster-robust interval.",
     "Conditional coverage describes one realised radius and follows Beta(q, n + 1 - q) under exchangeability; it does not concentrate for any finite calibration count.",

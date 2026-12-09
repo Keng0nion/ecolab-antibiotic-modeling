@@ -6,6 +6,20 @@ test("Chinese and English dictionaries contain identical keys", () => {
   assert.deepEqual(Object.keys(MESSAGES["zh-CN"]).sort(), Object.keys(MESSAGES.en).sort());
 });
 
+test("prediction-band disclosure states the exchangeability boundary in both locales", () => {
+  const zh = MESSAGES["zh-CN"]["research.growth.predictionLimitation"];
+  const en = MESSAGES.en["research.growth.predictionLimitation"];
+  assert.match(zh, /同批次/);
+  assert.match(zh, /跨轮次\/跨培养基/);
+  assert.match(en, /same batch/i);
+  assert.match(en, /across rounds and across media/i);
+  for (const dictionary of Object.values(MESSAGES)) {
+    assert.match(dictionary["research.growth.predictionCalibrationSource"], /校准来源|Calibration source/);
+    assert.ok(dictionary["research.growth.predictionCalibrationBatch"]);
+    assert.ok(dictionary["research.growth.predictionCalibrationMedium"]);
+  }
+});
+
 test("translations interpolate values and localized registry text", () => {
   const i18n = createI18n("en");
   assert.equal(i18n.t("course.step", { current: 2, total: 7 }), "Step 2 of 7");

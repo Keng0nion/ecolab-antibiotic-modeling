@@ -1,0 +1,231 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ecolab.conformal-round-aware",
+  "generatedFrom": {
+    "study": "conformal-round-aware",
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  },
+  "rootSeed": 20261213,
+  "dataset": {
+    "id": "figshare-cond00007-cross-round-v1",
+    "path": "validation/datasets/figshare-cond00007-cross-round-v1/figshare-cond00007-cross-round-v1.json",
+    "sha256": "2f785634ec112a901d1f6dc1df615585291e102dc4eb6b259f83f2df245da2dc",
+    "roundIds": [
+      "Round01",
+      "Round03",
+      "Round04"
+    ],
+    "curveCount": 372,
+    "excludedCurveCount": 192,
+    "completeCurveCount": 372,
+    "timePointCount": 44
+  },
+  "settings": {
+    "level": 0.8,
+    "fitUnits": 4,
+    "calibrationUnits": 4,
+    "replicates": 1000,
+    "covariate": "22 h OD600",
+    "bandwidth": 0.005687808463378216,
+    "weightCap": 10
+  },
+  "variants": {
+    "leaveOneRoundOut": "Calibrate on all other rounds and test on the held-out round. Unweighted; exchangeability is deliberately not assumed.",
+    "mondrian": "Calibrate and test within one round, conditioning on the round category. This is the category-conditional construction.",
+    "weighted": "Calibrate on other rounds with a Gaussian KDE importance ratio on 22 h OD. Estimated weights break the exact finite-sample guarantee; exploratory only."
+  },
+  "results": {
+    "Round01": {
+      "curveCount": 12,
+      "leaveOneRoundOut": {
+        "scope": "out_of_pool_cross_round_unweighted_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8975,
+        "standardError": 0.00673384364280612,
+        "interval95": {
+          "lower": 0.8843019089825734,
+          "upper": 0.9106980910174214
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8919454596277371,
+          "upper": 0.9028001251691856
+        },
+        "radius": {
+          "mean": 0.11247424999999987,
+          "standardDeviation": 0.05754676493593789
+        },
+        "conditionalStandardDeviation": 0.2129428331871265,
+        "pairs": 12000
+      },
+      "mondrian": {
+        "scope": "in_pool_category_conditional_same_round_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8885,
+        "standardError": 0.003748869996208258,
+        "interval95": {
+          "lower": 0.8811523498247062,
+          "upper": 0.8958476501752883
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8827437073879114,
+          "upper": 0.894007637753232
+        },
+        "radius": {
+          "mean": 0.040240999999999943,
+          "standardDeviation": 0.021355683885894042
+        },
+        "conditionalStandardDeviation": 0.1185496783988489,
+        "pairs": 12000
+      },
+      "weighted": {
+        "scope": "out_of_pool_cross_round_estimated_weights_no_exact_guarantee_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8435,
+        "standardError": 0.009018047809665232,
+        "interval95": {
+          "lower": 0.8258249510821938,
+          "upper": 0.861175048917802
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8368895282014321,
+          "upper": 0.8498906186608144
+        },
+        "radius": {
+          "mean": 0.10436775000000009,
+          "standardDeviation": 0.0568326283492378
+        },
+        "conditionalStandardDeviation": 0.28517571126834745,
+        "pairs": 12000,
+        "meanTotalWeightBeforeRadius": 0.5592918690461505,
+        "weightCap": 10
+      }
+    },
+    "Round03": {
+      "curveCount": 48,
+      "leaveOneRoundOut": {
+        "scope": "out_of_pool_cross_round_unweighted_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8164166666666667,
+        "standardError": 0.007077389113146248,
+        "interval95": {
+          "lower": 0.8025452389003237,
+          "upper": 0.8302880944330088
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8129280126825724,
+          "upper": 0.8198546788038485
+        },
+        "radius": {
+          "mean": 0.11453575000000006,
+          "standardDeviation": 0.05775319442163698
+        },
+        "conditionalStandardDeviation": 0.22380669484821278,
+        "pairs": 48000
+      },
+      "mondrian": {
+        "scope": "in_pool_category_conditional_same_round_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8236875,
+        "standardError": 0.004679069923034942,
+        "interval95": {
+          "lower": 0.8145166914697073,
+          "upper": 0.8328583085302934
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8202524526514304,
+          "upper": 0.8270707418195021
+        },
+        "radius": {
+          "mean": 0.08106175000000011,
+          "standardDeviation": 0.04510603123187617
+        },
+        "conditionalStandardDeviation": 0.14796518287979174,
+        "pairs": 48000
+      },
+      "weighted": {
+        "scope": "out_of_pool_cross_round_estimated_weights_no_exact_guarantee_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.6241041666666667,
+        "standardError": 0.008044587532350501,
+        "interval95": {
+          "lower": 0.6083370648327799,
+          "upper": 0.6398712685005539
+        },
+        "pooledPairInterval95": {
+          "lower": 0.6197613865732396,
+          "upper": 0.6284270841394684
+        },
+        "radius": {
+          "mean": 0.071443,
+          "standardDeviation": 0.03884357829261586
+        },
+        "conditionalStandardDeviation": 0.2543921943882106,
+        "pairs": 48000,
+        "meanTotalWeightBeforeRadius": 0.7531467210776162,
+        "weightCap": 10
+      }
+    },
+    "Round04": {
+      "curveCount": 312,
+      "leaveOneRoundOut": {
+        "scope": "out_of_pool_cross_round_unweighted_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.7168685897435897,
+        "standardError": 0.004473147924270079,
+        "interval95": {
+          "lower": 0.7081013809145011,
+          "upper": 0.72563579857268
+        },
+        "pooledPairInterval95": {
+          "lower": 0.7152850991734436,
+          "upper": 0.7184467400477115
+        },
+        "radius": {
+          "mean": 0.07940925,
+          "standardDeviation": 0.04223525652616937
+        },
+        "conditionalStandardDeviation": 0.14145335751547827,
+        "pairs": 312000
+      },
+      "mondrian": {
+        "scope": "in_pool_category_conditional_same_round_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.8119967948717949,
+        "standardError": 0.004829188605499775,
+        "interval95": {
+          "lower": 0.8025317591304638,
+          "upper": 0.8214618306131253
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8106219782663173,
+          "upper": 0.8133639287331491
+        },
+        "radius": {
+          "mean": 0.11619475000000007,
+          "standardDeviation": 0.057294483091570265
+        },
+        "conditionalStandardDeviation": 0.15271235243911627,
+        "pairs": 312000
+      },
+      "weighted": {
+        "scope": "out_of_pool_cross_round_estimated_weights_no_exact_guarantee_DEVELOPMENT_ALREADY_VIEWED",
+        "coverage": 0.6805288461538461,
+        "standardError": 0.004402390312634079,
+        "interval95": {
+          "lower": 0.6719003196951959,
+          "upper": 0.6891573726124977
+        },
+        "pooledPairInterval95": {
+          "lower": 0.6788905318404618,
+          "upper": 0.6821627150467818
+        },
+        "radius": {
+          "mean": 0.07036599999999998,
+          "standardDeviation": 0.03733302055049155
+        },
+        "conditionalStandardDeviation": 0.13921580536984435,
+        "pairs": 312000,
+        "meanTotalWeightBeforeRadius": 0.7121057810860704,
+        "weightCap": 10
+      }
+    }
+  },
+  "limitations": [
+    "Only Cond00007 appears in more than one admitted round, so these results describe one medium, not a population of media.",
+    "Two or three rounds cannot estimate a between-round variance component: there are at most two degrees of freedom. No round random effect is claimed.",
+    "The weighted arm uses estimated density ratios and a capped weight; its numbers are descriptive and carry no exact coverage guarantee.",
+    "All curves are DEVELOPMENT_ALREADY_VIEWED; none is an untouched holdout or external validation."
+  ]
+}

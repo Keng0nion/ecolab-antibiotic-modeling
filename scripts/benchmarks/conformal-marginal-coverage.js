@@ -611,6 +611,136 @@ const bandShape = {
   note: "The simultaneous band must hold over every time point at once, so its radius is the maximum of 44 pointwise scores. A pointwise band answers a weaker question and is much narrower; switching claims is a contract change, not an implementation change. The time-weighted variant keeps the simultaneous claim and shapes the band instead, which is also a contract change because the band is no longer a constant radius.",
 };
 
+// ---- Gap-curve sensitivity --------------------------------------------------------
+// Of the 504 Cond00003 curves, 312 have all 44 points in the window and 192 are short by
+// one to four points. The main study excludes those 192. This block reports how they
+// differ in shape and what happens if they are scored on their available points only.
+// It uses its own RNG stream so that every number above stays byte-identical.
+const gapUnits = [];
+const timeIndexByHour = new Map(times.map((timeHours, index) => [timeHours, index]));
+for (const [unitId, grouped] of byUnit) {
+  if (grouped.map((row) => row.timeHours).join(",") === commonSupportKey) continue;
+  const points = new Array(times.length).fill(null);
+  for (const row of grouped) {
+    const index = timeIndexByHour.get(row.timeHours);
+    if (index !== undefined) points[index] = row.value;
+  }
+  gapUnits.push({ independentUnitId: unitId, points, available: points.map((value, index) => value === null ? -1 : index).filter((index) => index >= 0) });
+}
+gapUnits.sort((left, right) => left.independentUnitId.localeCompare(right.independentUnitId));
+
+const coefficientSummary = (values) => values.length === 0 ? null : ({
+  count: values.length,
+  mean: meanOf(values),
+  standardDeviation: sdOf(values),
+  quantiles: Object.fromEntries([0.05, 0.5, 0.95]
+    .map((probability) => [String(probability), sortedQuantile([...values].sort((a, b) => a - b), probability)])),
+});
+
+const gapCoefficients = { offset: [], timeShift: [], slope: [] };
+const skippedGapCoefficients = [];
+for (const unit of gapUnits) {
+  const regressorRows = unit.available.map((index) => regressors[index]);
+  const columns = regressorRows[0].map((_, position) => regressorRows.map((row) => row[position]));
+  const response = unit.available.map((index) => unit.points[index] - pooledMean[index]);
+  const solution = solveNormalEquations(columns, response);
+  if (solution === null) {
+    skippedGapCoefficients.push(unit.independentUnitId);
+    continue;
+  }
+  gapCoefficients.offset.push(solution[0]);
+  gapCoefficients.timeShift.push(solution[1]);
+  gapCoefficients.slope.push(solution[2]);
+}
+
+const gapRng = createRandom(ROOT_SEED + 1);
+function gapShuffle(items) {
+  for (let index = items.length - 1; index > 0; index -= 1) {
+    const selected = Math.floor(gapRng.next() * (index + 1));
+    [items[index], items[selected]] = [items[selected], items[index]];
+  }
+  return items;
+}
+const gapScore = (points, availableIndices, meanCurve) => {
+  let maximum = 0;
+  for (const index of availableIndices) {
+    const magnitude = Math.abs(points[index] - meanCurve[index]);
+    if (magnitude > maximum) maximum = magnitude;
+  }
+  return maximum;
+};
+const gapReplicates = Math.min(replicates, 1_000);
+const gapTestCount = Math.min(60, units.length - 8);
+const gapOrderStatistic = conformalOrderStatistic(0.8, 4);
+let gapCovered = 0;
+let gapTotal = 0;
+let completeCovered = 0;
+let completeTotal = 0;
+const gapRadii = [];
+for (let replicate = 0; replicate < gapReplicates; replicate += 1) {
+  const shuffled = gapShuffle([...indexPool]);
+  const meanCurve = meanCurveOf(shuffled.slice(0, 4));
+  const scores = shuffled.slice(4, 8)
+    .map((unitIndex) => maximumAbsoluteDeviation(units[unitIndex].values, meanCurve))
+    .sort((left, right) => left - right);
+  const radius = scores[gapOrderStatistic - 1];
+  gapRadii.push(radius);
+  for (const unitIndex of shuffled.slice(8, 8 + gapTestCount)) {
+    if (maximumAbsoluteDeviation(units[unitIndex].values, meanCurve) <= radius) completeCovered += 1;
+    completeTotal += 1;
+  }
+  for (const unit of gapUnits) {
+    if (gapScore(unit.points, unit.available, meanCurve) <= radius) gapCovered += 1;
+    gapTotal += 1;
+  }
+}
+
+const gapCurveSensitivity = {
+  level: 0.8,
+  replicates: gapReplicates,
+  gapCurveCount: gapUnits.length,
+  excludedCurveCount: byUnit.size - units.length,
+  observationCountByCurve: Object.fromEntries(
+    [...new Set(gapUnits.map((unit) => unit.available.length))].sort((a, b) => a - b)
+      .map((count) => [String(count), gapUnits.filter((unit) => unit.available.length === count).length]),
+  ),
+  shapeComparison: {
+    method: "same OLS decomposition as the main study, fitted on each gap curve's available points",
+    complete: {
+      offset: coefficientSummary(offsets),
+      timeShift: coefficientSummary(timeShifts),
+      slope: coefficientSummary(slopeChanges),
+    },
+    gap: {
+      offset: coefficientSummary(gapCoefficients.offset),
+      timeShift: coefficientSummary(gapCoefficients.timeShift),
+      slope: coefficientSummary(gapCoefficients.slope),
+    },
+    skippedCurveCount: skippedGapCoefficients.length,
+  },
+  coverage: {
+    completeCurves: {
+      coverage: completeTotal > 0 ? completeCovered / completeTotal : null,
+      pairs: completeTotal,
+      scope: "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED",
+    },
+    gapCurvesScoredOnAvailablePoints: {
+      coverage: gapTotal > 0 ? gapCovered / gapTotal : null,
+      pairs: gapTotal,
+      scope: "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED_missing_points_scored_as_available",
+    },
+    radius: {
+      mean: meanOf(gapRadii),
+      standardDeviation: sdOf(gapRadii),
+    },
+  },
+  note:
+    "The radius is calibrated only on the 312 complete curves. Gap curves are never used to fit or calibrate; "
+    + "they are scored with the maximum absolute residual over their available points, so a shorter series has "
+    + "fewer chances to exceed the radius. This is an in-pool, same-batch diagnostic on DEVELOPMENT_ALREADY_VIEWED "
+    + "curves, not a holdout or a coverage promise for a new batch.",
+};
+
 const report = {
   schemaVersion: "1.0.0",
   kind: "ecolab.conformal-marginal-coverage",
@@ -642,6 +772,7 @@ const report = {
   selection,
   bandShape,
   labelAdjacency,
+  gapCurveSensitivity,
   interpretation: [
     "Marginal coverage is the only quantity split conformal guarantees; it must be read against the nominal level with its cluster-robust interval.",
     "Conditional coverage describes one realised radius and follows Beta(q, n + 1 - q) under exchangeability; it does not concentrate for any finite calibration count.",

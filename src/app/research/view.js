@@ -394,11 +394,50 @@ function assessmentPanel(result, t) {
   return `<article class="research-card"><h2>${escapeHtml(t("research.assessment.heading"))}</h2><dl class="research-fact-grid">${["completed", "converged", "identified", "precisionAssessed"].map((key) => `<div><dt>${escapeHtml(t(`research.assessment.${key}`))}</dt><dd>${booleanText(assessment[key])}</dd></div>`).join("")}</dl><p>${escapeHtml(t("research.assessment.note"))}</p>${jsonDetails(t("research.results.precision"), { convergence: assessment.convergence, identification: assessment.identification, precision: assessment.precision })}</article>`;
 }
 
-function trajectoryPredictionPanel(prediction, t) {
+function calibrationSource(prediction, selectedDataset) {
+  const fitIds = prediction?.fit?.trainingIndependentUnitIds ?? [];
+  const calibrationIds = prediction?.calibration?.calibrationIndependentUnitIds ?? [];
+  const ids = [...fitIds, ...calibrationIds];
+  // The source round is already encoded in each independent unit id (for example
+  // "Curve00025|Round01_0025"). Read it instead of adding a field to the prediction schema.
+  const rounds = ids.map((id) => /Round\d+/iu.exec(String(id))?.[0] ?? null);
+  const batch = ids.length === 0 || rounds.some((round) => round === null)
+    ? "unknown"
+    : (new Set(rounds).size === 1 ? "yes" : "no");
+  // Medium is already carried per observation under conditions.medium. Only report
+  // "single" when every calibration unit has that metadata and they all agree.
+  const dataset = selectedDataset?.normalizedDataset ?? selectedDataset;
+  const mediumByUnit = new Map();
+  for (const observation of dataset?.observations ?? []) {
+    if (!calibrationIds.includes(observation.independentUnitId)) continue;
+    const medium = observation.conditions?.medium;
+    const mediumId = medium && typeof medium === "object"
+      ? (medium.conditionId ?? medium.name ?? medium.label ?? null)
+      : medium;
+    if (mediumId !== null && mediumId !== undefined && mediumId !== "") {
+      mediumByUnit.set(observation.independentUnitId, String(mediumId));
+    }
+  }
+  const mediumValues = new Set(mediumByUnit.values());
+  const medium = mediumValues.size > 1
+    ? "no"
+    : (mediumValues.size === 1 && mediumByUnit.size === calibrationIds.length ? "yes" : "unknown");
+  return { count: calibrationIds.length, batch, medium };
+}
+
+function yesNoUnknown(t, value) {
+  const key = value === "yes" ? "predictionCalibrationYes"
+    : value === "no" ? "predictionCalibrationNo"
+      : "predictionCalibrationUnknown";
+  return t(`research.growth.${key}`);
+}
+
+function trajectoryPredictionPanel(prediction, t, selectedDataset = null) {
   if (!prediction) return "";
   const statusKey = `research.growth.predictionStatus.${prediction.status ?? "unavailable"}`;
   const fitIds = prediction.fit?.trainingIndependentUnitIds ?? [];
   const calibrationIds = prediction.calibration?.calibrationIndependentUnitIds ?? [];
+  const source = calibrationSource(prediction, selectedDataset);
   const bands = Object.entries(prediction.bands ?? {}).map(([level, band]) => ({ level: Number(level), band }));
   const rows = bands.map(({ level, band }) => `<tr><th scope="row">${format(level * 100, 0)}%</th>
       <td>${escapeHtml(t(`research.growth.predictionStatus.${band.status}`))}</td>
@@ -408,6 +447,10 @@ function trajectoryPredictionPanel(prediction, t) {
     <p class="research-callout ${prediction.status === "available" ? "research-callout-info" : "research-callout-warning"}"><strong>${escapeHtml(t(statusKey))}</strong>
       · ${escapeHtml(prediction.fit?.model ?? "—")} · ${escapeHtml(t("research.growth.predictionFitUnits"))}: ${fitIds.length}
       · ${escapeHtml(t("research.growth.predictionCalibrationUnits"))}: ${calibrationIds.length}</p>
+    <p class="research-callout research-callout-info"><strong>${escapeHtml(t("research.growth.predictionCalibrationSource"))}</strong>
+      · ${escapeHtml(t("research.growth.predictionCalibrationUnits"))}: ${source.count}
+      · ${escapeHtml(t("research.growth.predictionCalibrationBatch"))}: ${escapeHtml(yesNoUnknown(t, source.batch))}
+      · ${escapeHtml(t("research.growth.predictionCalibrationMedium"))}: ${escapeHtml(yesNoUnknown(t, source.medium))}</p>
     <div class="research-table-scroll"><table class="research-table"><thead><tr>
       <th scope="col">${escapeHtml(t("research.growth.predictionLevel"))}</th>
       <th scope="col">${escapeHtml(t("research.table.status"))}</th>
@@ -425,7 +468,7 @@ function trajectoryPredictionPanel(prediction, t) {
   })}`;
 }
 
-function growthPanel(result, t) {
+function growthPanel(result, t, selectedDataset = null) {
   const growth = result.growthComparison;
   if (!growth) return "";
   const selection = growth.selection;
@@ -443,7 +486,7 @@ function growthPanel(result, t) {
     <div class="research-table-scroll" data-scroll-key="research-growth-development"><table class="research-table"><thead><tr><th scope="col">${escapeHtml(t("research.results.metric"))}</th><th scope="col">${escapeHtml(selection?.selectedModel)} · ${escapeHtml(growth.development?.selected?.status)}</th><th scope="col">${escapeHtml(t("research.results.baseline"))} · ${escapeHtml(growth.development?.baseline?.status)}</th></tr></thead><tbody>${metricRows(growth.development?.selected?.metrics).map(([name, value], index) => `<tr><th scope="row">${escapeHtml(name)}</th><td>${format(value)}</td><td>${format(metricRows(growth.development?.baseline?.metrics)[index][1])}</td></tr>`).join("")}</tbody></table></div><p>Δ macro RMSE: ${format(growth.development?.deltaMacroRmseVsBaseline)} · ${escapeHtml(t("research.development.baselineNote"))}</p>
     <h3>${escapeHtml(t("research.growth.bootstrap"))}</h3><dl class="research-fact-grid"><div><dt>${escapeHtml(t("research.growth.refits"))}</dt><dd>${format(bootstrap?.successfulSamples, 0)} / ${format(bootstrap?.requestedSamples, 0)}</dd></div><div><dt>${escapeHtml(t("research.growth.failures"))}</dt><dd>${format(bootstrap?.failures?.length, 0)}</dd></div><div><dt>jointSamplesRetained</dt><dd>${booleanText(bootstrap?.jointSamplesRetained)}</dd></div><div><dt>${escapeHtml(t("research.assessment.precisionAssessed"))}</dt><dd>${booleanText(intervals?.precisionAssessed)}</dd></div><div><dt>tailResolutionAdequate</dt><dd>${booleanText(intervals?.tailResolutionAdequate)}</dd></div></dl>
     <p class="research-callout research-callout-warning">${escapeHtml(t("research.growth.warning"))}</p>${jsonDetails(t("research.growth.intervals"), intervals)}
-    ${trajectoryPredictionPanel(growth.trajectoryPrediction, t)}${issueList([...(growth.warnings ?? []), ...(bootstrap?.warnings ?? [])], t("research.data.noWarnings"))}
+    ${trajectoryPredictionPanel(growth.trajectoryPrediction, t, selectedDataset)}${issueList([...(growth.warnings ?? []), ...(bootstrap?.warnings ?? [])], t("research.data.noWarnings"))}
   </article>`;
 }
 
@@ -528,7 +571,7 @@ function renderResults(context) {
     const identifiability = diagnostics.identifiability ?? result.identifiability;
     return `<section class="research-section" id="research-results-section" aria-labelledby="research-results-heading"><div class="research-section-heading"><p class="eyebrow">04 · ${escapeHtml(t("research.section.results"))}</p><h2 id="research-results-heading" tabindex="-1" data-focus-key="research-section-heading-results">${escapeHtml(t("research.results.heading"))}</h2><p>${escapeHtml(t("research.results.runLabel", { runId: result.runMetadata?.runId ?? "—" }))}</p></div><article class="research-card"><div class="research-card-heading"><h2>${escapeHtml(t("research.results.statusOnly"))}</h2><span class="research-chip research-chip-warning">${escapeHtml(t("research.results.fitStatus.NOT_IDENTIFIABLE"))}</span></div><p class="research-callout research-callout-warning">${escapeHtml(t("research.results.noEstimates"))}</p><dl class="research-fact-grid"><div><dt>${escapeHtml(t("research.results.exactTrainingCount"))}</dt><dd>${format(result.dataset?.exactTrainingObservationCount, 0)}</dd></div><div><dt>${escapeHtml(t("research.results.requiredExactCount"))}</dt><dd>${format(identifiability?.requiredExactObservationCount, 0)}</dd></div><div><dt>${escapeHtml(t("research.results.profileStatus"))}</dt><dd>${escapeHtml(t("research.results.profileStatus.NOT_ASSESSED"))}</dd></div><div><dt>${escapeHtml(t("research.design.seed"))}</dt><dd>${format(result.runMetadata?.seed, 0)}</dd></div><div><dt>${escapeHtml(t("research.export.version"))}</dt><dd>${escapeHtml(result.runMetadata?.applicationVersion ?? result.applicationVersion ?? "unknown")}</dd></div></dl><details><summary>${escapeHtml(t("research.results.diagnosticDetails"))}</summary><pre>${escapeHtml(JSON.stringify({ identifiability, profileLikelihood: diagnostics.profileLikelihood, settings: result.runMetadata?.settings }, null, 2))}</pre></details></article></section>`;
   }
-  return `<section class="research-section" id="research-results-section" aria-labelledby="research-results-heading"><div class="research-section-heading"><p class="eyebrow">04 · ${escapeHtml(t("research.section.results"))}</p><h2 id="research-results-heading" tabindex="-1" data-focus-key="research-section-heading-results">${escapeHtml(t("research.results.heading"))}</h2><p>${escapeHtml(t("research.results.runLabel", { runId: state.result.reproducibility?.runId ?? state.selectedAnalysis?.id ?? "—" }))}</p></div>${resultSummary(state, t)}${growthPanel(state.result, t)}${sensitivityPanel(state.result, t)}${objectiveSlicesPanel(state.result, t)}${resultCharts(state, t)}${resultWarnings(state, t)}</section>`;
+  return `<section class="research-section" id="research-results-section" aria-labelledby="research-results-heading"><div class="research-section-heading"><p class="eyebrow">04 · ${escapeHtml(t("research.section.results"))}</p><h2 id="research-results-heading" tabindex="-1" data-focus-key="research-section-heading-results">${escapeHtml(t("research.results.heading"))}</h2><p>${escapeHtml(t("research.results.runLabel", { runId: state.result.reproducibility?.runId ?? state.selectedAnalysis?.id ?? "—" }))}</p></div>${resultSummary(state, t)}${growthPanel(state.result, t, state.selectedDataset)}${sensitivityPanel(state.result, t)}${objectiveSlicesPanel(state.result, t)}${resultCharts(state, t)}${resultWarnings(state, t)}</section>`;
 }
 
 export function renderResearchWorkspace({ state, catalog, registryRecord, sourceRecord, t, locale }) {

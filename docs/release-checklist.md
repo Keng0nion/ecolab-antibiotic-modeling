@@ -6,13 +6,17 @@
 
 ### 变更范围
 
-- 证据工具：`scripts/benchmarks/lib/prediction-coverage.js`、`scripts/benchmarks/prediction-band-coverage.js`、新增 `scripts/benchmarks/conformal-marginal-coverage.js`、`scripts/benchmarks/conformal-round-transfer.js`、`scripts/benchmarks/conformal-cross-condition.js`、`scripts/build-cross-condition-panel.js`，以及四个测试文件。
-- 产物：`data/derived/prediction-band-coverage.json` 升到 `schemaVersion 2.0.0`；新增 `data/derived/conformal-marginal-coverage.json`、`data/derived/conformal-round-transfer.json`、`data/derived/conformal-cross-condition.json`。
-- 新增派生数据集 `validation/datasets/figshare-cross-condition-panel-v1/`：Round02 的 24 个培养基 × 12 条完整曲线，288 条曲线、12 672 个观测、44 个时间点。原始工作簿被 `.gitignore` 排除，入库的是派生 JSON/CSV/checksums/README。
-- `conformal-marginal-coverage.json` 除边际/条件覆盖、代表性、选法对照、带形对照、标签邻接外，新增 `bandShape.timeWeighted`：同一同时性保证下的时变带宽，平均带宽 `0.0843` 对常数带宽 `0.1353`（比值 `0.623`），同时性覆盖 `80.74%`，逐点覆盖 `94.3%–99.2%`。权重只由拟合均值曲线的形状决定，从不使用校准分数，因此不破坏可交换性论证。
-- `conformal-cross-condition.json` 记录跨条件迁移：同条件 `79.95%`、不同条件 `24.53%`（半径需放宽 `4.63` 倍）、8 条件池化 `75.38% / 84.65% / 88.40%`、校准单元扫描 `74.98% / 75.98% / 74.18%`（k = 4/9/19）。
-- `package.json`：新增 `benchmark:marginal`、`benchmark:round-transfer`、`benchmark:cross-condition`、`data:build:panel`、`test:coverage` 五个脚本，并把新增文件加入 `check:syntax`。
-- 文档：`docs/prediction-band-coverage.md` 重写，`docs/limitations.md`、`docs/external-model-test.md`、`docs/changelog.md` 与三份 README 同步。
+- **文案与 UI（唯一进入 `src/` 的改动）**：`src/app/i18n.js` 的中英 `research.growth.predictionLimitation` 增加"仅对同批次成立、跨轮次/跨培养基显著下降"；`src/app/research/view.js` 的预测带面板新增"校准来源"行，读取已有 unit id 与 observation conditions 显示校准曲线数、是否同批次、是否单一培养基，**不改 schema、不改分析契约**。i18n 字符串不在黄金示例内，也不参与任何冻结哈希（已核对），无需重生成示例。
+- 证据工具：`scripts/benchmarks/lib/prediction-coverage.js`、`scripts/benchmarks/prediction-band-coverage.js`、新增 `conformal-marginal-coverage.js`、`conformal-round-transfer.js`、`conformal-cross-condition.js`、`conformal-selection-transfer.js`、`conformal-round-aware.js`、`scripts/build-cross-condition-panel.js`，以及六个测试文件。
+- 产物：`data/derived/prediction-band-coverage.json` 升到 `schemaVersion 2.0.0`；新增 `conformal-marginal-coverage.json`、`conformal-round-transfer.json`、`conformal-cross-condition.json`、`conformal-selection-transfer.json`、`conformal-round-aware.json`。
+- 新增派生数据集 `validation/datasets/figshare-cross-condition-panel-v1/`：Round02 的 24 个培养基 × 12 条完整曲线。原始工作簿被 `.gitignore` 排除，入库的是派生 JSON/CSV/checksums/README。
+- `prediction-band-coverage.json`：`futureReplicates` 默认从 200 提高到 **2 000**；新增精确目标 k/(n+1) 示例（n=4→4/5=0.800；n=20 时 90%→19/21、95%→20/21）与 Monte-Carlo 相对标准误。
+- `conformal-marginal-coverage.json`：新增 `gapCurveSensitivity`，分析 192 条缺口曲线（40–43 点）的偏移/时移/斜率差异，并按可用点计分测覆盖（完整曲线 81.32%，缺口曲线 84.72%，池内同批次、`DEVELOPMENT_ALREADY_VIEWED`）。
+- `conformal-selection-transfer.json`：冻结选法后做样本外检验——分层 12 条池内 82.5%，从未参与排序的 Round04 仅 51.0%，Round02 面板 0%。**分层收益不跨批次。**
+- `conformal-round-aware.json`：leave-one-round-out / Mondrian / weighted 三种构造并列评估；明确两三个轮次估不出轮间方差，不承诺轮次随机效应。
+- `package.json`：新增 `benchmark:marginal`、`benchmark:round-transfer`、`benchmark:cross-condition`、`benchmark:selection-transfer`、`benchmark:round-aware`、`data:build:panel`、`test:coverage` 七个脚本，并把新增文件加入 `check:syntax`。
+- `.github/workflows/coverage.yml`：report-only 覆盖率 job（Node 20.19.0，**无门禁**）。
+- 文档：`docs/prediction-band-coverage.md` 重写；新增 `docs/coverage-change-design.md`（两项仅设计、未实现）与 `docs/coverage-report.md`（逐文件覆盖率与短板）；`docs/limitations.md`、`docs/external-model-test.md`、`docs/changelog.md` 与三份 README 同步。
 
 ### 本轮验证
 
@@ -20,54 +24,49 @@
 
 | 命令 | 实际结果 |
 | --- | --- |
-| `npm run check:syntax` | 通过，含三个新文件。 |
+| `npm run check:syntax` | 通过，含全部新增文件。 |
 | `npm run check:version` | 通过：应用 `6.2.1`、分析 `2.2.0`、核心 `2.0.0`、模型 `1.0.0`。 |
 | `npm run audit:data` | 通过：1 个模型、1 个参数组、14 个来源、7 条数据集记录、6 条药物记录。 |
-| `npm test` | **651 项：651 通过 / 0 失败 / 0 跳过**，约 237 秒。 |
-| `npm run benchmark:coverage` | 通过，约 33 秒；连续两次运行产物**逐字节一致**。 |
-| `npm run benchmark:marginal` | 通过，约 0.4 秒；连续两次运行产物**逐字节一致**。 |
-| `npm run benchmark:round-transfer` | 通过，约 0.4 秒；连续两次运行产物**逐字节一致**。 |
-| `npm run data:build:panel` | 通过；对 `Round02.xlsx` 做大小 + MD5 + SHA-256 三重校验（`ea786d6b…`），连续两次运行产物**逐字节一致**。 |
-| `npm run benchmark:cross-condition` | 通过，约 0.3 秒；连续两次运行产物**逐字节一致**。 |
-| `build-core.js` + `build-web.js` + `audit:release` | 发布审计通过（application 6.2.1）；`preset=precision`，科学回放匹配，`scientific SHA-256` 仍为 `0d246a8d…`，即本轮无数值漂移；40 个 Markdown 文件链接通过；Core 7.32 MiB、Web 7.86 MiB，最大单文件 4.10 MiB。 |
+| `npm test` | 本地含 gitignore 的 Figshare 原始工作簿：**657 项全过 / 0 失败 / 0 跳过**。公开检出（无原始 XLSX）：**650 项 / 649 通过 / 0 失败 / 1 跳过**（`real-dataset.test.js` 的可选 admission 用例）。两者差异 7 项完全来自那三个 XLSX。 |
+| `npm run benchmark:coverage` | 通过，约 313 秒（`futureReplicates=2000`）；产物含精确目标与 MC 相对标准误。 |
+| `npm run benchmark:marginal` | 通过；连续两次运行产物**逐字节一致**，且新增块之外字段与上一版逐字节相同。 |
+| `npm run benchmark:round-transfer` / `cross-condition` / `selection-transfer` / `round-aware` | 均通过，连续两次运行产物**逐字节一致**。 |
+| `npm run data:build:panel` | 通过；大小 + MD5 + SHA-256 三重校验，重复运行逐字节一致。 |
+| `build-core.js` + `build-web.js` + `audit:release` | 发布审计通过；`preset=precision`，科学回放匹配，`scientific SHA-256` 仍为 `0d246a8d…`，无数值漂移；42 个 Markdown 文件链接通过。 |
 | `npm run test:coverage` | 见下方代码覆盖率基线。 |
 
 ### 代码覆盖率基线（Node 内置，无第三方依赖）
 
-`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。**最终完整口径**（含跨条件研究）：651 项全部通过、0 失败 / 0 取消，544 317 ms（约 9 分钟）：
+`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。两个口径都要报，不能混用：
+
+| 口径 | 测试 | 行 | 分支 | 函数 |
+| --- | --- | ---: | ---: | ---: |
+| 本地（含 gitignore 的 Figshare XLSX） | 657 全过 / 0 跳过 | **90.01%** | **81.95%** | **93.37%** |
+| 公开检出 / CI（无原始 XLSX） | 650 / 649 过 / 1 跳过 | **87.82%** | **82.29%** | **92.12%** |
+
+下文逐文件表按本地口径生成；CI job 报告的是公开口径。后者分支覆盖率反而略高，是因为可选用例跳过时走了另一条分支，不应解读为质量提升。
 
 | 指标 | 全文件 |
 | --- | --- |
-| 行 | **89.86%** |
-| 分支 | **81.87%** |
-| 函数 | **93.18%** |
+| 行 | **90.01%** |
+| 分支 | **81.95%** |
+| 函数 | **93.37%** |
 
-低覆盖热点：`src/cli/serve.js` 28.4%、`src/model/validate.js` 61.9%、`src/analysis/validation.js` 78.2%、`src/app/research/controller.js` 79.6%、`src/app/workers/task-client.js` 81.3%。
+逐文件表、未加载文件、Top 20 未覆盖分支、目录级下限建议、变异测试与 CI/慢测试治理见 [代码覆盖率报告](./coverage-report.md)。
 
-新增模块（同一份全量报告）：
-
-| 文件 | 行 | 分支 | 函数 |
-| --- | ---: | ---: | ---: |
-| `scripts/benchmarks/lib/prediction-coverage.js` | 98.97% | 88.51% | 100% |
-| `scripts/benchmarks/conformal-marginal-coverage.js` | 99.70% | 88.37% | 100% |
-| `scripts/benchmarks/conformal-round-transfer.js` | 99.19% | 89.71% | 100% |
-| `scripts/benchmarks/conformal-cross-condition.js` | 98.09% | 83.54% | 97.73% |
-
-**插桩会让两个慢测试超时**：`scripts/tests/generate-example-research.test.js`（插桩后约 185 秒）与 `src/app/research-api-integration.test.js`（超 120 秒默认上限）。去掉插桩后两者合计 29 秒通过，因此不是缺陷；`--test-timeout=600000` 已覆盖。
-
-**并发度是必须的，不是优化。** 第一次用默认并发度重跑全量插桩，22 分钟后宿主沙箱 execution capability 过期，3 个测试文件因 600 秒预算超时被判失败（`release.test.js`、`kill-workflow.test.js`、`research-replay.test.js`），覆盖率报告未生成。这不是断言失败，而是插桩下 `release.test.js` 的 `rejects CV score` 单项耗时 936 秒。显式加 `--test-concurrency=8` 后完整跑完，651/651 通过、报告正常生成；`test:coverage` 脚本已固定该参数。本版未设覆盖率门禁，只记录基线。
+**并发度是必须的，不是优化。** 默认并发下 22 分钟耗尽沙箱 capability，`release.test.js` 的 `rejects CV score` 插桩耗时 936 秒，3 个文件因 600 秒预算超时。加 `--test-concurrency=8` 后 9 分钟跑完；已在 Node 20.19.0 实测两个 flag 均可用。本版未设覆盖率门禁，只记录基线。
 
 ### 仍未验证
 
-- 覆盖率门禁未设：当前只有基线，没有按目录的下限，也没有 CI 拦截。
+- 覆盖率门禁未设：已有 CI report-only job 与目录级下限建议，但尚未在 CI 拦截；也未使用 `--test-coverage-include` 把未加载文件计为 0%。
 - 边界 fixture（负 OD / 缺 t=0 / 中间缺口 / 重复时间点 / 列错位）未从 Round01 派生。
 - `data/derived/conformal-marginal-coverage.json` 只覆盖 Cond00003、Round01、`training_mean` 分支。
 - `data/derived/conformal-round-transfer.json` 只有一个条件（`Cond00007`）。
 - `data/derived/conformal-cross-condition.json` 只有一个轮次（Round02）。轮次被固定是设计意图（隔离条件轴），代价是条件 × 轮次的交互未测；24 个条件也是 120 个合格条件里的等距样本，不是随机样本。
 - 跨条件池化只回到 75.4%，且校准单元扫描停在 74–76%；"在目标培养基上拟合、只跨条件校准"这一部署上不可得的情形没有测。
-- 分层选法只试了按离散度分层一种；按轮次、平板或培养基成分分层未比较。
+- 分层选法只试了按离散度分层一种；按轮次、平板或培养基成分分层未比较。样本外检验（结果 I）表明按离散度分层的池内收益不迁移，因此不建议把它当作跨批次修复。
 - 时变带宽只做到"测量"：`bandShape.timeWeighted` 证明同一同时性保证下带宽可再窄 38%，但**未进入 `src/`**。采用它等于改变输出契约（带不再是常数半径），按约束需要分析版本号升级，本轮不做。
-- 界面仍未显示"带只对与校准集可交换的曲线成立"这条边界；三份 README 与 `docs/limitations.md` 已写明，UI 文案未改。
+- 界面已显示可交换边界（i18n 中英 + 预测带面板校准来源行），但在不带 Round 标记或条件元数据的导入数据上会显示「无法判定」，这是刻意不猜测。
 
 ## 6.2.1 发布记录 / 6.2.1 release record
 

@@ -70,6 +70,19 @@ test("marginal-coverage study writes a deterministic, well-formed report", async
     assert.ok(report.bandShape.timeWeighted.widthRatioToConstant > 0
       && report.bandShape.timeWeighted.widthRatioToConstant < 1);
     assert.equal(report.bandShape.timeWeighted.pointwiseCoverage.profile.length, 44);
+    // Gap-curve sensitivity: the 192 short series are excluded from the main study but must be
+    // reported, with their shape coefficients and an in-pool coverage measured on available points.
+    const gap = report.gapCurveSensitivity;
+    assert.equal(gap.gapCurveCount, 192);
+    assert.equal(gap.excludedCurveCount, 192);
+    assert.ok(Object.keys(gap.observationCountByCurve).every((key) => Number(key) >= 40 && Number(key) <= 43));
+    assert.equal(gap.shapeComparison.complete.offset.count + gap.shapeComparison.gap.offset.count, 504);
+    assert.ok(gap.coverage.completeCurves.pairs > 0);
+    assert.equal(gap.coverage.gapCurvesScoredOnAvailablePoints.pairs, gap.gapCurveCount * gap.replicates);
+    for (const value of [gap.coverage.completeCurves.coverage, gap.coverage.gapCurvesScoredOnAvailablePoints.coverage]) {
+      assert.ok(value >= 0 && value <= 1);
+    }
+    assert.match(gap.note, /DEVELOPMENT_ALREADY_VIEWED/);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

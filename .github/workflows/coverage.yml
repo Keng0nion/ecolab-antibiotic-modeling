@@ -1,0 +1,43 @@
+name: Report code coverage
+
+# Report-only coverage job. It runs the whole Node test suite with built-in V8 coverage
+# and uploads the text report as an artifact. No threshold is enforced yet: the purpose is
+# to make the per-file numbers reproducible in CI before any directory-level floor is set.
+# CI uses Node 20.19.0; the test runner supports --experimental-test-coverage and
+# --test-concurrency on that version (verified locally with node@20.19.0).
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.19.0
+
+      - name: Run full suite with built-in coverage
+        run: |
+          set -o pipefail
+          npm run test:coverage 2>&1 | tee coverage-report.txt
+        shell: bash
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: node-coverage-report
+          path: coverage-report.txt
+          if-no-files-found: warn

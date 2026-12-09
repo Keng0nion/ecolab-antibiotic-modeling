@@ -336,6 +336,21 @@ export function simulateCalibrationStudy({
   }
   const total = replicates * futureReplicates;
   const conditionalSummary = summarize(conditionalCoverages);
+  // Two independent sources of Monte-Carlo noise must be reported separately. The
+  // conditional coverage of one radius is estimated from `futureReplicates` futures;
+  // the marginal coverage is estimated from `replicates * futureReplicates` futures,
+  // though its inferential standard error is taken across calibration draws below.
+  const pooledCoverage = marginalCovered / total;
+  const pooledBinomialStandardError = Math.sqrt(pooledCoverage * (1 - pooledCoverage) / total);
+  const pooledRelativeStandardError = pooledCoverage > 0
+    ? pooledBinomialStandardError / pooledCoverage
+    : null;
+  const conditionalMonteCarloStandardError = Math.sqrt(
+    conditionalSummary.mean * (1 - conditionalSummary.mean) / futureReplicates,
+  );
+  const conditionalMonteCarloRelativeStandardError = conditionalSummary.mean > 0
+    ? conditionalMonteCarloStandardError / conditionalSummary.mean
+    : null;
   const standardError = conditionalSummary.standardDeviation / Math.sqrt(replicates);
   const z = 1.959963984540054;
   const naive = wilsonInterval(marginalCovered, total);
@@ -347,6 +362,15 @@ export function simulateCalibrationStudy({
     calibrationUnits,
     oneBasedOrderStatistic,
     achievedMarginalLevel: oneBasedOrderStatistic / (calibrationUnits + 1),
+    exactTargetNote:
+      "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the "
+      + "calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; "
+      + "with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+    levelGridExamples: [
+      { calibrationUnits: 4, level: 0.8, orderStatistic: 4, exactTarget: 4 / 5 },
+      { calibrationUnits: 20, level: 0.9, orderStatistic: 19, exactTarget: 19 / 21 },
+      { calibrationUnits: 20, level: 0.95, orderStatistic: 20, exactTarget: 20 / 21 },
+    ],
     replicates,
     futureReplicates,
     marginal: {
@@ -359,6 +383,11 @@ export function simulateCalibrationStudy({
         upper: Math.min(1, conditionalSummary.mean + z * standardError),
       },
       intervalScope: "calibration_draws_and_future_trajectories",
+      monteCarloStandardError: pooledBinomialStandardError,
+      monteCarloRelativeStandardError: pooledRelativeStandardError,
+      monteCarloNote:
+        "Binomial standard error from the finite number of simulated future trajectories, divided by the " +
+        "coverage for the relative figure. It is NOT the inferential standard error of the band.",
       futureOnlyInterval95: naive,
       futureOnlyStandardError: naiveStandardError,
       standardErrorRatio: naiveStandardError > 0 ? standardError / naiveStandardError : null,
@@ -369,6 +398,11 @@ export function simulateCalibrationStudy({
       threshold,
       probabilityAtOrBelowThreshold: conditionalCoverages.filter((value) => value <= threshold).length / conditionalCoverages.length,
       intervalScope: "one_realised_radius_future_trajectories_only",
+      monteCarloStandardError: conditionalMonteCarloStandardError,
+      monteCarloRelativeStandardError: conditionalMonteCarloRelativeStandardError,
+      monteCarloNote:
+        "Standard error of one replicate's conditional-coverage estimate from a finite future sample, " +
+        "and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii.",
     },
     radius: summarize(radii),
     pointCoverage: pointTotal > 0 ? pointCovered / pointTotal : null,

@@ -29,7 +29,7 @@ const calibrationReplicates = Number(optionValue("--calibration-replicates") ?? 
 if (!Number.isInteger(calibrationReplicates) || calibrationReplicates < 2) {
   throw new Error("--calibration-replicates must be an integer of at least two.");
 }
-const futureReplicates = Number(optionValue("--future-replicates") ?? 200);
+const futureReplicates = Number(optionValue("--future-replicates") ?? 2_000);
 if (!Number.isInteger(futureReplicates) || futureReplicates <= 0) {
   throw new Error("--future-replicates must be a positive integer.");
 }
@@ -194,6 +194,15 @@ const report = {
     betweenCurveMeanResidualSd: betweenCurveSigma,
   },
   calibrationUnits,
+  exactLevelGrid: {
+    rule: "k = ceil((n + 1) * level), exact marginal target = k / (n + 1)",
+    examples: [
+      { calibrationUnits: 4, level: 0.8, orderStatistic: 4, exactTarget: 4 / 5 },
+      { calibrationUnits: 20, level: 0.9, orderStatistic: 19, exactTarget: 19 / 21 },
+      { calibrationUnits: 20, level: 0.95, orderStatistic: 20, exactTarget: 20 / 21 },
+    ],
+    note: "These are exact finite-sample fractions. The reported achievedMarginalLevel in each study must equal k / (n + 1).",
+  },
   coverageSemantics: {
     fixedRadiusScenarios: "conditional_on_one_realised_radius",
     calibrationStudyScenarios: "marginal_over_calibration_and_future",

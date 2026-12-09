@@ -251,6 +251,48 @@ test("OD trajectory prediction view shows split provenance and unresolved finite
   assert.match(html, /0\.8/);
   assert.match(html, /Insufficient finite-sample resolution/);
   assert.match(html, /cal-a/);
+  // The calibration-source line must not invent a batch or a medium when the unit ids
+  // and the dataset carry neither.
+  assert.match(html, /Calibration source/);
+  assert.match(html, /Same batch: Not determinable/);
+  assert.match(html, /Single medium: Not determinable/);
+});
+
+test("OD trajectory calibration source is derived from existing unit ids and observation conditions", () => {
+  const state = createResearchState();
+  state.activeSection = "results";
+  const fitIds = ["Curve00025|Round01_0025", "Curve00026|Round01_0026"];
+  const calibrationIds = ["Curve00027|Round01_0027", "Curve00028|Round01_0028"];
+  const observations = [...fitIds, ...calibrationIds].flatMap((independentUnitId, index) => [{
+    observationId: `${independentUnitId}-${index}`,
+    independentUnitId,
+    role: "training",
+    timeHours: 1,
+    measurementType: "od600",
+    value: 0.1,
+    censoring: "none",
+    conditions: { medium: { conditionId: "Cond00003" } },
+  }]);
+  state.selectedDataset = createDatasetRecord({
+    normalizedDataset: {
+      schemaVersion: "1.0.0",
+      kind: "observation-dataset",
+      metadata: { datasetId: "figshare-bw25113-growth-v1", title: "Fixture", license: "CC-BY-4.0", conditions: {} },
+      observations,
+    },
+  });
+  state.result = createResearchV2Result();
+  state.result.growthComparison.trajectoryPrediction = {
+    status: "available", method: "split_conformal_max_absolute_trajectory_residual",
+    fit: { status: "available", model: "logistic", trainingIndependentUnitIds: fitIds },
+    calibration: { status: "available", calibrationIndependentUnitIds: calibrationIds, scores: [], levels: {} },
+    bands: {},
+  };
+  const html = render(state);
+  assert.match(html, /Calibration trajectories: 2/);
+  assert.match(html, /Same batch: Yes/);
+  assert.match(html, /Single medium: Yes/);
+  assert.match(html, /Coverage holds only for future trajectories from the same batch/);
 });
 
 test("OD status-only results remain visible without fabricated estimates", () => {

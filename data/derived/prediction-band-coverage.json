@@ -41,6 +41,30 @@
       "0.95": 46
     }
   },
+  "exactLevelGrid": {
+    "rule": "k = ceil((n + 1) * level), exact marginal target = k / (n + 1)",
+    "examples": [
+      {
+        "calibrationUnits": 4,
+        "level": 0.8,
+        "orderStatistic": 4,
+        "exactTarget": 0.8
+      },
+      {
+        "calibrationUnits": 20,
+        "level": 0.9,
+        "orderStatistic": 19,
+        "exactTarget": 0.9047619047619048
+      },
+      {
+        "calibrationUnits": 20,
+        "level": 0.95,
+        "orderStatistic": 20,
+        "exactTarget": 0.9523809523809523
+      }
+    ],
+    "note": "These are exact finite-sample fractions. The reported achievedMarginalLevel in each study must equal k / (n + 1)."
+  },
   "coverageSemantics": {
     "fixedRadiusScenarios": "conditional_on_one_realised_radius",
     "calibrationStudyScenarios": "marginal_over_calibration_and_future",
@@ -135,7 +159,7 @@
   "calibrationStudy": {
     "settings": {
       "calibrationReplicates": 2000,
-      "futureReplicates": 200,
+      "futureReplicates": 2000,
       "level": 0.8,
       "calibrationUnits": 4
     },
@@ -153,56 +177,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 318263,
-          "total": 400000,
-          "coverage": 0.7956575,
-          "standardError": 0.003633535315132939,
+          "covered": 3219196,
+          "total": 4000000,
+          "coverage": 0.804799,
+          "standardError": 0.003669885226855076,
           "interval95": {
-            "lower": 0.7885359016457831,
-            "upper": 0.8027790983542131
+            "lower": 0.7976061571279683,
+            "upper": 0.8119918428720315
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00019817767886356425,
+          "monteCarloRelativeStandardError": 0.00024624493676503605,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7944050935925656,
-            "upper": 0.7969042276814146
+            "lower": 0.8044102862451823,
+            "upper": 0.8051871283189764
           },
-          "futureOnlyStandardError": 0.000637545921394932,
-          "standardErrorRatio": 5.699252701958894,
+          "futureOnlyStandardError": 0.00019817763997751197,
+          "standardErrorRatio": 18.518159905787115,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7956574999999981,
-          "standardDeviation": 0.16249663926566746,
-          "minimum": 0.15,
+          "mean": 0.8047989999999999,
+          "standardDeviation": 0.16412225673740374,
+          "minimum": 0.1,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.485,
-            "0.25": 0.7,
-            "0.5": 0.835,
-            "0.75": 0.93,
-            "0.95": 0.99
+            "0.05": 0.4765,
+            "0.25": 0.7145,
+            "0.5": 0.8465,
+            "0.75": 0.936,
+            "0.95": 0.987
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.3435,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.301,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008862775231241059,
+          "monteCarloRelativeStandardError": 0.011012408354435156,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.014092633589276994,
-          "standardDeviation": 0.0018285727100966237,
-          "minimum": 0.010000428839056266,
-          "maximum": 0.02315875912718845,
+          "mean": 0.014208373336721761,
+          "standardDeviation": 0.0018463943798862515,
+          "minimum": 0.00950524566942688,
+          "maximum": 0.022670406619825285,
           "quantiles": {
-            "0.05": 0.011600945475618137,
-            "0.25": 0.012801816061246626,
-            "0.5": 0.013829087574691349,
-            "0.75": 0.015175212671373622,
-            "0.95": 0.017468087505708857
+            "0.05": 0.011543097592354555,
+            "0.25": 0.012893611652311465,
+            "0.5": 0.014000971260967356,
+            "0.75": 0.015360426692971312,
+            "0.95": 0.017397179890212285
           }
         },
-        "pointCoverage": 0.9942560227272728,
+        "pointCoverage": 0.9944803238636364,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -218,56 +269,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 317573,
-          "total": 400000,
-          "coverage": 0.7939325,
-          "standardError": 0.003788033602168875,
+          "covered": 3187892,
+          "total": 4000000,
+          "coverage": 0.796973,
+          "standardError": 0.003660257966276404,
           "interval95": {
-            "lower": 0.7865080905675202,
-            "upper": 0.8013569094324774
+            "lower": 0.7897990262119742,
+            "upper": 0.8041469737880292
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00020112622732440936,
+          "monteCarloRelativeStandardError": 0.0002523626613754912,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7926762080449383,
-            "upper": 0.7951831463613059
+            "lower": 0.7965785147221006,
+            "upper": 0.7973669148736721
           },
-          "futureOnlyStandardError": 0.0006395368323453957,
-          "standardErrorRatio": 5.923089039730343,
+          "futureOnlyStandardError": 0.00020112618338659393,
+          "standardErrorRatio": 18.198813822469116,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7939324999999988,
-          "standardDeviation": 0.16940601271006,
+          "mean": 0.7969730000000017,
+          "standardDeviation": 0.16369171255558346,
           "minimum": 0.165,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.445,
-            "0.25": 0.695,
-            "0.5": 0.835,
-            "0.75": 0.93,
-            "0.95": 0.99
+            "0.05": 0.4635,
+            "0.25": 0.7095,
+            "0.5": 0.8345,
+            "0.75": 0.9255,
+            "0.95": 0.9865
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.335,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.319,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008994638327109072,
+          "monteCarloRelativeStandardError": 0.01128600131636712,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.01339313293525593,
-          "standardDeviation": 0.002107744958569559,
-          "minimum": 0.008186210693131954,
-          "maximum": 0.023720858734942882,
+          "mean": 0.01338517240272564,
+          "standardDeviation": 0.002039356221970484,
+          "minimum": 0.008577328143647669,
+          "maximum": 0.02351725690240067,
           "quantiles": {
-            "0.05": 0.010273479309445773,
-            "0.25": 0.011909555059787151,
-            "0.5": 0.01314789495736382,
-            "0.75": 0.014650521849388445,
-            "0.95": 0.017339106317472798
+            "0.05": 0.010379419185370874,
+            "0.25": 0.011984635521270662,
+            "0.5": 0.013145027379002725,
+            "0.75": 0.014566870004732313,
+            "0.95": 0.01703012019735376
           }
         },
-        "pointCoverage": 0.9898902272727272,
+        "pointCoverage": 0.9901784772727272,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -283,56 +361,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 319557,
-          "total": 400000,
-          "coverage": 0.7988925,
-          "standardError": 0.003663197371063244,
+          "covered": 3200700,
+          "total": 4000000,
+          "coverage": 0.800175,
+          "standardError": 0.0036310378379177167,
           "interval95": {
-            "lower": 0.7917127650844544,
-            "upper": 0.806072234915546
+            "lower": 0.7930582966111804,
+            "upper": 0.8072917033888222
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0001999343450829547,
+          "monteCarloRelativeStandardError": 0.00024986327376255783,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7976474754752393,
-            "upper": 0.800131783663741
+            "lower": 0.799782847689296,
+            "upper": 0.8005665757563071
           },
-          "futureOnlyStandardError": 0.000633763734460854,
-          "standardErrorRatio": 5.7800678263478495,
+          "futureOnlyStandardError": 0.00019993430317930572,
+          "standardErrorRatio": 18.16115484025429,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7988925000000002,
-          "standardDeviation": 0.1638231667339187,
-          "minimum": 0.135,
+          "mean": 0.8001750000000013,
+          "standardDeviation": 0.16238494868915757,
+          "minimum": 0.1595,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.47,
-            "0.25": 0.705,
-            "0.5": 0.84,
-            "0.75": 0.93,
-            "0.95": 0.985
+            "0.05": 0.472,
+            "0.25": 0.7075,
+            "0.5": 0.8375,
+            "0.75": 0.9315,
+            "0.95": 0.9875
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.3235,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.319,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008941335732847727,
+          "monteCarloRelativeStandardError": 0.01117422530427433,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.020938638416405763,
-          "standardDeviation": 0.003953725629404694,
-          "minimum": 0.01146671677477727,
-          "maximum": 0.04181978232281232,
+          "mean": 0.021040612845473077,
+          "standardDeviation": 0.0041003895589495805,
+          "minimum": 0.011834894013535135,
+          "maximum": 0.041563484558726826,
           "quantiles": {
-            "0.05": 0.015110681902147288,
-            "0.25": 0.018119967214777565,
-            "0.5": 0.020609816455004558,
-            "0.75": 0.0234860669311568,
-            "0.95": 0.02785393296201477
+            "0.05": 0.015080810201047155,
+            "0.25": 0.018090715929598676,
+            "0.5": 0.02055155852997775,
+            "0.75": 0.023626681525994203,
+            "0.95": 0.02855785806062451
           }
         },
-        "pointCoverage": 0.979333409090909,
+        "pointCoverage": 0.9794084034090909,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -348,56 +453,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 317367,
-          "total": 400000,
-          "coverage": 0.7934175,
-          "standardError": 0.0037344229211689626,
+          "covered": 3202600,
+          "total": 4000000,
+          "coverage": 0.80065,
+          "standardError": 0.0036350858207836374,
           "interval95": {
-            "lower": 0.7860981655714677,
-            "upper": 0.8007368344285318
+            "lower": 0.7935253627105525,
+            "upper": 0.8077746372894488
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0001997558368984496,
+          "monteCarloRelativeStandardError": 0.0002494920838049705,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7921600547794515,
-            "upper": 0.7946693095184542
+            "lower": 0.8002581971021367,
+            "upper": 0.8010412254311206
           },
-          "futureOnlyStandardError": 0.000640127767345557,
-          "standardErrorRatio": 5.833871160838157,
+          "futureOnlyStandardError": 0.0001997557953003808,
+          "standardErrorRatio": 18.197648860787307,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7934174999999998,
-          "standardDeviation": 0.16700847016934278,
-          "minimum": 0.07,
+          "mean": 0.8006500000000006,
+          "standardDeviation": 0.16256597998635663,
+          "minimum": 0.15,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.465,
-            "0.25": 0.705,
-            "0.5": 0.83,
-            "0.75": 0.925,
-            "0.95": 0.99
+            "0.05": 0.4845,
+            "0.25": 0.7005,
+            "0.5": 0.842,
+            "0.75": 0.9325,
+            "0.95": 0.987
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.3355,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.318,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.00893335260414587,
+          "monteCarloRelativeStandardError": 0.011157625184719746,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.022518444766445486,
-          "standardDeviation": 0.007952973467035168,
-          "minimum": 0.006234640230463491,
-          "maximum": 0.0640891773255648,
+          "mean": 0.02285864010932123,
+          "standardDeviation": 0.007821120738809893,
+          "minimum": 0.006827364207705132,
+          "maximum": 0.056895793265282095,
           "quantiles": {
-            "0.05": 0.011410511796732364,
-            "0.25": 0.01694978100787535,
-            "0.5": 0.021533984815145873,
-            "0.75": 0.02701572340149555,
-            "0.95": 0.036854312818424204
+            "0.05": 0.011905427111237661,
+            "0.25": 0.01702716476032776,
+            "0.5": 0.021941370299992203,
+            "0.75": 0.02763226042363397,
+            "0.95": 0.03675008221458334
           }
         },
-        "pointCoverage": 0.9809700568181818,
+        "pointCoverage": 0.9817497443181818,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -413,56 +545,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 318435,
-          "total": 400000,
-          "coverage": 0.7960875,
-          "standardError": 0.0036198330786976775,
+          "covered": 3203222,
+          "total": 4000000,
+          "coverage": 0.8008055,
+          "standardError": 0.003635138763071968,
           "interval95": {
-            "lower": 0.7889927575357073,
-            "upper": 0.8031822424642957
+            "lower": 0.7936807589455723,
+            "upper": 0.8079302410544253
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00019969730291728407,
+          "monteCarloRelativeStandardError": 0.0002493705436804369,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7948360676263266,
-            "upper": 0.7973332453885962
+            "lower": 0.8004138116770987,
+            "upper": 0.8011966105574855
           },
-          "futureOnlyStandardError": 0.0006370468493214574,
-          "standardErrorRatio": 5.682208588824037,
+          "futureOnlyStandardError": 0.00019969726141944705,
+          "standardErrorRatio": 18.203247942577786,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7960875000000015,
-          "standardDeviation": 0.16188385662340707,
-          "minimum": 0.145,
+          "mean": 0.8008054999999988,
+          "standardDeviation": 0.16256834763746847,
+          "minimum": 0.095,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.47,
-            "0.25": 0.7,
-            "0.5": 0.835,
-            "0.75": 0.925,
-            "0.95": 0.99
+            "0.05": 0.475,
+            "0.25": 0.708,
+            "0.5": 0.8415,
+            "0.75": 0.9275,
+            "0.95": 0.989
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.3305,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.313,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008930734884928303,
+          "monteCarloRelativeStandardError": 0.011152189745110787,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.047936153915697235,
-          "standardDeviation": 0.014205448516554921,
-          "minimum": 0.010321257101724733,
-          "maximum": 0.09465011047398754,
+          "mean": 0.04858726020359392,
+          "standardDeviation": 0.014866127729548737,
+          "minimum": 0.007444438322433292,
+          "maximum": 0.10267954750725025,
           "quantiles": {
-            "0.05": 0.02430259890183418,
-            "0.25": 0.03910903812630332,
-            "0.5": 0.04734535460078214,
-            "0.75": 0.05661597861480227,
-            "0.95": 0.0723560223398941
+            "0.05": 0.02386309048016596,
+            "0.25": 0.03935750013744319,
+            "0.5": 0.04804991854043731,
+            "0.75": 0.05715105347050507,
+            "0.95": 0.07416601799311731
           }
         },
-        "pointCoverage": 0.9851614204545455,
+        "pointCoverage": 0.9854054943181818,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -478,56 +637,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 318146,
-          "total": 400000,
-          "coverage": 0.795365,
-          "standardError": 0.0038697442871492007,
+          "covered": 3213870,
+          "total": 4000000,
+          "coverage": 0.8034675,
+          "standardError": 0.003622276672345786,
           "interval95": {
-            "lower": 0.7877804405678072,
-            "upper": 0.8029495594321913
+            "lower": 0.796367968180163,
+            "upper": 0.8105670318198377
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0001986878685550215,
+          "monteCarloRelativeStandardError": 0.00024728799678272174,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7941119322720926,
-            "upper": 0.796612394619967
+            "lower": 0.8030777875722086,
+            "upper": 0.803856629549399
           },
-          "futureOnlyStandardError": 0.0006378847692094613,
-          "standardErrorRatio": 6.066525607665823,
+          "futureOnlyStandardError": 0.0001986878287901627,
+          "standardErrorRatio": 18.230994290905098,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7953649999999992,
-          "standardDeviation": 0.17306022563214157,
-          "minimum": 0.125,
+          "mean": 0.8034675000000003,
+          "standardDeviation": 0.16199313745353822,
+          "minimum": 0.111,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.45,
-            "0.25": 0.69,
-            "0.5": 0.835,
-            "0.75": 0.94,
-            "0.95": 0.99
+            "0.05": 0.4765,
+            "0.25": 0.71,
+            "0.5": 0.844,
+            "0.75": 0.9325,
+            "0.95": 0.987
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.3315,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.3035,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008885591607871415,
+          "monteCarloRelativeStandardError": 0.011059055416518292,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.05004769862552812,
-          "standardDeviation": 0.014967502106856087,
-          "minimum": 0.01139722741807925,
-          "maximum": 0.10969253901562528,
+          "mean": 0.05032484904941842,
+          "standardDeviation": 0.014224783040450087,
+          "minimum": 0.011144927809263527,
+          "maximum": 0.10686756328351285,
           "quantiles": {
-            "0.05": 0.02628792641667125,
-            "0.25": 0.03944232891600302,
-            "0.5": 0.049045412120331554,
-            "0.75": 0.05984507622668683,
-            "0.95": 0.07564340042291078
+            "0.05": 0.027223827679093194,
+            "0.25": 0.040847566083488926,
+            "0.5": 0.04949630506747582,
+            "0.75": 0.05921931356578547,
+            "0.95": 0.07408251516427777
           }
         },
-        "pointCoverage": 0.9834910795454546,
+        "pointCoverage": 0.9845778920454545,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -543,56 +729,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 210208,
-          "total": 400000,
-          "coverage": 0.52552,
-          "standardError": 0.0037257623988556153,
+          "covered": 2083848,
+          "total": 4000000,
+          "coverage": 0.520962,
+          "standardError": 0.003722117489723238,
           "interval95": {
-            "lower": 0.5182176398832892,
-            "upper": 0.5328223601167104
+            "lower": 0.5136667837739157,
+            "upper": 0.5282572162260841
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0002497802006544954,
+          "monteCarloRelativeStandardError": 0.0004794595395719753,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.5239722943346744,
-            "upper": 0.5270672154998873
+            "lower": 0.5204724199061845,
+            "upper": 0.5214515398315243
           },
-          "futureOnlyStandardError": 0.0007895352133062829,
-          "standardErrorRatio": 4.718931259890859,
+          "futureOnlyStandardError": 0.0002497800809256943,
+          "standardErrorRatio": 14.901578524311992,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.5255199999999998,
-          "standardDeviation": 0.16662115983707682,
-          "minimum": 0.095,
-          "maximum": 0.985,
+          "mean": 0.5209619999999999,
+          "standardDeviation": 0.1664581545452407,
+          "minimum": 0.073,
+          "maximum": 0.9695,
           "quantiles": {
-            "0.05": 0.25,
-            "0.25": 0.405,
-            "0.5": 0.53,
-            "0.75": 0.65,
-            "0.95": 0.795
+            "0.05": 0.2485,
+            "0.25": 0.4045,
+            "0.5": 0.5195,
+            "0.75": 0.643,
+            "0.95": 0.7965
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.913,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.9065,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.011170510161939784,
+          "monteCarloRelativeStandardError": 0.02144208245887375,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.015842232136168054,
-          "standardDeviation": 0.0038800402833086022,
-          "minimum": 0.007678515064219797,
-          "maximum": 0.03722939092498324,
+          "mean": 0.015776923717599776,
+          "standardDeviation": 0.003948257063214836,
+          "minimum": 0.007003679891667048,
+          "maximum": 0.035253606554459256,
           "quantiles": {
-            "0.05": 0.010237111647958706,
-            "0.25": 0.01294138743183201,
-            "0.5": 0.015543161753822234,
-            "0.75": 0.01821276863981896,
-            "0.95": 0.02265098224806164
+            "0.05": 0.01010178494502281,
+            "0.25": 0.012978151730027677,
+            "0.5": 0.0153373599579587,
+            "0.75": 0.01814760878848471,
+            "0.95": 0.023029359588048526
           }
         },
-        "pointCoverage": 0.7354890909090909,
+        "pointCoverage": 0.7324525568181818,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -608,56 +821,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 116523,
-          "total": 400000,
-          "coverage": 0.2913075,
-          "standardError": 0.0024919633650158923,
+          "covered": 1136885,
+          "total": 4000000,
+          "coverage": 0.28422125,
+          "standardError": 0.002320137114446832,
           "interval95": {
-            "lower": 0.28642334155377575,
-            "upper": 0.29619165844622447
+            "lower": 0.27967386481648887,
+            "upper": 0.28876863518350987
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0002255213576628816,
+          "monteCarloRelativeStandardError": 0.0007934711344168728,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.2899014440600902,
-            "upper": 0.29271756431963936
+            "lower": 0.2837794436510037,
+            "upper": 0.2846634708011896
           },
-          "futureOnlyStandardError": 0.0007184112263700596,
-          "standardErrorRatio": 3.4687143985863345,
+          "futureOnlyStandardError": 0.0002255212741557923,
+          "standardErrorRatio": 10.28788580204659,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.2913075000000001,
-          "standardDeviation": 0.11144398963229313,
-          "minimum": 0.025,
-          "maximum": 0.665,
+          "mean": 0.28422124999999937,
+          "standardDeviation": 0.10375968610046653,
+          "minimum": 0.032,
+          "maximum": 0.681,
           "quantiles": {
-            "0.05": 0.125,
-            "0.25": 0.21,
-            "0.5": 0.28,
-            "0.75": 0.37,
-            "0.95": 0.485
+            "0.05": 0.132,
+            "0.25": 0.207,
+            "0.5": 0.2765,
+            "0.75": 0.3545,
+            "0.95": 0.469
           },
           "threshold": 0.75,
           "probabilityAtOrBelowThreshold": 1,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.010085621722244921,
+          "monteCarloRelativeStandardError": 0.03548510789480007,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.015911705392843752,
-          "standardDeviation": 0.003974030169959347,
-          "minimum": 0.006656772460259695,
-          "maximum": 0.031332712213169224,
+          "mean": 0.015700603836197927,
+          "standardDeviation": 0.0037962715119947434,
+          "minimum": 0.007189901233100479,
+          "maximum": 0.03273840110645481,
           "quantiles": {
-            "0.05": 0.010105937120013543,
-            "0.25": 0.01294052949390326,
-            "0.5": 0.01544342327991876,
-            "0.75": 0.018495019182850004,
-            "0.95": 0.023043625406697004
+            "0.05": 0.0102035085524991,
+            "0.25": 0.012889928513561745,
+            "0.5": 0.01532811867158599,
+            "0.75": 0.018100285210273785,
+            "0.95": 0.02249167196716041
           }
         },
-        "pointCoverage": 0.44135090909090907,
+        "pointCoverage": 0.43577085795454545,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -673,56 +913,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 189307,
-          "total": 400000,
-          "coverage": 0.4732675,
-          "standardError": 0.0039810557487068845,
+          "covered": 1931452,
+          "total": 4000000,
+          "coverage": 0.482863,
+          "standardError": 0.003948344409659401,
           "interval95": {
-            "lower": 0.465464774112089,
-            "upper": 0.48107022588791226
+            "lower": 0.47512438715850797,
+            "upper": 0.4906016128414929
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0002498531184671306,
+          "monteCarloRelativeStandardError": 0.0005174410101149407,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.47172049274947264,
-            "upper": 0.47481502070458587
+            "lower": 0.4823733135790037,
+            "upper": 0.4833527193365047
           },
-          "futureOnlyStandardError": 0.0007894349027641492,
-          "standardErrorRatio": 5.042918339140448,
+          "futureOnlyStandardError": 0.00024985299863324604,
+          "standardErrorRatio": 15.8026696948116,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.4732675000000006,
-          "standardDeviation": 0.17803822552649828,
-          "minimum": 0.025,
-          "maximum": 0.98,
+          "mean": 0.48286300000000043,
+          "standardDeviation": 0.17657532997159398,
+          "minimum": 0.037,
+          "maximum": 0.928,
           "quantiles": {
-            "0.05": 0.185,
-            "0.25": 0.34,
-            "0.5": 0.47,
-            "0.75": 0.605,
-            "0.95": 0.765
+            "0.05": 0.189,
+            "0.25": 0.358,
+            "0.5": 0.477,
+            "0.75": 0.614,
+            "0.95": 0.7755
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.941,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.929,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.011173771145656241,
+          "monteCarloRelativeStandardError": 0.02314066545926325,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.050154330504423854,
-          "standardDeviation": 0.014289343044973877,
-          "minimum": 0.011717112002926194,
-          "maximum": 0.12805140790554975,
+          "mean": 0.05094567404119627,
+          "standardDeviation": 0.014446074083254412,
+          "minimum": 0.012188551040596263,
+          "maximum": 0.10076097410263521,
           "quantiles": {
-            "0.05": 0.027008389457991784,
-            "0.25": 0.04066070937417806,
-            "0.5": 0.049211566538210724,
-            "0.75": 0.05947232775485641,
-            "0.95": 0.07398269607854072
+            "0.05": 0.02785536062590897,
+            "0.25": 0.04155968888597364,
+            "0.5": 0.04971794005220596,
+            "0.75": 0.0603787081508998,
+            "0.95": 0.07609403138652282
           }
         },
-        "pointCoverage": 0.9306477272727273,
+        "pointCoverage": 0.9325672443181818,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -738,56 +1005,83 @@
         "calibrationUnits": 4,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 79672,
-          "total": 400000,
-          "coverage": 0.19918,
-          "standardError": 0.0024227951354033194,
+          "covered": 802035,
+          "total": 4000000,
+          "coverage": 0.20050875,
+          "standardError": 0.0023665745259154837,
           "interval95": {
-            "lower": 0.19443140879269027,
-            "upper": 0.203928591207309
+            "lower": 0.19587034916247598,
+            "upper": 0.2051471508375246
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00020019052873040564,
+          "monteCarloRelativeStandardError": 0.000998412930759409,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.1979452113940204,
-            "upper": 0.20042056648870296
+            "lower": 0.2001166714771805,
+            "upper": 0.2009014037639191
           },
-          "futureOnlyStandardError": 0.0006314797399870195,
-          "standardErrorRatio": 3.836694959450515,
+          "futureOnlyStandardError": 0.00020019048638864176,
+          "standardErrorRatio": 11.821613347405087,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.19917999999999964,
-          "standardDeviation": 0.1083506923663526,
-          "minimum": 0,
-          "maximum": 0.71,
+          "mean": 0.2005087500000003,
+          "standardDeviation": 0.10583643027532719,
+          "minimum": 0.009,
+          "maximum": 0.7245,
           "quantiles": {
-            "0.05": 0.05,
-            "0.25": 0.115,
-            "0.5": 0.185,
-            "0.75": 0.27,
-            "0.95": 0.395
+            "0.05": 0.048,
+            "0.25": 0.1215,
+            "0.5": 0.183,
+            "0.75": 0.2685,
+            "0.95": 0.39
           },
           "threshold": 0.75,
           "probabilityAtOrBelowThreshold": 1,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.00895279261385624,
+          "monteCarloRelativeStandardError": 0.044650383655856545,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.05018767160263184,
-          "standardDeviation": 0.01465316505538656,
-          "minimum": 0.010720545089642534,
-          "maximum": 0.11252971682238137,
+          "mean": 0.050402139955361094,
+          "standardDeviation": 0.014725875482314767,
+          "minimum": 0.012014605017170938,
+          "maximum": 0.1242549234254186,
           "quantiles": {
-            "0.05": 0.02716758875586099,
-            "0.25": 0.040645469157956325,
-            "0.5": 0.049254583442880084,
-            "0.75": 0.0594227378346176,
-            "0.95": 0.07470524462027021
+            "0.05": 0.026626231538287217,
+            "0.25": 0.04072599693316998,
+            "0.5": 0.04906890144744308,
+            "0.75": 0.05973720367139772,
+            "0.95": 0.07499909826173967
           }
         },
-        "pointCoverage": 0.8315963068181819,
+        "pointCoverage": 0.8322855227272727,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -803,56 +1097,83 @@
         "level": 0.8,
         "oneBasedOrderStatistic": 4,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 320211,
-          "total": 400000,
-          "coverage": 0.8005275,
-          "standardError": 0.0035889894182620907,
+          "covered": 3214140,
+          "total": 4000000,
+          "coverage": 0.803535,
+          "standardError": 0.0035556595372549975,
           "interval95": {
-            "lower": 0.793493209999312,
-            "upper": 0.8075617900006901
+            "lower": 0.7965660353656944,
+            "upper": 0.8105039646343067
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00019866208985045436,
+          "monteCarloRelativeStandardError": 0.0002472351420292263,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.7992862541041105,
-            "upper": 0.8017629736312454
+            "lower": 0.8031453380326297,
+            "upper": 0.8039240789593287
           },
-          "futureOnlyStandardError": 0.0006318278158861477,
-          "standardErrorRatio": 5.680328292018105,
+          "futureOnlyStandardError": 0.00019866205012991563,
+          "standardErrorRatio": 17.898031027716485,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.8005275000000011,
-          "standardDeviation": 0.1605044861952292,
-          "minimum": 0.225,
+          "mean": 0.8035350000000006,
+          "standardDeviation": 0.1590139286029524,
+          "minimum": 0.1325,
           "maximum": 1,
           "quantiles": {
-            "0.05": 0.475,
-            "0.25": 0.705,
-            "0.5": 0.835,
-            "0.75": 0.935,
-            "0.95": 0.985
+            "0.05": 0.493,
+            "0.25": 0.7125,
+            "0.5": 0.8415,
+            "0.75": 0.932,
+            "0.95": 0.986
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.326,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.316,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.00888443874915573,
+          "monteCarloRelativeStandardError": 0.011056691680083287,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.01413245696905919,
-          "standardDeviation": 0.0017847142607649023,
-          "minimum": 0.010077795827769286,
-          "maximum": 0.022889541217666814,
+          "mean": 0.014161957353194954,
+          "standardDeviation": 0.0018030744611911582,
+          "minimum": 0.009695521850508128,
+          "maximum": 0.023101882396223797,
           "quantiles": {
-            "0.05": 0.011583108530575635,
-            "0.25": 0.012862943458896806,
-            "0.5": 0.01389211335754964,
-            "0.75": 0.015204231985737709,
-            "0.95": 0.017324264123270705
+            "0.05": 0.01162465730537683,
+            "0.25": 0.012885288477082094,
+            "0.5": 0.013976905601231163,
+            "0.75": 0.015252697414067241,
+            "0.95": 0.017447006583759996
           }
         },
-        "pointCoverage": 0.9944269318181819,
+        "pointCoverage": 0.9944898409090909,
         "betaReference": {
           "alpha": 4,
           "beta": 1,
@@ -866,56 +1187,83 @@
         "level": 0.8,
         "oneBasedOrderStatistic": 8,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 321017,
-          "total": 400000,
-          "coverage": 0.8025425,
-          "standardError": 0.002726328213850968,
+          "covered": 3198378,
+          "total": 4000000,
+          "coverage": 0.7995945,
+          "standardError": 0.0026667551586925273,
           "interval95": {
-            "lower": 0.7971989948908174,
-            "upper": 0.8078860051091841
+            "lower": 0.7943677559333779,
+            "upper": 0.8048212440666254
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.0002001519020455152,
+          "monteCarloRelativeStandardError": 0.00025031675686302895,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.8013059556267883,
-            "upper": 0.803773233406242
+            "lower": 0.7992019218437052,
+            "upper": 0.7999865027168802
           },
-          "futureOnlyStandardError": 0.0006294191625242175,
-          "standardErrorRatio": 4.331498588186167,
+          "futureOnlyStandardError": 0.00020015185976979304,
+          "standardErrorRatio": 13.323659154402694,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.8025425000000007,
-          "standardDeviation": 0.12192510430292697,
-          "minimum": 0.305,
-          "maximum": 1,
+          "mean": 0.7995945000000017,
+          "standardDeviation": 0.11926091628369462,
+          "minimum": 0.3605,
+          "maximum": 0.995,
           "quantiles": {
-            "0.05": 0.565,
-            "0.25": 0.735,
-            "0.5": 0.825,
-            "0.75": 0.895,
-            "0.95": 0.965
+            "0.05": 0.566,
+            "0.25": 0.73,
+            "0.5": 0.82,
+            "0.75": 0.8905,
+            "0.95": 0.9575
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.298,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.297,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008951065175992994,
+          "monteCarloRelativeStandardError": 0.011194505685060334,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.013845206276198433,
-          "standardDeviation": 0.0012004857617333106,
-          "minimum": 0.010926987126150953,
-          "maximum": 0.019953077448068603,
+          "mean": 0.01381294438923146,
+          "standardDeviation": 0.0011800621154667997,
+          "minimum": 0.010939856225033372,
+          "maximum": 0.018980395040299317,
           "quantiles": {
-            "0.05": 0.012024689740563428,
-            "0.25": 0.013029492951641006,
-            "0.5": 0.013768193882508292,
-            "0.75": 0.014563476742729793,
-            "0.95": 0.015964037342000893
+            "0.05": 0.01202027699510607,
+            "0.25": 0.01300889883760919,
+            "0.5": 0.013719464474218065,
+            "0.75": 0.014519135168177731,
+            "0.95": 0.01587711908027312
           }
         },
-        "pointCoverage": 0.9947355113636364,
+        "pointCoverage": 0.9946545909090909,
         "betaReference": {
           "alpha": 8,
           "beta": 2,
@@ -929,56 +1277,83 @@
         "level": 0.8,
         "oneBasedOrderStatistic": 16,
         "achievedMarginalLevel": 0.8,
+        "exactTargetNote": "The exact marginal target is k / (n + 1), where k is the one-based order statistic and n the calibration-unit count. It is a finite-sample grid, not an approximation: n=4 gives 4/5 = 0.800; with n=20 the 90% level resolves to 19/21 and the 95% level to 20/21.",
+        "levelGridExamples": [
+          {
+            "calibrationUnits": 4,
+            "level": 0.8,
+            "orderStatistic": 4,
+            "exactTarget": 0.8
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.9,
+            "orderStatistic": 19,
+            "exactTarget": 0.9047619047619048
+          },
+          {
+            "calibrationUnits": 20,
+            "level": 0.95,
+            "orderStatistic": 20,
+            "exactTarget": 0.9523809523809523
+          }
+        ],
         "replicates": 2000,
-        "futureReplicates": 200,
+        "futureReplicates": 2000,
         "marginal": {
-          "covered": 319459,
-          "total": 400000,
-          "coverage": 0.7986475,
-          "standardError": 0.002076360339152142,
+          "covered": 3195122,
+          "total": 4000000,
+          "coverage": 0.7987805,
+          "standardError": 0.0019801686970835216,
           "interval95": {
-            "lower": 0.7945779085163343,
-            "upper": 0.8027170914836654
+            "lower": 0.794899440670403,
+            "upper": 0.8026615593295975
           },
           "intervalScope": "calibration_draws_and_future_trajectories",
+          "monteCarloStandardError": 0.00020045586348355464,
+          "monteCarloRelativeStandardError": 0.0002509523748809024,
+          "monteCarloNote": "Binomial standard error from the finite number of simulated future trajectories, divided by the coverage for the relative figure. It is NOT the inferential standard error of the band.",
           "futureOnlyInterval95": {
-            "lower": 0.797401912036442,
-            "upper": 0.7998873518082801
+            "lower": 0.7983873268729879,
+            "upper": 0.7991730992510698
           },
-          "futureOnlyStandardError": 0.000634052408983777,
-          "standardErrorRatio": 3.2747456042001537,
+          "futureOnlyStandardError": 0.0002004558206885547,
+          "standardErrorRatio": 9.878329750075359,
           "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
         },
         "conditional": {
-          "mean": 0.7986474999999998,
-          "standardDeviation": 0.09285765728257415,
-          "minimum": 0.4,
-          "maximum": 0.995,
+          "mean": 0.7987805000000002,
+          "standardDeviation": 0.08855583627191888,
+          "minimum": 0.407,
+          "maximum": 0.985,
           "quantiles": {
-            "0.05": 0.635,
-            "0.25": 0.74,
-            "0.5": 0.81,
-            "0.75": 0.865,
-            "0.95": 0.93
+            "0.05": 0.6425,
+            "0.25": 0.7415,
+            "0.5": 0.8095,
+            "0.75": 0.8665,
+            "0.95": 0.9245
           },
           "threshold": 0.75,
-          "probabilityAtOrBelowThreshold": 0.2865,
-          "intervalScope": "one_realised_radius_future_trajectories_only"
+          "probabilityAtOrBelowThreshold": 0.275,
+          "intervalScope": "one_realised_radius_future_trajectories_only",
+          "monteCarloStandardError": 0.008964658744752916,
+          "monteCarloRelativeStandardError": 0.011222931386974161,
+          "monteCarloNote": "Standard error of one replicate's conditional-coverage estimate from a finite future sample, and that error divided by the estimate. It is distinct from the Beta(q, n+1-q) spread across radii."
         },
         "radius": {
-          "mean": 0.013667904110055753,
-          "standardDeviation": 0.0008245254215539145,
-          "minimum": 0.011276742893659205,
-          "maximum": 0.01734299764558644,
+          "mean": 0.013666865317590189,
+          "standardDeviation": 0.0008104631086602469,
+          "minimum": 0.011160144584876405,
+          "maximum": 0.017168966826927035,
           "quantiles": {
-            "0.05": 0.012447330442870016,
-            "0.25": 0.013092274227414139,
-            "0.5": 0.013599787373842992,
-            "0.75": 0.014173065248314617,
-            "0.95": 0.015094859563568491
+            "0.05": 0.01243897745184819,
+            "0.25": 0.013084257763652817,
+            "0.5": 0.01361560242015836,
+            "0.75": 0.014209491911071502,
+            "0.95": 0.015088472639969134
           }
         },
-        "pointCoverage": 0.9947559659090909,
+        "pointCoverage": 0.994762875,
         "betaReference": {
           "alpha": 16,
           "beta": 4,

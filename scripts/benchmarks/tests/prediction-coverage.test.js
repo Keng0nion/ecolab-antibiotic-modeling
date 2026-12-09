@@ -15,6 +15,17 @@ import {
   wilsonInterval,
 } from "../lib/prediction-coverage.js";
 
+test("Wilson interval uses the 95% normal quantile, not an arbitrary z", () => {
+  // Exact closed-form values for 8 successes out of 10 with z = 1.959963984540054.
+  // This pins the constant used by every reported interval in the coverage studies.
+  const interval = wilsonInterval(8, 10);
+  assert.ok(Math.abs(interval.lower - 0.49016247153664183) < 1e-12, `lower ${interval.lower}`);
+  assert.ok(Math.abs(interval.upper - 0.9433178485456247) < 1e-12, `upper ${interval.upper}`);
+  const narrower = wilsonInterval(8, 10, 1);
+  assert.ok(narrower.lower > interval.lower);
+  assert.ok(narrower.upper < interval.upper);
+});
+
 test("conformal order-statistic resolution requires 4, 9 and 19 calibration units", () => {
   assert.equal(requiredCalibrationUnits(0.8), 4);
   assert.equal(requiredCalibrationUnits(0.9), 9);
@@ -186,6 +197,36 @@ test("conditional coverage matches the Beta(q, n + 1 - q) reference", () => {
       Math.abs(result.conditional.standardDeviation - result.betaReference.standardDeviation) < 0.02,
       `level ${level}: conditional sd ${result.conditional.standardDeviation} vs Beta ${result.betaReference.standardDeviation}`,
     );
+  }
+});
+
+test("exact level grid and Monte-Carlo relative standard error are reported", () => {
+  const cases = [
+    { level: 0.8, calibrationUnits: 4, expected: 4 / 5 },
+    { level: 0.9, calibrationUnits: 20, expected: 19 / 21 },
+    { level: 0.95, calibrationUnits: 20, expected: 20 / 21 },
+  ];
+  for (const { level, calibrationUnits, expected } of cases) {
+    const result = simulateCalibrationStudy({
+      count: 44, sigma: 0.004831, level, calibrationUnits,
+      replicates: 20, futureReplicates: 200, seed: 9_000 + calibrationUnits,
+    });
+    assert.equal(result.achievedMarginalLevel, expected);
+    assert.equal(result.oneBasedOrderStatistic / (calibrationUnits + 1), expected);
+    const grid = result.levelGridExamples.find((entry) => entry.calibrationUnits === calibrationUnits && entry.level === level);
+    assert.equal(grid.exactTarget, expected);
+    assert.equal(grid.orderStatistic, result.oneBasedOrderStatistic);
+    assert.ok(result.marginal.monteCarloStandardError >= 0);
+    assert.ok(result.marginal.monteCarloRelativeStandardError > 0);
+    assert.ok(result.conditional.monteCarloStandardError >= 0);
+    assert.ok(result.conditional.monteCarloRelativeStandardError > 0);
+    // The MC error must shrink as the future sample grows, while the Beta spread across
+    // calibration draws does not depend on it.
+    const more = simulateCalibrationStudy({
+      count: 44, sigma: 0.004831, level, calibrationUnits,
+      replicates: 20, futureReplicates: 800, seed: 9_000 + calibrationUnits,
+    });
+    assert.ok(more.conditional.monteCarloStandardError < result.conditional.monteCarloStandardError);
   }
 });
 
