@@ -156,7 +156,10 @@ jobs:
           line=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$2); print $2}' coverage-report.txt | tail -1)
           branch=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$3); print $3}' coverage-report.txt | tail -1)
           func=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$4); print $4}' coverage-report.txt | tail -1)
-          timed_out=$(grep -cE '^✖ .*\(60[0-9]{4}\.[0-9]+ms\)' coverage-report.txt || true)
+          # The spec reporter prints each timed-out file twice (once in the run
+          # list, once under "failing tests:"), so count unique paths, not lines.
+          timed_out=$(grep -oE '^✖ [^ ]+\.test\.js \(60[0-9]{4}\.[0-9]+ms\)' coverage-report.txt \
+            | awk '{print $2}' | sort -u | wc -l | tr -d ' ')
           result="EXPERIMENT concurrency=${CONCURRENCY} repeat=${REPEAT} nproc=$(nproc) node=$(node -v) duration_s=${RUN_DURATION_S:-} status=${RUN_STATUS:-} tests=${tests:-} pass=${pass:-} fail=${fail:-} cancelled=${cancelled:-} skipped=${skipped:-} timed_out_files=${timed_out} line=${line:-} branch=${branch:-} function=${func:-} run_id=${GITHUB_RUN_ID} job=${GITHUB_JOB}"
           echo "$result"
           echo "$result" >> "$GITHUB_STEP_SUMMARY"

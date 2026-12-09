@@ -63,6 +63,8 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 ### 中文
 
+**证据规则（先于本节其余内容生效）**：任何关于耗时、收敛、超时的结论，必须同时附上 **运行编号**、**退出状态**，并注明 **进程是否被人为终止**。缺任一项的结论按未证实处理，不得写进文档，也不得据此调整并发、超时或测试结构。被 `kill`/`Ctrl-C`/任务管理器结束的运行，**不构成**关于收敛或耗时的证据——本轮曾因此得出"本地整套跑不完"的错误结论，后由一次自然结束的运行（650 项、8 分 00 秒、0 cancelled）推翻，该结论已撤回。推测的原因可以写，但必须与观测分开，且标注为推测。
+
 `npm run test:coverage:lcov` 同时产出文本表与 `coverage.lcov`（Node 20.19.0 实测支持 `--test-reporter=lcov`，因此门禁解析 lcov，不解析文本表）。`npm run coverage:gate` 执行 `scripts/coverage-gate.js`，零依赖。
 
 四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 − 0.2pp，基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。门禁的 `overall` 只覆盖受跟踪目录，**不等于** runner 的 `all files` 行（后者还含 `bin/` 与 `scripts/` 根下的文件），两者不可互换引用。另有 `directory-missing` 规则：某个目录在报告中整体消失即失败，避免最弱的目录无声退场。
@@ -86,6 +88,8 @@ For data updates: register provenance, license, conditions, intended use, and ve
 
 ### English
 
+**Evidence rule (takes precedence over the rest of this section):** any conclusion about duration, convergence or timeouts must carry the **run id**, the **exit status**, and an explicit note on whether the process was **terminated by hand**. A conclusion missing any of the three counts as unproven: do not write it down and do not change concurrency, timeouts or test structure because of it. A run that was killed, interrupted or stopped from a task manager is **not** evidence about convergence or duration — this round produced exactly that mistake ("a local full-suite run never finishes"), later overturned by a run that ended on its own (650 tests, 8m00s, 0 cancelled); that claim has been retracted. A guessed cause may be written, but it must be kept apart from the observation and labelled as a guess.
+
 `npm run test:coverage:lcov` emits both the text table and `coverage.lcov`; Node 20.19.0 supports `--test-reporter=lcov` (verified, not assumed), so the gate parses lcov rather than the human-readable table. `npm run coverage:gate` runs `scripts/coverage-gate.js` with zero dependencies.
 
 Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter − 0.2pp, and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through. The gate's `overall` covers the tracked directories only and is **not** the runner's `all files` line, which also counts `bin/` and the files directly under `scripts/`; never quote one as the other. A `directory-missing` rule also fails the build when a directory disappears from the report entirely, so the weakest directory cannot exit silently.
@@ -99,6 +103,8 @@ Per-file jitter reaches 5.98pp (`scripts/lib/release-utils.js`) and is deliberat
 Slow-test governance: ① fixed concurrency is done; ② `release.test.js` already uses one `t.test` per mutation, so the earlier "pending" note was stale; ③ splitting `kill-workflow.test.js` and `research-replay.test.js` is now the top priority, because those two files cause the 2-in-3 failure rate. Splitting changes the lcov record set, so the order is: record the baseline, then split, then re-record — never both in one commit.
 
 ### 日本語
+
+**証拠の規則（本節の他の記述より優先）**：所要時間・収束・タイムアウトに関する結論には、必ず **run 番号**、**終了ステータス**、そして **プロセスが人為的に終了されたかどうか** を添えてください。いずれかが欠けた結論は未証明として扱い、文書に書かず、並列度・タイムアウト・テスト構造の変更の根拠にもしないでください。`kill`・`Ctrl-C`・タスクマネージャで終了させた実行は、収束や所要時間の**証拠になりません**。今期はまさにその誤り（「ローカルの全体実行は終わらない」）を生み、後にある自然終了した実行（650 件・8 分 00 秒・cancelled 0）によって覆され、当該記述は撤回済みです。推測した原因は書いてかまいませんが、観測と分離し、推測であると明記してください。
 
 `npm run test:coverage:lcov` はテキスト表と `coverage.lcov` の両方を出力します。Node 20.19.0 が `--test-reporter=lcov` に対応していることを実測で確認済みのため、ゲートは人が読む表ではなく lcov を解析します。`npm run coverage:gate` が `scripts/coverage-gate.js` を実行し、依存はありません。
 
