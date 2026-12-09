@@ -230,3 +230,30 @@ test("an unfinished suite is reported as such instead of as a coverage regressio
   assert.ok(!rules.includes("overall-branch-floor"));
   assert.match(run.stderr, /suite incomplete: the suite did not finish: tests=637, fail=2, expected=650/u);
 });
+
+test("a directory that disappears from the report fails instead of passing silently", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  // src/cli is simply absent: its tests did not run or were not discovered.
+  await writeFile(lcov, TRACE.replace(/SF:src\/cli\/replay\.js[\s\S]*?end_of_record\n?/u, ""), "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0.2,
+    margin: 0.5,
+    overall: { branch: 33.33 },
+    directories: { "src/analysis": { branch: 50 }, "src/cli": { branch: 25 }, "src/app": { branch: null } },
+    files: {},
+    unloadedFiles: ["src/cli/replay.js"],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--report-only"]);
+  const summary = JSON.parse(run.stdout);
+  const missing = summary.failures.find((entry) => entry.rule === "directory-missing");
+  assert.ok(missing, `expected directory-missing, received ${summary.failures.map((f) => f.rule).join(",")}`);
+  assert.equal(missing.directory, "src/cli");
+  assert.match(run.stderr, /src\/cli produced no coverage records at all/u);
+});
