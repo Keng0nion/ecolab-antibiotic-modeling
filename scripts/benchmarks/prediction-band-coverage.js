@@ -5,11 +5,17 @@ import { resolveModelFromRegistries } from "../../src/model.js";
 import { runEcolabResearchWorkflow } from "../../src/analysis/research-upgrade.js";
 import { researchPreset } from "../../src/app/research/state.js";
 import { assertKnownOptions, resolveFileOption, sha256, slashPath } from "../lib/release-utils.js";
-import { requiredCalibrationUnits, sampleStandardDeviation, simulateCoverage } from "./lib/prediction-coverage.js";
+import {
+  requiredCalibrationUnits,
+  requiredTrainingCurves,
+  sampleStandardDeviation,
+  simulateCalibrationStudy,
+  simulateCoverage,
+} from "./lib/prediction-coverage.js";
 
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
-assertKnownOptions(args, ["--replicates", "--json-out"]);
+assertKnownOptions(args, ["--replicates", "--calibration-replicates", "--future-replicates", "--json-out"]);
 const optionValue = (name) => {
   const index = args.indexOf(name);
   if (index === -1) return null;
@@ -17,8 +23,16 @@ const optionValue = (name) => {
   if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
   return value;
 };
-const replicates = Number(optionValue("--replicates") ?? 20_000);
-if (!Number.isInteger(replicates) || replicates <= 0) throw new Error("--replicates must be a positive integer.");
+const legacyReplicates = Number(optionValue("--replicates") ?? 20_000);
+if (!Number.isInteger(legacyReplicates) || legacyReplicates <= 0) throw new Error("--replicates must be a positive integer.");
+const calibrationReplicates = Number(optionValue("--calibration-replicates") ?? 2_000);
+if (!Number.isInteger(calibrationReplicates) || calibrationReplicates < 2) {
+  throw new Error("--calibration-replicates must be an integer of at least two.");
+}
+const futureReplicates = Number(optionValue("--future-replicates") ?? 200);
+if (!Number.isInteger(futureReplicates) || futureReplicates <= 0) {
+  throw new Error("--future-replicates must be a positive integer.");
+}
 const jsonPath = resolveFileOption(args, "--json-out", "data/derived/prediction-band-coverage.json", rootPath);
 
 const datasetPath = "data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json";
@@ -60,7 +74,8 @@ if (!band || band.status !== "available" || !Number.isFinite(band.radius)) {
   throw new Error(`The 80% trajectory band is unavailable: ${band?.status ?? "missing"}.`);
 }
 const radius = band.radius;
-const count = band.predictions.length;
+const meanCurve = band.predictions.map(({ timeHours, predicted }) => ({ timeHours, predicted }));
+const count = meanCurve.length;
 const trainingSigma = trajectory.fit.trainingMetrics.pooledRmse;
 const calibrationSigma = trajectory.calibration.evaluationMetrics.pooledRmse;
 const betweenCurveSigma = sampleStandardDeviation(trajectory.fit.trainingMetrics.perUnit.map(({ meanResidual }) => meanResidual));
@@ -68,12 +83,13 @@ if (![trainingSigma, calibrationSigma, betweenCurveSigma].every((value) => Numbe
   throw new Error("Residual scale estimates must be finite and positive.");
 }
 
+// ---- Block 1: conditional coverage at the one radius the application reports --------
 const scenario = (name, description, options, scenarioSeed) => ({
   name,
   description,
-  ...simulateCoverage({ count, radius, replicates, seed: scenarioSeed, ...options }),
+  ...simulateCoverage({ count, radius, replicates: legacyReplicates, seed: scenarioSeed, ...options }),
 });
-const scenarios = [
+const fixedRadiusScenarios = [
   scenario("iid_training_sigma", "IID Gaussian residuals at the fit-split pooled RMSE.", { sigma: trainingSigma }, 101),
   scenario("iid_calibration_sigma", "IID Gaussian residuals at the calibration-split pooled RMSE.", { sigma: calibrationSigma }, 202),
   scenario("ar1_phi_0_8_calibration_sigma", "AR(1) within-trajectory residuals, phi=0.8, calibration-split sigma.", { sigma: calibrationSigma, phi: 0.8 }, 303),
@@ -82,12 +98,76 @@ const scenarios = [
   scenario("curve_offset_4x_plus_iid", "Four times the observed between-curve offset sd plus IID fit-split residuals.", { sigma: trainingSigma, offsetSigma: 4 * betweenCurveSigma }, 606),
 ];
 
+// ---- Block 2: repeated-calibration study -------------------------------------------
+// Shape magnitudes are the empirical population-level spreads measured by
+// `npm run benchmark:marginal` on the admitted Cond00003 curves (offset sd 0.00671 OD,
+// time-shift sd 0.460 h, relative steepness sd 0.119). The bundled twelve are much tighter
+// than that population, so these scenarios deliberately describe a wider population than the
+// one the application calibrates on. The study's job is to test the estimator, not to
+// reproduce the bundled radius.
+const OBSERVED_SHAPE = Object.freeze({ slopeSd: 0.119, timeShiftSd: 0.46, offsetSigma: 0.00671 });
+const study = (name, description, options, scenarioSeed) => ({
+  name,
+  description,
+  ...simulateCalibrationStudy({
+    count,
+    level: 0.8,
+    calibrationUnits: 4,
+    replicates: calibrationReplicates,
+    futureReplicates,
+    seed: scenarioSeed,
+    sigma: calibrationSigma,
+    ...options,
+  }),
+});
+const calibrationStudyScenarios = [
+  study("iid_exchangeable", "Exchangeable future trajectories at the calibration-split noise scale; marginal coverage must land on nominal.", {}, 1_001),
+  study("ar1_phi_0_8_exchangeable", "Exchangeable future trajectories with AR(1) within-curve correlation, phi=0.8.", { phi: 0.8 }, 1_002),
+  study("offset_observed_exchangeable", "Exchangeable future trajectories with the observed between-curve offset sd.", { offsetSigma: OBSERVED_SHAPE.offsetSigma }, 1_003),
+  study("slope_observed_exchangeable", "Exchangeable future trajectories with the observed 11.9% relative steepness spread.", {
+    meanCurve, sigma: trainingSigma, slopeSd: OBSERVED_SHAPE.slopeSd,
+  }, 1_004),
+  study("timing_observed_exchangeable", "Exchangeable future trajectories with the observed 0.46 h time-shift spread.", {
+    meanCurve, sigma: trainingSigma, timeShiftSd: OBSERVED_SHAPE.timeShiftSd,
+  }, 1_005),
+  study("shape_combined_exchangeable", "Exchangeable future trajectories with both observed shape spreads.", {
+    meanCurve, sigma: trainingSigma, slopeSd: OBSERVED_SHAPE.slopeSd, timeShiftSd: OBSERVED_SHAPE.timeShiftSd,
+  }, 1_006),
+  study("future_offset_2x_violation", "Future curves carry twice the observed between-curve offset: exchangeability deliberately broken.", {
+    sigma: trainingSigma, offsetSigma: OBSERVED_SHAPE.offsetSigma, futureScale: { offset: 2 },
+  }, 1_007),
+  study("future_offset_4x_violation", "Future curves carry four times the observed between-curve offset.", {
+    sigma: trainingSigma, offsetSigma: OBSERVED_SHAPE.offsetSigma, futureScale: { offset: 4 },
+  }, 1_008),
+  study("future_shape_2x_violation", "Future curves carry twice the observed shape spreads.", {
+    meanCurve, sigma: trainingSigma, slopeSd: OBSERVED_SHAPE.slopeSd, timeShiftSd: OBSERVED_SHAPE.timeShiftSd,
+    futureScale: { slope: 2, timeShift: 2 },
+  }, 1_009),
+  study("future_shape_4x_violation", "Future curves carry four times the observed shape spreads.", {
+    meanCurve, sigma: trainingSigma, slopeSd: OBSERVED_SHAPE.slopeSd, timeShiftSd: OBSERVED_SHAPE.timeShiftSd,
+    futureScale: { slope: 4, timeShift: 4 },
+  }, 1_010),
+];
+// Conditional spread is a property of the calibration count, not of the level, so the same
+// 80% level is re-run at the calibration counts that would resolve 90% and 95%.
+const calibrationCountSweep = [4, 9, 19].map((units, index) => ({
+  calibrationUnits: units,
+  ...simulateCalibrationStudy({
+    count, level: 0.8, calibrationUnits: units,
+    replicates: calibrationReplicates, futureReplicates,
+    seed: 2_001 + index,
+    sigma: calibrationSigma,
+  }),
+}));
+
 const calibrationUnits = {
   available: trajectory.calibration.calibrationUnitCount,
   required: Object.fromEntries([0.8, 0.9, 0.95].map((level) => [String(level), requiredCalibrationUnits(level)])),
+  requiredTrainingCurvesAtFortyPercentCalibration: Object.fromEntries([0.8, 0.9, 0.95]
+    .map((level) => [String(level), requiredTrainingCurves(level, 0.4)])),
 };
 const report = {
-  schemaVersion: "1.0.0",
+  schemaVersion: "2.0.0",
   kind: "ecolab.prediction-band-coverage",
   generatedFrom: { runId: "ecolab-prediction-band-coverage", createdAt: "2026-11-26T00:00:00.000Z" },
   applicationVersion: packageJson.version,
@@ -114,11 +194,25 @@ const report = {
     betweenCurveMeanResidualSd: betweenCurveSigma,
   },
   calibrationUnits,
-  scenarios,
+  coverageSemantics: {
+    fixedRadiusScenarios: "conditional_on_one_realised_radius",
+    calibrationStudyScenarios: "marginal_over_calibration_and_future",
+    note: "The two blocks answer different questions and must not be compared as if they estimated the same quantity.",
+  },
+  fixedRadiusScenarios,
+  calibrationStudy: {
+    settings: { calibrationReplicates, futureReplicates, level: 0.8, calibrationUnits: 4 },
+    observedShape: OBSERVED_SHAPE,
+    observedShapeSource: "npm run benchmark:marginal on validation/datasets/figshare-cond00003-replicates-v1",
+    scenarios: calibrationStudyScenarios,
+    calibrationCountSweep,
+  },
   interpretation: [
-    "Coverage here is a parametric self-consistency check: future trajectories are simulated around the calibration-branch mean curve with the stated residual model, so it does not prove coverage for real future experiments.",
-    "IID scenarios should approach the nominal 0.8 level; AR(1) and between-curve offsets violate the exchangeability assumptions and quantify how much coverage degrades.",
-    "The band is simultaneous over the whole trajectory, so pointwise coverage is expected to be higher than trajectory coverage.",
+    "fixedRadiusScenarios hold the radius constant and vary only the future trajectory, so each number is a conditional coverage for one realised calibration draw. Their Wilson intervals describe future-trajectory noise alone and are far too narrow to be read as intervals for the band's coverage.",
+    "calibrationStudy re-draws the calibration set every replicate. Its marginal coverage is the quantity split conformal guarantees, and its standard error is taken across calibration draws; the pooled-pair interval it also reports is the one that understates uncertainty by the factor recorded in standardErrorRatio.",
+    "Under exchangeability the marginal coverage must land on the nominal level; that is the acceptance criterion, not a scientific result. The *_violation scenarios deliberately break exchangeability and quantify sensitivity, which is not a coverage guarantee.",
+    "Conditional coverage follows Beta(q, n + 1 - q) and does not concentrate at any finite calibration count: the calibrationCountSweep shows its spread shrinking with 1/sqrt(k) while the marginal level stays at 0.8.",
+    "This is a parametric self-consistency check around a fitted mean curve. It does not prove coverage for real future experiments, and it cannot detect a batch effect in the bundled subset; the real-data study in docs/prediction-band-coverage.md does that.",
   ],
 };
 await mkdir(dirname(jsonPath), { recursive: true });
@@ -127,5 +221,17 @@ console.log(JSON.stringify({
   output: slashPath(relative(rootPath, jsonPath)),
   band: report.band,
   residualScales: report.residualScales,
-  coverage: Object.fromEntries(scenarios.map(({ name, coverage, coverageInterval95 }) => [name, { coverage, interval95: coverageInterval95 }])),
+  fixedRadiusCoverage: Object.fromEntries(fixedRadiusScenarios.map(({ name, coverage, coverageInterval95 }) => [name, { coverage, interval95: coverageInterval95 }])),
+  calibrationStudy: Object.fromEntries(calibrationStudyScenarios.map(({ name, marginal, conditional }) => [name, {
+    marginalCoverage: marginal.coverage,
+    marginalInterval95: marginal.interval95,
+    standardErrorRatio: marginal.standardErrorRatio,
+    conditionalSd: conditional.standardDeviation,
+  }])),
+  calibrationCountSweep: calibrationCountSweep.map(({ calibrationUnits: units, marginal, conditional }) => ({
+    calibrationUnits: units,
+    marginalCoverage: marginal.coverage,
+    conditionalSd: conditional.standardDeviation,
+    conditionalQuantile05: conditional.quantiles["0.05"],
+  })),
 }, null, 2));

@@ -1,0 +1,801 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ecolab.conformal-marginal-coverage",
+  "generatedFrom": {
+    "study": "conformal-marginal-coverage",
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  },
+  "rootSeed": 20261209,
+  "dataset": {
+    "id": "figshare-cond00003-replicates-v1",
+    "conditionId": "Cond00003",
+    "path": "validation/datasets/figshare-cond00003-replicates-v1/figshare-cond00003-replicates-v1.json",
+    "sha256": "1f0c8158f64aabf937ac5b1a204ed86a8add51c779a7129ec6aa1e08fa19c7ea",
+    "curveCount": 312,
+    "excludedCurveCount": 192,
+    "completeCurveCount": 312,
+    "timePointCount": 44,
+    "timeWindowHours": [
+      0.5,
+      22
+    ]
+  },
+  "exchangeability": {
+    "label": "same_round_same_condition_diagnostic",
+    "caveats": [
+      "Every admitted curve is BW25113 Cond00003 from Figshare Round01, so this measures exchangeability within one round and one condition.",
+      "It is not an independent biological batch, not an independent laboratory, and not external validation.",
+      "Curves are re-used across replicates, so replicate role assignments are not independent; the reported standard error is therefore a slight under-estimate.",
+      "The prediction branch is fixed to the training-mean model, which the pipeline selects on this data; the band is not evaluated for the parameterised branches."
+    ]
+  },
+  "empiricalShape": {
+    "method": "ordinary least squares per curve on [1, -dmean/dt, (t - t_inflection) * dmean/dt]",
+    "curveCount": 312,
+    "pooledMeanCurveSha256": "dc8c6e53c66fa93b6bbc68b2c6a3a96efed977a95385ea27ddd3dc2b895fafa1",
+    "offsetSd": 0.006707895706773379,
+    "timeShiftSdHours": 0.46015108618672496,
+    "slopeRelativeSd": 0.11877096125832996,
+    "note": "Descriptive spread of a first-order shape decomposition, not an estimate of any batch-effect model."
+  },
+  "configurations": [
+    {
+      "level": 0.8,
+      "fitUnits": 4,
+      "calibrationUnits": 4,
+      "testUnits": 60,
+      "oneBasedOrderStatistic": 4,
+      "achievedMarginalLevel": 0.8,
+      "replicates": 2000,
+      "marginal": {
+        "covered": 96270,
+        "total": 120000,
+        "coverage": 0.80225,
+        "standardError": 0.0037712357057419566,
+        "interval95": {
+          "lower": 0.7948585138395371,
+          "upper": 0.8096414861604685
+        },
+        "intervalScope": "curve_role_assignment_across_the_bundled_curves",
+        "futureOnlyInterval95": {
+          "lower": 0.7999867724031817,
+          "upper": 0.8044938768674676
+        },
+        "note": "Standard error is taken across replicate role assignments, because test curves sharing one calibration set are correlated."
+      },
+      "conditional": {
+        "mean": 0.8022500000000028,
+        "standardDeviation": 0.1686547879442682,
+        "minimum": 0.11666666666666667,
+        "maximum": 1,
+        "quantiles": {
+          "0.05": 0.4666666666666667,
+          "0.25": 0.7,
+          "0.5": 0.8333333333333334,
+          "0.75": 0.9333333333333333,
+          "0.95": 1
+        },
+        "probabilityAtOrBelowThreshold": 0.33,
+        "threshold": 0.75,
+        "intervalScope": "one_realised_radius"
+      },
+      "radius": {
+        "mean": 0.0667775,
+        "standardDeviation": 0.04765861913903002,
+        "quantiles": {
+          "0.05": 0.02024999999999999,
+          "0.25": 0.03275,
+          "0.5": 0.05349999999999999,
+          "0.75": 0.07849999999999999,
+          "0.95": 0.18449999999999997
+        }
+      },
+      "betaReference": {
+        "alpha": 4,
+        "beta": 1,
+        "mean": 0.8,
+        "standardDeviation": 0.16329931618554522
+      },
+      "nominalReached": true
+    },
+    {
+      "level": 0.9,
+      "fitUnits": 4,
+      "calibrationUnits": 9,
+      "testUnits": 60,
+      "oneBasedOrderStatistic": 9,
+      "achievedMarginalLevel": 0.9,
+      "replicates": 2000,
+      "marginal": {
+        "covered": 108215,
+        "total": 120000,
+        "coverage": 0.9017916666666667,
+        "standardError": 0.0021550542362838714,
+        "interval95": {
+          "lower": 0.8975678379788277,
+          "upper": 0.9060154953545214
+        },
+        "intervalScope": "curve_role_assignment_across_the_bundled_curves",
+        "futureOnlyInterval95": {
+          "lower": 0.9000950050108454,
+          "upper": 0.9034626047102563
+        },
+        "note": "Standard error is taken across replicate role assignments, because test curves sharing one calibration set are correlated."
+      },
+      "conditional": {
+        "mean": 0.9017916666666745,
+        "standardDeviation": 0.09637695535059261,
+        "minimum": 0.4666666666666667,
+        "maximum": 1,
+        "quantiles": {
+          "0.05": 0.7166666666666667,
+          "0.25": 0.85,
+          "0.5": 0.9333333333333333,
+          "0.75": 0.9666666666666667,
+          "0.95": 1
+        },
+        "probabilityAtOrBelowThreshold": 0.252,
+        "threshold": 0.85,
+        "intervalScope": "one_realised_radius"
+      },
+      "radius": {
+        "mean": 0.09229987500000011,
+        "standardDeviation": 0.052633010417675916,
+        "quantiles": {
+          "0.05": 0.03150000000000003,
+          "0.25": 0.05500000000000002,
+          "0.5": 0.07525000000000001,
+          "0.75": 0.11525000000000002,
+          "0.95": 0.19975
+        }
+      },
+      "betaReference": {
+        "alpha": 9,
+        "beta": 1,
+        "mean": 0.9,
+        "standardDeviation": 0.09045340337332909
+      },
+      "nominalReached": true
+    },
+    {
+      "level": 0.95,
+      "fitUnits": 4,
+      "calibrationUnits": 19,
+      "testUnits": 60,
+      "oneBasedOrderStatistic": 19,
+      "achievedMarginalLevel": 0.95,
+      "replicates": 2000,
+      "marginal": {
+        "covered": 114291,
+        "total": 120000,
+        "coverage": 0.952425,
+        "standardError": 0.0011598115469626026,
+        "interval95": {
+          "lower": 0.9501518111391111,
+          "upper": 0.9546981888609117
+        },
+        "intervalScope": "curve_role_assignment_across_the_bundled_curves",
+        "futureOnlyInterval95": {
+          "lower": 0.951206073101692,
+          "upper": 0.9536149616254328
+        },
+        "note": "Standard error is taken across replicate role assignments, because test curves sharing one calibration set are correlated."
+      },
+      "conditional": {
+        "mean": 0.9524250000000114,
+        "standardDeviation": 0.05186834920195139,
+        "minimum": 0.6166666666666667,
+        "maximum": 1,
+        "quantiles": {
+          "0.05": 0.85,
+          "0.25": 0.9333333333333333,
+          "0.5": 0.9666666666666667,
+          "0.75": 1,
+          "0.95": 1
+        },
+        "probabilityAtOrBelowThreshold": 0.121,
+        "threshold": 0.8999999999999999,
+        "intervalScope": "one_realised_radius"
+      },
+      "radius": {
+        "mean": 0.1230823750000002,
+        "standardDeviation": 0.05472058894544758,
+        "quantiles": {
+          "0.05": 0.05350000000000005,
+          "0.25": 0.07700000000000001,
+          "0.5": 0.10750000000000004,
+          "0.75": 0.1775,
+          "0.95": 0.21450000000000002
+        }
+      },
+      "betaReference": {
+        "alpha": 19,
+        "beta": 1,
+        "mean": 0.95,
+        "standardDeviation": 0.04755948656056709
+      },
+      "nominalReached": true
+    }
+  ],
+  "representativeness": {
+    "level": 0.8,
+    "bundledCurveCount": 12,
+    "fitUnits": 4,
+    "calibrationUnits": 4,
+    "replicates": 2000,
+    "insideBundledBlock": {
+      "coverage": 0.81275,
+      "pairs": 8000,
+      "testUnits": 4,
+      "interpretation": "The same block as the calibration curves: this is the population the band is actually exchangeable with."
+    },
+    "outsideBundledBlock": {
+      "coverage": 0.21188666666666667,
+      "pairs": 600000,
+      "testUnits": 300,
+      "standardError": 0.0016982788960997568,
+      "interval95": {
+        "lower": 0.20855810119460655,
+        "upper": 0.21521523213872645
+      },
+      "conditional": {
+        "mean": 0.2118866666666665,
+        "standardDeviation": 0.07594934112864718,
+        "quantiles": {
+          "0.05": 0.08666666666666667,
+          "0.5": 0.21666666666666667,
+          "0.95": 0.3233333333333333
+        }
+      },
+      "interpretation": "The wider condition: same condition ID and same round, but outside the bundled block."
+    },
+    "radius": {
+      "mean": 0.011159750000000065,
+      "standardDeviation": 0.0017843792876575154,
+      "quantiles": {
+        "0.05": 0.008000000000000007,
+        "0.5": 0.01125000000000001,
+        "0.95": 0.013750000000000012
+      }
+    },
+    "nominalReachedOutside": false,
+    "note": "The control is the 0.8 configuration above, which samples the same 4 + 4 split from the whole population instead of the bundled twelve. If the control reaches nominal and the outside block does not, the shortfall is a selection effect in the bundled subset rather than an algorithm defect."
+  },
+  "selection": {
+    "note": "Both selections use twelve curves, the same 4 + 4 fit/calibration split, and the same nominal level. Only the choice of curves differs.",
+    "contiguous": {
+      "labels": [
+        "Curve00025|Round01",
+        "Curve00026|Round01",
+        "Curve00027|Round01",
+        "Curve00028|Round01",
+        "Curve00029|Round01",
+        "Curve00030|Round01",
+        "Curve00031|Round01",
+        "Curve00032|Round01",
+        "Curve00033|Round01",
+        "Curve00034|Round01",
+        "Curve00035|Round01",
+        "Curve00036|Round01"
+      ],
+      "deviationRange": [
+        0.01828205128205118,
+        0.012282051282051176,
+        0.025881410256410053,
+        0.018881410256410047,
+        0.02188141025641005,
+        0.02088141025641005,
+        0.017881410256410046,
+        0.019881410256410048,
+        0.02088141025641005,
+        0.013881410256410043,
+        0.02188141025641005,
+        0.013282051282051177
+      ],
+      "level": 0.8,
+      "selectedCount": 12,
+      "testCurveCount": 300,
+      "coverageOfOtherCurves": 0.20702166666666666,
+      "standardError": 0.0016752458163224531,
+      "interval95": {
+        "lower": 0.2037382452014235,
+        "upper": 0.21030508813191032
+      },
+      "coverageOfOwnBlock": 0.803375,
+      "radius": {
+        "mean": 0.011061250000000054,
+        "standardDeviation": 0.0017655011851362091,
+        "quantiles": {
+          "0.05": 0.008000000000000007,
+          "0.5": 0.011249999999999982,
+          "0.95": 0.013750000000000012
+        }
+      }
+    },
+    "stratified": {
+      "labels": [
+        "Curve02586|Round01",
+        "Curve00638|Round01",
+        "Curve00639|Round01",
+        "Curve00961|Round01",
+        "Curve00698|Round01",
+        "Curve02224|Round01",
+        "Curve00262|Round01",
+        "Curve01381|Round01",
+        "Curve00259|Round01",
+        "Curve02401|Round01",
+        "Curve00154|Round01",
+        "Curve02402|Round01"
+      ],
+      "deviationRange": [
+        0.008858974358974647,
+        0.012141025641025316,
+        0.014881410256410044,
+        0.016881410256410045,
+        0.018314102564102874,
+        0.020634615384615695,
+        0.02188141025641005,
+        0.02468589743589711,
+        0.027314102564102882,
+        0.032717948717948836,
+        0.05211858974358993,
+        0.09311858974358997
+      ],
+      "level": 0.8,
+      "selectedCount": 12,
+      "testCurveCount": 300,
+      "coverageOfOtherCurves": 0.8270116666666667,
+      "standardError": 0.0031148952356732976,
+      "interval95": {
+        "lower": 0.8209065841891369,
+        "upper": 0.833116749144207
+      },
+      "coverageOfOwnBlock": 0.7975,
+      "radius": {
+        "mean": 0.06271612499999991,
+        "standardDeviation": 0.027960991439065698,
+        "quantiles": {
+          "0.05": 0.028499999999999998,
+          "0.5": 0.05199999999999999,
+          "0.95": 0.10800000000000004
+        }
+      }
+    }
+  },
+  "bandShape": {
+    "level": 0.8,
+    "replicates": 600,
+    "testCurveCount": 60,
+    "simultaneous": {
+      "radius": 0.06766291666666671,
+      "radiusStandardDeviation": 0.04625593653901688,
+      "coverage": 0.8083888888888889,
+      "pairs": 36000,
+      "claim": "the whole trajectory at once, over all time points"
+    },
+    "pointwise": {
+      "meanRadius": 0.016742698863636354,
+      "minimumRadius": 0.002080416666666664,
+      "maximumRadius": 0.05743125000000002,
+      "minimumRadiusTimeHours": 4.5,
+      "maximumRadiusTimeHours": 11,
+      "radiusProfile": [
+        {
+          "timeHours": 0.5,
+          "radius": 0.002147500000000003
+        },
+        {
+          "timeHours": 1,
+          "radius": 0.002210416666666668
+        },
+        {
+          "timeHours": 1.5,
+          "radius": 0.0021724999999999995
+        },
+        {
+          "timeHours": 2,
+          "radius": 0.0022391666666666675
+        },
+        {
+          "timeHours": 2.5,
+          "radius": 0.0022312500000000023
+        },
+        {
+          "timeHours": 3,
+          "radius": 0.0022050000000000025
+        },
+        {
+          "timeHours": 3.5,
+          "radius": 0.002133750000000003
+        },
+        {
+          "timeHours": 4,
+          "radius": 0.0021087500000000017
+        },
+        {
+          "timeHours": 4.5,
+          "radius": 0.002080416666666664
+        },
+        {
+          "timeHours": 5,
+          "radius": 0.0021945833333333335
+        },
+        {
+          "timeHours": 5.5,
+          "radius": 0.0024991666666666604
+        },
+        {
+          "timeHours": 6,
+          "radius": 0.003341249999999995
+        },
+        {
+          "timeHours": 6.5,
+          "radius": 0.004880833333333338
+        },
+        {
+          "timeHours": 7,
+          "radius": 0.007955416666666663
+        },
+        {
+          "timeHours": 7.5,
+          "radius": 0.012136250000000001
+        },
+        {
+          "timeHours": 8,
+          "radius": 0.016132916666666667
+        },
+        {
+          "timeHours": 8.5,
+          "radius": 0.01884291666666667
+        },
+        {
+          "timeHours": 9,
+          "radius": 0.02808833333333336
+        },
+        {
+          "timeHours": 9.5,
+          "radius": 0.03727166666666666
+        },
+        {
+          "timeHours": 10,
+          "radius": 0.03940624999999997
+        },
+        {
+          "timeHours": 10.5,
+          "radius": 0.049179999999999974
+        },
+        {
+          "timeHours": 11,
+          "radius": 0.05743125000000002
+        },
+        {
+          "timeHours": 11.5,
+          "radius": 0.04840499999999994
+        },
+        {
+          "timeHours": 12,
+          "radius": 0.04236125000000001
+        },
+        {
+          "timeHours": 12.5,
+          "radius": 0.03097624999999998
+        },
+        {
+          "timeHours": 13,
+          "radius": 0.025440416666666667
+        },
+        {
+          "timeHours": 13.5,
+          "radius": 0.020202916666666643
+        },
+        {
+          "timeHours": 14,
+          "radius": 0.017497916666666648
+        },
+        {
+          "timeHours": 14.5,
+          "radius": 0.016346249999999975
+        },
+        {
+          "timeHours": 15,
+          "radius": 0.016120416666666647
+        },
+        {
+          "timeHours": 15.5,
+          "radius": 0.015806249999999973
+        },
+        {
+          "timeHours": 16,
+          "radius": 0.015745416666666633
+        },
+        {
+          "timeHours": 16.5,
+          "radius": 0.015718333333333324
+        },
+        {
+          "timeHours": 17,
+          "radius": 0.015680833333333335
+        },
+        {
+          "timeHours": 17.5,
+          "radius": 0.015510833333333312
+        },
+        {
+          "timeHours": 18,
+          "radius": 0.01547333333333332
+        },
+        {
+          "timeHours": 18.5,
+          "radius": 0.015480833333333303
+        },
+        {
+          "timeHours": 19,
+          "radius": 0.015574583333333315
+        },
+        {
+          "timeHours": 19.5,
+          "radius": 0.015586666666666658
+        },
+        {
+          "timeHours": 20,
+          "radius": 0.01572958333333332
+        },
+        {
+          "timeHours": 20.5,
+          "radius": 0.015671666666666653
+        },
+        {
+          "timeHours": 21,
+          "radius": 0.016290416666666665
+        },
+        {
+          "timeHours": 21.5,
+          "radius": 0.01587249999999999
+        },
+        {
+          "timeHours": 22,
+          "radius": 0.016297499999999986
+        }
+      ],
+      "coverage": 0.8294848484848485,
+      "pairs": 1584000,
+      "claim": "each time point separately at the same nominal level"
+    },
+    "widthRatioPointwiseToSimultaneous": 0.24744276020670616,
+    "timeWeighted": {
+      "weightProfile": "geometric mean of normalised |d(mean)/dt| and normalised level above baseline, floored at 0.02",
+      "weightProfileDependsOn": "the fitted mean curve only, never on calibration scores",
+      "meanBandWidth": 0.08430629847936345,
+      "simultaneousCoverage": 0.8074166666666667,
+      "simultaneousPairs": 36000,
+      "pointwiseCoverage": {
+        "minimum": 0.9429444444444445,
+        "mean": 0.9662556818181819,
+        "maximum": 0.9915,
+        "profile": [
+          {
+            "timeHours": 0.5,
+            "coverage": 0.9659166666666666
+          },
+          {
+            "timeHours": 1,
+            "coverage": 0.9603055555555555
+          },
+          {
+            "timeHours": 1.5,
+            "coverage": 0.9640277777777778
+          },
+          {
+            "timeHours": 2,
+            "coverage": 0.9631388888888889
+          },
+          {
+            "timeHours": 2.5,
+            "coverage": 0.9633333333333334
+          },
+          {
+            "timeHours": 3,
+            "coverage": 0.9638055555555556
+          },
+          {
+            "timeHours": 3.5,
+            "coverage": 0.9653611111111111
+          },
+          {
+            "timeHours": 4,
+            "coverage": 0.9638055555555556
+          },
+          {
+            "timeHours": 4.5,
+            "coverage": 0.9649722222222222
+          },
+          {
+            "timeHours": 5,
+            "coverage": 0.9653888888888889
+          },
+          {
+            "timeHours": 5.5,
+            "coverage": 0.9650833333333333
+          },
+          {
+            "timeHours": 6,
+            "coverage": 0.9644166666666667
+          },
+          {
+            "timeHours": 6.5,
+            "coverage": 0.9563055555555555
+          },
+          {
+            "timeHours": 7,
+            "coverage": 0.9590833333333333
+          },
+          {
+            "timeHours": 7.5,
+            "coverage": 0.9685
+          },
+          {
+            "timeHours": 8,
+            "coverage": 0.9830833333333333
+          },
+          {
+            "timeHours": 8.5,
+            "coverage": 0.9898333333333333
+          },
+          {
+            "timeHours": 9,
+            "coverage": 0.9772777777777778
+          },
+          {
+            "timeHours": 9.5,
+            "coverage": 0.9713888888888889
+          },
+          {
+            "timeHours": 10,
+            "coverage": 0.9840555555555556
+          },
+          {
+            "timeHours": 10.5,
+            "coverage": 0.9761111111111112
+          },
+          {
+            "timeHours": 11,
+            "coverage": 0.9578611111111112
+          },
+          {
+            "timeHours": 11.5,
+            "coverage": 0.9873888888888889
+          },
+          {
+            "timeHours": 12,
+            "coverage": 0.9900277777777777
+          },
+          {
+            "timeHours": 12.5,
+            "coverage": 0.9915
+          },
+          {
+            "timeHours": 13,
+            "coverage": 0.9914166666666666
+          },
+          {
+            "timeHours": 13.5,
+            "coverage": 0.9596111111111111
+          },
+          {
+            "timeHours": 14,
+            "coverage": 0.9611944444444445
+          },
+          {
+            "timeHours": 14.5,
+            "coverage": 0.9732222222222222
+          },
+          {
+            "timeHours": 15,
+            "coverage": 0.9684444444444444
+          },
+          {
+            "timeHours": 15.5,
+            "coverage": 0.9746388888888889
+          },
+          {
+            "timeHours": 16,
+            "coverage": 0.9694722222222222
+          },
+          {
+            "timeHours": 16.5,
+            "coverage": 0.9675833333333334
+          },
+          {
+            "timeHours": 17,
+            "coverage": 0.96425
+          },
+          {
+            "timeHours": 17.5,
+            "coverage": 0.9643888888888889
+          },
+          {
+            "timeHours": 18,
+            "coverage": 0.9608055555555556
+          },
+          {
+            "timeHours": 18.5,
+            "coverage": 0.9585
+          },
+          {
+            "timeHours": 19,
+            "coverage": 0.9539722222222222
+          },
+          {
+            "timeHours": 19.5,
+            "coverage": 0.9511666666666667
+          },
+          {
+            "timeHours": 20,
+            "coverage": 0.9500277777777778
+          },
+          {
+            "timeHours": 20.5,
+            "coverage": 0.9487222222222222
+          },
+          {
+            "timeHours": 21,
+            "coverage": 0.9429444444444445
+          },
+          {
+            "timeHours": 21.5,
+            "coverage": 0.9451388888888889
+          },
+          {
+            "timeHours": 22,
+            "coverage": 0.9477777777777778
+          }
+        ]
+      },
+      "widthRatioToConstant": 0.6229874695964436
+    },
+    "note": "The simultaneous band must hold over every time point at once, so its radius is the maximum of 44 pointwise scores. A pointwise band answers a weaker question and is much narrower; switching claims is a contract change, not an implementation change. The time-weighted variant keeps the simultaneous claim and shapes the band instead, which is also a contract change because the band is no longer a constant radius."
+  },
+  "labelAdjacency": {
+    "method": "mean absolute difference of the per-curve offset coefficient against sequential label distance",
+    "curveCount": 312,
+    "overallMeanAbsoluteOffsetDifference": 0.007181020420630507,
+    "buckets": [
+      {
+        "labelDistance": "1",
+        "pairCount": 311,
+        "meanAbsoluteOffsetDifference": 0.005609994031063301
+      },
+      {
+        "labelDistance": "2-3",
+        "pairCount": 619,
+        "meanAbsoluteOffsetDifference": 0.005964175430359119
+      },
+      {
+        "labelDistance": "4-7",
+        "pairCount": 1226,
+        "meanAbsoluteOffsetDifference": 0.006332994038955847
+      },
+      {
+        "labelDistance": "8-15",
+        "pairCount": 2404,
+        "meanAbsoluteOffsetDifference": 0.0063578350741504116
+      },
+      {
+        "labelDistance": "16-31",
+        "pairCount": 4616,
+        "meanAbsoluteOffsetDifference": 0.006862619824922402
+      },
+      {
+        "labelDistance": "32+",
+        "pairCount": 39340,
+        "meanAbsoluteOffsetDifference": 0.007326678054661856
+      }
+    ],
+    "reading": "A clear rise from distance 1 to 32+ means neighbouring assay numbers share a level shift, which is consistent with plate-by-plate reading. A flat series means label order carries no detectable level structure."
+  },
+  "interpretation": [
+    "Marginal coverage is the only quantity split conformal guarantees; it must be read against the nominal level with its cluster-robust interval.",
+    "Conditional coverage describes one realised radius and follows Beta(q, n + 1 - q) under exchangeability; it does not concentrate for any finite calibration count.",
+    "A point estimate below nominal with an interval that contains nominal is not evidence of under-coverage; it is the expected behaviour of a single calibration draw."
+  ]
+}

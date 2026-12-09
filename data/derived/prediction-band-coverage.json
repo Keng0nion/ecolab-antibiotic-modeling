@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "kind": "ecolab.prediction-band-coverage",
   "generatedFrom": {
     "runId": "ecolab-prediction-band-coverage",
@@ -34,9 +34,19 @@
       "0.8": 4,
       "0.9": 9,
       "0.95": 19
+    },
+    "requiredTrainingCurvesAtFortyPercentCalibration": {
+      "0.8": 8,
+      "0.9": 21,
+      "0.95": 46
     }
   },
-  "scenarios": [
+  "coverageSemantics": {
+    "fixedRadiusScenarios": "conditional_on_one_realised_radius",
+    "calibrationStudyScenarios": "marginal_over_calibration_and_future",
+    "note": "The two blocks answer different questions and must not be compared as if they estimated the same quantity."
+  },
+  "fixedRadiusScenarios": [
     {
       "name": "iid_training_sigma",
       "description": "IID Gaussian residuals at the fit-split pooled RMSE.",
@@ -47,6 +57,7 @@
         "lower": 0.9998079639438954,
         "upper": 0.9999999999999999
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.006525371771026498,
       "pointCoverage": 1
     },
@@ -60,6 +71,7 @@
         "lower": 0.724609014030229,
         "upper": 0.736902342126273
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.01190079805137488,
       "pointCoverage": 0.9928545454545454
     },
@@ -73,6 +85,7 @@
         "lower": 0.8158784686047752,
         "upper": 0.8264981482291777
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.010819794496363838,
       "pointCoverage": 0.9928386363636363
     },
@@ -86,6 +99,7 @@
         "lower": 0.9879903561203053,
         "upper": 0.9908216405807683
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.007910510932123376,
       "pointCoverage": 0.9997102272727273
     },
@@ -99,6 +113,7 @@
         "lower": 0.8391584002277058,
         "upper": 0.849209382947666
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.009810169551139237,
       "pointCoverage": 0.9800193181818182
     },
@@ -112,13 +127,873 @@
         "lower": 0.5259798413881961,
         "upper": 0.5398075226393123
       },
+      "intervalScope": "future_trajectories_only_given_one_realised_radius",
       "meanMaximumAbsoluteResidual": 0.013618092030093282,
       "pointCoverage": 0.802575
     }
   ],
+  "calibrationStudy": {
+    "settings": {
+      "calibrationReplicates": 2000,
+      "futureReplicates": 200,
+      "level": 0.8,
+      "calibrationUnits": 4
+    },
+    "observedShape": {
+      "slopeSd": 0.119,
+      "timeShiftSd": 0.46,
+      "offsetSigma": 0.00671
+    },
+    "observedShapeSource": "npm run benchmark:marginal on validation/datasets/figshare-cond00003-replicates-v1",
+    "scenarios": [
+      {
+        "name": "iid_exchangeable",
+        "description": "Exchangeable future trajectories at the calibration-split noise scale; marginal coverage must land on nominal.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 318263,
+          "total": 400000,
+          "coverage": 0.7956575,
+          "standardError": 0.003633535315132939,
+          "interval95": {
+            "lower": 0.7885359016457831,
+            "upper": 0.8027790983542131
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7944050935925656,
+            "upper": 0.7969042276814146
+          },
+          "futureOnlyStandardError": 0.000637545921394932,
+          "standardErrorRatio": 5.699252701958894,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7956574999999981,
+          "standardDeviation": 0.16249663926566746,
+          "minimum": 0.15,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.485,
+            "0.25": 0.7,
+            "0.5": 0.835,
+            "0.75": 0.93,
+            "0.95": 0.99
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.3435,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.014092633589276994,
+          "standardDeviation": 0.0018285727100966237,
+          "minimum": 0.010000428839056266,
+          "maximum": 0.02315875912718845,
+          "quantiles": {
+            "0.05": 0.011600945475618137,
+            "0.25": 0.012801816061246626,
+            "0.5": 0.013829087574691349,
+            "0.75": 0.015175212671373622,
+            "0.95": 0.017468087505708857
+          }
+        },
+        "pointCoverage": 0.9942560227272728,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "ar1_phi_0_8_exchangeable",
+        "description": "Exchangeable future trajectories with AR(1) within-curve correlation, phi=0.8.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 317573,
+          "total": 400000,
+          "coverage": 0.7939325,
+          "standardError": 0.003788033602168875,
+          "interval95": {
+            "lower": 0.7865080905675202,
+            "upper": 0.8013569094324774
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7926762080449383,
+            "upper": 0.7951831463613059
+          },
+          "futureOnlyStandardError": 0.0006395368323453957,
+          "standardErrorRatio": 5.923089039730343,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7939324999999988,
+          "standardDeviation": 0.16940601271006,
+          "minimum": 0.165,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.445,
+            "0.25": 0.695,
+            "0.5": 0.835,
+            "0.75": 0.93,
+            "0.95": 0.99
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.335,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.01339313293525593,
+          "standardDeviation": 0.002107744958569559,
+          "minimum": 0.008186210693131954,
+          "maximum": 0.023720858734942882,
+          "quantiles": {
+            "0.05": 0.010273479309445773,
+            "0.25": 0.011909555059787151,
+            "0.5": 0.01314789495736382,
+            "0.75": 0.014650521849388445,
+            "0.95": 0.017339106317472798
+          }
+        },
+        "pointCoverage": 0.9898902272727272,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "offset_observed_exchangeable",
+        "description": "Exchangeable future trajectories with the observed between-curve offset sd.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 319557,
+          "total": 400000,
+          "coverage": 0.7988925,
+          "standardError": 0.003663197371063244,
+          "interval95": {
+            "lower": 0.7917127650844544,
+            "upper": 0.806072234915546
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7976474754752393,
+            "upper": 0.800131783663741
+          },
+          "futureOnlyStandardError": 0.000633763734460854,
+          "standardErrorRatio": 5.7800678263478495,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7988925000000002,
+          "standardDeviation": 0.1638231667339187,
+          "minimum": 0.135,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.47,
+            "0.25": 0.705,
+            "0.5": 0.84,
+            "0.75": 0.93,
+            "0.95": 0.985
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.3235,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.020938638416405763,
+          "standardDeviation": 0.003953725629404694,
+          "minimum": 0.01146671677477727,
+          "maximum": 0.04181978232281232,
+          "quantiles": {
+            "0.05": 0.015110681902147288,
+            "0.25": 0.018119967214777565,
+            "0.5": 0.020609816455004558,
+            "0.75": 0.0234860669311568,
+            "0.95": 0.02785393296201477
+          }
+        },
+        "pointCoverage": 0.979333409090909,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "slope_observed_exchangeable",
+        "description": "Exchangeable future trajectories with the observed 11.9% relative steepness spread.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 317367,
+          "total": 400000,
+          "coverage": 0.7934175,
+          "standardError": 0.0037344229211689626,
+          "interval95": {
+            "lower": 0.7860981655714677,
+            "upper": 0.8007368344285318
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7921600547794515,
+            "upper": 0.7946693095184542
+          },
+          "futureOnlyStandardError": 0.000640127767345557,
+          "standardErrorRatio": 5.833871160838157,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7934174999999998,
+          "standardDeviation": 0.16700847016934278,
+          "minimum": 0.07,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.465,
+            "0.25": 0.705,
+            "0.5": 0.83,
+            "0.75": 0.925,
+            "0.95": 0.99
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.3355,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.022518444766445486,
+          "standardDeviation": 0.007952973467035168,
+          "minimum": 0.006234640230463491,
+          "maximum": 0.0640891773255648,
+          "quantiles": {
+            "0.05": 0.011410511796732364,
+            "0.25": 0.01694978100787535,
+            "0.5": 0.021533984815145873,
+            "0.75": 0.02701572340149555,
+            "0.95": 0.036854312818424204
+          }
+        },
+        "pointCoverage": 0.9809700568181818,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "timing_observed_exchangeable",
+        "description": "Exchangeable future trajectories with the observed 0.46 h time-shift spread.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 318435,
+          "total": 400000,
+          "coverage": 0.7960875,
+          "standardError": 0.0036198330786976775,
+          "interval95": {
+            "lower": 0.7889927575357073,
+            "upper": 0.8031822424642957
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7948360676263266,
+            "upper": 0.7973332453885962
+          },
+          "futureOnlyStandardError": 0.0006370468493214574,
+          "standardErrorRatio": 5.682208588824037,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7960875000000015,
+          "standardDeviation": 0.16188385662340707,
+          "minimum": 0.145,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.47,
+            "0.25": 0.7,
+            "0.5": 0.835,
+            "0.75": 0.925,
+            "0.95": 0.99
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.3305,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.047936153915697235,
+          "standardDeviation": 0.014205448516554921,
+          "minimum": 0.010321257101724733,
+          "maximum": 0.09465011047398754,
+          "quantiles": {
+            "0.05": 0.02430259890183418,
+            "0.25": 0.03910903812630332,
+            "0.5": 0.04734535460078214,
+            "0.75": 0.05661597861480227,
+            "0.95": 0.0723560223398941
+          }
+        },
+        "pointCoverage": 0.9851614204545455,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "shape_combined_exchangeable",
+        "description": "Exchangeable future trajectories with both observed shape spreads.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 318146,
+          "total": 400000,
+          "coverage": 0.795365,
+          "standardError": 0.0038697442871492007,
+          "interval95": {
+            "lower": 0.7877804405678072,
+            "upper": 0.8029495594321913
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7941119322720926,
+            "upper": 0.796612394619967
+          },
+          "futureOnlyStandardError": 0.0006378847692094613,
+          "standardErrorRatio": 6.066525607665823,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7953649999999992,
+          "standardDeviation": 0.17306022563214157,
+          "minimum": 0.125,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.45,
+            "0.25": 0.69,
+            "0.5": 0.835,
+            "0.75": 0.94,
+            "0.95": 0.99
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.3315,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.05004769862552812,
+          "standardDeviation": 0.014967502106856087,
+          "minimum": 0.01139722741807925,
+          "maximum": 0.10969253901562528,
+          "quantiles": {
+            "0.05": 0.02628792641667125,
+            "0.25": 0.03944232891600302,
+            "0.5": 0.049045412120331554,
+            "0.75": 0.05984507622668683,
+            "0.95": 0.07564340042291078
+          }
+        },
+        "pointCoverage": 0.9834910795454546,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "future_offset_2x_violation",
+        "description": "Future curves carry twice the observed between-curve offset: exchangeability deliberately broken.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 210208,
+          "total": 400000,
+          "coverage": 0.52552,
+          "standardError": 0.0037257623988556153,
+          "interval95": {
+            "lower": 0.5182176398832892,
+            "upper": 0.5328223601167104
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.5239722943346744,
+            "upper": 0.5270672154998873
+          },
+          "futureOnlyStandardError": 0.0007895352133062829,
+          "standardErrorRatio": 4.718931259890859,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.5255199999999998,
+          "standardDeviation": 0.16662115983707682,
+          "minimum": 0.095,
+          "maximum": 0.985,
+          "quantiles": {
+            "0.05": 0.25,
+            "0.25": 0.405,
+            "0.5": 0.53,
+            "0.75": 0.65,
+            "0.95": 0.795
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.913,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.015842232136168054,
+          "standardDeviation": 0.0038800402833086022,
+          "minimum": 0.007678515064219797,
+          "maximum": 0.03722939092498324,
+          "quantiles": {
+            "0.05": 0.010237111647958706,
+            "0.25": 0.01294138743183201,
+            "0.5": 0.015543161753822234,
+            "0.75": 0.01821276863981896,
+            "0.95": 0.02265098224806164
+          }
+        },
+        "pointCoverage": 0.7354890909090909,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "future_offset_4x_violation",
+        "description": "Future curves carry four times the observed between-curve offset.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 116523,
+          "total": 400000,
+          "coverage": 0.2913075,
+          "standardError": 0.0024919633650158923,
+          "interval95": {
+            "lower": 0.28642334155377575,
+            "upper": 0.29619165844622447
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.2899014440600902,
+            "upper": 0.29271756431963936
+          },
+          "futureOnlyStandardError": 0.0007184112263700596,
+          "standardErrorRatio": 3.4687143985863345,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.2913075000000001,
+          "standardDeviation": 0.11144398963229313,
+          "minimum": 0.025,
+          "maximum": 0.665,
+          "quantiles": {
+            "0.05": 0.125,
+            "0.25": 0.21,
+            "0.5": 0.28,
+            "0.75": 0.37,
+            "0.95": 0.485
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 1,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.015911705392843752,
+          "standardDeviation": 0.003974030169959347,
+          "minimum": 0.006656772460259695,
+          "maximum": 0.031332712213169224,
+          "quantiles": {
+            "0.05": 0.010105937120013543,
+            "0.25": 0.01294052949390326,
+            "0.5": 0.01544342327991876,
+            "0.75": 0.018495019182850004,
+            "0.95": 0.023043625406697004
+          }
+        },
+        "pointCoverage": 0.44135090909090907,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "future_shape_2x_violation",
+        "description": "Future curves carry twice the observed shape spreads.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 189307,
+          "total": 400000,
+          "coverage": 0.4732675,
+          "standardError": 0.0039810557487068845,
+          "interval95": {
+            "lower": 0.465464774112089,
+            "upper": 0.48107022588791226
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.47172049274947264,
+            "upper": 0.47481502070458587
+          },
+          "futureOnlyStandardError": 0.0007894349027641492,
+          "standardErrorRatio": 5.042918339140448,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.4732675000000006,
+          "standardDeviation": 0.17803822552649828,
+          "minimum": 0.025,
+          "maximum": 0.98,
+          "quantiles": {
+            "0.05": 0.185,
+            "0.25": 0.34,
+            "0.5": 0.47,
+            "0.75": 0.605,
+            "0.95": 0.765
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.941,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.050154330504423854,
+          "standardDeviation": 0.014289343044973877,
+          "minimum": 0.011717112002926194,
+          "maximum": 0.12805140790554975,
+          "quantiles": {
+            "0.05": 0.027008389457991784,
+            "0.25": 0.04066070937417806,
+            "0.5": 0.049211566538210724,
+            "0.75": 0.05947232775485641,
+            "0.95": 0.07398269607854072
+          }
+        },
+        "pointCoverage": 0.9306477272727273,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "name": "future_shape_4x_violation",
+        "description": "Future curves carry four times the observed shape spreads.",
+        "level": 0.8,
+        "calibrationUnits": 4,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 79672,
+          "total": 400000,
+          "coverage": 0.19918,
+          "standardError": 0.0024227951354033194,
+          "interval95": {
+            "lower": 0.19443140879269027,
+            "upper": 0.203928591207309
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.1979452113940204,
+            "upper": 0.20042056648870296
+          },
+          "futureOnlyStandardError": 0.0006314797399870195,
+          "standardErrorRatio": 3.836694959450515,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.19917999999999964,
+          "standardDeviation": 0.1083506923663526,
+          "minimum": 0,
+          "maximum": 0.71,
+          "quantiles": {
+            "0.05": 0.05,
+            "0.25": 0.115,
+            "0.5": 0.185,
+            "0.75": 0.27,
+            "0.95": 0.395
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 1,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.05018767160263184,
+          "standardDeviation": 0.01465316505538656,
+          "minimum": 0.010720545089642534,
+          "maximum": 0.11252971682238137,
+          "quantiles": {
+            "0.05": 0.02716758875586099,
+            "0.25": 0.040645469157956325,
+            "0.5": 0.049254583442880084,
+            "0.75": 0.0594227378346176,
+            "0.95": 0.07470524462027021
+          }
+        },
+        "pointCoverage": 0.8315963068181819,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      }
+    ],
+    "calibrationCountSweep": [
+      {
+        "calibrationUnits": 4,
+        "level": 0.8,
+        "oneBasedOrderStatistic": 4,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 320211,
+          "total": 400000,
+          "coverage": 0.8005275,
+          "standardError": 0.0035889894182620907,
+          "interval95": {
+            "lower": 0.793493209999312,
+            "upper": 0.8075617900006901
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.7992862541041105,
+            "upper": 0.8017629736312454
+          },
+          "futureOnlyStandardError": 0.0006318278158861477,
+          "standardErrorRatio": 5.680328292018105,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.8005275000000011,
+          "standardDeviation": 0.1605044861952292,
+          "minimum": 0.225,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.475,
+            "0.25": 0.705,
+            "0.5": 0.835,
+            "0.75": 0.935,
+            "0.95": 0.985
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.326,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.01413245696905919,
+          "standardDeviation": 0.0017847142607649023,
+          "minimum": 0.010077795827769286,
+          "maximum": 0.022889541217666814,
+          "quantiles": {
+            "0.05": 0.011583108530575635,
+            "0.25": 0.012862943458896806,
+            "0.5": 0.01389211335754964,
+            "0.75": 0.015204231985737709,
+            "0.95": 0.017324264123270705
+          }
+        },
+        "pointCoverage": 0.9944269318181819,
+        "betaReference": {
+          "alpha": 4,
+          "beta": 1,
+          "mean": 0.8,
+          "standardDeviation": 0.16329931618554522,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "calibrationUnits": 9,
+        "level": 0.8,
+        "oneBasedOrderStatistic": 8,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 321017,
+          "total": 400000,
+          "coverage": 0.8025425,
+          "standardError": 0.002726328213850968,
+          "interval95": {
+            "lower": 0.7971989948908174,
+            "upper": 0.8078860051091841
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.8013059556267883,
+            "upper": 0.803773233406242
+          },
+          "futureOnlyStandardError": 0.0006294191625242175,
+          "standardErrorRatio": 4.331498588186167,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.8025425000000007,
+          "standardDeviation": 0.12192510430292697,
+          "minimum": 0.305,
+          "maximum": 1,
+          "quantiles": {
+            "0.05": 0.565,
+            "0.25": 0.735,
+            "0.5": 0.825,
+            "0.75": 0.895,
+            "0.95": 0.965
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.298,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.013845206276198433,
+          "standardDeviation": 0.0012004857617333106,
+          "minimum": 0.010926987126150953,
+          "maximum": 0.019953077448068603,
+          "quantiles": {
+            "0.05": 0.012024689740563428,
+            "0.25": 0.013029492951641006,
+            "0.5": 0.013768193882508292,
+            "0.75": 0.014563476742729793,
+            "0.95": 0.015964037342000893
+          }
+        },
+        "pointCoverage": 0.9947355113636364,
+        "betaReference": {
+          "alpha": 8,
+          "beta": 2,
+          "mean": 0.8,
+          "standardDeviation": 0.12060453783110545,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      },
+      {
+        "calibrationUnits": 19,
+        "level": 0.8,
+        "oneBasedOrderStatistic": 16,
+        "achievedMarginalLevel": 0.8,
+        "replicates": 2000,
+        "futureReplicates": 200,
+        "marginal": {
+          "covered": 319459,
+          "total": 400000,
+          "coverage": 0.7986475,
+          "standardError": 0.002076360339152142,
+          "interval95": {
+            "lower": 0.7945779085163343,
+            "upper": 0.8027170914836654
+          },
+          "intervalScope": "calibration_draws_and_future_trajectories",
+          "futureOnlyInterval95": {
+            "lower": 0.797401912036442,
+            "upper": 0.7998873518082801
+          },
+          "futureOnlyStandardError": 0.000634052408983777,
+          "standardErrorRatio": 3.2747456042001537,
+          "note": "The interval above is cluster-robust: its standard error is taken across calibration draws. futureOnlyInterval95 treats every (calibration, future) pair as independent and is reported only to show how much narrower it is."
+        },
+        "conditional": {
+          "mean": 0.7986474999999998,
+          "standardDeviation": 0.09285765728257415,
+          "minimum": 0.4,
+          "maximum": 0.995,
+          "quantiles": {
+            "0.05": 0.635,
+            "0.25": 0.74,
+            "0.5": 0.81,
+            "0.75": 0.865,
+            "0.95": 0.93
+          },
+          "threshold": 0.75,
+          "probabilityAtOrBelowThreshold": 0.2865,
+          "intervalScope": "one_realised_radius_future_trajectories_only"
+        },
+        "radius": {
+          "mean": 0.013667904110055753,
+          "standardDeviation": 0.0008245254215539145,
+          "minimum": 0.011276742893659205,
+          "maximum": 0.01734299764558644,
+          "quantiles": {
+            "0.05": 0.012447330442870016,
+            "0.25": 0.013092274227414139,
+            "0.5": 0.013599787373842992,
+            "0.75": 0.014173065248314617,
+            "0.95": 0.015094859563568491
+          }
+        },
+        "pointCoverage": 0.9947559659090909,
+        "betaReference": {
+          "alpha": 16,
+          "beta": 4,
+          "mean": 0.8,
+          "standardDeviation": 0.08728715609439695,
+          "note": "Exact reference distribution of conditional coverage for iid continuous scores: Beta(q, n + 1 - q), with q the one-based calibration order statistic."
+        }
+      }
+    ]
+  },
   "interpretation": [
-    "Coverage here is a parametric self-consistency check: future trajectories are simulated around the calibration-branch mean curve with the stated residual model, so it does not prove coverage for real future experiments.",
-    "IID scenarios should approach the nominal 0.8 level; AR(1) and between-curve offsets violate the exchangeability assumptions and quantify how much coverage degrades.",
-    "The band is simultaneous over the whole trajectory, so pointwise coverage is expected to be higher than trajectory coverage."
+    "fixedRadiusScenarios hold the radius constant and vary only the future trajectory, so each number is a conditional coverage for one realised calibration draw. Their Wilson intervals describe future-trajectory noise alone and are far too narrow to be read as intervals for the band's coverage.",
+    "calibrationStudy re-draws the calibration set every replicate. Its marginal coverage is the quantity split conformal guarantees, and its standard error is taken across calibration draws; the pooled-pair interval it also reports is the one that understates uncertainty by the factor recorded in standardErrorRatio.",
+    "Under exchangeability the marginal coverage must land on the nominal level; that is the acceptance criterion, not a scientific result. The *_violation scenarios deliberately break exchangeability and quantify sensitivity, which is not a coverage guarantee.",
+    "Conditional coverage follows Beta(q, n + 1 - q) and does not concentrate at any finite calibration count: the calibrationCountSweep shows its spread shrinking with 1/sqrt(k) while the marginal level stays at 0.8.",
+    "This is a parametric self-consistency check around a fitted mean curve. It does not prove coverage for real future experiments, and it cannot detect a batch effect in the bundled subset; the real-data study in docs/prediction-band-coverage.md does that."
   ]
 }
