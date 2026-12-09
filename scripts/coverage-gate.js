@@ -197,12 +197,12 @@ export async function listProductionFiles() {
  * them apart is worse than no gate.
  */
 export function parseTestSummary(text) {
-  const summary = { tests: null, pass: null, fail: null, skipped: null };
+  const summary = { tests: null, pass: null, fail: null, cancelled: null, skipped: null };
   for (const line of text.split("\n")) {
     // The TAP reporter prefixes with "#", the spec reporter with "\u2139".
     // Accept both: the artifact is whatever reporter the workflow chose, and a
     // silent parse failure would disable the suite-completeness rule.
-    const match = /^(?:#|\u2139)\s+(tests|pass|fail|skipped)\s+(\d+)\s*$/.exec(line.trim());
+    const match = /^(?:#|\u2139)\s+(tests|pass|fail|cancelled|skipped)\s+(\d+)\s*$/.exec(line.trim());
     if (match) summary[match[1]] = Number(match[2]);
   }
   return summary;
@@ -316,11 +316,25 @@ async function main() {
   const failures = [];
 
   const expectedTests = Number(optionValue("expected-tests") ?? baseline.expectedTests ?? 0);
+
+  // Cancelled and timed-out work is an infrastructure failure, not a coverage
+  // regression. A file that is cancelled stops contributing coverage, so its
+  // numbers are not comparable with a complete run; reporting a floor breach on
+  // top of it would be a second, louder false alarm. Keep the two apart.
+  const infrastructureFailure = runSummary !== null && runSummary.cancelled !== null && runSummary.cancelled > 0;
   const incomplete = runSummary !== null && (
     (runSummary.fail !== null && runSummary.fail > 0)
     || (expectedTests > 0 && runSummary.tests !== null && runSummary.tests < expectedTests)
   );
-  if (incomplete) {
+  if (infrastructureFailure) {
+    failures.push({
+      rule: "infrastructure-failure",
+      directory: "all",
+      message: `${runSummary.cancelled} test file(s) were cancelled or timed out (tests=${runSummary.tests}, fail=${runSummary.fail}). `
+        + "This is an infrastructure failure: coverage is not comparable and no floor was evaluated.",
+    });
+  }
+  if (incomplete && !infrastructureFailure) {
     failures.push({
       rule: "suite-incomplete",
       directory: "all",
@@ -329,10 +343,11 @@ async function main() {
     });
   }
 
+  const skipFloors = incomplete || infrastructureFailure;
   for (const [directory, current] of Object.entries(directories)) {
     const previous = baseline.directories?.[directory] ?? null;
     const floor = floorFor(previous, { jitter, margin });
-    if (incomplete) continue;
+    if (skipFloors) continue;
     if (floor === null) {
       failures.push({ rule: "new-directory", directory, message: `directory ${directory} has no baseline; record it with --update` });
       continue;
@@ -353,7 +368,7 @@ async function main() {
   // either failed or stopped being discovered. Silence here would let the
   // weakest directory vanish without a trace.
   for (const directory of Object.keys(baseline.directories ?? {})) {
-    if (incomplete) break;
+    if (skipFloors) break;
     if (!(directory in directories)) {
       failures.push({
         rule: "directory-missing",
@@ -364,7 +379,7 @@ async function main() {
   }
 
   const overallFloor = floorFor(baseline.overall, { jitter, margin });
-  if (!incomplete && overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
+  if (!skipFloors && overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
     failures.push({
       rule: "overall-branch-floor",
       directory: "all",
@@ -415,6 +430,8 @@ async function main() {
       for (const contributor of failure.contributors ?? []) {
         console.error(`    ${contributor.file}: ${contributor.previousBranch.toFixed(2)}% -> ${contributor.branch.toFixed(2)}% (${contributor.lostBranches} branch hits lost)`);
       }
+    } else if (failure.rule === "infrastructure-failure") {
+      console.error(`  infrastructure failure: ${failure.message}`);
     } else if (failure.rule === "suite-incomplete") {
       console.error(`  suite incomplete: ${failure.message}`);
     } else if (failure.rule === "overall-branch-floor") {

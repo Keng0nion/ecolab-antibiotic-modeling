@@ -11,6 +11,14 @@ name: Report code coverage
 # CI uses Node 20.19.0. That version supports --experimental-test-coverage,
 # --test-concurrency and --test-reporter=lcov (all three verified locally on
 # node@20.19.0, not assumed).
+#
+# Concurrency is an input rather than a constant so the value can be measured
+# instead of guessed. `inputs.concurrency` defaults to 8, which is what the
+# project has always used; the experiment job sweeps 2 and 4 on the same commit.
+# The node command below mirrors package.json's test:coverage:lcov exactly,
+# except that the concurrency value is substituted. package.json stays the
+# single source for the local command; this file is the only place that varies
+# it in CI.
 
 on:
   push:
@@ -18,12 +26,22 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+    inputs:
+      experiment:
+        description: "Run the concurrency sweep instead of the normal coverage job"
+        type: boolean
+        default: false
+      concurrency:
+        description: "Test concurrency for the normal job (ignored when experiment is true)"
+        type: number
+        default: 8
 
 permissions:
   contents: read
 
 jobs:
   coverage:
+    if: ${{ !inputs.experiment }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -34,10 +52,33 @@ jobs:
         with:
           node-version: 20.19.0
 
+      - name: Record runner capacity
+        run: |
+          echo "nproc=$(nproc)"
+          echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
+          echo "node=$(node -v)"
+          echo "uname=$(uname -sm)"
+          free -m
+
       - name: Run full suite with built-in coverage
+        env:
+          CONCURRENCY: ${{ inputs.concurrency || 8 }}
         run: |
           set -o pipefail
-          npm run test:coverage:lcov 2>&1 | tee coverage-run.log
+          start=$(date +%s)
+          set +e
+          node --test --experimental-test-coverage --test-timeout=600000 \
+            --test-concurrency="$CONCURRENCY" \
+            --test-reporter=spec --test-reporter-destination=coverage-report.txt \
+            --test-reporter=lcov --test-reporter-destination=coverage.lcov \
+            2>&1 | tee coverage-run.log
+          status=${PIPESTATUS[0]}
+          set -e
+          end=$(date +%s)
+          echo "RUN_STATUS=$status" >> "$GITHUB_ENV"
+          echo "RUN_DURATION_S=$((end - start))" >> "$GITHUB_ENV"
+          echo "RUN_CONCURRENCY=$CONCURRENCY" >> "$GITHUB_ENV"
+          exit "$status"
         shell: bash
 
       - name: Coverage ratchet gate (report-only)
@@ -51,6 +92,84 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: node-coverage-report
+          path: |
+            coverage-report.txt
+            coverage.lcov
+            coverage-run.log
+          if-no-files-found: warn
+
+  # Sweep --test-concurrency over a fixed grid on one commit, three repeats per
+  # value, and print one machine-readable line per run. Nothing is inferred
+  # here: the line carries nproc, duration, exit status, cancelled count and the
+  # coverage totals, and the workflow summary keeps it next to the run id.
+  experiment:
+    if: ${{ inputs.experiment }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        concurrency: [2, 4]
+        repeat: [1, 2, 3]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.19.0
+
+      - name: Record runner capacity
+        run: |
+          echo "nproc=$(nproc)"
+          echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
+          echo "node=$(node -v)"
+          echo "uname=$(uname -sm)"
+          free -m
+
+      - name: Run suite at a fixed concurrency
+        env:
+          CONCURRENCY: ${{ matrix.concurrency }}
+          REPEAT: ${{ matrix.repeat }}
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          set +e
+          node --test --experimental-test-coverage --test-timeout=600000 \
+            --test-concurrency="$CONCURRENCY" \
+            --test-reporter=spec --test-reporter-destination=coverage-report.txt \
+            --test-reporter=lcov --test-reporter-destination=coverage.lcov \
+            2>&1 | tee coverage-run.log
+          status=${PIPESTATUS[0]}
+          set -e
+          end=$(date +%s)
+          echo "RUN_STATUS=$status" >> "$GITHUB_ENV"
+          echo "RUN_DURATION_S=$((end - start))" >> "$GITHUB_ENV"
+          exit 0   # the summary step records the status; this job reports it, not gates on it
+
+      - name: Print one machine-readable result line
+        if: always()
+        run: |
+          summary() { grep -E "^ℹ $1 " coverage-report.txt | tail -1 | awk '{print $3}'; }
+          tests=$(summary tests); pass=$(summary pass); fail=$(summary fail)
+          cancelled=$(summary cancelled); skipped=$(summary skipped)
+          line=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$2); print $2}' coverage-report.txt | tail -1)
+          branch=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$3); print $3}' coverage-report.txt | tail -1)
+          func=$(awk -F'|' '/all files/ {gsub(/[^0-9.]/,"",$4); print $4}' coverage-report.txt | tail -1)
+          timed_out=$(grep -cE '^✖ .*\(60[0-9]{4}\.[0-9]+ms\)' coverage-report.txt || true)
+          result="EXPERIMENT concurrency=${CONCURRENCY} repeat=${REPEAT} nproc=$(nproc) node=$(node -v) duration_s=${RUN_DURATION_S:-} status=${RUN_STATUS:-} tests=${tests:-} pass=${pass:-} fail=${fail:-} cancelled=${cancelled:-} skipped=${skipped:-} timed_out_files=${timed_out} line=${line:-} branch=${branch:-} function=${func:-} run_id=${GITHUB_RUN_ID} job=${GITHUB_JOB}"
+          echo "$result"
+          echo "$result" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          CONCURRENCY: ${{ matrix.concurrency }}
+          REPEAT: ${{ matrix.repeat }}
+        shell: bash
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: experiment-c${{ matrix.concurrency }}-r${{ matrix.repeat }}
           path: |
             coverage-report.txt
             coverage.lcov

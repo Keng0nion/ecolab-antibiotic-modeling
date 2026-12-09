@@ -194,7 +194,7 @@ test("parseTestSummary reads the runner's own counts", async () => {
     "# todo 0",
     "# duration_ms 532123.4",
   ].join("\n"));
-  assert.deepEqual(summary, { tests: 650, pass: 649, fail: 0, skipped: 1 });
+  assert.deepEqual(summary, { tests: 650, pass: 649, fail: 0, cancelled: 0, skipped: 1 });
 });
 
 test("an unfinished suite is reported as such instead of as a coverage regression", async () => {
@@ -206,7 +206,7 @@ test("an unfinished suite is reported as such instead of as a coverage regressio
   await writeFile(lcov, TRACE, "utf8");
   const report = join(directory, "coverage-report.txt");
   // The observed shape of a timed-out run: fewer tests, two failures.
-  await writeFile(report, ["# tests 637", "# pass 634", "# fail 2", "# skipped 1"].join("\n"), "utf8");
+  await writeFile(report, ["# tests 637", "# pass 634", "# fail 2", "# cancelled 0", "# skipped 1"].join("\n"), "utf8");
   const baseline = join(directory, "baseline.json");
   await writeFile(baseline, JSON.stringify({
     kind: "ecolab.coverage-baseline",
@@ -256,4 +256,45 @@ test("a directory that disappears from the report fails instead of passing silen
   assert.ok(missing, `expected directory-missing, received ${summary.failures.map((f) => f.rule).join(",")}`);
   assert.equal(missing.directory, "src/cli");
   assert.match(run.stderr, /src\/cli produced no coverage records at all/u);
+});
+
+test("a cancelled run is an infrastructure failure, not a coverage drop", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const report = join(directory, "coverage-report.txt");
+  // The shape observed when a file hits the 600 s budget: tests missing,
+  // fail 0, cancelled 2, and coverage far below the baseline.
+  await writeFile(report, [
+    "\u2139 tests 708",
+    "\u2139 pass 705",
+    "\u2139 fail 0",
+    "\u2139 cancelled 2",
+    "\u2139 skipped 1",
+  ].join("\n"), "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0.2,
+    margin: 0.5,
+    expectedTests: 720,
+    overall: { branch: 99 },
+    directories: { "src/analysis": { branch: 99 }, "src/cli": { branch: 99 }, "src/app": { branch: null } },
+    files: {},
+    unloadedFiles: [],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--tests-report", report, "--report-only"]);
+  const summary = JSON.parse(run.stdout);
+  const rules = summary.failures.map((entry) => entry.rule);
+  assert.ok(rules.includes("infrastructure-failure"), `expected infrastructure-failure, received ${rules.join(",")}`);
+  // Neither a floor breach nor a duplicate "incomplete" finding: one cause,
+  // one finding, and it must not read as a coverage regression.
+  assert.ok(!rules.includes("directory-branch-floor"));
+  assert.ok(!rules.includes("overall-branch-floor"));
+  assert.ok(!rules.includes("suite-incomplete"));
+  assert.match(run.stderr, /infrastructure failure: 2 test file\(s\) were cancelled or timed out/u);
 });
