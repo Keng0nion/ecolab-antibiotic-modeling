@@ -1,10 +1,16 @@
 name: Report code coverage
 
-# Report-only coverage job. It runs the whole Node test suite with built-in V8 coverage
-# and uploads the text report as an artifact. No threshold is enforced yet: the purpose is
-# to make the per-file numbers reproducible in CI before any directory-level floor is set.
-# CI uses Node 20.19.0; the test runner supports --experimental-test-coverage and
-# --test-concurrency on that version (verified locally with node@20.19.0).
+# Coverage job. It runs the whole Node test suite with built-in V8 coverage,
+# uploads both the text table and the lcov tracefile, then runs the ratchet gate
+# in report-only mode.
+#
+# The gate is report-only on purpose: it must produce five consecutive CI runs
+# with no false positive before it is allowed to fail a build. See
+# docs/maintenance.md for the promotion rule and for what each rule means.
+#
+# CI uses Node 20.19.0. That version supports --experimental-test-coverage,
+# --test-concurrency and --test-reporter=lcov (all three verified locally on
+# node@20.19.0, not assumed).
 
 on:
   push:
@@ -31,13 +37,22 @@ jobs:
       - name: Run full suite with built-in coverage
         run: |
           set -o pipefail
-          npm run test:coverage 2>&1 | tee coverage-report.txt
+          npm run test:coverage:lcov 2>&1 | tee coverage-run.log
         shell: bash
+
+      - name: Coverage ratchet gate (report-only)
+        # Runs even when the suite fails, so a failing suite still reports the
+        # coverage picture instead of hiding it.
+        if: always()
+        run: npm run coverage:gate
 
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: node-coverage-report
-          path: coverage-report.txt
+          path: |
+            coverage-report.txt
+            coverage.lcov
+            coverage-run.log
           if-no-files-found: warn

@@ -186,6 +186,25 @@ export async function listProductionFiles() {
   return found.sort();
 }
 
+/**
+ * Read the test-run summary that sits next to the lcov file.
+ *
+ * Coverage is only comparable when the suite actually finished. Under
+ * instrumentation `kill-workflow.test.js` and `research-replay.test.js` have
+ * been observed to blow the 600 s per-test budget; the run then reports 632
+ * instead of 650 tests and coverage collapses to 54% line / 75% branch. That
+ * is not a regression, it is an unfinished run, and a gate that cannot tell
+ * them apart is worse than no gate.
+ */
+export function parseTestSummary(text) {
+  const summary = { tests: null, pass: null, fail: null, skipped: null };
+  for (const line of text.split("\n")) {
+    const match = /^#\s+(tests|pass|fail|skipped)\s+(\d+)\s*$/.exec(line.trim());
+    if (match) summary[match[1]] = Number(match[2]);
+  }
+  return summary;
+}
+
 function normalize(file) {
   return path.isAbsolute(file) ? path.relative(projectRoot, file).replaceAll("\\", "/") : file.replaceAll("\\", "/");
 }
@@ -231,6 +250,10 @@ async function main() {
     return;
   }
   const files = parseLcov(await readFile(lcovPath, "utf8"));
+  const testsReportPath = optionValue("tests-report");
+  const runSummary = testsReportPath && existsSync(testsReportPath)
+    ? parseTestSummary(await readFile(testsReportPath, "utf8"))
+    : null;
   const { directories, overall } = aggregate(files);
   const production = await listProductionFiles();
   const loaded = new Set([...files.keys()].map(normalize));
@@ -253,6 +276,7 @@ async function main() {
       schemaVersion: "1.0.0",
       generatedBy: "scripts/coverage-gate.js --update",
       nodeVersion: process.version,
+      expectedTests: runSummary?.tests ?? null,
       note: "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff.",
       jitter: 0,
       margin: 0.5,
@@ -269,6 +293,15 @@ async function main() {
 
   const baseline = await loadBaseline(baselinePath);
   if (baseline === null) {
+    if (reportOnly) {
+      // Report-only must not turn a missing baseline into a red build: the
+      // first lcov-producing CI run is what records it. Be loud about it so it
+      // cannot be forgotten.
+      console.error("coverage-gate: NO BASELINE COMMITTED. Floors were not evaluated.");
+      console.error("coverage-gate: record it once with: node scripts/coverage-gate.js --lcov coverage.lcov --tests-report coverage-report.txt --update");
+      console.log(JSON.stringify({ kind: "ecolab.coverage-gate", mode: "report-only", baseline: null, failures: [] }, null, 2));
+      return;
+    }
     console.error("coverage-gate: no baseline committed; run with --update once and commit the result.");
     process.exitCode = 2;
     return;
@@ -277,9 +310,24 @@ async function main() {
   const margin = Number(optionValue("margin") ?? baseline.margin ?? 0.5);
   const failures = [];
 
+  const expectedTests = Number(optionValue("expected-tests") ?? baseline.expectedTests ?? 0);
+  const incomplete = runSummary !== null && (
+    (runSummary.fail !== null && runSummary.fail > 0)
+    || (expectedTests > 0 && runSummary.tests !== null && runSummary.tests < expectedTests)
+  );
+  if (incomplete) {
+    failures.push({
+      rule: "suite-incomplete",
+      directory: "all",
+      message: `the suite did not finish: tests=${runSummary.tests}, fail=${runSummary.fail}, expected=${expectedTests || "unset"}. `
+        + "Coverage is not comparable with the baseline; fix the timeout before reading any floor.",
+    });
+  }
+
   for (const [directory, current] of Object.entries(directories)) {
     const previous = baseline.directories?.[directory] ?? null;
     const floor = floorFor(previous, { jitter, margin });
+    if (incomplete) continue;
     if (floor === null) {
       failures.push({ rule: "new-directory", directory, message: `directory ${directory} has no baseline; record it with --update` });
       continue;
@@ -297,7 +345,7 @@ async function main() {
   }
 
   const overallFloor = floorFor(baseline.overall, { jitter, margin });
-  if (overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
+  if (!incomplete && overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
     failures.push({
       rule: "overall-branch-floor",
       directory: "all",
@@ -331,6 +379,7 @@ async function main() {
     overall,
     directories,
     unloadedFiles: unloaded,
+    testSummary: runSummary,
     failures,
   };
   console.log(JSON.stringify(summary, null, 2));
@@ -347,6 +396,8 @@ async function main() {
       for (const contributor of failure.contributors ?? []) {
         console.error(`    ${contributor.file}: ${contributor.previousBranch.toFixed(2)}% -> ${contributor.branch.toFixed(2)}% (${contributor.lostBranches} branch hits lost)`);
       }
+    } else if (failure.rule === "suite-incomplete") {
+      console.error(`  suite incomplete: ${failure.message}`);
     } else if (failure.rule === "overall-branch-floor") {
       console.error(`  all: branch ${failure.branch.toFixed(2)}% is below floor ${failure.floor.toFixed(2)}% (${failure.delta.toFixed(2)}pp vs baseline)`);
     } else {

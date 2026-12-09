@@ -58,3 +58,47 @@ Scientific core `2.0.0` and teaching model `1.0.0` remain unchanged. Application
 `data/raw/` stays out of the published build, but `data/raw/figshare-bw25113-growth-v1/acquisition.json` is tracked on purpose: `npm run audit:data` requires it, and the XLSX payloads next to it are optional local downloads. Never commit the workbooks; keep the manifest.
 
 For data updates: register provenance, license, conditions, intended use, and version; retain source checksums; use deterministic acquisition/extraction scripts; run `npm run audit:data`; update the data card and candidate review; regenerate the portfolio artifact when results may change; and run the release audit to exclude raw workbooks and tests. Download availability does not imply redistribution permission, unknown conditions must remain unknown, and OD measurements must retain OD semantics unless an independently validated conversion exists.
+
+## 覆盖率门禁 / Coverage ratchet / カバレッジゲート
+
+### 中文
+
+`npm run test:coverage:lcov` 同时产出文本表与 `coverage.lcov`（Node 20.19.0 实测支持 `--test-reporter=lcov`，因此门禁解析 lcov，不解析文本表）。`npm run coverage:gate` 执行 `scripts/coverage-gate.js`，零依赖。
+
+四条规则：受跟踪目录的分支覆盖率不得低于下限；整体分支覆盖率不得低于下限；被加载的文件不得为 0% 行覆盖；从未被加载的生产文件清单不得增长。下限 = 基线 − 抖动 − 0.2pp，基线只由 `--update` 显式写入。**不采用**早先建议的"分析层分支 60 / CLI 分支 50"，那些值低于多数文件现状，会放过回归。
+
+**第五条规则（因实测而加）**：门禁读 runner 的 `# tests` / `# fail`，与基线的 `expectedTests` 比对；不匹配或有失败时只报 `suite-incomplete`，**跳过全部下限比较**。原因是插桩下 `kill-workflow.test.js` 与 `research-replay.test.js` 会在 600 秒预算上掷硬币：同一提交三次 `workflow_dispatch` 是 1 成功 2 失败，失败时行覆盖从 90.08 掉到 86.55，最坏 54.33。那是测试没跑完，不是回归。
+
+`--report-only` 是当前状态：记录失败但不让构建失败；缺基线时也不红，而是打印醒目提示。**连续 5 次 CI 无误报后才转阻塞**，转正时在本节记录日期与 run 编号。目前尚未转正，基线也尚未记录（首次带 lcov 的 CI 跑完后用 `--update` 记录一次并提交）。
+
+单文件抖动可达 5.98pp（`scripts/lib/release-utils.js`），已决定不改，由目录级下限吸收；聚合抖动实测 0.11pp，容差取 0.2pp。数据见 [代码覆盖率报告](./coverage-report.md)。
+
+慢测试治理：① 固定并发度已完成；② `release.test.js` 的逐例 `t.test` **已经存在**，早先文档的"待办"是过时描述；③ 拆 `kill-workflow.test.js` 与 `research-replay.test.js` 是**当前最优先项**，因为它们是 2/3 失败率的直接原因。拆文件会改变 lcov 的记录集合，因此顺序是：先记录基线 → 拆文件 → 重记基线，不要一次提交同时改两件事。
+
+### English
+
+`npm run test:coverage:lcov` emits both the text table and `coverage.lcov`; Node 20.19.0 supports `--test-reporter=lcov` (verified, not assumed), so the gate parses lcov rather than the human-readable table. `npm run coverage:gate` runs `scripts/coverage-gate.js` with zero dependencies.
+
+Four rules: every tracked directory's branch coverage must stay above its floor; the overall branch coverage must stay above its floor; a loaded file must not report 0% line coverage; the never-loaded production file set must not grow. Floor = baseline − jitter − 0.2pp, and the baseline is only rewritten by an explicit `--update`. The earlier suggested floors (analysis branch 60, CLI branch 50) are deliberately not used: they sit below most files' current values and would let a regression through.
+
+**A fifth rule, added because of measurement:** the gate reads the runner's `# tests` / `# fail` and compares them with `expectedTests` in the baseline. On a mismatch or any failure it reports `suite-incomplete` only and **skips every floor comparison**. Under instrumentation `kill-workflow.test.js` and `research-replay.test.js` are a coin flip against the 600 s budget: three `workflow_dispatch` runs on one commit gave one success and two failures, and a failed run drops line coverage from 90.08 to 86.55, worst case 54.33. That is an unfinished run, not a regression.
+
+The gate is report-only today: it records failures without failing the build, and a missing baseline is loud but not red. It becomes blocking only after **five consecutive CI runs with no false positive**, recorded here with the date and run IDs. It has not been promoted yet, and the baseline is not recorded yet (record it once with `--update` after the first lcov-producing CI run and commit the result).
+
+Per-file jitter reaches 5.98pp (`scripts/lib/release-utils.js`) and is deliberately left alone, absorbed by the directory floors; measured aggregate jitter is 0.11pp, so the tolerance is 0.2pp. See the [code coverage report](./coverage-report.md).
+
+Slow-test governance: ① fixed concurrency is done; ② `release.test.js` already uses one `t.test` per mutation, so the earlier "pending" note was stale; ③ splitting `kill-workflow.test.js` and `research-replay.test.js` is now the top priority, because those two files cause the 2-in-3 failure rate. Splitting changes the lcov record set, so the order is: record the baseline, then split, then re-record — never both in one commit.
+
+### 日本語
+
+`npm run test:coverage:lcov` はテキスト表と `coverage.lcov` の両方を出力します。Node 20.19.0 が `--test-reporter=lcov` に対応していることを実測で確認済みのため、ゲートは人が読む表ではなく lcov を解析します。`npm run coverage:gate` が `scripts/coverage-gate.js` を実行し、依存はありません。
+
+四つの規則：追跡対象ディレクトリの分岐カバレッジが下限以上であること、全体の分岐カバレッジが下限以上であること、読み込まれたファイルが 0% 行カバレッジであってはならないこと、一度も読み込まれていない本番ファイルの集合が増えないこと。下限 = ベースライン − 揺らぎ − 0.2pp で、ベースラインは明示的な `--update` でのみ書き換えます。以前に提案された下限（解析層の分岐 60、CLI の分岐 50）は採用しません。多くのファイルの現状より低く、回帰を通してしまうためです。
+
+**五つ目の規則（実測により追加）**：ゲートは runner の `# tests` / `# fail` を読み、ベースラインの `expectedTests` と比較します。不一致または失敗がある場合は `suite-incomplete` のみを報告し、**すべての下限比較を飛ばします**。計測付きでは `kill-workflow.test.js` と `research-replay.test.js` が 600 秒の予算に対してコイントスになります。同一コミットでの `workflow_dispatch` 3 回は 1 成功 2 失敗で、失敗時は行カバレッジが 90.08 から 86.55、最悪 54.33 まで落ちます。これは回帰ではなく、テストが終わっていない状態です。
+
+現在は report-only です。失敗を記録しますがビルドは落としません。ベースラインが無い場合も赤くならず、目立つ形で警告します。**誤検知なしの CI が連続 5 回**そろってから阻塞に切り替え、その日付と run 番号をここに記録します。まだ切り替えておらず、ベースラインも未記録です（lcov を出す最初の CI の後に `--update` で一度記録してコミットします）。
+
+単一ファイルの揺らぎは 5.98pp（`scripts/lib/release-utils.js`）に達しますが、意図的にそのままにし、ディレクトリ下限で吸収します。集合の揺らぎは実測 0.11pp のため、許容は 0.2pp です。実測値は[コードカバレッジ報告](./coverage-report.md)にあります。
+
+遅いテストの治理：① 並列度の固定は完了。② `release.test.js` は既に改変ごとに `t.test` を持っており、以前の「未対応」は古い記述です。③ `kill-workflow.test.js` と `research-replay.test.js` の分割が現在の最優先です。2/3 の失敗率の直接原因だからです。分割は lcov のレコード集合を変えるため、順序は「ベースライン記録 → 分割 → 再記録」であり、一度のコミットで両方を変えてはいけません。

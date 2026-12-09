@@ -181,3 +181,52 @@ async function spawnGate(args) {
     child.on("close", (code) => resolveRun({ code, stdout, stderr }));
   });
 }
+
+test("parseTestSummary reads the runner's own counts", async () => {
+  const { parseTestSummary } = await import("../coverage-gate.js");
+  const summary = parseTestSummary([
+    "# tests 650",
+    "# suites 0",
+    "# pass 649",
+    "# fail 0",
+    "# cancelled 0",
+    "# skipped 1",
+    "# todo 0",
+    "# duration_ms 532123.4",
+  ].join("\n"));
+  assert.deepEqual(summary, { tests: 650, pass: 649, fail: 0, skipped: 1 });
+});
+
+test("an unfinished suite is reported as such instead of as a coverage regression", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const report = join(directory, "coverage-report.txt");
+  // The observed shape of a timed-out run: fewer tests, two failures.
+  await writeFile(report, ["# tests 637", "# pass 634", "# fail 2", "# skipped 1"].join("\n"), "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0.2,
+    margin: 0.5,
+    expectedTests: 650,
+    overall: { branch: 99 },
+    directories: { "src/analysis": { branch: 99 }, "src/cli": { branch: 99 }, "src/app": { branch: null } },
+    files: {},
+    unloadedFiles: [],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--tests-report", report, "--report-only"]);
+  assert.equal(run.code, 0);
+  const summary = JSON.parse(run.stdout);
+  const rules = summary.failures.map((entry) => entry.rule);
+  assert.ok(rules.includes("suite-incomplete"), `expected suite-incomplete, received ${rules.join(",")}`);
+  // The floor rules must NOT fire on an unfinished run: that would be a false
+  // regression on top of a real timeout.
+  assert.ok(!rules.includes("directory-branch-floor"));
+  assert.ok(!rules.includes("overall-branch-floor"));
+  assert.match(run.stderr, /suite incomplete: the suite did not finish: tests=637, fail=2, expected=650/u);
+});
