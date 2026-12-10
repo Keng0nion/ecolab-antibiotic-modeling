@@ -82,12 +82,31 @@ test("aggregate sums each directory and the overall totals", () => {
     function: 100,
     linesFound: 2,
     branchesFound: 2,
+    // Recorded because it, not the percentage, is what the gate fails on.
+    branchesHit: 1,
   });
   assert.equal(directories["src/cli"].branch, 25);
+  assert.equal(directories["src/cli"].branchesHit, 1);
   // A file with no branches reports null rather than a misleading 100%.
   assert.equal(directories["src/app"].branch, null);
   assert.equal(overall.branch, 33.33);
   assert.equal(overall.line, 91.67);
+  assert.equal(overall.branchesHit, 2);
+});
+
+test("a file that appears in two records is merged with max, not summed or overwritten", () => {
+  // The runner emits src/app/version.js twice on every real run. These totals
+  // are "how many distinct branches does this file have", so summing reports
+  // more hit branches than exist and keeping the last record drops the first.
+  const trace = [
+    "SF:src/app/version.js", "BRF:3", "BRH:1", "LF:2", "LH:2", "end_of_record",
+    "SF:src/app/version.js", "BRF:3", "BRH:2", "LF:2", "LH:2", "end_of_record",
+  ].join("\n");
+  const files = parseLcov(trace);
+  assert.equal(files.size, 1);
+  assert.equal(files.get("src/app/version.js").branchesHit, 2);
+  assert.equal(files.get("src/app/version.js").branchesFound, 3);
+  assert.ok(files.get("src/app/version.js").branchesHit <= files.get("src/app/version.js").branchesFound);
 });
 
 test("the gate refuses to run without a baseline instead of passing silently", async () => {
@@ -103,7 +122,7 @@ test("the gate refuses to run without a baseline instead of passing silently", a
   assert.match(run.stderr, /no baseline committed/u);
 });
 
-test("the gate fails a directory below its floor and names the contributing files", async () => {
+test("the gate fails a directory that loses branch hits and names the files", async () => {
   const { writeFile, mkdtemp } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
@@ -117,9 +136,9 @@ test("the gate fails a directory below its floor and names the contributing file
     margin: 0.5,
     overall: { branch: 33.33 },
     directories: {
-      "src/analysis": { branch: 90 },
-      "src/cli": { branch: 25 },
-      "src/app": { branch: null },
+      "src/analysis": { branch: 90, branchesFound: 20, branchesHit: 9 },
+      "src/cli": { branch: 25, branchesFound: 4, branchesHit: 1 },
+      "src/app": { branch: null, branchesFound: 0, branchesHit: 0 },
     },
     files: { "src/analysis/metrics.js": { branch: 90, branchesHit: 9 } },
     unloadedFiles: [],
@@ -128,17 +147,64 @@ test("the gate fails a directory below its floor and names the contributing file
   const run = await spawnGate(["--lcov", lcov, "--baseline", baseline]);
   assert.equal(run.code, 1);
   const summary = JSON.parse(run.stdout);
-  const failure = summary.failures.find((entry) => entry.rule === "directory-branch-floor");
-  assert.ok(failure, "expected a directory floor failure");
+  const failure = summary.failures.find((entry) => entry.rule === "directory-branches-hit-loss");
+  assert.ok(failure, "expected a directory branch-hit loss");
   assert.equal(failure.directory, "src/analysis");
-  assert.equal(failure.floor, 89.5);
-  assert.equal(failure.branch, 50);
-  assert.deepEqual(
-    failure.contributors.map((entry) => entry.file),
-    ["src/analysis/metrics.js"],
-  );
-  assert.match(run.stderr, /src\/analysis: branch 50\.00% is below floor 89\.50%/u);
-  assert.match(run.stderr, /metrics\.js: 90\.00% -> 50\.00%/u);
+  assert.equal(failure.branchesHit, 1);
+  assert.equal(failure.previousBranchesHit, 9);
+  assert.equal(failure.lost, 8);
+  assert.deepEqual(failure.contributors.map((entry) => [entry.file, entry.lost]), [["src/analysis/metrics.js", 8]]);
+  assert.match(run.stderr, /src\/analysis: 1 branch hits, down from 9 \(-8\)/u);
+  assert.match(run.stderr, /metrics\.js: 9 -> 1 \(-8\)/u);
+
+  // The same loss is reported per file, because a directory total can hide a
+  // file that lost hits while another gained them.
+  const perFile = summary.failures.find((entry) => entry.rule === "file-branches-hit-loss");
+  assert.ok(perFile, "expected a per-file branch-hit loss");
+  assert.equal(perFile.file, "src/analysis/metrics.js");
+  assert.equal(perFile.lost, 8);
+});
+
+test("a percentage drop with unchanged hits is information, not a failure", async () => {
+  // This is the false positive that motivated the rule: the same commit, the
+  // same hits, a larger branch denominator. The old percentage floor fired on
+  // it; the hit rule must not.
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    jitter: 0.2,
+    margin: 0.5,
+    overall: { branch: 33.33 },
+    directories: {
+      // 90% on a denominator of 10 is 9 hits; the run below has the same 1 hit
+      // as TRACE but the percentage reads 50%. Only the denominator moved.
+      "src/analysis": { branch: 90, branchesFound: 10, branchesHit: 1 },
+      "src/cli": { branch: 25, branchesFound: 4, branchesHit: 1 },
+      "src/app": { branch: null, branchesFound: 0, branchesHit: 0 },
+    },
+    files: { "src/analysis/metrics.js": { branch: 90, branchesHit: 1 } },
+    unloadedFiles: [],
+  }), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline]);
+  const summary = JSON.parse(run.stdout);
+  const rules = summary.failures.map((entry) => entry.rule);
+  assert.ok(!rules.includes("directory-branches-hit-loss"), "equal hits must not fail");
+  assert.ok(!rules.includes("file-branches-hit-loss"), "equal hits must not fail");
+
+  const info = summary.informational.find((entry) => entry.rule === "directory-branch-floor");
+  assert.ok(info, "the old percentage rule should still be reported");
+  assert.equal(info.branch, 50);
+  // 90 - jitter 0.2 - margin 0.5
+  assert.equal(info.floor, 89.3);
+  assert.equal(info.branchesFound, 2);
+  assert.match(run.stderr, /info \(directory-branch-floor\).*Not a failure: hits decide/u);
 });
 
 test("report-only mode records the same failures without failing the build", async () => {
@@ -224,8 +290,10 @@ test("an unfinished suite is reported as such instead of as a coverage regressio
   const summary = JSON.parse(run.stdout);
   const rules = summary.failures.map((entry) => entry.rule);
   assert.ok(rules.includes("suite-incomplete"), `expected suite-incomplete, received ${rules.join(",")}`);
-  // The floor rules must NOT fire on an unfinished run: that would be a false
+  // The hit rules must NOT fire on an unfinished run: that would be a false
   // regression on top of a real timeout.
+  assert.ok(!rules.includes("directory-branches-hit-loss"));
+  assert.ok(!rules.includes("file-branches-hit-loss"));
   assert.ok(!rules.includes("directory-branch-floor"));
   assert.ok(!rules.includes("overall-branch-floor"));
   assert.match(run.stderr, /suite incomplete: the suite did not finish: tests=637, fail=2, expected=650/u);
@@ -291,8 +359,10 @@ test("a cancelled run is an infrastructure failure, not a coverage drop", async 
   const summary = JSON.parse(run.stdout);
   const rules = summary.failures.map((entry) => entry.rule);
   assert.ok(rules.includes("infrastructure-failure"), `expected infrastructure-failure, received ${rules.join(",")}`);
-  // Neither a floor breach nor a duplicate "incomplete" finding: one cause,
-  // one finding, and it must not read as a coverage regression.
+  // Neither a hit loss, a floor breach nor a duplicate "incomplete" finding:
+  // one cause, one finding, and it must not read as a coverage regression.
+  assert.ok(!rules.includes("directory-branches-hit-loss"));
+  assert.ok(!rules.includes("file-branches-hit-loss"));
   assert.ok(!rules.includes("directory-branch-floor"));
   assert.ok(!rules.includes("overall-branch-floor"));
   assert.ok(!rules.includes("suite-incomplete"));
@@ -395,4 +465,109 @@ test("a suite larger than the baseline warns and asks for --update-tests instead
   assert.equal(summary.warnings[0].rule, "tests-exceed-expected");
   assert.match(run.stderr, /warning \(tests-exceed-expected\)/u);
   assert.match(run.stderr, /loss of up to 5 test\(s\) is invisible/u);
+});
+
+async function baselineFixture(overrides = {}) {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    schemaVersion: "1.1.0",
+    jitter: 0,
+    margin: 0,
+    overall: { branch: 33.33 },
+    directories: {
+      "src/analysis": { branch: 90, branchesFound: 20, branchesHit: 9 },
+      "src/cli": { branch: 25, branchesFound: 4, branchesHit: 1 },
+      "src/app": { branch: null, branchesFound: 0, branchesHit: 0 },
+    },
+    files: { "src/analysis/metrics.js": { branch: 90, branchesHit: 9 } },
+    unloadedFiles: [],
+    ...overrides,
+  }), "utf8");
+  return { directory, lcov, baseline };
+}
+
+test("--allow-loss accepts a bounded, reasoned loss and records it in the baseline", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { lcov, baseline } = await baselineFixture();
+
+  // TRACE has 1 hit where the baseline records 9, so 8 hits were lost.
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=8", "--reason", "removed the dead fallback in metrics.js"]);
+  assert.equal(run.code, 0, run.stderr);
+  assert.match(run.stderr + run.stdout, /accepted 8 lost branch hit\(s\) of 8 allowed/u);
+
+  const written = JSON.parse(await readFile(baseline, "utf8"));
+  assert.equal(written.schemaVersion, "1.1.0");
+  assert.equal(written.generatedBy, "scripts/coverage-gate.js --allow-loss");
+  assert.equal(written.lossAllowances.length, 1);
+  assert.equal(written.lossAllowances[0].allowed, 8);
+  assert.equal(written.lossAllowances[0].lost, 8);
+  assert.equal(written.lossAllowances[0].reason, "removed the dead fallback in metrics.js");
+  assert.deepEqual(
+    written.lossAllowances[0].files.map((entry) => [entry.file, entry.lost]),
+    [["src/analysis/metrics.js", 8]],
+  );
+  // The new hits are recorded, so the next run compares against reality.
+  assert.equal(written.files["src/analysis/metrics.js"].branchesHit, 1);
+  assert.equal(written.directories["src/analysis"].branchesHit, 1);
+
+  // And the re-recorded baseline now passes.
+  const after = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--report-only"]);
+  const summary = JSON.parse(after.stdout);
+  assert.equal(summary.failures.filter((entry) => entry.rule.endsWith("branches-hit-loss")).length, 0);
+});
+
+test("--allow-loss refuses to accept more loss than its ceiling", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { lcov, baseline } = await baselineFixture();
+  const before = await readFile(baseline, "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=7", "--reason", "underestimated the removal"]);
+  assert.equal(run.code, 1);
+  assert.match(run.stderr, /8 branch hit\(s\) were lost but --allow-loss is 7/u);
+  assert.match(run.stderr, /metrics\.js: 9 -> 1 \(-8\)/u);
+  // A refused allowance must not touch the baseline.
+  assert.equal(await readFile(baseline, "utf8"), before);
+});
+
+test("--allow-loss requires a reason, and will not ride along with --update", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { lcov, baseline } = await baselineFixture();
+  const before = await readFile(baseline, "utf8");
+
+  const noReason = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=8"]);
+  assert.equal(noReason.code, 2);
+  assert.match(noReason.stderr, /needs --reason/u);
+
+  const blankReason = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=8", "--reason", "   "]);
+  assert.equal(blankReason.code, 2);
+
+  const withUpdate = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=8", "--reason", "x", "--update"]);
+  assert.equal(withUpdate.code, 2);
+  assert.match(withUpdate.stderr, /do not combine it with --update/u);
+
+  const notAWholeNumber = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=1.5", "--reason", "x"]);
+  assert.equal(notAWholeNumber.code, 2);
+
+  assert.equal(await readFile(baseline, "utf8"), before);
+});
+
+test("--allow-loss refuses to re-record hits from an incomplete run", async () => {
+  const { readFile, writeFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { directory, lcov, baseline } = await baselineFixture();
+  const before = await readFile(baseline, "utf8");
+  const report = join(directory, "coverage-report.txt");
+  await writeFile(report, ["# tests 708", "# pass 705", "# fail 0", "# cancelled 2", "# skipped 1"].join("\n"), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=8", "--reason", "x", "--tests-report", report]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /refusing to re-record hits from an incomplete run/u);
+  assert.equal(await readFile(baseline, "utf8"), before);
 });

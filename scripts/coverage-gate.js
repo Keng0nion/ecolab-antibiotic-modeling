@@ -13,21 +13,31 @@
  * values and would let real regressions through.
  *
  * Rules:
- *   1. Per-directory branch coverage must not fall below its floor.
- *   2. Overall branch coverage must not fall below its floor.
+ *   1. Per-directory branch hits must not fall below the baseline.
+ *   2. Per-file branch hits must not fall below the baseline.
  *   3. A production file that is loaded must not report 0% line coverage.
  *   4. The set of never-loaded production files must not grow.
+ *
+ * Rules 1 and 2 count *hit* branches, not percentages. Five runs of one commit
+ * keep branch hits fixed while the branch denominator moves by up to 14 slots
+ * (docs/coverage-report.md, "分支分母翻转的根因"), so a percentage floor fires
+ * on arithmetic the commit did not cause. Percentage and denominator changes
+ * are still printed and still recorded, but as information: only a lost hit
+ * fails the build.
  *
  * The baseline is only ever rewritten with an explicit --update, so a coverage
  * change is always a reviewed diff rather than an automatic slide. The expected
  * test count has its own switch, --update-tests, which rewrites nothing else:
  * raising it is a separate, reviewable commit, and a suite that grows only warns
- * until someone raises it.
+ * until someone raises it. A refactor that deletes covered code lowers hits on
+ * purpose, and is accepted only through --allow-loss=<n> --reason "<text>",
+ * which bounds the loss, requires the reason, and records both in the baseline.
  *
  * Usage:
  *   node scripts/coverage-gate.js --lcov coverage.lcov [--report-only]
  *   node scripts/coverage-gate.js --lcov coverage.lcov --update
  *   node scripts/coverage-gate.js --tests-report coverage-report.txt --update-tests
+ *   node scripts/coverage-gate.js --lcov coverage.lcov --allow-loss=12 --reason "removed the dead fallback in export.js"
  */
 
 import { readFile, writeFile, readdir } from "node:fs/promises";
@@ -56,6 +66,12 @@ export const TRACKED_DIRECTORIES = Object.freeze([
 const PRODUCTION_ROOTS = Object.freeze(["src", "scripts"]);
 
 function optionValue(name) {
+  // Accept both `--name value` and `--name=value`. The allow-loss form is
+  // written with `=` in the docs, and a silently unparsed option would turn an
+  // accepted loss into a refused one, or the reverse.
+  const prefix = `--${name}=`;
+  const inline = process.argv.find((argument) => argument.startsWith(prefix));
+  if (inline !== undefined) return inline.slice(prefix.length);
   const index = process.argv.indexOf(`--${name}`);
   return index === -1 ? null : process.argv[index + 1] ?? null;
 }
@@ -64,16 +80,29 @@ function hasFlag(name) {
   return process.argv.includes(`--${name}`);
 }
 
-/** Parse an lcov tracefile into per-file records. */
+/**
+ * Parse an lcov tracefile into per-file records.
+ *
+ * A file can appear in more than one record — the runner emits
+ * `src/app/version.js` twice on every run — and the six totals below are "how
+ * many distinct X does this file have", not "how many times was X executed".
+ * So a duplicate record is merged with max, not with sum: summing reports more
+ * hit branches than exist, and keeping the last record instead would silently
+ * retain whichever process finished last. That matters because branch hits are
+ * the metric the gate now fails on; an undercount is a false positive.
+ */
 export function parseLcov(text) {
   const files = new Map();
+  const totals = ["linesFound", "linesHit", "branchesFound", "branchesHit", "functionsFound", "functionsHit"];
   let current = null;
+  let duplicateOf = null;
   for (const rawLine of text.split("\n")) {
     const line = rawLine.trim();
     if (line === "") continue;
     if (line.startsWith("SF:")) {
       const name = line.slice(3);
-      current = files.get(name) ?? { file: name, linesFound: 0, linesHit: 0, branchesFound: 0, branchesHit: 0, functionsFound: 0, functionsHit: 0 };
+      duplicateOf = files.get(name) ?? null;
+      current = { file: name, linesFound: 0, linesHit: 0, branchesFound: 0, branchesHit: 0, functionsFound: 0, functionsHit: 0 };
       files.set(name, current);
       continue;
     }
@@ -86,7 +115,13 @@ export function parseLcov(text) {
       case "BRH": current.branchesHit = Number(value); break;
       case "FNF": current.functionsFound = Number(value); break;
       case "FNH": current.functionsHit = Number(value); break;
-      case "end_of_record": current = null; break;
+      case "end_of_record":
+        if (duplicateOf !== null) {
+          for (const key of totals) current[key] = Math.max(current[key], duplicateOf[key]);
+        }
+        current = null;
+        duplicateOf = null;
+        break;
       default: break;
     }
   }
@@ -160,6 +195,9 @@ export function aggregate(files) {
     function: round(percent(bucket.functionsHit, bucket.functionsFound)),
     linesFound: bucket.linesFound,
     branchesFound: bucket.branchesFound,
+    // Recorded because it, not the percentage, is what the gate fails on: the
+    // denominator moves between runs of the same commit while this does not.
+    branchesHit: bucket.branchesHit,
   });
   const directories = {};
   for (const directory of TRACKED_DIRECTORIES) {
@@ -246,12 +284,36 @@ function worstContributors(files, directory, baselineFiles) {
     .slice(0, 5);
 }
 
+/**
+ * Files that lost branch hits in a directory, largest loss first.
+ *
+ * This is the message that makes a hit-based failure actionable: it has to name
+ * the file and the count, because "the directory dropped 0.11pp" sends the
+ * reader looking for a regression that may be a denominator change instead.
+ * Files that vanished from the report are included with their full previous
+ * count, since a deleted file is the largest possible loss.
+ */
+function lostHitContributors(currentByFile, directory, baselineFiles) {
+  const contributors = [];
+  for (const [file, previous] of Object.entries(baselineFiles ?? {})) {
+    if (directoryOf(file) !== directory) continue;
+    if (typeof previous?.branchesHit !== "number") continue;
+    const current = currentByFile.get(file)?.branchesHit ?? 0;
+    if (current < previous.branchesHit) {
+      contributors.push({ file, branchesHit: current, previousBranchesHit: previous.branchesHit, lost: previous.branchesHit - current });
+    }
+  }
+  return contributors.sort((left, right) => right.lost - left.lost).slice(0, 10);
+}
+
 async function main() {
   const lcovPath = optionValue("lcov") ?? path.join(projectRoot, "coverage.lcov");
   const baselinePath = optionValue("baseline");
   const reportOnly = hasFlag("report-only");
   const update = hasFlag("update");
   const updateTests = hasFlag("update-tests");
+  const allowLossRaw = optionValue("allow-loss");
+  const reason = optionValue("reason");
   const testsReportPath = optionValue("tests-report");
   const runSummary = testsReportPath && existsSync(testsReportPath)
     ? parseTestSummary(await readFile(testsReportPath, "utf8"))
@@ -303,6 +365,15 @@ async function main() {
   const loaded = new Set([...files.keys()].map(normalize));
   const unloaded = production.filter((file) => !loaded.has(file));
 
+  // Checked before the --update branch, which would otherwise rewrite the
+  // baseline and exit 0 while the user believed they had declared a bounded
+  // loss. Order matters: this guard has to run first.
+  if (allowLossRaw !== null && (update || updateTests)) {
+    console.error("coverage-gate: --allow-loss rewrites the baseline itself; do not combine it with --update or --update-tests.");
+    process.exitCode = 2;
+    return;
+  }
+
   if (update) {
     const perFile = {};
     for (const record of files.values()) {
@@ -317,11 +388,15 @@ async function main() {
     }
     const document = {
       kind: "ecolab.coverage-baseline",
-      schemaVersion: "1.0.0",
+      // 1.1.0 adds branchesHit to the directory entries. Before that the hit
+      // count had to be reconstructed from the percentage, which is exactly the
+      // rounding the gate now refuses to depend on.
+      schemaVersion: "1.1.0",
       generatedBy: "scripts/coverage-gate.js --update",
       nodeVersion: process.version,
       expectedTests: runSummary?.tests ?? null,
-      note: "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff. "
+      note: "Branch hits are the enforced metric (per directory and per file); percentages and branchesFound are recorded for reading only. "
+        + "Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. "
         + "overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: "
         + "bin/ and scripts/ outside benchmarks are excluded on purpose.",
       jitter: Number(optionValue("jitter") ?? 0.2),
@@ -334,6 +409,94 @@ async function main() {
     const target = baselinePath ?? BASELINE_PATH;
     await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
     console.log(`coverage-gate: baseline written to ${path.relative(projectRoot, target)}`);
+    return;
+  }
+
+  // A refactor can delete code that was covered, which lowers branch hits
+  // without any test regressing. That is a legitimate loss, but it must be
+  // declared, bounded and reasoned — otherwise "hits may not fall" quietly
+  // becomes "hits may fall", which is no rule at all. So the loss is accepted
+  // only through an explicit ceiling and a written reason, and the ceiling is
+  // recorded in the baseline next to the loss it paid for.
+  if (allowLossRaw !== null) {
+    const allowLoss = Number(allowLossRaw);
+    if (!Number.isInteger(allowLoss) || allowLoss < 0) {
+      console.error(`coverage-gate: --allow-loss needs a whole number of branch hits, got "${allowLossRaw}".`);
+      process.exitCode = 2;
+      return;
+    }
+    if (reason === null || reason.trim() === "") {
+      console.error("coverage-gate: --allow-loss needs --reason \"<why the covered code was removed>\".");
+      process.exitCode = 2;
+      return;
+    }
+    if (runSummary !== null && ((runSummary.cancelled ?? 0) > 0 || (runSummary.fail ?? 0) > 0)) {
+      console.error(`coverage-gate: refusing to re-record hits from an incomplete run (fail=${runSummary.fail}, cancelled=${runSummary.cancelled}).`);
+      process.exitCode = 2;
+      return;
+    }
+    const baseline = await loadBaseline(baselinePath);
+    if (baseline === null) {
+      console.error("coverage-gate: no baseline committed; there is nothing to lose against.");
+      process.exitCode = 2;
+      return;
+    }
+    const currentByFile = new Map([...files.values()].map((record) => [normalize(record.file), record]));
+    const losses = [];
+    for (const [file, previous] of Object.entries(baseline.files ?? {})) {
+      if (typeof previous?.branchesHit !== "number") continue;
+      const current = currentByFile.get(file)?.branchesHit ?? 0;
+      if (current < previous.branchesHit) losses.push({ file, previousBranchesHit: previous.branchesHit, branchesHit: current, lost: previous.branchesHit - current });
+    }
+    const totalLost = losses.reduce((sum, entry) => sum + entry.lost, 0);
+    if (totalLost > allowLoss) {
+      console.error(`coverage-gate: ${totalLost} branch hit(s) were lost but --allow-loss is ${allowLoss}. Declared loss cannot exceed the ceiling.`);
+      for (const entry of losses.sort((left, right) => right.lost - left.lost).slice(0, 10)) {
+        console.error(`coverage-gate:   ${entry.file}: ${entry.previousBranchesHit} -> ${entry.branchesHit} (-${entry.lost})`);
+      }
+      process.exitCode = 1;
+      return;
+    }
+
+    const perFile = {};
+    for (const record of files.values()) {
+      const name = normalize(record.file);
+      if (!production.includes(name)) continue;
+      perFile[name] = {
+        line: round(percent(record.linesHit, record.linesFound)),
+        branch: round(percent(record.branchesHit, record.branchesFound)),
+        function: round(percent(record.functionsHit, record.functionsFound)),
+        branchesHit: record.branchesHit,
+      };
+    }
+    const allowances = Array.isArray(baseline.lossAllowances) ? baseline.lossAllowances : [];
+    allowances.push({
+      allowed: allowLoss,
+      lost: totalLost,
+      reason: reason.trim(),
+      nodeVersion: process.version,
+      tests: runSummary?.tests ?? null,
+      files: losses.sort((left, right) => right.lost - left.lost),
+    });
+    const document = {
+      ...baseline,
+      kind: "ecolab.coverage-baseline",
+      schemaVersion: "1.1.0",
+      generatedBy: "scripts/coverage-gate.js --allow-loss",
+      nodeVersion: process.version,
+      expectedTests: runSummary?.tests ?? baseline.expectedTests ?? null,
+      overall,
+      directories,
+      files: perFile,
+      unloadedFiles: unloaded,
+      lossAllowances: allowances,
+    };
+    const target = baselinePath ?? BASELINE_PATH;
+    await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+    console.log(`coverage-gate: accepted ${totalLost} lost branch hit(s) of ${allowLoss} allowed; reason recorded: ${reason.trim()}`);
+    for (const entry of losses.sort((left, right) => right.lost - left.lost)) {
+      console.log(`coverage-gate:   ${entry.file}: ${entry.previousBranchesHit} -> ${entry.branchesHit} (-${entry.lost})`);
+    }
     return;
   }
 
@@ -398,22 +561,76 @@ async function main() {
   }
 
   const skipFloors = incomplete || infrastructureFailure;
+  const currentByFile = new Map([...files.values()].map((record) => [normalize(record.file), record]));
+  // Percentages and denominators are reported, never enforced. Five runs of the
+  // same commit keep branch hits fixed while the branch denominator moves by up
+  // to 14 slots, so a percentage threshold fires on arithmetic the commit did
+  // not cause. The hit count is the part that only moves when coverage does.
+  const informational = [];
+
   for (const [directory, current] of Object.entries(directories)) {
     const previous = baseline.directories?.[directory] ?? null;
-    const floor = floorFor(previous, { jitter, margin });
     if (skipFloors) continue;
-    if (floor === null) {
+    if (previous === null) {
       failures.push({ rule: "new-directory", directory, message: `directory ${directory} has no baseline; record it with --update` });
       continue;
     }
-    if (current.branch !== null && current.branch < floor) {
-      failures.push({
+
+    const floor = floorFor(previous, { jitter, margin });
+    if (floor !== null && current.branch !== null && current.branch < floor) {
+      informational.push({
         rule: "directory-branch-floor",
         directory,
         branch: current.branch,
         floor,
-        delta: round(current.branch - (previous?.branch ?? 0)),
+        delta: round(current.branch - (previous.branch ?? 0)),
+        branchesFound: current.branchesFound,
+        previousBranchesFound: previous.branchesFound ?? null,
         contributors: worstContributors(files, directory, baseline.files),
+        note: "informational only: the denominator moved, the hit count did not",
+      });
+    } else if (previous.branch !== null && previous.branch !== undefined && current.branch !== null && current.branch !== previous.branch) {
+      informational.push({
+        rule: "directory-branch-percent",
+        directory,
+        branch: current.branch,
+        previousBranch: previous.branch,
+        branchesFound: current.branchesFound,
+        previousBranchesFound: previous.branchesFound ?? null,
+        delta: round(current.branch - previous.branch),
+      });
+    }
+
+    if (typeof previous.branchesHit === "number" && current.branchesHit < previous.branchesHit) {
+      failures.push({
+        rule: "directory-branches-hit-loss",
+        directory,
+        branchesHit: current.branchesHit,
+        previousBranchesHit: previous.branchesHit,
+        lost: previous.branchesHit - current.branchesHit,
+        branchesFound: current.branchesFound,
+        previousBranchesFound: previous.branchesFound ?? null,
+        contributors: lostHitContributors(currentByFile, directory, baseline.files),
+        message: `${directory} hit ${current.branchesHit} branches, down from ${previous.branchesHit} (-${previous.branchesHit - current.branchesHit}).`,
+      });
+    }
+  }
+
+  // The same rule one level down, because a directory total can hide a file
+  // that lost hits while another file gained them.
+  for (const [file, previous] of Object.entries(baseline.files ?? {})) {
+    if (skipFloors) break;
+    if (typeof previous?.branchesHit !== "number") continue;
+    const currentHits = currentByFile.get(file)?.branchesHit ?? 0;
+    if (currentHits < previous.branchesHit) {
+      failures.push({
+        rule: "file-branches-hit-loss",
+        directory: directoryOf(file) ?? "all",
+        file,
+        branchesHit: currentHits,
+        previousBranchesHit: previous.branchesHit,
+        lost: previous.branchesHit - currentHits,
+        message: `${file} hit ${currentHits} branches, down from ${previous.branchesHit} (-${previous.branchesHit - currentHits}).`,
       });
     }
   }
@@ -434,12 +651,15 @@ async function main() {
 
   const overallFloor = floorFor(baseline.overall, { jitter, margin });
   if (!skipFloors && overallFloor !== null && overall.branch !== null && overall.branch < overallFloor) {
-    failures.push({
+    informational.push({
       rule: "overall-branch-floor",
       directory: "all",
       branch: overall.branch,
       floor: overallFloor,
       delta: round(overall.branch - (baseline.overall?.branch ?? 0)),
+      branchesFound: overall.branchesFound,
+      previousBranchesFound: baseline.overall?.branchesFound ?? null,
+      note: "informational only: the denominator moved, the hit count did not",
     });
   }
 
@@ -469,6 +689,7 @@ async function main() {
     unloadedFiles: unloaded,
     testSummary: runSummary,
     warnings,
+    informational,
     failures,
   };
   console.log(JSON.stringify(summary, null, 2));
@@ -477,24 +698,35 @@ async function main() {
     console.error(`coverage-gate: warning (${warning.rule}): ${warning.message}`);
   }
 
+  // Printed so a reader can see that the old percentage rule would have fired
+  // here and that the new rule did not. Silence would look like the check was
+  // removed rather than replaced.
+  for (const entry of informational) {
+    if (entry.rule === "directory-branch-floor" || entry.rule === "overall-branch-floor") {
+      const sign = entry.delta >= 0 ? "+" : "";
+      console.error(`coverage-gate: info (${entry.rule}): ${entry.directory} branch ${entry.branch.toFixed(2)}% < floor ${entry.floor.toFixed(2)}% `
+        + `(${sign}${entry.delta.toFixed(2)}pp vs baseline, branchesFound ${entry.previousBranchesFound} -> ${entry.branchesFound}). Not a failure: hits decide.`);
+    }
+  }
+
   if (failures.length === 0) {
-    console.error("coverage-gate: OK — no directory, file or unloaded-set regression.");
+    console.error("coverage-gate: OK — no branch-hit, file or unloaded-set regression.");
     return;
   }
   console.error(`coverage-gate: ${failures.length} failure(s)`);
   for (const failure of failures) {
-    if (failure.rule === "directory-branch-floor") {
-      const sign = failure.delta >= 0 ? "+" : "";
-      console.error(`  ${failure.directory}: branch ${failure.branch.toFixed(2)}% is below floor ${failure.floor.toFixed(2)}% (${sign}${failure.delta.toFixed(2)}pp vs baseline)`);
+    if (failure.rule === "directory-branches-hit-loss") {
+      console.error(`  ${failure.directory}: ${failure.branchesHit} branch hits, down from ${failure.previousBranchesHit} (-${failure.lost}); `
+        + `branchesFound ${failure.previousBranchesFound} -> ${failure.branchesFound}`);
       for (const contributor of failure.contributors ?? []) {
-        console.error(`    ${contributor.file}: ${contributor.previousBranch.toFixed(2)}% -> ${contributor.branch.toFixed(2)}% (${contributor.lostBranches} branch hits lost)`);
+        console.error(`    ${contributor.file}: ${contributor.previousBranchesHit} -> ${contributor.branchesHit} (-${contributor.lost})`);
       }
+    } else if (failure.rule === "file-branches-hit-loss") {
+      console.error(`  ${failure.file}: ${failure.branchesHit} branch hits, down from ${failure.previousBranchesHit} (-${failure.lost})`);
     } else if (failure.rule === "infrastructure-failure") {
       console.error(`  infrastructure failure: ${failure.message}`);
     } else if (failure.rule === "suite-incomplete") {
       console.error(`  suite incomplete: ${failure.message}`);
-    } else if (failure.rule === "overall-branch-floor") {
-      console.error(`  all: branch ${failure.branch.toFixed(2)}% is below floor ${failure.floor.toFixed(2)}% (${failure.delta.toFixed(2)}pp vs baseline)`);
     } else {
       console.error(`  ${failure.message}`);
     }

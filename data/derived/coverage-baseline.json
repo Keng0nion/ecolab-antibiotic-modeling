@@ -1,48 +1,52 @@
 {
   "kind": "ecolab.coverage-baseline",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "generatedBy": "scripts/coverage-gate.js --update",
   "nodeVersion": "v20.19.0",
-  "expectedTests": 736,
-  "note": "Floors are baseline - jitter - margin. Only rewrite with an explicit --update and a reviewed diff. overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: bin/ and scripts/ outside benchmarks are excluded on purpose.",
+  "expectedTests": 742,
+  "note": "Branch hits are the enforced metric (per directory and per file); percentages and branchesFound are recorded for reading only. Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: bin/ and scripts/ outside benchmarks are excluded on purpose.",
   "jitter": 0.2,
   "margin": 0.5,
   "overall": {
     "directory": "all",
-    "files": 161,
-    "line": 92.38,
-    "branch": 84.34,
-    "function": 95.19,
-    "linesFound": 41343,
-    "branchesFound": 10574
+    "files": 165,
+    "line": 92.52,
+    "branch": 84.44,
+    "function": 95.26,
+    "linesFound": 42003,
+    "branchesFound": 10737,
+    "branchesHit": 9066
   },
   "directories": {
     "src/analysis": {
       "directory": "src/analysis",
       "files": 71,
-      "line": 93,
-      "branch": 84.4,
+      "line": 93.05,
+      "branch": 84.47,
       "function": 96.38,
       "linesFound": 22419,
-      "branchesFound": 6435
+      "branchesFound": 6438,
+      "branchesHit": 5438
     },
     "src/app": {
       "directory": "src/app",
       "files": 31,
-      "line": 98.42,
-      "branch": 95.26,
-      "function": 94.59,
-      "linesFound": 7296,
-      "branchesFound": 928
+      "line": 98.43,
+      "branch": 95.27,
+      "function": 94.61,
+      "linesFound": 7308,
+      "branchesFound": 930,
+      "branchesHit": 886
     },
     "src/app/research": {
       "directory": "src/app/research",
       "files": 8,
-      "line": 92.43,
-      "branch": 80.85,
+      "line": 92.44,
+      "branch": 80.89,
       "function": 95.55,
-      "linesFound": 2892,
-      "branchesFound": 1389
+      "linesFound": 2898,
+      "branchesFound": 1392,
+      "branchesHit": 1126
     },
     "src/app/workers": {
       "directory": "src/app/workers",
@@ -51,16 +55,18 @@
       "branch": 74.47,
       "function": 85.05,
       "linesFound": 1259,
-      "branchesFound": 380
+      "branchesFound": 380,
+      "branchesHit": 283
     },
     "src/cli": {
       "directory": "src/cli",
-      "files": 11,
-      "line": 88.71,
-      "branch": 64.59,
-      "function": 91.91,
-      "linesFound": 1692,
-      "branchesFound": 257
+      "files": 12,
+      "line": 89.26,
+      "branch": 67.62,
+      "function": 92.31,
+      "linesFound": 1779,
+      "branchesFound": 281,
+      "branchesHit": 190
     },
     "src/model": {
       "directory": "src/model",
@@ -69,7 +75,8 @@
       "branch": 84.17,
       "function": 87.88,
       "linesFound": 721,
-      "branchesFound": 120
+      "branchesFound": 120,
+      "branchesHit": 101
     },
     "src/registry": {
       "directory": "src/registry",
@@ -78,7 +85,8 @@
       "branch": 79.17,
       "function": 100,
       "linesFound": 275,
-      "branchesFound": 48
+      "branchesFound": 48,
+      "branchesHit": 38
     },
     "src/experiment": {
       "directory": "src/experiment",
@@ -87,7 +95,8 @@
       "branch": 79.17,
       "function": 83.33,
       "linesFound": 124,
-      "branchesFound": 24
+      "branchesFound": 24,
+      "branchesHit": 19
     },
     "src": {
       "directory": "src",
@@ -96,16 +105,18 @@
       "branch": 95.08,
       "function": 77.36,
       "linesFound": 680,
-      "branchesFound": 61
+      "branchesFound": 61,
+      "branchesHit": 58
     },
     "scripts/benchmarks": {
       "directory": "scripts/benchmarks",
-      "files": 17,
-      "line": 89.39,
-      "branch": 87.45,
-      "function": 95.71,
-      "linesFound": 3985,
-      "branchesFound": 932
+      "files": 20,
+      "line": 90.64,
+      "branch": 87.21,
+      "function": 96.13,
+      "linesFound": 4540,
+      "branchesFound": 1063,
+      "branchesHit": 927
     }
   },
   "files": {
@@ -169,6 +180,18 @@
       "function": 100,
       "branchesHit": 133
     },
+    "scripts/benchmarks/lib/time-weighted-band.js": {
+      "line": 94.59,
+      "branch": 80,
+      "function": 100,
+      "branchesHit": 8
+    },
+    "scripts/benchmarks/time-weighted-band.js": {
+      "line": 100,
+      "branch": 83.5,
+      "function": 100,
+      "branchesHit": 86
+    },
     "scripts/benchmarks/validate-bw25113-expanded.js": {
       "line": 30.07,
       "branch": 75.81,
@@ -200,10 +223,10 @@
       "branchesHit": 4
     },
     "scripts/coverage-gate.js": {
-      "line": 86.63,
-      "branch": 77.55,
-      "function": 95.45,
-      "branchesHit": 76
+      "line": 87.67,
+      "branch": 68.06,
+      "function": 83.87,
+      "branchesHit": 98
     },
     "scripts/extract-figshare-bw25113.js": {
       "line": 18.27,
@@ -248,8 +271,8 @@
       "branchesHit": 70
     },
     "src/analysis/dataset-import.js": {
-      "line": 84.2,
-      "branch": 85.56,
+      "line": 84.6,
+      "branch": 86.17,
       "function": 97.87,
       "branchesHit": 243
     },
@@ -369,9 +392,9 @@
     },
     "src/analysis/research-replay.js": {
       "line": 99.51,
-      "branch": 94.59,
+      "branch": 94.69,
       "function": 100,
-      "branchesHit": 332
+      "branchesHit": 339
     },
     "src/analysis/research-upgrade.js": {
       "line": 97.75,
@@ -380,8 +403,8 @@
       "branchesHit": 145
     },
     "src/analysis/research-workflow.js": {
-      "line": 92.54,
-      "branch": 78.38,
+      "line": 92.91,
+      "branch": 78.76,
       "function": 96.69,
       "branchesHit": 330
     },
@@ -512,10 +535,10 @@
       "branchesHit": 346
     },
     "src/app/research/xlsx-import.js": {
-      "line": 95.67,
-      "branch": 82.98,
+      "line": 95.76,
+      "branch": 83.33,
       "function": 100,
-      "branchesHit": 117
+      "branchesHit": 120
     },
     "src/app/ui-state.js": {
       "line": 100,
@@ -579,9 +602,9 @@
     },
     "src/cli/replay.js": {
       "line": 100,
-      "branch": 18.18,
+      "branch": 69.23,
       "function": 100,
-      "branchesHit": 2
+      "branchesHit": 18
     },
     "src/cli/research.js": {
       "line": 87.32,

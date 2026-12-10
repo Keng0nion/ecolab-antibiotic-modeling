@@ -490,6 +490,71 @@ tol_dir = 该目录的观测极差 + 0.2pp
 
 当前状态：`48312240068` 把计数归零，此后 **8 次连续运行（`48340122764` … `48440986678`）0 误报**，逐次核对过门禁输出。按 10 次标准是 **8 / 10**。**阈值没有改，等确认**，门禁继续 report-only。
 
+## 附：门禁改用命中分支数（A1）
+
+### 规则变更
+
+| 项 | 旧 | 新 |
+| --- | --- | --- |
+| 失败判据 | 目录/整体分支**百分比**低于 `基线 − 0.2 − 0.5` | 目录与文件的 **`branchesHit`** 低于基线 |
+| 百分比、`branchesFound` | 触发失败 | 只作信息输出（`informational`） |
+| 合法删除 | 无出口，只能改基线 | `--allow-loss=<n> --reason "<文本>"`，有上限、有理由、写入基线 |
+| 基线 | `schemaVersion 1.0.0`，目录条目无 hit | `schemaVersion 1.1.0`，目录条目含 `branchesHit` |
+
+失败信息给出丢失的文件与数量，例如 `src/app/research: 116 branch hits, down from 117 (-1); branchesFound 145 -> 145`——分母不动而命中少 1，读的人不会去猜是不是分母抖动。
+
+**`--allow-loss` 的约束**（每条都有测试）：必须给 `--reason`（空白字符串也算没给）；必须给整数上限；实际损失超过上限则退出 1 并列出超出部分，**不写基线**；不能与 `--update` / `--update-tests` 同跑（否则会先被 `--update` 分支改掉基线再退出 0）；未完成运行（`fail>0` 或 `cancelled>0`）拒绝重记。接受后把 `allowed / lost / reason / files` 记进基线的 `lossAllowances`，并把新的 hit 数写进去，下一次运行才真正对齐。
+
+### 回放：13 次历史运行，新规则 0 误报
+
+用 CI 上传的 13 份 lcov 产物回放（提交 `de7926d` ×6、`aa8167c`、`3966995`、`720a163` ×5；其间源码未变，`scripts/coverage-gate.js` 也相同，因此可以放在同一基线下比较）。
+
+基线这样构造，避免用"换了基线"来解释结果：**保留已提交基线的全部百分比与下限**（`src/app/research` 分支 80.85，下限 80.15），只补上各目录的 `branchesHit`。hit 在 13 次里恒定，所以取任意一次都等价；取 `48312165343`（该目录 `BRF=1389`，与基线一致）。
+
+| 规则 | 13 次里触发次数 | 触发明细 |
+| --- | ---: | --- |
+| 新规则（`branchesHit` 不得下降） | **0** | 无 |
+| 旧规则（分支百分比低于下限） | **1** | `48312240068`：`src/app/research` 80.04 < 80.15 |
+
+同一批运行里，`src/app/research` 的 `branchesHit` 恒为 **1123**，`branchesFound` 为 1389 / 1392 / 1396 / 1389 / 1403，分支百分比 80.04–80.85。**旧规则唯一的那次触发，分母在 1403，命中一个没少。** 这正是新规则要消除的误报。
+
+### 两次人工变异：新规则确实会失败
+
+**变异一：删掉一个测试文件。** 先用两个测试文件记录临时基线（`xlsx-import.test.js` + `replay-inspect.test.js`），再只跑前一个（等价于删掉 `src/cli/tests/replay-inspect.test.js`）。
+
+```
+coverage-gate: 107 failure(s)
+  src/cli/replay.js: 0 branch hits, down from 18 (-18)
+```
+
+退出码 **1**；其中 50 条是 `file-branches-hit-loss`。被删测试覆盖的 18 个分支全部被点名，没有靠百分比去猜。
+
+**变异二：删掉一个分支的断言。** 在 lcov 上把 `src/app/research/xlsx-import.js` 的 `BRH` 从 117 减到 116（`BRF` 不动），模拟"少了一个断言，少命中一个分支"这一最小损失：
+
+```
+coverage-gate: 2 failure(s)
+  src/app/research: 116 branch hits, down from 117 (-1); branchesFound 145 -> 145
+  src/app/research/xlsx-import.js: 116 branch hits, down from 117 (-1)
+```
+
+退出码 **1**。**单条分支的损失在目录级和文件级同时被抓到**，而 `branchesFound 145 -> 145` 说明分母没变——旧规则在这种情况下只会看到百分比下降零点几个点，被 0.7pp 容差吃掉。
+
+### 基线重记
+
+基线按新 schema 重记了一次（`--update`，源自我方 742 项完整运行）。相对旧基线的变化都来自本轮之前的源码改动，不是容差调整：
+
+| 目录 | 旧 分支 / found | 新 分支 / found / hit |
+| --- | --- | --- |
+| `src/app/research` | 80.85 / 1389 | 80.89 / 1392 / 1126 |
+| `src/cli` | 64.59 / 257 | 67.62 / 281 / 190 |
+| `scripts/benchmarks` | 87.45 / 932 | 87.21 / 1063 / 927 |
+
+（`src/cli` 上升来自 `replay-inspect` 测试；`scripts/benchmarks` 的分母上升来自新增的评估脚本。）
+
+### 晋升计数
+
+**旧规则的 8 / 10 记录保留不删**，但不再延续。新规则下重新从 0 开始计：**连续 10 次完整运行、0 次 `branches-hit-loss`** 才转阻塞。当前新规则计数 **0 / 10**（尚无在新基线上的 CI 运行）。
+
 ## 附：被跳过的准入测试（7 个子测试）
 
 `src/tests/real-dataset.test.js` 在公开检出里显示为 **1 条 skipped**，实际它内部有 **7 个子测试**一条都没注册。原因是结构性的：整个文件是**一个**顶层 `test()`，缺文件时先 `t.skip(...)` 再 `return`，子测试的 `t.test` 根本没执行到。
