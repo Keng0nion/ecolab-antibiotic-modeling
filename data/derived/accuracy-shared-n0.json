@@ -1,0 +1,367 @@
+{
+  "kind": "ecolab.accuracy-shared-n0",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/shared_n0.py",
+  "protocol": "docs/shared-n0-design.md (committed before this script existed, addendum included)",
+  "premise": {
+    "claimTested": "the deposit used one frozen stock, so N0 should be shared across rounds",
+    "verdict": "the premise is false",
+    "quote": "Over a hundred stocks of E. coli derived from the same culture were prepared to reduce experimental errors. ... These E. coli stocks were used once in each growth assay, and the remaining culture was discarded.",
+    "quoteSource": "Aida & Ying, Scientific Data, 10.1038/s41597-025-05356-3, Methods, 'Bacterial strain and stock preparation'",
+    "shared": [
+      "parent culture",
+      "strain BW25113",
+      "1,000-fold dilution factor"
+    ],
+    "notShared": [
+      "vial",
+      "each vial's freeze history",
+      "viable count per vial (no CFU reported)"
+    ],
+    "consequence": "The test asks whether the effective N0 is statistically indistinguishable across rounds despite separate vials. It cannot be read as confirming a single-stock design."
+  },
+  "model": {
+    "equation": "OD600(t) = b + s * f(t); f(t) = 1/(1 + ((1-f0)/f0) exp(-psi t)); f0 = 10^(log10 N0 - 9)",
+    "log10K": 9.0,
+    "sigma": 0.002475,
+    "sigmaSource": "B0 within-curve measurement SD, docs/current-precision-status.md section 1.2",
+    "freePerCurve": [
+      "psi",
+      "baseline",
+      "scale"
+    ],
+    "psiSearchRange": [
+      0.02,
+      2.0
+    ],
+    "note": "Same model as validation/accuracy/n0_information.py (B2a), so the two numbers can be read together."
+  },
+  "data": {
+    "dataset": "validation/datasets/figshare-cond00007-cross-round-v1/figshare-cond00007-cross-round-v1.json",
+    "curves": 564,
+    "observations": 24384,
+    "curvesPerRound": {
+      "Round01": 12,
+      "Round03": 48,
+      "Round04": 504
+    },
+    "download": "none; the dataset is already in the repository"
+  },
+  "thresholds": {
+    "alpha": 0.01,
+    "chi2Critical2df": 9.2103,
+    "profileDeltaSse": 5.641884393750001e-05,
+    "powerIntervalLimitDecades": 2.0
+  },
+  "m0": {
+    "log10N0": 3.941516521195518,
+    "sse": 4.480398588241672,
+    "interiorMinimum": true,
+    "profileInterval": {
+      "low": 3.930486799608553,
+      "high": 3.952512305387864,
+      "widthDecades": 0.02202550577931106
+    },
+    "profileGrid": [
+      {
+        "log10N0": 1.0,
+        "sse": 6.491861584543056
+      },
+      {
+        "log10N0": 1.25,
+        "sse": 6.232756773210827
+      },
+      {
+        "log10N0": 1.5,
+        "sse": 6.001466966215485
+      },
+      {
+        "log10N0": 1.75,
+        "sse": 5.774979810251711
+      },
+      {
+        "log10N0": 2.0,
+        "sse": 5.555173134696608
+      },
+      {
+        "log10N0": 2.25,
+        "sse": 5.344558948996182
+      },
+      {
+        "log10N0": 2.5,
+        "sse": 5.146172764926403
+      },
+      {
+        "log10N0": 2.75,
+        "sse": 4.9636826514814025
+      },
+      {
+        "log10N0": 3.0,
+        "sse": 4.801522799041363
+      },
+      {
+        "log10N0": 3.25,
+        "sse": 4.665057594184856
+      },
+      {
+        "log10N0": 3.5,
+        "sse": 4.560783754242863
+      },
+      {
+        "log10N0": 3.75,
+        "sse": 4.496579994685864
+      },
+      {
+        "log10N0": 4.0,
+        "sse": 4.482016054451206
+      },
+      {
+        "log10N0": 4.25,
+        "sse": 4.528735700299798
+      },
+      {
+        "log10N0": 4.5,
+        "sse": 4.650931496850787
+      },
+      {
+        "log10N0": 4.75,
+        "sse": 4.865932391804865
+      },
+      {
+        "log10N0": 5.0,
+        "sse": 5.194927850083621
+      },
+      {
+        "log10N0": 5.25,
+        "sse": 5.663852912247858
+      },
+      {
+        "log10N0": 5.5,
+        "sse": 6.304454197587238
+      },
+      {
+        "log10N0": 5.75,
+        "sse": 7.15554182338979
+      },
+      {
+        "log10N0": 6.0,
+        "sse": 8.264395853001375
+      },
+      {
+        "log10N0": 6.25,
+        "sse": 9.688219037317847
+      },
+      {
+        "log10N0": 6.5,
+        "sse": 11.495376709380912
+      },
+      {
+        "log10N0": 6.75,
+        "sse": 13.765882977101132
+      },
+      {
+        "log10N0": 7.0,
+        "sse": 16.59008725572132
+      },
+      {
+        "log10N0": 7.25,
+        "sse": 20.063639240417245
+      },
+      {
+        "log10N0": 7.5,
+        "sse": 24.27532171357089
+      },
+      {
+        "log10N0": 7.75,
+        "sse": 29.281772956970578
+      },
+      {
+        "log10N0": 8.0,
+        "sse": 35.05827363692381
+      },
+      {
+        "log10N0": 8.25,
+        "sse": 41.40377190725631
+      },
+      {
+        "log10N0": 8.5,
+        "sse": 47.74887576741399
+      },
+      {
+        "log10N0": 8.75,
+        "sse": 52.77303247923009
+      },
+      {
+        "log10N0": 9.0,
+        "sse": 322.4778999625813
+      }
+    ],
+    "residualRmse": 0.01355519754276228
+  },
+  "m1": {
+    "sse": 4.4532910776697765,
+    "byRound": {
+      "Round01": {
+        "curveCount": 12,
+        "log10N0": 5.178069582816524,
+        "sse": 0.04712509422456379,
+        "interval": {
+          "low": 5.126668100503584,
+          "high": 5.2286061484155555,
+          "widthDecades": 0.10193804791197181
+        },
+        "interiorMinimum": true,
+        "meanPsiLn": 0.8690777469473242,
+        "meanPsiLog10": 0.3774356698441335,
+        "sdPsiLog10": 0.0026889634534038548,
+        "residualRmse": 0.009447331495984502
+      },
+      "Round03": {
+        "curveCount": 48,
+        "log10N0": 4.205464178452579,
+        "sse": 0.27041632305100305,
+        "interval": {
+          "low": 4.169839845610162,
+          "high": 4.240724192572137,
+          "widthDecades": 0.0708843469619751
+        },
+        "interiorMinimum": true,
+        "meanPsiLn": 1.039856798629995,
+        "meanPsiLog10": 0.45160406961458766,
+        "sdPsiLog10": 0.01384068509955513,
+        "residualRmse": 0.011315389155819876
+      },
+      "Round04": {
+        "curveCount": 504,
+        "log10N0": 3.8795284742254794,
+        "sse": 4.135749660394209,
+        "interval": {
+          "low": 3.8676731314508275,
+          "high": 3.891344933584149,
+          "widthDecades": 0.023671802133321318
+        },
+        "interiorMinimum": true,
+        "meanPsiLn": 1.1388273009575973,
+        "meanPsiLog10": 0.4945864126466583,
+        "sdPsiLog10": 0.024057099545411628,
+        "residualRmse": 0.013791369734628037
+      }
+    }
+  },
+  "likelihoodRatio": {
+    "statistic": 4425.264454140738,
+    "degreesOfFreedom": 2,
+    "criticalValue": 9.2103,
+    "rejected": true
+  },
+  "calibration": {
+    "assumedSigma": 0.002475,
+    "observedResidualRmseM1": 0.01351412919490464,
+    "ratio": 5.460254220163491,
+    "estimatedSigma": 0.014009829944783335,
+    "observationCount": 24384,
+    "m1ParameterCount": 1695,
+    "lambdaAsRegistered": 4425.264454140738,
+    "lambdaWithEstimatedSigma": 138.10961301177096,
+    "stillRejectedWithEstimatedSigma": true,
+    "note": "If the ratio is far from 1, the as-registered statistic is mis-calibrated by the square of that ratio. Both are reported; neither is silently preferred."
+  },
+  "documentedPsiComparison": {
+    "documented": {
+      "Round01": 0.37808,
+      "Round03": 0.44814,
+      "Round04": 0.47365
+    },
+    "m1Recomputed": {
+      "Round01": 0.3774356698441335,
+      "Round03": 0.45160406961458766,
+      "Round04": 0.4945864126466583
+    },
+    "m0Recomputed": {
+      "Round01": 0.4940483931615816,
+      "Round03": 0.47584886384040903,
+      "Round04": 0.4887590210118556
+    },
+    "units": "log10/h, the project's psiMaxLog10PerHour",
+    "note": "The M1 recomputation is the check that the model is being fitted correctly. M0 is what happens to the round means when N0 is forced to be shared."
+  },
+  "powerCheck": {
+    "hasPower": true,
+    "reason": "profile has an interior minimum and its interval is narrower than 2.0 decades",
+    "m0IntervalWidthDecades": 0.02202550577931106
+  },
+  "m2Reference": {
+    "description": "log10 N0 free per curve; the status quo B0 and B2a fitted. Report-only, not part of the test.",
+    "sse": 3.8994227945513105,
+    "byRound": {
+      "Round01": {
+        "curveCount": 12,
+        "meanPsiLog10": 0.3785049807602897,
+        "sdPsiLog10": 0.01564784176534793,
+        "medianLog10N0": 5.25,
+        "sse": 0.04670381485414077
+      },
+      "Round03": {
+        "curveCount": 48,
+        "meanPsiLog10": 0.45534284842237016,
+        "sdPsiLog10": 0.08063833879783977,
+        "medianLog10N0": 4.25,
+        "sse": 0.256314793292983
+      },
+      "Round04": {
+        "curveCount": 504,
+        "meanPsiLog10": 0.49943293075588485,
+        "sdPsiLog10": 0.135986633084943,
+        "medianLog10N0": 4.25,
+        "sse": 3.596404186404187
+      }
+    },
+    "roundMeanPsiLog10": {
+      "Round01": 0.3785049807602897,
+      "Round03": 0.45534284842237016,
+      "Round04": 0.49943293075588485
+    },
+    "sdAcrossRounds": 0.06119853260382509
+  },
+  "roundMeanPsi": {
+    "m0": {
+      "Round01": 0.4940483931615816,
+      "Round03": 0.47584886384040903,
+      "Round04": 0.4887590210118556
+    },
+    "m1": {
+      "Round01": 0.3774356698441335,
+      "Round03": 0.45160406961458766,
+      "Round04": 0.4945864126466583
+    },
+    "m2": {
+      "Round01": 0.3785049807602897,
+      "Round03": 0.45534284842237016,
+      "Round04": 0.49943293075588485
+    },
+    "sdUnderM0": 0.009361912940579779,
+    "sdUnderM1": 0.059263155889951014,
+    "sdUnderM2": 0.06119853260382509,
+    "relativeChangeM0vsM1": -0.8420281066711258,
+    "b0BetweenRoundSd": 0.04943,
+    "comparisonCaveat": "B0's 0.04943 is a variance-component estimate from a three-level decomposition; these are sample SDs of three round means. Different statistics. They must not be presented as a before-and-after."
+  },
+  "sensitivity": {
+    "description": "Round04 subsampled to 12 curves (seed 20241210) to match Round01",
+    "curveCount": 72,
+    "m0Log10N0": 4.384065385949422,
+    "m0Sse": 0.42476417954095513,
+    "m1Sse": 0.41190856322137503,
+    "statistic": 2098.6619846268904,
+    "rejected": true
+  },
+  "identifiabilityCaveat": {
+    "m1Log10N0SpanDecades": 1.2985411085910443,
+    "threshold": 1.0,
+    "flag": true,
+    "note": "A span above one decade cannot be a real difference in inoculum from one parent culture at a fixed dilution, so a rejection accompanied by such a span is evidence that the two parameters are trading off, not that the vials differed."
+  },
+  "reading": "M0 rejected at the pre-registered level, and again with sigma re-estimated from the residuals. But the per-round N0 estimates span 1.30 decades, which is not a credible inoculum difference for a common parent culture diluted 1,000-fold; it is what a fit does when N0 and psi are not separately identified. So the rejection is real as a statement about the model and weak as a statement about the experiment. Fall back to B2a, as the protocol says, but record the reason as non-identifiability rather than as proof of different inocula.",
+  "applied": false,
+  "appliedNote": "Research report only. src/ untouched, no version bump, nothing enters the engine."
+}
