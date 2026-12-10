@@ -187,7 +187,7 @@ Slow-test governance: ① fixed concurrency is done, and CI is now 2 by measurem
 
 对照：同一棵树、不带载荷时整套是 **954 项 / 953 通过 / 1 跳过**。所以载荷到位后的净变化就是那 7 个子测试从"被跳过"变成"真跑并通过"，**项数 954 → 961、`skipped` 1 → 0**，没有别的变化。
 
-基线里的 `expectedTests` 是**不带载荷**的 954（公开 clone 与 CI 的常态）。带载荷时套件是 961，大于基线，门禁只会报 `tests-exceed-expected` 警告、不会失败——这是单边比较的既有设计，不是缺口。**但要注意它意味着"带载荷跑覆盖率"与"不带载荷跑覆盖率"不是同一口径**，两个数字不能混引。
+基线里的 `expectedTests` 是**不带载荷**的 954（公开 clone 与 CI 的常态）。带载荷时套件是 961，大于基线，门禁只会报 `tests-exceed-expected` 警告、不会失败——这是单边比较的既有设计，不是缺口。**本轮之后两本台账分别是 960（不带载荷，2 跳过）与 967（带载荷，0 跳过）**，差仍是 7；未晋级，理由见 `docs/coverage-report.md` 第六节。**但要注意它意味着"带载荷跑覆盖率"与"不带载荷跑覆盖率"不是同一口径**，两个数字不能混引。
 
 **已在 GitHub Actions 上实跑（2026-12-10）**，run `48486890133`。详见下一节。
 
@@ -238,7 +238,7 @@ The steps are `data:acquire:figshare` (verifies byte count, MD5 and SHA-256 per 
 
 **Measured locally on 2026-12-10** (macOS arm64, `nproc=8`, Node v20.19.0, `NODE_OPTIONS` unset, every process ended on its own): acquisition stored three files totalling **4,467,219 bytes** (769,714 + 1,004,441 + 2,693,064) with all three checksums verified, in 4 s; `audit:data` passed (`1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records`); `real-dataset.test.js` ran **8 tests, 8 pass, 0 skipped, 0 fail** in 3.7 s; the full suite at concurrency 2 with the payload ran **961 tests, 961 pass, 0 skipped, 0 fail** in 459.9 s. Without the payload the same tree runs **954 tests with 1 skipped**, so the net effect of the payload is exactly those seven subtests moving from skipped to passing — 954 → 961, `skipped` 1 → 0, nothing else.
 
-`expectedTests` in the baseline is the **no-payload** 954, because that is the normal state of a public clone and of CI. With the payload the suite is 961, above the baseline, so the gate emits a `tests-exceed-expected` warning rather than failing — the existing one-sided design, not a gap. It does mean a coverage run with the payload and one without are **two different calibers** and their numbers must not be quoted interchangeably.
+`expectedTests` in the baseline is the **no-payload** 954, because that is the normal state of a public clone and of CI. After this round the two ledgers are **960 (no payload, 2 skipped)** and **967 (with payload, 0 skipped)**, still seven apart; nothing was promoted, for the reason given in docs/coverage-report.md section 6. With the payload the suite is above the baseline, so the gate emits a `tests-exceed-expected` warning rather than failing — the existing one-sided design, not a gap. It does mean a coverage run with the payload and one without are **two different calibers** and their numbers must not be quoted interchangeably.
 
 **Run on GitHub Actions on 2026-12-10**, run `48486890133`: dispatched on `main` at `a27f69f`, success, 11 min 23 s wall (job 06:23:04 → 06:34:19 UTC) on a 4-core / 15,982 MB `ubuntu-latest` runner with Node v20.19.0. Acquisition with all three checksums took 2 s, so the download endpoint is reachable from a runner; the full suite took **655 s** at concurrency 2 and reported **962 tests, 962 pass, 0 fail, 0 skipped**, so concurrency 2 does not lose files on 4 cores and the 600 s budget is not close. The admission assertion printed `ADMISSION pass=8 skipped=0 fail=0 run_id=48486890133` — the job's whole purpose, answered for the first time.
 

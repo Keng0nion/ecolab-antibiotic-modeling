@@ -836,3 +836,18 @@ A4 的对象是分支覆盖率最低的 13 个文件。**纪律是特性测试�
 - `unloadedFiles` 仍为 8 项，`lossAllowances` 未出现。
 
 **未做 / 未验证**：`src/cli/serve.js`（行 28.36%）不在 A4 的 13 个文件里，本轮没碰；`src/app/export.js`（分支 66.67%）同理。
+
+### 六、新规则下的晋级计数起点（P1/A1）
+
+A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录级 + 文件级），百分比只作信息输出。换规则之后，**`expectedTests` 这个晋级计数从 954 起算**——这是新规则下第一个被承认的计数起点，记录在此以免日后被当成"一直是这个数"。
+
+| 台账 | 套件项数 | 跳过 | 通过 | 说明 |
+| --- | ---: | ---: | ---: | --- |
+| **不带载荷**（公开 clone、CI 常态） | **960** | 2 | 958 | 起点 954；本轮 P0 加 1 项、P2 加 5 项（其中 1 项需载荷） |
+| **带载荷**（`data:acquire:figshare` 之后） | **967** | 0 | 967 | 起点 961；多出的 7 项是 `real-dataset.test.js` 的子测试从跳过转为运行 |
+
+**两本台账不得混引。** 差值恒为 7，且**恰好**是 `real-dataset.test.js` 在缺载荷时从 8 项塌缩为 1 项造成的；`skipped` 从 0 变 2 则是 `real-dataset` 与 `deposit-structure` 各 1 项。
+
+**本轮不晋级，保持 report-only。** 理由：`--update-tests` 会把 `expectedTests` 抬到当前值，此后"掉最多 N 项测试"就变得不可见——这正是门禁现有 `tests-exceed-expected` 警告存在的意义。P0 与 P2 加的是测试而不是改门禁，所以**让警告继续响**是正确状态，不是待修的缺陷。要晋级必须单独一次提交、单独看 diff。
+
+**测法**（两本台账都是本机实测，不是推算）：`NODE_OPTIONS` 未设、Node v20.19.0、并发 4、`--test-timeout=600000`。不带载荷那一次把 `data/raw/figshare-bw25113-growth-v1/*.xlsx` 临时移出再移回（`/tmp/nopayload.log`，退出 0，墙钟 299 s）；带载荷那一次 967/967（`/tmp/p2-suite.log`，退出 0，墙钟 299 s）。
