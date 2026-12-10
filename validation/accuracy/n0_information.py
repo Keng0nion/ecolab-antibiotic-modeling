@@ -266,6 +266,20 @@ def main():
     sparse = [point for index, point in enumerate(mean_curve) if index % 4 == 0]
     sparse_analysis = analyse(sparse, parameters, "same parameters, every 4th time point")
 
+    # Denser design: the same parameters on a 0.25 h grid. No new data is invented -
+    # the model curve is evaluated where the points would fall - so this is the
+    # expected information gain from halving the sampling interval, which is what B7
+    # needs in order to recommend a change with a number attached.
+    first, last = mean_curve[0][0], mean_curve[-1][0]
+    step = 0.25
+    dense_times = []
+    current = first
+    while current <= last + 1e-9:
+        dense_times.append(round(current, 6))
+        current += step
+    dense = [(t, model_od(t, parameters)) for t in dense_times]
+    dense_analysis = analyse(dense, parameters, "same parameters on a 0.25 h grid (twice the points)")
+
     # How well does a saturating logistic describe this mean curve at all? The Fisher
     # numbers are only as meaningful as the model they are computed on, so the misfit
     # is reported rather than hidden.
@@ -342,6 +356,7 @@ def main():
             "residualSd": math.sqrt(ridge_value / (len(mean_curve) - 4)),
         },
         "designSensitivity": sparse_analysis,
+        "denseDesign": dense_analysis,
         "modelAdequacy": model_adequacy,
         "headline": headline,
     }
@@ -355,7 +370,7 @@ def main():
     print(f"fitted on {curve_count} curves averaged, {len(mean_curve)} points: "
           f"psi={parameters[0]:.5f}/h log10f0={parameters[1]:.4f} "
           f"baseline={parameters[2]:.4f} scale={parameters[3]:.4f} (residual SD {residual_sd:.5f})")
-    for analysis in (primary, ridge, sparse_analysis):
+    for analysis in (primary, ridge, sparse_analysis, dense_analysis):
         print()
         print(analysis["label"])
         print(f"  SE(psi) with N0 free: {analysis['psiStandardErrorWithFreeN0']:.6f}   "

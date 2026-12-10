@@ -159,6 +159,46 @@
       }
     }
   },
+  "denseDesign": {
+    "label": "same parameters on a 0.25 h grid (twice the points)",
+    "timePoints": 85,
+    "parameters": {
+      "psiMax": 1.0687496466582656,
+      "log10InitialFraction": -4.762152822429373,
+      "log10N0": 4.237847177570627,
+      "baselineOd": 0.08166420791506249,
+      "scaleOd": 0.25104177474146905
+    },
+    "psiStandardErrorWithFreeN0": 0.01356767905947852,
+    "log10N0StandardErrorWithFreeN0": 0.06095131196641268,
+    "psiLog10N0Correlation": -0.9945985995291016,
+    "scenarios": {
+      "0.05": {
+        "sigmaLog10N0": 0.05,
+        "psiStandardError": 0.008673647802294486,
+        "reductionFraction": 0.36071248706056425,
+        "equivalentFreeCurves": 2.4468511856474886
+      },
+      "0.1": {
+        "sigmaLog10N0": 0.1,
+        "psiStandardError": 0.011608445263785681,
+        "reductionFraction": 0.14440449152016888,
+        "equivalentFreeCurves": 1.3660387150907054
+      },
+      "0.3": {
+        "sigmaLog10N0": 0.3,
+        "psiStandardError": 0.013298990175512235,
+        "reductionFraction": 0.019803599627349455,
+        "equivalentFreeCurves": 1.0408156011781784
+      },
+      "pinned": {
+        "sigmaLog10N0": 0.0,
+        "psiStandardError": 0.0014082718917688814,
+        "reductionFraction": 0.8962039206856792,
+        "equivalentFreeCurves": 92.81925996682466
+      }
+    }
+  },
   "modelAdequacy": {
     "residualSdFreeFit": 0.008159843428501937,
     "measurementSd": 0.002475,
