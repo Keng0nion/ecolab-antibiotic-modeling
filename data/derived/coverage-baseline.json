@@ -3,7 +3,7 @@
   "schemaVersion": "1.1.0",
   "generatedBy": "scripts/coverage-gate.js --update",
   "nodeVersion": "v20.19.0",
-  "expectedTests": 965,
+  "expectedTests": 972,
   "note": "Branch hits are the enforced metric (per directory and per file); percentages and branchesFound are recorded for reading only. Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: bin/ and scripts/ outside benchmarks are excluded on purpose.",
   "jitter": 0.2,
   "margin": 0.5,
