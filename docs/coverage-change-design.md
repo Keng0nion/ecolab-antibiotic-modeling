@@ -178,4 +178,8 @@ Cond00003 的 312 条曲线为 `DEVELOPMENT_ALREADY_VIEWED`，**只作开发参�
 
 ### 本轮执行状态
 
-预注册已提交。评估运行状态见 [预测带覆盖率研究](./prediction-band-coverage.md) 的结果 K 节；**若该节未出现，表示本轮未运行评估，不得把本节当作结论**。
+预注册已提交，**评估已执行完毕**（脚本 `scripts/benchmarks/time-weighted-band.js`，2 000 次重复，输出 `data/derived/time-weighted-band.json`）。三组结果的完整表、六条阈值的逐条判定、ε 敏感性与常数带对照见 [预测带覆盖率研究](./prediction-band-coverage.md) 的**结果 K** 节。
+
+结论：**三组全部不通过**。`round02_panel` 覆盖率 0.8379 高出目标 36 个标准误、带宽比 1.697；`cond00007_round04` 过 5 条但 ε=0.01 的臂偏 3.69σ；`leave_one_round_out` 覆盖率 0.7657 低 13 个标准误。因此本轮**不实施**方案 C：不改 `bandShape`、不改 schema、不改回放契约、不改版本号、不重新生成黄金示例，实现代码留在 `scripts/benchmarks/`，不进 `src`。
+
+同时重申上面"结论的作用范围"：**C 只缩窄带宽，不解决跨批次与跨培养基失效**。`leave_one_round_out` 的失败就是这句话的独立确认——加权把常数带的 0.7354 抬到 0.7657，仍差 3.4pp。

@@ -1,0 +1,257 @@
+{
+  "kind": "ecolab.time-weighted-band-evaluation",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "scripts/benchmarks/time-weighted-band.js",
+  "protocol": "docs/coverage-change-design.md",
+  "nodeVersion": "v20.19.0",
+  "replicates": 2000,
+  "level": 0.8,
+  "calibrationUnits": 4,
+  "orderStatistic": 4,
+  "exactTarget": 0.8,
+  "epsilon": 0.02,
+  "epsilonSensitivity": [
+    0.01,
+    0.02,
+    0.05
+  ],
+  "datasets": {
+    "panel": {
+      "path": "validation/datasets/figshare-cross-condition-panel-v1/figshare-cross-condition-panel-v1.json",
+      "sha256": "48fa9f75c713d1a1463b7dfe28a6d866b45bc1274f232ca18aaf0aa389286fe1",
+      "units": 288,
+      "conditions": 24,
+      "usedConditions": 24
+    },
+    "crossRound": {
+      "path": "validation/datasets/figshare-cond00007-cross-round-v1/figshare-cond00007-cross-round-v1.json",
+      "sha256": "2f785634ec112a901d1f6dc1df615585291e102dc4eb6b259f83f2df245da2dc",
+      "units": 372,
+      "rounds": {
+        "Round01": 12,
+        "Round04": 312,
+        "Round03": 48
+      },
+      "loroRounds": [
+        "Round01",
+        "Round03",
+        "Round04"
+      ]
+    }
+  },
+  "scope": "C narrows the band inside one exchangeable assumption. It does not repair cross-batch or cross-medium failure; those are properties of the assumption, not of the width.",
+  "results": [
+    {
+      "name": "round02_panel",
+      "scope": "in_batch_out_of_sample_same_condition",
+      "replicates": 2000,
+      "testUnitsPerReplicate": 96,
+      "coverage": 0.8379166666666661,
+      "standardError": 0.0010490245802816137,
+      "interval95": {
+        "lower": 0.8358606162704169,
+        "upper": 0.8399727170629153
+      },
+      "pooledPairInterval95": {
+        "lower": 0.7462900984810511,
+        "upper": 0.8947261762804989
+      },
+      "exactTarget": 0.8,
+      "gapFromExactTarget": 0.03791666666666604,
+      "gapInStandardErrors": 36.14468848431292,
+      "bandwidthRatio": 1.6965316455920434,
+      "constantBandCoverage": 0.8071718750000009,
+      "radius": {
+        "mean": 0.1955175440297881,
+        "standardDeviation": 0.03704408156084589
+      },
+      "pointCoverage": {
+        "min": 0.9273489583333315,
+        "max": 0.9974947916666638,
+        "range": 0.07014583333333224,
+        "constantMin": 0.9293541666666646,
+        "constantMax": 0.9993593749999986,
+        "constantRange": 0.07000520833333401
+      },
+      "floor": {
+        "fractionOfPoints": 0.2840506628787884,
+        "coverageAtFloorPoints": 0.9349621140549316
+      },
+      "epsilonSensitivity": {
+        "epsilon_0.01": {
+          "coverage": 0.8484322916666659,
+          "standardError": 0.0009909940739332745,
+          "gapFromExactTarget": 0.04843229166666585,
+          "gapInStandardErrors": 48.872433186645765,
+          "bandwidthRatio": 2.9840390828654506
+        },
+        "epsilon_0.02": {
+          "coverage": 0.8379166666666661,
+          "standardError": 0.0010490245802816137,
+          "gapFromExactTarget": 0.03791666666666604,
+          "gapInStandardErrors": 36.14468848431292,
+          "bandwidthRatio": 1.6965316455920434
+        },
+        "epsilon_0.05": {
+          "coverage": 0.8166354166666675,
+          "standardError": 0.0010804034040727965,
+          "gapFromExactTarget": 0.016635416666667457,
+          "gapInStandardErrors": 15.397412303549704,
+          "bandwidthRatio": 0.9997375580873669
+        }
+      }
+    },
+    {
+      "name": "cond00007_round04",
+      "scope": "within_round_out_of_sample",
+      "replicates": 2000,
+      "testUnitsPerReplicate": 304,
+      "coverage": 0.8058190789473683,
+      "standardError": 0.0035998203359816822,
+      "interval95": {
+        "lower": 0.7987635607380292,
+        "upper": 0.8128745971567073
+      },
+      "pooledPairInterval95": {
+        "lower": 0.7577595128479895,
+        "upper": 0.8464476030893668
+      },
+      "exactTarget": 0.8,
+      "gapFromExactTarget": 0.005819078947368217,
+      "gapInStandardErrors": 1.6164914924237006,
+      "bandwidthRatio": 0.6456495977198681,
+      "constantBandCoverage": 0.8050690789473678,
+      "radius": {
+        "mean": 0.35805249130843186,
+        "standardDeviation": 0.2803669799405684
+      },
+      "pointCoverage": {
+        "min": 0.8856118421052634,
+        "max": 0.9958914473684467,
+        "range": 0.11027960526318326,
+        "constantMin": 0.8569802631578946,
+        "constantMax": 1,
+        "constantRange": 0.14301973684210545
+      },
+      "floor": {
+        "fractionOfPoints": 0.2444545454545472,
+        "coverageAtFloorPoints": 0.992304273230435
+      },
+      "epsilonSensitivity": {
+        "epsilon_0.01": {
+          "coverage": 0.812911184210526,
+          "standardError": 0.003501275285932072,
+          "gapFromExactTarget": 0.01291118421052595,
+          "gapInStandardErrors": 3.687566145513426,
+          "bandwidthRatio": 0.7363441518056288
+        },
+        "epsilon_0.02": {
+          "coverage": 0.8058190789473683,
+          "standardError": 0.0035998203359816822,
+          "gapFromExactTarget": 0.005819078947368217,
+          "gapInStandardErrors": 1.6164914924237006,
+          "bandwidthRatio": 0.6456495977198681
+        },
+        "epsilon_0.05": {
+          "coverage": 0.8035197368421064,
+          "standardError": 0.0036604935936132483,
+          "gapFromExactTarget": 0.00351973684210638,
+          "gapInStandardErrors": 0.9615470570000566,
+          "bandwidthRatio": 0.6210070145214392
+        }
+      }
+    },
+    {
+      "name": "leave_one_round_out",
+      "scope": "cross_round_out_of_sample",
+      "replicates": 2000,
+      "testUnitsPerReplicate": 372,
+      "coverage": 0.7657110215053768,
+      "standardError": 0.002638464262880744,
+      "interval95": {
+        "lower": 0.7605397265756345,
+        "upper": 0.7708823164351192
+      },
+      "pooledPairInterval95": {
+        "lower": 0.7205283835106954,
+        "upper": 0.8062894950205327
+      },
+      "exactTarget": 0.8,
+      "gapFromExactTarget": -0.0342889784946232,
+      "gapInStandardErrors": -12.995809333868179,
+      "bandwidthRatio": 0.6137841761638736,
+      "constantBandCoverage": 0.7354395161290341,
+      "radius": {
+        "mean": 0.2993366354582596,
+        "standardDeviation": 0.13434059374755228
+      },
+      "pointCoverage": {
+        "min": 0.8839368279569837,
+        "max": 0.9957446236559173,
+        "range": 0.11180779569893362,
+        "constantMin": 0.8191236559139675,
+        "constantMax": 1,
+        "constantRange": 0.18087634408603248
+      },
+      "floor": {
+        "fractionOfPoints": 0.24517803030303323,
+        "coverageAtFloorPoints": 0.9870912453266959
+      },
+      "epsilonSensitivity": {
+        "epsilon_0.01": {
+          "coverage": 0.7962849462365577,
+          "standardError": 0.0026993810880646166,
+          "gapFromExactTarget": -0.0037150537634423886,
+          "gapInStandardErrors": -1.3762613140725461,
+          "bandwidthRatio": 0.7197233143969851
+        },
+        "epsilon_0.02": {
+          "coverage": 0.7657110215053768,
+          "standardError": 0.002638464262880744,
+          "gapFromExactTarget": -0.0342889784946232,
+          "gapInStandardErrors": -12.995809333868179,
+          "bandwidthRatio": 0.6137841761638736
+        },
+        "epsilon_0.05": {
+          "coverage": 0.7677607526881719,
+          "standardError": 0.00253970105262194,
+          "gapFromExactTarget": -0.032239247311828145,
+          "gapInStandardErrors": -12.694111095691735,
+          "bandwidthRatio": 0.5970265305153455
+        }
+      }
+    }
+  ],
+  "thresholds": [
+    {
+      "name": "round02_panel",
+      "coverageWithinTwoStandardErrors": false,
+      "bandwidthRatioAtMost085": false,
+      "pointRangeNarrowerThanConstant": false,
+      "floorFractionAtMost025": false,
+      "floorCoverageAtLeast95PercentOfNominal": true,
+      "epsilonArmsAtMost090AndWithinTwoStandardErrors": false,
+      "passed": false
+    },
+    {
+      "name": "cond00007_round04",
+      "coverageWithinTwoStandardErrors": true,
+      "bandwidthRatioAtMost085": true,
+      "pointRangeNarrowerThanConstant": true,
+      "floorFractionAtMost025": true,
+      "floorCoverageAtLeast95PercentOfNominal": true,
+      "epsilonArmsAtMost090AndWithinTwoStandardErrors": false,
+      "passed": false
+    },
+    {
+      "name": "leave_one_round_out",
+      "coverageWithinTwoStandardErrors": false,
+      "bandwidthRatioAtMost085": true,
+      "pointRangeNarrowerThanConstant": true,
+      "floorFractionAtMost025": true,
+      "floorCoverageAtLeast95PercentOfNominal": true,
+      "epsilonArmsAtMost090AndWithinTwoStandardErrors": false,
+      "passed": false
+    }
+  ]
+}
