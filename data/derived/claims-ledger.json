@@ -1,0 +1,383 @@
+{
+  "kind": "ecolab.claims-ledger",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "hand-written; validated by scripts/benchmarks/claims-ledger.js --check; docs/claims-ledger.md is generated from it by --write",
+  "purpose": "Every number this project quotes in more than one place gets one row here: its value, unit, verbatim definition, the commit that introduced it, the script that produces it, a recompute command that runs in CI, and its status. The ledger exists because 0.002475 was quoted for three months under a definition that was never true, and nothing in the repository could have caught it.",
+  "conventions": {
+    "status": {
+      "verified": "a committed derivation reproduces the value; the check runs in CI",
+      "superseded": "the value is real but no longer the answer; a later entry replaces it",
+      "unreproduced": "no committed derivation reproduces the value, and this round could not either",
+      "mislabeled": "the value is right and reproducible, but the definition attached to it is wrong"
+    },
+    "tolerance": "relative 1e-6 unless the entry says otherwise",
+    "units": "log10-fold/h for psi quantities, OD600 for residuals, fraction for shares and coverages"
+  },
+  "claims": [
+    {
+      "id": "between-round-sd",
+      "display": "0.0494",
+      "value": 0.04942691255479243,
+      "unit": "log10-fold/h",
+      "definition": "Standard deviation (ddof = 1) of the three round-level random-effects estimates of psiMax for Cond00007.",
+      "definitionSource": "validation/batch_effect/run.py, `between_round_sd = float(means.std(ddof=1))` where means are `rounds[*].randomEffects.estimate`",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "between-round-sd"
+      },
+      "status": "verified",
+      "statusNote": "Reproduced exactly from the three estimates recorded in the same file (0.37806707283814434, 0.44802267594932227, 0.4735322222369873).",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/precision-limit-report.md",
+        "docs/accuracy-roadmap.md",
+        "docs/accuracy-report.md",
+        "docs/data-inventory-accuracy.md"
+      ]
+    },
+    {
+      "id": "between-round-share",
+      "display": "30.0%",
+      "value": 0.3001930306518888,
+      "unit": "fraction",
+      "definition": "betweenRound.variance divided by the sum of the three variance components (betweenRound, betweenCurveWithinRound, withinCurve).",
+      "definitionSource": "validation/batch_effect/run.py, the `share` loop after `total_variance`",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "between-round-share"
+      },
+      "status": "verified",
+      "statusNote": "The denominator includes the within-curve term, which is why the two shares sum to 0.9992 rather than 1.0. It describes this dataset's variance structure, not a population variance component.",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/precision-limit-report.md",
+        "docs/accuracy-roadmap.md"
+      ]
+    },
+    {
+      "id": "between-curve-sd",
+      "display": "0.0754",
+      "value": 0.07542556197397395,
+      "unit": "log10-fold/h",
+      "definition": "Curve-count-weighted root mean square of the per-round between-curve standard deviations: sqrt(sum(n_r * sd_r^2) / sum(n_r)).",
+      "definitionSource": "validation/batch_effect/run.py, `between_curve_sd`",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "between-curve-sd"
+      },
+      "status": "verified",
+      "statusNote": "This is the scale for predicting a new curve. It is not reducible by adding curves to the same round.",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/precision-limit-report.md",
+        "docs/accuracy-roadmap.md",
+        "docs/data-inventory-accuracy.md"
+      ]
+    },
+    {
+      "id": "between-curve-share",
+      "display": "69.9%",
+      "value": 0.6990540374169658,
+      "unit": "fraction",
+      "definition": "betweenCurveWithinRound.variance divided by the sum of the three variance components.",
+      "definitionSource": "validation/batch_effect/run.py, the `share` loop",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "between-curve-share"
+      },
+      "status": "verified",
+      "statusNote": "Largest single component of the three. Roughly 0.04 of the 0.0754 is weak-growth fitting artefact (docs/precision-limit-report.md section 8), so the irreducible biological part is nearer 0.03.",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/precision-limit-report.md",
+        "docs/accuracy-roadmap.md"
+      ]
+    },
+    {
+      "id": "within-curve-se",
+      "display": "0.002475",
+      "value": 0.0024753752153921452,
+      "unit": "log10-fold/h",
+      "definition": "Curve-count-weighted mean of the per-round random-effects standard errors of psiMax: sum(n_r * se_r) / sum(n_r).",
+      "definitionSource": "validation/batch_effect/run.py, `within_curve_sd`; the same value is `implication.withinRoundStandardError`",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "within-curve-se"
+      },
+      "status": "mislabeled",
+      "statusNote": "The value is right and reproduces exactly. The label was wrong: data/derived/accuracy-baseline.json called it 'residual of a single-curve fit', and two documents repeated that. It is the standard error of a ROUND MEAN. Used as an OD observation sigma it understates the noise by 5.1x. See docs/sigma-audit.md.",
+      "supersededBy": "misfit-residual",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/precision-limit-report.md",
+        "docs/accuracy-roadmap.md",
+        "docs/data-inventory-accuracy.md",
+        "data/derived/accuracy-baseline.json"
+      ]
+    },
+    {
+      "id": "psi-n0-correlation",
+      "display": "-0.994",
+      "value": -0.994,
+      "unit": "dimensionless",
+      "definition": "Pearson correlation between the per-curve psiMax estimate and the per-curve log10 N0 estimate.",
+      "definitionSource": "data/derived/accuracy-baseline.json `psiMaxLog10N0Correlation`; no script in the repository produces it (B0 froze it by hand)",
+      "originCommit": "d7130ea",
+      "script": null,
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "psi-n0-correlation"
+      },
+      "status": "unreproduced",
+      "statusNote": "This round refitted every curve in the three local datasets with the B2a fitter and got -0.9792 on Cond00003 (504 curves), -0.9962 on Cond00007 Round04 (504), -0.9960 on Cond00007 (564). The documented value sits inside that range but is not reproduced by any committed derivation, and the secondary '-0.942 over 504 curves' is further out. The qualitative claim (strong collinearity) survives; the digit does not.",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/accuracy-roadmap.md",
+        "docs/data-inventory-accuracy.md",
+        "docs/experimental-design-accuracy.md",
+        "docs/n0-information.md",
+        "data/derived/accuracy-baseline.json"
+      ]
+    },
+    {
+      "id": "cond00007-round-psi",
+      "display": "0.37808 / 0.44814 / 0.47365",
+      "value": [
+        0.3780847308758278,
+        0.4481383063510802,
+        0.47365260159360967
+      ],
+      "unit": "log10-fold/h",
+      "definition": "Simple arithmetic mean of the per-curve psiMax estimates within each round (Round01 / Round03 / Round04), rounded to 5 decimals.",
+      "definitionSource": "validation/batch_effect/run.py, `psi.mean` (NOT `randomEffects.estimate`, which is 0.37806707283814434 / 0.44802267594932227 / 0.4735322222369873)",
+      "originCommit": "8631856",
+      "script": "validation/batch_effect/run.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "cond00007-round-psi"
+      },
+      "status": "verified",
+      "statusNote": "The three digits do reproduce, but only as the plain mean. B10 refitted the same curves independently and got 0.37744 / 0.45160 / 0.49459, which is why the round was recorded as unable to reproduce them: the definition was never written down. Round04 differs by 4.4% between the two estimators, which is the same ridge problem the ledger entry above records.",
+      "citedIn": [
+        "docs/current-precision-status.md",
+        "docs/accuracy-roadmap.md",
+        "docs/data-inventory-accuracy.md",
+        "docs/shared-n0.md"
+      ]
+    },
+    {
+      "id": "b2a-original-sigma0.3",
+      "display": "3.8%",
+      "value": 0.038,
+      "unit": "fraction",
+      "definition": "Reduction in SE(psiMax) from an external log10 N0 measurement at sigma = 0.3, computed on the 504-curve mean curve charged with a single-curve sigma of 0.002475.",
+      "definitionSource": "validation/accuracy/n0_information.py, `analyse` with MEASUREMENT_SD = 0.002475",
+      "originCommit": "2fc2efc",
+      "script": "validation/accuracy/n0_information.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b2a-original-sigma0.3"
+      },
+      "status": "superseded",
+      "statusNote": "Reproduces exactly, and is wrong on two counts: the sigma is a round-mean standard error in log10-fold/h, and the calculation fitted the mean of 504 curves while charging it the noise of one. Superseded by b2a-504-sigma0.3.",
+      "supersededBy": "b2a-504-sigma0.3",
+      "citedIn": [
+        "docs/n0-information.md",
+        "docs/accuracy-report.md",
+        "docs/accuracy-roadmap.md"
+      ]
+    },
+    {
+      "id": "b2a-requested-46.8",
+      "display": "46.8%",
+      "value": 0.468,
+      "unit": "fraction",
+      "definition": "Same configuration as b2a-original-sigma0.3 with the sigma replaced by 0.014: one curve's worth of information, prior at sigma(log10 N0) = 0.3.",
+      "definitionSource": "validation/accuracy/n0_information_v2.py, `reconcile()`",
+      "originCommit": "db7084d",
+      "script": "validation/accuracy/n0_information_v2.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b2a-requested-46.8"
+      },
+      "status": "verified",
+      "statusNote": "Reproduces to three decimals (0.468). It is the n = 1 end of the corrected curve, not the answer for a 504-curve experiment.",
+      "citedIn": [
+        "docs/n0-information.md"
+      ]
+    },
+    {
+      "id": "b2a-504-sigma0.3",
+      "display": "0.2%",
+      "value": 0.002,
+      "unit": "fraction",
+      "definition": "Reduction in SE(psiMax) from an external log10 N0 measurement at sigma = 0.3, with 504 curves, per-curve sigma 0.012536, and the prior applied once (not scaled by n).",
+      "definitionSource": "validation/accuracy/n0_information_v2.py, arms.mismatch['504'].scenarios['0.3']",
+      "originCommit": "db7084d",
+      "script": "validation/accuracy/n0_information_v2.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b2a-504-sigma0.3"
+      },
+      "status": "verified",
+      "statusNote": "The number that replaces 3.8%. It is small because the prior does not scale with the curve count, not because collinearity is harmless.",
+      "citedIn": [
+        "docs/n0-information.md",
+        "docs/accuracy-report.md",
+        "docs/current-precision-status.md",
+        "docs/accuracy-roadmap.md"
+      ]
+    },
+    {
+      "id": "external-band-coverage",
+      "display": "35/48 = 72.9%",
+      "value": 0.7291666666666666,
+      "unit": "fraction",
+      "definition": "Fraction of 48 held-out curves (12 new conditions x 4 curves, each with its own 80% band radius from 4 calibration curves) whose whole trajectory falls inside its band.",
+      "definitionSource": "data/derived/external-model-test.json, bandCoverage.covered / bandCoverage.curves",
+      "originCommit": "2d957e7",
+      "script": "scripts/benchmarks/external-model-test.js",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "external-band-coverage"
+      },
+      "status": "verified",
+      "statusNote": "35/48 is a conditional coverage of twelve separate radii, so it is not evidence of under-coverage and not evidence of calibration either. The marginal figure on 312 real curves is 80.2%.",
+      "citedIn": [
+        "docs/external-model-test.md",
+        "docs/limitations.md",
+        "docs/changelog.md"
+      ]
+    },
+    {
+      "id": "read-noise-upper",
+      "display": "[0, 0.00129]",
+      "value": {
+        "lower": 0.0,
+        "upper": 0.0012891400208704697
+      },
+      "unit": "OD600",
+      "definition": "Lower bound: median within-curve SD of OD inside the lag window (censored at zero for 64.5% of curves). Upper bound: median across groups of the SD across replicate curves at matched lag time points, which includes well-to-well offset.",
+      "definitionSource": "validation/accuracy/sigma_audit.py, summary.readNoiseLowerBound / readNoiseUpperBound",
+      "originCommit": "db7084d",
+      "script": "validation/accuracy/sigma_audit.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "read-noise-upper"
+      },
+      "status": "verified",
+      "statusNote": "An interval, not a point estimate. The deposit records OD to 0.001, so nothing below the rounding grid is observable and the lag estimator is censored rather than small.",
+      "citedIn": [
+        "docs/sigma-audit.md",
+        "docs/data-inventory-accuracy.md"
+      ]
+    },
+    {
+      "id": "misfit-residual",
+      "display": "0.0067-0.0125",
+      "value": {
+        "quartileLow": 0.006767677260482995,
+        "median": 0.007792701557037679,
+        "pooledHigh": 0.012536
+      },
+      "unit": "OD600",
+      "definition": "Per-curve fit RMSE, sqrt(SSE / n), with the B2a observation model. Quartile low and median pool all 1350 curves; pooledHigh is Cond00007's sqrt(sum SSE / sum n), the definition B10 used.",
+      "definitionSource": "validation/accuracy/sigma_audit.py, summary.mismatchResidualQuartiles / mismatchResidualMedian, and datasets['figshare-cond00007-cross-round-v1'].mismatchResidual.pooledRmse",
+      "originCommit": "db7084d",
+      "script": "validation/accuracy/sigma_audit.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "misfit-residual"
+      },
+      "status": "verified",
+      "statusNote": "The 5-10x gap to the read-noise upper bound is what makes model shape the last reachable accuracy lever: most of the residual is misfit, not noise.",
+      "citedIn": [
+        "docs/sigma-audit.md",
+        "docs/shared-n0.md",
+        "docs/n0-information.md"
+      ]
+    },
+    {
+      "id": "b9-bridging-drop",
+      "display": "29.4%",
+      "value": 0.2939232324090212,
+      "unit": "fraction",
+      "definition": "Relative drop in leave-one-bridge-out RMSE for the (Round03, Round04) pair of Cond00007, additive correction selected by the pre-declared rule.",
+      "definitionSource": "data/derived/accuracy-bridging-correction.json, results['r:R03-R04'].selected.relativeDrop",
+      "originCommit": "7b40989",
+      "script": "validation/accuracy/bridging_correction.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b9-bridging-drop"
+      },
+      "status": "verified",
+      "statusNote": "In-pool by construction: the bridges are the same conditions used to estimate the shift. The pre-registered median robustness check drops the direction fraction to 13/17, below the 0.80 line, so no correction is applied.",
+      "citedIn": [
+        "docs/bridging-correction.md",
+        "docs/accuracy-report.md"
+      ]
+    },
+    {
+      "id": "b11-ratio-b",
+      "display": "0.983",
+      "value": 0.9832137364128527,
+      "unit": "ratio",
+      "definition": "Leave-round-out ridge RMSE divided by the between-condition SD of the target, for condition-mean psiMax (1 004 conditions).",
+      "definitionSource": "validation/results/composition-parameter-model.json, results.r.verdict.ratioB",
+      "originCommit": "e5ca539",
+      "script": "validation/accuracy/composition_parameter_model.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b11-ratio-b"
+      },
+      "status": "verified",
+      "statusNote": "The pre-registered pass line was <= 0.5, so the model does not extrapolate to a new round. The reason is measured: maximum distance to training 4.690 versus 0.799 for leave-condition-out.",
+      "citedIn": [
+        "validation/reports/composition-parameter-model.md",
+        "docs/accuracy-report.md"
+      ]
+    },
+    {
+      "id": "b11-ratio-c",
+      "display": "0.560",
+      "value": 0.5596451786384722,
+      "unit": "ratio",
+      "definition": "Leave-one-component-out ridge RMSE divided by the between-condition SD, for condition-mean psiMax.",
+      "definitionSource": "validation/results/composition-parameter-model.json, results.r.verdict.ratioC",
+      "originCommit": "e5ca539",
+      "script": "validation/accuracy/composition_parameter_model.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "b11-ratio-c"
+      },
+      "status": "verified",
+      "statusNote": "Dropping the component column entirely changes the RMSE only from 0.1557 to 0.1530, so the model is not learning compound identity; that makes the 0.560 a stronger negative, not a weaker one.",
+      "citedIn": [
+        "validation/reports/composition-parameter-model.md",
+        "docs/accuracy-report.md"
+      ]
+    }
+  ],
+  "watchlist": [
+    {
+      "pattern": "0\\.002475",
+      "claimId": "within-curve-se",
+      "warnWhen": "used as an OD noise level without the word 勘误 or superseded nearby"
+    },
+    {
+      "pattern": "3\\.8%",
+      "claimId": "b2a-original-sigma0.3",
+      "warnWhen": "quoted as the current answer"
+    }
+  ]
+}
