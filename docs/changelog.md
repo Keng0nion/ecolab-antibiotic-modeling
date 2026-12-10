@@ -68,6 +68,11 @@ Evidence tooling only. No analysis contract, application version or existing sci
 - **C — design only.** `docs/coverage-change-design.md` specifies the time-weighted band's schema, replay contract, analysis-version bump and golden-example impact, and the gated proposal for changing the bundled twelve. Neither is implemented; both remain a separate decision.
 - **D — test assurance.** `docs/coverage-report.md` contains the 80-file per-file table, the four production files never loaded by tests with reasons, Top-20 uncovered branches by directory, proposed directory-level floors, a DOM-independent split plan, five mutation tests (5/5 caught after adding the Wilson regression), the new report-only CI coverage job verified on Node 20.19.0, and measured slow-test timings.
 
+### XLSX import: `XLSX_INFLATE_UNAVAILABLE` is reachable again
+
+- `readEntry` caught every error from the inflater and relabelled it `XLSX_CORRUPT`, so `XLSX_INFLATE_UNAVAILABLE` — documented in the 6.2.0 release notes as a stable rejection code and described in this changelog as the failure mode "rather than guessing" — could never reach the user. On a runtime without `DecompressionStream` the user saw "the workbook may be damaged or truncated" instead of "re-export the sheet as CSV", which is the wrong advice for a workbook that is perfectly intact.
+- The catch now rethrows an error that already carries an `XLSX_` code and converts only genuine decompression failures, so damage still reports `XLSX_CORRUPT` with the entry name. Import layer only: no analysis, schema, golden-example or version change, and the replay SHA-256 is unchanged.
+
 ## 6.2.1 — 2026-12-02
 
 Application `6.2.1`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.1](./release-notes-6.2.1.md).

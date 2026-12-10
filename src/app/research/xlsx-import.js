@@ -119,7 +119,13 @@ async function readEntry(directory, name, inflateRaw) {
   let inflated;
   try {
     inflated = await inflateRaw(compressed);
-  } catch {
+  } catch (error) {
+    // Only a real decompression failure is corruption. An error that already
+    // carries an XLSX_ code came from this module — `defaultInflateRaw` raises
+    // XLSX_INFLATE_UNAVAILABLE when the runtime cannot decompress at all —
+    // and relabelling it as XLSX_CORRUPT hid the actionable "re-export as CSV"
+    // message and made a documented code unreachable.
+    if (typeof error?.code === "string" && error.code.startsWith("XLSX_")) throw error;
     fail("XLSX_CORRUPT", `Entry ${name} could not be inflated; the workbook may be damaged or truncated.`);
   }
   if (!(inflated instanceof Uint8Array) || inflated.length !== entry.uncompressedSize) {

@@ -220,23 +220,21 @@ test("a deflated workbook with no inflater is XLSX_INFLATE_REQUIRED", async () =
   }, { inflateRaw: null });
 });
 
-test("a runtime without DecompressionStream reports XLSX_CORRUPT, masking XLSX_INFLATE_UNAVAILABLE", async () => {
-  // Characteristic test for current behaviour, and a recorded defect.
+test("a runtime without DecompressionStream surfaces XLSX_INFLATE_UNAVAILABLE, not XLSX_CORRUPT", async () => {
+  // Regression test for a swallowed error code.
   //
   // `defaultInflateRaw` raises XLSX_INFLATE_UNAVAILABLE with an actionable
-  // "re-export the sheet as CSV" message, but it is only ever called from
-  // `readEntry`, whose catch block relabels every thrown error as
-  // XLSX_CORRUPT. The user-facing XLSX_INFLATE_UNAVAILABLE message is
-  // therefore unreachable for deflated entries; only the generic "could not be
-  // inflated" text survives. This test locks that behaviour so a future fix is
-  // a visible, deliberate change rather than a silent drift.
+  // "re-export the sheet as CSV" message. `readEntry` used to catch every
+  // thrown error and relabel it XLSX_CORRUPT, so that message could never reach
+  // the user and the documented code was unreachable for deflated entries.
+  // The catch now only converts genuine decompression failures.
   const original = Object.getOwnPropertyDescriptor(globalThis, "DecompressionStream");
   assert.ok(original, "this runtime is expected to expose DecompressionStream");
   delete globalThis.DecompressionStream;
   try {
     await rejectsWith(buildXlsx(standardWorkbook(), { deflate: true }), {
-      code: "XLSX_CORRUPT",
-      message: /^Entry xl\/workbook\.xml could not be inflated; the workbook may be damaged or truncated\.$/u,
+      code: "XLSX_INFLATE_UNAVAILABLE",
+      message: /^This browser cannot decompress XLSX files\. Re-export the sheet as CSV and import that file instead\.$/u,
     });
   } finally {
     Object.defineProperty(globalThis, "DecompressionStream", original);
@@ -244,6 +242,20 @@ test("a runtime without DecompressionStream reports XLSX_CORRUPT, masking XLSX_I
   // The default inflater must work again once the constructor is restored.
   const converted = await xlsxToCsv(buildXlsx(standardWorkbook(), { deflate: true }));
   assert.match(converted.csv, /^time_hours,od600,/u);
+});
+
+test("a genuinely undecodable deflated entry is still XLSX_CORRUPT", async () => {
+  // The fix must not turn every decompression failure into a "your browser is
+  // too old" message: an inflater that throws on real corruption still has to
+  // report damage, and it must keep the entry name in the text.
+  await rejectsWith(buildXlsx(standardWorkbook(), { deflate: true }), {
+    code: "XLSX_CORRUPT",
+    message: /^Entry xl\/workbook\.xml could not be inflated; the workbook may be damaged or truncated\.$/u,
+  }, {
+    inflateRaw: () => {
+      throw new Error("invalid distance too far back");
+    },
+  });
 });
 
 test("a corrupt central directory signature is XLSX_CORRUPT", async () => {
