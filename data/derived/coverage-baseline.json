@@ -3,30 +3,30 @@
   "schemaVersion": "1.1.0",
   "generatedBy": "scripts/coverage-gate.js --update",
   "nodeVersion": "v20.19.0",
-  "expectedTests": 767,
+  "expectedTests": 805,
   "note": "Branch hits are the enforced metric (per directory and per file); percentages and branchesFound are recorded for reading only. Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: bin/ and scripts/ outside benchmarks are excluded on purpose.",
   "jitter": 0.2,
   "margin": 0.5,
   "overall": {
     "directory": "all",
-    "files": 165,
-    "line": 92.52,
-    "branch": 84.44,
-    "function": 95.26,
-    "linesFound": 42003,
-    "branchesFound": 10737,
-    "branchesHit": 9066
+    "files": 171,
+    "line": 92.65,
+    "branch": 84.43,
+    "function": 95.32,
+    "linesFound": 42787,
+    "branchesFound": 10860,
+    "branchesHit": 9169
   },
   "directories": {
     "src/analysis": {
       "directory": "src/analysis",
       "files": 71,
       "line": 93.05,
-      "branch": 84.47,
+      "branch": 84.49,
       "function": 96.38,
       "linesFound": 22419,
-      "branchesFound": 6438,
-      "branchesHit": 5438
+      "branchesFound": 6442,
+      "branchesHit": 5443
     },
     "src/app": {
       "directory": "src/app",
@@ -42,10 +42,10 @@
       "directory": "src/app/research",
       "files": 8,
       "line": 92.44,
-      "branch": 80.89,
+      "branch": 80.72,
       "function": 95.55,
       "linesFound": 2898,
-      "branchesFound": 1392,
+      "branchesFound": 1395,
       "branchesHit": 1126
     },
     "src/app/workers": {
@@ -100,23 +100,23 @@
     },
     "src": {
       "directory": "src",
-      "files": 9,
-      "line": 67.65,
-      "branch": 95.08,
-      "function": 77.36,
-      "linesFound": 680,
-      "branchesFound": 61,
-      "branchesHit": 58
+      "files": 11,
+      "line": 69.7,
+      "branch": 95.59,
+      "function": 78.95,
+      "linesFound": 726,
+      "branchesFound": 68,
+      "branchesHit": 65
     },
     "scripts/benchmarks": {
       "directory": "scripts/benchmarks",
-      "files": 20,
-      "line": 90.64,
-      "branch": 87.21,
-      "function": 96.13,
-      "linesFound": 4540,
-      "branchesFound": 1063,
-      "branchesHit": 927
+      "files": 24,
+      "line": 91.83,
+      "branch": 86.86,
+      "function": 96.47,
+      "linesFound": 5278,
+      "branchesFound": 1172,
+      "branchesHit": 1018
     }
   },
   "files": {
@@ -176,15 +176,27 @@
     },
     "scripts/benchmarks/lib/prediction-coverage.js": {
       "line": 99.05,
-      "branch": 87.5,
+      "branch": 88.31,
       "function": 100,
-      "branchesHit": 133
+      "branchesHit": 136
     },
     "scripts/benchmarks/lib/time-weighted-band.js": {
       "line": 94.59,
       "branch": 80,
       "function": 100,
       "branchesHit": 8
+    },
+    "scripts/benchmarks/parameter-precision.js": {
+      "line": 100,
+      "branch": 74.55,
+      "function": 100,
+      "branchesHit": 41
+    },
+    "scripts/benchmarks/prediction-band-coverage.js": {
+      "line": 97.56,
+      "branch": 77.27,
+      "function": 100,
+      "branchesHit": 17
     },
     "scripts/benchmarks/time-weighted-band.js": {
       "line": 100,
@@ -234,6 +246,12 @@
       "function": 10,
       "branchesHit": 3
     },
+    "scripts/generate-example-research.js": {
+      "line": 98.47,
+      "branch": 65.96,
+      "function": 96.15,
+      "branchesHit": 31
+    },
     "scripts/lib/release-utils.js": {
       "line": 96.23,
       "branch": 67.74,
@@ -245,6 +263,18 @@
       "branch": 100,
       "function": 0,
       "branchesHit": 5
+    },
+    "scripts/serve-static.js": {
+      "line": 81.6,
+      "branch": 85.71,
+      "function": 88.89,
+      "branchesHit": 30
+    },
+    "src/analysis.js": {
+      "line": 100,
+      "branch": 100,
+      "function": null,
+      "branchesHit": 1
     },
     "src/analysis/analysis-manifest.js": {
       "line": 93.59,
@@ -284,9 +314,9 @@
     },
     "src/analysis/distributions.js": {
       "line": 84.91,
-      "branch": 73.12,
+      "branch": 75,
       "function": 90.91,
-      "branchesHit": 68
+      "branchesHit": 69
     },
     "src/analysis/fingerprint.js": {
       "line": 77.25,
@@ -308,9 +338,9 @@
     },
     "src/analysis/identifiability.js": {
       "line": 91.1,
-      "branch": 87.9,
+      "branch": 87.95,
       "function": 96.55,
-      "branchesHit": 218
+      "branchesHit": 219
     },
     "src/analysis/index.js": {
       "line": 100,
@@ -404,9 +434,9 @@
     },
     "src/analysis/research-workflow.js": {
       "line": 92.91,
-      "branch": 78.76,
+      "branch": 78.91,
       "function": 96.69,
-      "branchesHit": 330
+      "branchesHit": 333
     },
     "src/analysis/residual-dependence.js": {
       "line": 93.96,
@@ -428,7 +458,7 @@
     },
     "src/analysis/sensitivity-morris.js": {
       "line": 89.84,
-      "branch": 78.38,
+      "branch": 77.33,
       "function": 89.47,
       "branchesHit": 58
     },
@@ -512,7 +542,7 @@
     },
     "src/app/research/export.js": {
       "line": 99.26,
-      "branch": 94.41,
+      "branch": 92.47,
       "function": 100,
       "branchesHit": 135
     },
@@ -705,15 +735,10 @@
   },
   "unloadedFiles": [
     "scripts/audit-data.js",
-    "scripts/benchmarks/parameter-precision.js",
-    "scripts/benchmarks/prediction-band-coverage.js",
     "scripts/build-cross-condition-panel.js",
     "scripts/clean-dist.js",
-    "scripts/generate-example-research.js",
-    "scripts/serve-static.js",
     "scripts/smoke-safari.js",
     "scripts/smoke-startup-chrome.js",
-    "src/analysis.js",
     "src/app/boot-watchdog.js",
     "src/app/charts.js",
     "src/app/main.js"

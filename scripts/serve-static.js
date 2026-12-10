@@ -111,3 +111,15 @@ server.listen(port, "127.0.0.1", () => {
   console.log("Press Ctrl+C to stop Ecolab.");
   if (shouldOpenBrowser) openBrowser(url);
 });
+
+// Close the listener and the sockets before leaving. Without this a signal
+// terminates the process mid-request, which drops whatever the process had not
+// flushed — including, when the server is started from a test, the coverage
+// the test is supposed to be producing. Both smoke scripts and the test suite
+// stop this server by signal, so the path is exercised rather than decorative.
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    server.closeAllConnections();
+    server.close(() => process.exit(0));
+  });
+}

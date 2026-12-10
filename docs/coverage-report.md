@@ -6,20 +6,21 @@
 
 覆盖率描述的是**测试执行到的代码比例**，不是科学覆盖率，也不是模型有效性。所有统计覆盖率的边际/条件、同批/跨批、池内/样本外与 `DEVELOPMENT_ALREADY_VIEWED` 标注见 [预测带覆盖率研究](./prediction-band-coverage.md)。
 
-## 从未被任何测试加载的生产文件（4 / 80）
+## 从未被任何测试加载的文件（8 / 13，其余 5 个已在本轮补上测试）
 
-- `src/analysis.js`：纯 re-export 桶（`export * from ./analysis/index.js`），没有可执行语句；测试直接导入下游模块。
-- `src/app/boot-watchdog.js`：浏览器启动看门狗，模块顶层即读取 `document.querySelector('#app')` 并使用 DOM/timer，Node 测试环境没有 DOM。
-- `src/app/charts.js`：SVG/DOM 绘图模块，依赖 `document.createElementNS` 与布局；只在真实浏览器里执行。
-- `src/app/main.js`：浏览器 UI 入口，顶层绑定真实 DOM 与 Worker；Node 测试不启动完整应用外壳。
+`data/derived/coverage-baseline.json` 的 `unloadedFiles` 是"允许未加载"的白名单。本轮之前它只有 13 个文件名，没有一条理由；门禁只检查"集合不再变大"，不检查"为什么在这里"。A3 之后白名单只剩 8 项，每项都有书面理由，理由与白名单由 `scripts/tests/unloaded-files.test.js` 互相钉死：白名单多一项、少一项，或本节附录漏写一行理由，测试都会失败。
 
-`--test-coverage-include` 只能把未加载文件计为 0%，不能代替加载它们。这 4 个文件里只有 `boot-watchdog.js` / `charts.js` / `main.js` 需要 DOM 无关拆分；`analysis.js` 无需单独测试。
+8 项里三项缺的是**数据载荷或原始工作簿**（`data/raw` 被 `.gitignore` 排除），五项缺的是**浏览器与 DOM**；其中 `scripts/clean-dist.js` 属于第三种情况——测试有，但只能跑副本，覆盖率记在临时路径上。逐项依据、以及本轮补上测试的 6 个文件各自钉住了什么，见 [附：13 个从未加载文件的处置（A3）](#附13-个从未加载文件的处置a3)。
+
+`--test-coverage-include` 只能把未加载文件计为 0%，不能代替加载它们。载荷到位时 `audit-data.js` 由 `npm run check` 执行，面板重建可复现性属于 A5 周报任务的范围（本轮未做）；DOM 三项需要先把 DOM 无关逻辑拆出来，那是应用启动路径的改动，不在本轮范围。
 
 ## 逐文件覆盖率（80 个生产文件）
 
+下表是 **2026-12-09 的快照**（来源见本节开头），除 `src/analysis.js` 一行按 A3 的实测结果更新外未逐行重写；A3 之后 `unloadedFiles` 的当前状态以本节上方的说明与 A3 附录为准。
+
 | 文件 | 行 % | 分支 % | 函数 % | 状态 |
 | --- | ---: | ---: | ---: | --- |
-| `src/analysis.js` | — | — | — | **未加载** |
+| `src/analysis.js` | 100.00 | 100.00 | 100.00 | 已加载（A3 补测） |
 | `src/analysis/analysis-manifest.js` | 93.59 | 60.75 | 100.00 | 已加载 |
 | `src/analysis/analysis-plan.js` | 89.95 | 68.64 | 100.00 | 已加载 |
 | `src/analysis/capability.js` | 99.05 | 94.85 | 100.00 | 已加载 |
@@ -596,3 +597,74 @@ if (workbookAvailability.every((exists) => !exists)) {
 因此不建议用 (i) 取代 (ii)，也不建议用 (ii) 取代 (i)：前者会丢掉唯一的真实数据回归，后者会让 CI 依赖外网下载。**跳过必须在日志里带原因**——现状已满足，但建议把原因同时写进 job summary，否则"1 skipped"在界面上看不出是什么。
 
 > 本轮状态：分析完成，**(i) 与 (ii) 均未实现**。原因见本轮报告——插桩下整套不收敛的问题（两个文件在 600 秒预算上掷硬币）必须先解决，否则新增 job 只会放大不确定性。
+
+## 附：13 个从未加载文件的处置（A3）
+
+A3 的要求是"每个文件给一个处置：子进程端到端测试，或带书面理由的允许清单"。处置不是把文件名留在白名单里，而是让"未加载"这件事本身可核对：`scripts/tests/unloaded-files.test.js` 把白名单与本附录的表格行逐项对齐，并要求每行理由不短于 80 个字符。
+
+### 一、本轮补上测试、已从白名单移除的 5 个文件
+
+| 文件 | 测试 | 钉住的不变量 | 实测增量 |
+| --- | --- | --- | ---: |
+| `src/analysis.js` | `src/tests/analysis-entry.test.js` | 桶的导出名与 `src/analysis/index.js` 逐一相同且是同一个绑定；无 default；文件内容只有那一行 `export *` | 0.3 s |
+| `scripts/serve-static.js` | `scripts/tests/serve-static.test.js` | 扩展名 → MIME（含 `application/octet-stream` 兜底）、目录取 `index.html`、非 GET/HEAD 405、缺失 404、越界路径 400、坏百分号编码不把服务打死、SIGTERM 退出码 0 且释放端口、端口占用按名字报错 | 1.5 s |
+| `scripts/benchmarks/prediction-band-coverage.js` | `scripts/benchmarks/tests/prediction-band-coverage.test.js` | 数据集哈希自洽；calibration 计数由 level 现算并与 lib 对账；两块 coverage 的语义标签不同；同种子逐字节一致 | 7.6 s |
+| `scripts/benchmarks/parameter-precision.js` | `scripts/benchmarks/tests/parameter-precision.test.js` | 残差结构自洽（`designEffect ≥ 1`、有效样本 ≤ 曲线数 × 时间点数）；`data/derived/parameter-precision.json` 与本次代码输出逐字节相同 | 26.2 s |
+| `scripts/generate-example-research.js` | `scripts/tests/generate-example-research.test.js`（新增 1 项） | 已提交的 `data/examples/ecolab-stage6-research-6.2.1.{json,md}` 与仓库内脚本的输出逐字节相同 | 8.8 s |
+
+两项逐字节对比是这次处置的主要收获，不是副产品：它们把"这份已入库产物是当前代码生成的"从口头声明变成每次 `npm test` 都会检查的事实。
+
+本轮 `npm run test:coverage:lcov` 实测（805 项，804 通过，1 跳过，0 失败）这五个文件的行/分支覆盖：
+
+| 文件 | 行 | 分支 |
+| --- | ---: | ---: |
+| `src/analysis.js` | 1/1（100.0%） | 1/1（100.0%） |
+| `scripts/serve-static.js` | 102/125（81.6%） | 30/35（85.7%） |
+| `scripts/benchmarks/prediction-band-coverage.js` | 240/246（97.6%） | 17/22（77.3%） |
+| `scripts/benchmarks/parameter-precision.js` | 206/206（100.0%） | 41/55（74.5%） |
+| `scripts/generate-example-research.js` | 258/262（98.5%） | 31/47（66.0%） |
+
+`parameter-precision` 的 26.2 s 是全套里最贵的单文件测试。时间账要说清楚：整套项数 767 → 805；同一台机器上 `npm test` 两次分别用了 340 s 与 265 s，两次覆盖率跑用了 408 s 与 373 s，**波动大于本轮增量**，所以这里不给"新增测试耗时多少秒"的结论，只给单文件实测；这是并行度 8 下的结果，CI runner 只有 4 核，增量会更明显。如果将来要压缩，先砍 `parameter-precision`，砍之前请注意它是唯一把该 JSON 钉在代码上的东西。
+
+### 二、`generate-example-research.js` 为什么之前"有测试却未加载"
+
+`scripts/tests/generate-example-research.test.js` 一直把脚本**复制进临时 fixture** 再执行（为了测相对路径与历史产物保护）。V8 覆盖率按 URL 归属，于是这次执行被记在临时路径上，仓库路径一条都没有。实测证据：对该测试文件单独跑 `NODE_V8_COVERAGE=<tmp>` 后，覆盖率 JSON 里与生成器相关的 `url` 只有两条——
+
+```
+file:///private/tmp/ecolab-remote/scripts/tests/generate-example-research.test.js
+file:///private/var/folders/.../ecolab-generator-test-g8Zuof/scripts/generate-example-research.js
+```
+
+仓库里的 `scripts/generate-example-research.js` 一条都没有。这也解释了为什么 `conformal-*.js` 不在白名单里：它们的测试 `spawn` 的是仓库路径，覆盖率因此能合并进主报告。所以这个文件不是"没测过"，而是"测的是副本"；处置因此选了"补一项跑仓库路径的测试"，而不是"给白名单写理由"。
+
+### 三、仍在允许清单里的 8 个文件
+
+| 文件 | 处置 | 依据 |
+| --- | --- | --- |
+| `scripts/audit-data.js` | 允许清单 | 需要 `data/raw/figshare-bw25113-growth-v1/` 下的三份 XLSX；`.gitignore` 明确排除 `data/raw/*` 且只放行 `acquisition.json`，所以任何 clone 与 CI 都没有载荷，脚本会在读取处失败。载荷到位时它由 `npm run check` 的 `audit:data` 执行。 |
+| `scripts/clean-dist.js` | 允许清单 | 测试存在且是端到端的（`scripts/tests/clean-dist.test.js`，3 项，0.3 s），但它必须跑**副本**：脚本按自身位置找 `dist/`，跑仓库副本会清掉开发者正在用的构建产物。于是 V8 把这次执行记在临时路径上，仓库路径一条都没有——与 `generate-example-research.js` 同一个机制。这里没有像生成器那样补一项"跑仓库路径"的测试，因为那会真的删掉 `dist/`。 |
+| `scripts/build-cross-condition-panel.js` | 允许清单 | 需要 Round02 原始工作簿（同样被排除）才能重建面板；重建产物 `validation/datasets/figshare-cross-condition-panel-v1` 已入库，并被 `scripts/benchmarks/tests/conformal-cross-condition.test.js` 消费。要测"重建可复现"必须有载荷，属于 A5 的范围。 |
+| `scripts/smoke-safari.js` | 允许清单 | 需要 macOS 的 `/System/Cryptexes/App/usr/bin/safaridriver` 与已构建的 `dist/web`；CI runner 两者都没有，测试机上也不该启动真实浏览器。 |
+| `scripts/smoke-startup-chrome.js` | 允许清单 | 需要本机 `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome` 与已构建的 `dist/web`；同上。 |
+| `src/app/boot-watchdog.js` | 允许清单（本轮不动） | 模块顶层即读取 `document.querySelector('#app')` 并起 timer，Node 测试环境没有 DOM；拆出 DOM 无关部分会改应用启动路径，A3 明确不碰。 |
+| `src/app/charts.js` | 允许清单（本轮不动） | SVG/DOM 绘图模块，依赖 `document.createElementNS` 与布局，只在真实浏览器里执行。 |
+| `src/app/main.js` | 允许清单（本轮不动） | 浏览器 UI 入口，顶层绑定真实 DOM 与 Worker；Node 测试不启动完整应用外壳。 |
+
+### 四、顺带发现并修掉的两处
+
+**1. `clean-dist.js` 遇到名为 `dist` 的普通文件会卡死。** 它原来用 `new URL("dist/", root)`，带尾斜杠的 URL 会被解析成"必须是目录"的路径。如果某次构建在创建 `dist/` 之前先写出一个名为 `dist` 的普通文件（例如重定向写错），`rm` 会以 `ENOTDIR` 失败，`npm run build` 从此卡在第一步，只能手工删。去掉尾斜杠后 `rm` 对文件和目录都成立，`scripts/tests/clean-dist.test.js` 的第三项就是这条。这是一行行为改动，仅影响"`dist` 是文件"这种异常状态。
+
+**2. `serve-static.js` 被信号打死时不会收尾。** 这一条是新测试逼出来的：写完 11 项断言后，覆盖率报告里 `serve-static.js` 只有 **16/113 行**（14.2%，当时文件 113 行），而请求处理函数明明每一行都跑过。原因是测试用 `SIGKILL` 收尾，子进程来不及写 V8 覆盖率。实测确认不是"测试没跑"：
+
+```
+SIGKILL 之后 coverage 文件数：0
+SIGTERM 之后 coverage 文件数：0     ← 默认 SIGTERM 也不会 flush
+```
+
+所以问题在脚本本身：它没有任何关闭路径，进程只能被硬杀。加 5 行 `SIGINT`/`SIGTERM` → `server.closeAllConnections()` + `server.close(() => process.exit(0))` 之后，同一个测试文件把该文件的行覆盖率从 **14.2% 提到 81.6%（102/125）**，分支 50% → 85.7%（30/35），并新增一项断言"退出码 0 且端口已释放"。剩下未覆盖的是 `openBrowser()`（45-65 行，需要 `--open` 真的拉起浏览器，测试里不能做）与端口占用分支的 `else`（103-104 行）。
+
+### 五、未做 / 未验证
+
+- `audit-data.js`、`build-cross-condition-panel.js` 的端到端执行仍未发生：本机 `data/raw` 只有 `acquisition.json`，没有 XLSX。A5 的周报任务会补上这一环，本轮未做。
+- `smoke-safari.js`、`smoke-startup-chrome.js` 仍未运行过；`charts.js` / `boot-watchdog.js` / `main.js` 按 A3 要求本轮不动。
+- 白名单从 13 项减到 8 项（其中 `clean-dist.js` 是"有测试但覆盖率记在临时路径"，不是没测），`expectedTests` 随本轮新增测试上调；`unloadedFiles` 的收敛由门禁的 `new-unloaded-file` 规则与新增的 `unloaded-files` 测试共同约束，但门禁本身仍然只检查"集合不再变大"，不检查理由文本——理由由测试检查。

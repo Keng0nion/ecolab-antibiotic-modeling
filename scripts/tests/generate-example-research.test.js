@@ -264,3 +264,33 @@ test("colliding output destinations and malformed CLI flags are rejected before 
   }
   await assert.rejects(access(collision), { code: "ENOENT" });
 });
+
+test("the committed example is exactly what the repository's own script produces", async () => {
+  // Every test above runs a *copy* of the script inside a fixture tree. That
+  // proves the script's path handling, but it also means the V8 coverage report
+  // attributes the run to the temp path, which is why
+  // scripts/generate-example-research.js appears in the never-loaded list even
+  // though it is exercised thoroughly. This test runs the repository copy and
+  // writes only to the OS temp directory: it proves that the two committed
+  // artifacts are exactly what this commit's code produces, and it is the only
+  // test that pins the published pair against the generator.
+  const directory = await mkdtemp(resolve(tmpdir(), "ecolab-generator-committed-"));
+  try {
+    const { version } = JSON.parse(await readFile(resolve(rootPath, "package.json"), "utf8"));
+    const name = `ecolab-stage6-research-${version}`;
+    const jsonPath = resolve(directory, `${name}.json`);
+    const markdownPath = resolve(directory, `${name}.md`);
+    await execute(process.execPath, [
+      "scripts/generate-example-research.js", "--json-out", jsonPath, "--markdown-out", markdownPath,
+    ], { cwd: rootPath, timeout: 120_000, maxBuffer: 64 * 1024 * 1024 });
+    for (const path of [`${name}.json`, `${name}.md`]) {
+      assert.equal(
+        await readFile(resolve(directory, path), "utf8"),
+        await readFile(resolve(rootPath, "data/examples", path), "utf8"),
+        `${path} must be reproducible: regenerate it deliberately with npm run example:research, or revert the change that moved it`,
+      );
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
