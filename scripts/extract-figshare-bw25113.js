@@ -201,8 +201,8 @@ function dataCard({ composition, jsonHash, csvHash }) {
 - Normalized files: \`${OUTPUT_FILES.json}\` and \`${OUTPUT_FILES.csv}\`
 - Source: Aida, Honoka; Ying, Bei-Wen (2025), “Bacterial growth profiles across one-thousand chemical-defined media,” Figshare Dataset, https://doi.org/${SOURCE_METADATA.datasetDoi}
 - Related article: Aida H, Ying B-W, “Population Dynamics of Escherichia coli Growing under Chemically Defined Media,” Scientific Data, https://doi.org/${SOURCE_METADATA.articleDoi}
-- Data license: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
-- Attribution requirement: retain the source authors, dataset title, DOI, and license notice when redistributing or adapting these data.
+- Data license: **unverified**. The deposit's own registries disagree — the Figshare API v2 \`license\` field is \`null\` for all four articles in this deposit, while DataCite records \`CC BY 4.0\` for this DOI; the related article is \`CC BY-NC-ND 4.0\`. No confirmed redistribution grant exists, so the normalized subset here is published for reading and local analysis only until the authors confirm in writing. Evidence: \`docs/provenance/README.md\`; options: \`docs/data-license-note.md\`.
+- Attribution requirement: retain the source authors, dataset title, DOI, and this notice regardless of how the licence question is resolved.
 
 ### Admitted data
 
@@ -265,8 +265,8 @@ Allowed uses include testing OD600 import/admission code, developing an explicit
 - 标准化文件：\`${OUTPUT_FILES.json}\` 与 \`${OUTPUT_FILES.csv}\`
 - 来源：Aida, Honoka；Ying, Bei-Wen（2025），《Bacterial growth profiles across one-thousand chemical-defined media》，Figshare 数据集，https://doi.org/${SOURCE_METADATA.datasetDoi}
 - 相关文章：Aida H, Ying B-W，《Population Dynamics of Escherichia coli Growing under Chemically Defined Media》，Scientific Data，https://doi.org/${SOURCE_METADATA.articleDoi}
-- 数据许可：CC BY 4.0，https://creativecommons.org/licenses/by/4.0/
-- 再分发或改编时必须保留作者、数据集标题、DOI 与许可声明。
+- 数据许可：**未核实**。该沉积的两个官方注册中心互相矛盾——Figshare API v2 的 license 字段在四个 article 上均为 null，而 DataCite 对本 DOI 记录为 CC BY 4.0；相关论文为 CC BY-NC-ND 4.0。由于不存在可引用的确认授权，本目录下的标准化子集仅用于阅读与本地分析，在作者书面确认前不作为可再分发数据。证据见 docs/provenance/README.md，处置选项见 docs/data-license-note.md。
+- 署名要求：无论许可问题如何解决，都必须保留作者、数据集标题、DOI 与本声明。
 
 ### 纳入的数据
 
@@ -524,6 +524,13 @@ export async function extractFigshareDataset(options = {}) {
       title: "Untreated Escherichia coli BW25113 OD600 growth in Cond00003",
       description: "Twelve complete raw, unblanked OD600 well trajectories selected from Figshare Round01; no OD-to-CFU conversion was applied.",
       createdAt: SOURCE_METADATA.publishedDate,
+      // Deliberately still "CC-BY-4.0": these bytes are frozen as the locked
+      // workflow contract, and changing them would invalidate the contract, the
+      // golden examples and every published regression at once. The live licence
+      // status lives in data/registry/datasets.json (licenseStatus +
+      // licenseEvidence) and is what the docs, `ecolab info` and audit:data read.
+      // Changing this field is a dataset-version decision, not a text edit;
+      // see docs/data-license-note.md.
       license: "CC-BY-4.0",
       sourceIds: [SOURCE_METADATA.id],
       conditions: extracted.conditions,

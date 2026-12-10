@@ -348,7 +348,7 @@ flowchart TB
 
 **审批门：** 使用至少一个真实、条件明确的数据集完成可重复的导入—拟合—验证流程；结果不作超范围声明。
 
-**实施记录：** 已实现中英文 `#/research` 的 Data、Design、Analysis、Results 四段流程；规范 JSON/CSV 导入、显式 CSV 元数据、质控与逐字段条件比较；内置 Figshare `10.6084/m9.figshare.28342064.v1` 的 CC BY 4.0 BW25113 未处理 OD600 子集，并以 SHA-256 验证精确标准化文件；按 8 条完整训练轨迹和 4 条完整验证轨迹拆分；使用显式 `OD600 = baselineOd + scaleOd × (N/K)` 观测层，只在训练数据上剖面化干扰参数；拟合 `psiMaxLog10PerHour` 和已声明 pooled 初始状态，同时固定承载量；实现参数扫描、固定种子 Monte Carlo、局部/Morris/Sobol–Jansen 敏感性、残差、指标、可识别性、预声明基线和锁定验证；专用 Worker 支持进度与终止取消；IndexedDB v2 保存数据集和分析；导出 manifest、研究包、规范数据、预测/残差/指标、方法 Markdown 和 SVG。当前真实数据运行达到 L3，验证表现差于预声明训练均值基线时如实显示；源孔/板独立性记录不足，因此 L4 明确不合格。构建排除 `data/raw/` 和 `.xlsx`。详细方法见 [`docs/research-workspace.md`](../docs/research-workspace.md)。
+**实施记录：** 已实现中英文 `#/research` 的 Data、Design、Analysis、Results 四段流程；规范 JSON/CSV 导入、显式 CSV 元数据、质控与逐字段条件比较；内置 Figshare `10.6084/m9.figshare.28342064.v1` 的 BW25113 未处理 OD600 子集（许可未核实），并以 SHA-256 验证精确标准化文件；按 8 条完整训练轨迹和 4 条完整验证轨迹拆分；使用显式 `OD600 = baselineOd + scaleOd × (N/K)` 观测层，只在训练数据上剖面化干扰参数；拟合 `psiMaxLog10PerHour` 和已声明 pooled 初始状态，同时固定承载量；实现参数扫描、固定种子 Monte Carlo、局部/Morris/Sobol–Jansen 敏感性、残差、指标、可识别性、预声明基线和锁定验证；专用 Worker 支持进度与终止取消；IndexedDB v2 保存数据集和分析；导出 manifest、研究包、规范数据、预测/残差/指标、方法 Markdown 和 SVG。当前真实数据运行达到 L3，验证表现差于预声明训练均值基线时如实显示；源孔/板独立性记录不足，因此 L4 明确不合格。构建排除 `data/raw/` 和 `.xlsx`。详细方法见 [`docs/research-workspace.md`](../docs/research-workspace.md)。
 
 **批准状态：** 项目所有者已明确批准第 4 步，并要求开始第 5 步。
 
@@ -417,7 +417,7 @@ flowchart TB
 - 本地优先浏览器架构；
 - 中英文切换；
 - 教学起点为大学一年级；
-- 深度研究并内置真实数据；首个数据包为 Figshare BW25113 未处理 OD600、CC BY 4.0；
+- 深度研究并内置真实数据；首个数据包为 Figshare BW25113 未处理 OD600、许可未核实；
 - 研究能力包括导入、拟合、敏感性、不确定性、训练 CV 和冻结开发比较；能力及收敛/识别/精度按运行评估；
 - 严格保持现有生物机制范围；
 - 初始五步按审批门推进；后续 B 方案已获批准，仍不扩展非目标生物机制。

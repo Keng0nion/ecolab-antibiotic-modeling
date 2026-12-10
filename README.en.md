@@ -527,7 +527,7 @@ Suggested reading order for first-time readers:
 
 ## License and data attribution
 
-Ecolab's own code is released under the [MIT License](./LICENSE), copyright © 2026 Kengo Kubota. Third-party data, papers, and source materials in the repository are not relicensed by the code license; the built-in Figshare BW25113 data continues to follow the original `CC BY 4.0` license and the attribution and provenance requirements in its data card.
+Ecolab's own code is released under the [MIT License](./LICENSE), copyright © 2026 Kengo Kubota. Third-party data, papers, and source materials in the repository are not relicensed by the code license; the built-in Figshare BW25113 data has an **unverified** license status: the deposit's Figshare API metadata declares none, DataCite records `CC BY 4.0` for the same DOI, and the related article is `CC BY-NC-ND 4.0`. Until the authors confirm in writing, the derived subset is not treated as redistributable data. Evidence: [docs/provenance/README.md](./docs/provenance/README.md); options: [docs/data-license-note.md](./docs/data-license-note.md).
 
 Versioned generated examples:
 

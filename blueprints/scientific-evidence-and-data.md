@@ -401,7 +401,7 @@ data/
 
 - `figshare-bw25113-growth-v1@1.0.0`；
 - DOI `10.6084/m9.figshare.28342064.v1`；
-- CC BY 4.0；
+- 许可未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0）；
 - BW25113、未处理、`Cond00003`、原始未扣空白 OD600；
 - 528 个观测、12 条完整轨迹；
 - 8 条训练轨迹和 4 条锁定留出轨迹；

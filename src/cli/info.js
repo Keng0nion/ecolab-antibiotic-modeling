@@ -66,7 +66,10 @@ export async function runInfoCommand({ catalog, commands }) {
       trainingObservationCount: datasetRecord.artifactIntegrity?.trainingObservationCount ?? null,
       validationObservationCount: datasetRecord.artifactIntegrity?.validationObservationCount ?? null,
       independentUnitCount: datasetRecord.artifactIntegrity?.independentUnitCount ?? null,
-      license: datasetRecord.redistributionLicense?.spdx ?? null,
+      // A redistribution grant is quoted as-is; when there is none, the recorded
+      // status is reported instead of null, so `info` cannot make an unverified
+      // licence look like an absent one.
+      license: datasetRecord.redistributionLicense?.spdx ?? datasetRecord.licenseStatus ?? null,
     },
     researchPresets: Object.keys(RESEARCH_PRESETS),
     simulationPlan: {

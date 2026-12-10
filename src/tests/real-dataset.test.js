@@ -163,6 +163,9 @@ test("verified Figshare BW25113 real-data admission pipeline", async (t) => {
     assert.equal(generatedJson.schemaVersion, "1.0.0");
     assert.equal(generatedJson.kind, "observation-dataset");
     assert.equal(generatedJson.metadata.datasetId, "figshare-bw25113-growth-v1");
+    // The artifact keeps "CC-BY-4.0" because its bytes are the locked workflow
+    // contract; the licence *status* is recorded in the registry instead. See
+    // docs/data-license-note.md for why these two are allowed to differ.
     assert.equal(generatedJson.metadata.license, "CC-BY-4.0");
     assert.deepEqual(generatedJson.metadata.sourceIds, ["figshare-bw25113-growth-v1"]);
     assert.equal(generatedJson.observations.length, 44 * 12);

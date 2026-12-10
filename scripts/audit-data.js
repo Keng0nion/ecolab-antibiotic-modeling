@@ -47,6 +47,33 @@ function assertSafeBundledPath(relativePath, label) {
   }
 }
 
+/**
+ * Evidence files are prose in docs/, not bundled data, so they are not subject
+ * to the `data/` prefix rule. They still may not escape the repository.
+ */
+function assertSafeRepoPath(relativePath, label) {
+  if (
+    typeof relativePath !== "string" ||
+    relativePath === "" ||
+    relativePath.startsWith("/") ||
+    relativePath.includes("\\") ||
+    relativePath.split("/").includes("..")
+  ) {
+    throw new Error(`${label} has unsafe repository path ${JSON.stringify(relativePath)}.`);
+  }
+}
+
+async function readRepoFile(relativePath, label) {
+  assertSafeRepoPath(relativePath, label);
+  try {
+    const buffer = await readFile(new URL(relativePath, root));
+    if (buffer.length === 0) throw new Error("file is empty");
+    return buffer;
+  } catch (error) {
+    throw new Error(`${label} cannot read evidence file ${relativePath}: ${error.message}`);
+  }
+}
+
 async function readBundledFile(relativePath, label) {
   assertSafeBundledPath(relativePath, label);
   try {
@@ -79,14 +106,42 @@ function requireArray(value, label) {
 
 async function auditBundledDataset(dataset, sourceById) {
   requireString(dataset.licenseStatus, `${dataset.id}.licenseStatus`);
-  if (!dataset.licenseStatus.includes("redistribut")) {
-    throw new Error(`${dataset.id} is bundled without an explicit redistribution license status.`);
+  // Two acceptable states, and only two:
+  //   (a) an explicit redistribution grant, fully cross-checked; or
+  //   (b) an explicit admission that the grant is unverified, which must carry a
+  //       readable evidence archive and must set sourceLicenseVerified to false.
+  // (b) is not a loophole: it cannot be satisfied by silence, it forbids the
+  // "verified" claim outright, and it still requires attribution.
+  const claimsRedistribution = dataset.licenseStatus.includes("redistribut");
+  const unverified = dataset.licenseStatus.startsWith("unverified");
+  if (!claimsRedistribution && !unverified) {
+    throw new Error(
+      `${dataset.id} is bundled without an explicit licence status: it claims neither a redistribution grant nor a recorded unverified status.`,
+    );
   }
   const redistributionLicense = dataset.redistributionLicense;
-  requireString(redistributionLicense?.spdx, `${dataset.id}.redistributionLicense.spdx`);
-  requireString(redistributionLicense?.url, `${dataset.id}.redistributionLicense.url`);
-  if (redistributionLicense.attributionRequired !== true || redistributionLicense.sourceLicenseVerified !== true) {
-    throw new Error(`${dataset.id} must explicitly record verified source licensing and attribution requirements.`);
+  if (claimsRedistribution) {
+    requireString(redistributionLicense?.spdx, `${dataset.id}.redistributionLicense.spdx`);
+    requireString(redistributionLicense?.url, `${dataset.id}.redistributionLicense.url`);
+    if (redistributionLicense.attributionRequired !== true || redistributionLicense.sourceLicenseVerified !== true) {
+      throw new Error(`${dataset.id} must explicitly record verified source licensing and attribution requirements.`);
+    }
+  } else {
+    const evidence = dataset.licenseEvidence;
+    requireString(evidence?.evidenceArchive, `${dataset.id}.licenseEvidence.evidenceArchive`);
+    requireString(evidence?.note, `${dataset.id}.licenseEvidence.note`);
+    if (evidence.sourceLicenseVerified !== false) {
+      throw new Error(
+        `${dataset.id} records an unverified licence but does not set licenseEvidence.sourceLicenseVerified to false.`,
+      );
+    }
+    if (evidence.attributionRequired !== true) {
+      throw new Error(`${dataset.id} records an unverified licence without recording its attribution requirement.`);
+    }
+    // The evidence must actually be in the tree; a path to nothing is not evidence.
+    for (const evidencePath of [evidence.evidenceArchive, evidence.note]) {
+      await readRepoFile(evidencePath, `${dataset.id}.licenseEvidence`);
+    }
   }
   requireArray(dataset.allowedUse, `${dataset.id}.allowedUse`);
   requireArray(dataset.prohibitedUse, `${dataset.id}.prohibitedUse`);
@@ -99,11 +154,22 @@ async function auditBundledDataset(dataset, sourceById) {
   for (const sourceId of dataset.sourceIds) {
     const source = sourceById.get(sourceId);
     if (!source) throw new Error(`${dataset.id} references unknown source ${sourceId}.`);
-    if (!source.license?.status?.includes("redistribut")) {
-      throw new Error(`${dataset.id} source ${sourceId} lacks explicit redistribution permission.`);
-    }
-    if (source.license.spdx !== redistributionLicense.spdx || source.license.url !== redistributionLicense.url) {
-      throw new Error(`${dataset.id} source and dataset license metadata disagree.`);
+    if (claimsRedistribution) {
+      if (!source.license?.status?.includes("redistribut")) {
+        throw new Error(`${dataset.id} source ${sourceId} lacks explicit redistribution permission.`);
+      }
+      if (source.license.spdx !== redistributionLicense.spdx || source.license.url !== redistributionLicense.url) {
+        throw new Error(`${dataset.id} source and dataset license metadata disagree.`);
+      }
+    } else {
+      // Source and dataset must agree on the unverified status, and the source
+      // may not claim verification the dataset denies.
+      if (source.license?.status !== dataset.licenseStatus) {
+        throw new Error(`${dataset.id} source ${sourceId} records a different licence status than the dataset.`);
+      }
+      if (source.license.sourceLicenseVerified === true) {
+        throw new Error(`${dataset.id} source ${sourceId} claims verified licensing while the dataset records it as unverified.`);
+      }
     }
     if (source.license.attributionRequired !== true) {
       throw new Error(`${dataset.id} source ${sourceId} must record its attribution requirement.`);
@@ -157,13 +223,32 @@ async function auditBundledDataset(dataset, sourceById) {
     throw new Error(`${dataset.id} normalizedDataSha256 disagrees between registry and checksum manifest.`);
   }
   const source = sourceById.get(dataset.sourceIds[0]);
-  if (
-    checksums.source?.license?.id !== redistributionLicense.spdx ||
-    checksums.source?.license?.url !== redistributionLicense.url ||
-    acquisition.source?.license?.id !== redistributionLicense.spdx ||
-    acquisition.source?.license?.url !== redistributionLicense.url
-  ) {
-    throw new Error(`${dataset.id} manifest licenses do not match the registry.`);
+  if (claimsRedistribution) {
+    if (
+      checksums.source?.license?.id !== redistributionLicense.spdx ||
+      checksums.source?.license?.url !== redistributionLicense.url ||
+      acquisition.source?.license?.id !== redistributionLicense.spdx ||
+      acquisition.source?.license?.url !== redistributionLicense.url
+    ) {
+      throw new Error(`${dataset.id} manifest licenses do not match the registry.`);
+    }
+  } else {
+    // acquisition.json is live provenance, so it must carry the status verbatim.
+    if (acquisition.source?.license?.status !== dataset.licenseStatus) {
+      throw new Error(`${dataset.id} acquisition manifest licence status does not match the registry's unverified status.`);
+    }
+    // checksums.json belongs to the frozen artifact set. It may predate the
+    // status, but only if the registry declares that divergence explicitly — an
+    // undeclared legacy SPDX id is exactly the drift this rule exists to catch.
+    const frozenLicense = checksums.source?.license;
+    if (frozenLicense?.status !== undefined && frozenLicense.status !== dataset.licenseStatus) {
+      throw new Error(`${dataset.id} checksum manifest records a different licence status than the registry.`);
+    }
+    if (frozenLicense?.status === undefined && !dataset.licenseEvidence?.frozenArtifactLicense) {
+      throw new Error(
+        `${dataset.id} checksum manifest carries a legacy licence with no status, and the registry does not declare it via licenseEvidence.frozenArtifactLicense.`,
+      );
+    }
   }
   if (
     checksums.source?.datasetDoi !== source?.doi ||
@@ -223,8 +308,22 @@ async function auditBundledDataset(dataset, sourceById) {
   ) {
     throw new Error(`${dataset.id} normalized metadata does not match its registry source identity.`);
   }
-  if (normalized.metadata.license !== redistributionLicense.spdx) {
-    throw new Error(`${dataset.id} normalized metadata license does not match the registry.`);
+  if (claimsRedistribution) {
+    if (normalized.metadata.license !== redistributionLicense.spdx) {
+      throw new Error(`${dataset.id} normalized metadata license does not match the registry.`);
+    }
+  } else {
+    // The frozen artifact may still carry the legacy id, but only the one the
+    // registry declares; anything else is drift.
+    const declaredFrozen = dataset.licenseEvidence?.frozenArtifactLicense;
+    if (
+      normalized.metadata.license !== dataset.licenseStatus &&
+      (declaredFrozen === undefined || normalized.metadata.license !== declaredFrozen)
+    ) {
+      throw new Error(
+        `${dataset.id} normalized metadata license is neither the registry's unverified status nor the declared frozen artifact license.`,
+      );
+    }
   }
   if (normalized.observations.length !== expected.observationCount) {
     throw new Error(`${dataset.id} has ${normalized.observations.length} observations; expected ${expected.observationCount}.`);

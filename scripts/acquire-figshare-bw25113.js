@@ -15,10 +15,18 @@ export const SOURCE_METADATA = Object.freeze({
   figshareUrl: "https://figshare.com/articles/dataset/Bacterial_growth_profiles_across_one-thousand_chemical-defined_media/28342064",
   publishedDate: "2025-05-23T01:20:20Z",
   license: Object.freeze({
-    id: "CC-BY-4.0",
-    name: "Creative Commons Attribution 4.0 International",
-    url: "https://creativecommons.org/licenses/by/4.0/",
-    redistributionStatus: "redistributable_with_attribution",
+    // The deposit's two official registries disagree, so no single grant can be
+    // quoted as the source licence. Recorded verbatim, with the evidence archive
+    // path, so a reader can check both sides instead of trusting one.
+    status: "unverified_deposit_license_paper_is_CC-BY-NC-ND",
+    registriesDisagree: true,
+    figshareApiLicenseField: null,
+    dataCiteRights: "CC-BY-4.0",
+    paperLicense: "CC-BY-NC-ND-4.0",
+    attributionRequired: true,
+    redistributionStatus: "unverified_do_not_redistribute_pending_author_confirmation",
+    evidenceArchive: "docs/provenance/2026-12-10/MANIFEST.json",
+    note: "docs/data-license-note.md",
   }),
 });
 

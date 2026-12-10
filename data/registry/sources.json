@@ -208,12 +208,16 @@
       "accessed": "2026-08-21",
       "attribution": "Aida, Honoka; Ying, Bei-Wen (2025). Bacterial growth profiles across one-thousand chemical-defined media. figshare. Dataset. https://doi.org/10.6084/m9.figshare.28342064.v1",
       "license": {
-        "status": "redistributable_with_attribution",
-        "spdx": "CC-BY-4.0",
-        "name": "Creative Commons Attribution 4.0 International",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "status": "unverified_deposit_license_paper_is_CC-BY-NC-ND",
+        "registriesDisagree": true,
+        "figshareApiLicenseField": null,
+        "dataCiteRights": "CC-BY-4.0",
+        "paperLicense": "CC-BY-NC-ND-4.0",
         "attributionRequired": true,
-        "note": "The Figshare data files are published under CC BY 4.0 and may be redistributed and adapted with attribution."
+        "sourceLicenseVerified": false,
+        "redistributionStatus": "unverified_do_not_redistribute_pending_author_confirmation",
+        "evidenceArchive": "docs/provenance/2026-12-10/MANIFEST.json",
+        "note": "The deposit's Figshare API metadata records no licence (null on all four articles) while DataCite records CC BY 4.0 for the same DOI; the related article is CC BY-NC-ND 4.0. No confirmed grant exists, so nothing here may be treated as redistributable until the authors confirm in writing. Evidence: docs/provenance/README.md."
       }
     }
   ]

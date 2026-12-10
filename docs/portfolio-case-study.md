@@ -35,7 +35,7 @@ q(C) = (C/zMIC)^κ
 npm run example:research
 ```
 
-- 数据：`figshare-bw25113-growth-v1@1.0.0`，Aida / Ying (2025)，[DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，`CC BY 4.0`。
+- 数据：`figshare-bw25113-growth-v1@1.0.0`，Aida / Ying (2025)，[DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，许可未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0，见 docs/data-license-note.md）。
 - BW25113、无药、`Cond00003`、原始未扣空白 OD600；与目标补充 M9 不完全匹配，不转换为 CFU。
 - 训练 `Curve00025–32`：8 曲线 / 352 点；开发比较 `Curve00033–36`：4 曲线 / 176 点。
 - 后四条源角色仍保存为 `validation`，但此前已查看，因此当前研究不是 untouched test。曲线标签不证明独立生物实验批次。

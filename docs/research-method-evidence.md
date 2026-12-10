@@ -57,7 +57,7 @@ q(C) = (C / zMIC)^κ
 
 准入数据为 Aida / Ying (2025)，`figshare-bw25113-growth-v1@1.0.0`：
 
-- [Figshare 数据 DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，[Scientific Data 论文](https://doi.org/10.1038/s41597-025-05356-3)，`CC BY 4.0`。
+- [Figshare 数据 DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，[Scientific Data 论文](https://doi.org/10.1038/s41597-025-05356-3)，许可未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0，见 docs/data-license-note.md）。
 - BW25113、无抗生素、化学定义培养基 `Cond00003`；原始**未扣空白** OD600，不平滑、不插值、不制造源 `t=0`。
 - 12 条轨迹、528 点；0.5–22 h，每 0.5 h 一个观测。
 - 训练 `Curve00025–Curve00032`：8 条、352 点。

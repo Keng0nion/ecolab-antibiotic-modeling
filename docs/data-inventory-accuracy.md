@@ -120,23 +120,25 @@ B2b 的前提是"能不能拿到外部 N0 信息"。核查结果：
 | Crossref，`10.1038/s41597-025-05356-3` | `license` 数组两项均为 `https://creativecommons.org/licenses/by-nc-nd/4.0`（`tdm` 与 `vor`） | `https://api.crossref.org/works/10.1038/s41597-025-05356-3` |
 | Nature 文章页 | 文章许可为 **CC BY-NC-ND 4.0** | 同上文章页 Rights and permissions |
 
-### 3.2 项目内的陈述
+### 3.2 项目内的陈述（**已由 P0/L2 更正**）
 
-项目在四处把它记为 `CC-BY-4.0`，并据此允许再分发：
+本文件初稿写作时，项目在四处把它记为 `CC-BY-4.0`，并据此允许再分发：
 
 - `data/raw/figshare-bw25113-growth-v1/acquisition.json`：`"license": {"id": "CC-BY-4.0", …, "redistributionStatus": "redistributable_with_attribution"}`
-- `docs/data-candidate-review.md`：`License: CC-BY-4.0`、「许可 URL：<https://creativecommons.org/licenses/by/4.0/>」
+- `docs/data-candidate-review.md`：`License: CC-BY-4.0`
 - `docs/research-workspace.md`：`CC BY 4.0`
-- `README.en.md`：「the built-in Figshare BW25113 data continues to follow the original `CC BY 4.0` license」
+- `README.en.md`：「continues to follow the original `CC BY 4.0` license」
 
-**这四处都没有注明该许可的出处。** 而且它已经传播进产物：四个 `validation/datasets/*/*.json` 都在 `metadata.source.license`（或 `metadata.license`）里写着 `CC-BY-4.0`，即 §4 每个数据集的"许可"一栏，都是从同一个无出处字段继承来的。
+**2026-12-10 更正**：这四处已全部改为"未核实"措辞，注册表 `licenseStatus` 现为 `unverified_deposit_license_paper_is_CC-BY-NC-ND`，`redistributionLicense` 字段被 `licenseEvidence` 取代（`sourceLicenseVerified: false`）。一处必须承认的错误：初稿说这个写法"没有出处"，**不准确**——DataCite 的 `rightsList` 确实写着 `cc-by-4.0`（见 `docs/provenance/`）。它的问题是**只引了 DataCite、没提 Figshare API 的 `null`**，把一个有争议的状态写成了确定状态。
+
+仍未同步的：四个 `validation/datasets/*/*.json` 的 `metadata.source.license` 仍写着 `CC-BY-4.0`。它们由 `validation/tools/*.py` 生成，重新生成需要 Rounds 02–07 的原始工作簿（尚未下载）。生成脚本已改，产物待重建，这一不一致记录在 `docs/data-license-note.md`。
 
 ### 3.3 判定
 
-- **能确定的**：两个沉积的元数据都**没有**声明许可证；Aida 论文的许可是 **CC BY-NC-ND 4.0**（两个独立来源一致）。
-- **不能确定的**：`CC-BY-4.0` 这个说法从哪来。最可能的来源是沉积描述里点名的 eLife 2022 论文（`10.7554/eLife.76846`，eLife 通常为 CC BY 4.0），但**本轮没有核到那篇论文的数据许可声明**，所以这只是推测。
-- **为什么这件事要紧**：CC BY-NC-ND 的 **ND（禁止改编）** 条款会直接冲突于本项目的做法——`validation/datasets/` 里提交的是归一化后的 JSON/CSV 子集，属于改编物；`dist/` 还会再分发。若数据许可按论文的 NC-ND 解释，则"再分发归一化子集"不被允许。**NC（禁止商用）** 则影响任何商业化发布。
-- **本轮的处理**：**只记录，不修改**。改 `acquisition.json` 的许可字段是数据溯源决定，会牵动 `audit:data`、数据卡与发布审计，必须由用户裁决。
+- **能确定的**：两个沉积的 Figshare API 元数据都**没有**声明许可证；**DataCite 对 `28342064` 记录为 `cc-by-4.0`**；Aida 论文的许可是 **CC BY-NC-ND 4.0**（Crossref 与 Nature 页面两个独立来源一致）。
+- **仍不能确定的**：哪个是作者的真实意图。两个官方注册中心互相矛盾，且没有任何一方能单独作为授权依据。
+- **为什么这件事要紧**：CC BY-NC-ND 的 **ND（禁止改编）** 条款会直接冲突于本项目的做法——`validation/datasets/` 里提交的是归一化后的 JSON/CSV 子集，格式转换 + 子集选择 + 结构重组很可能构成 "Adapted Material"；`dist/` 还会再分发。若最终适用 NC-ND，则"再分发归一化子集"不被允许。**NC（禁止商用）** 则影响任何商业化发布。
+- **本轮的处理**：**改了措辞，没有删数据**。三个处置选项（A 维持现状等回复 / B 只保留校验和与脚本 / C 只保留汇总统计）及其对测试与可复现性的影响见 `docs/data-license-note.md`，**由用户决定**。
 
 ### 3.4 另一处独立问题：`31239436` 的署名写错
 

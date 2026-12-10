@@ -95,12 +95,20 @@
       "strain": "BW25113",
       "conditions": "Untreated chemically defined Cond00003 medium; 37°C; 96-well plate; 200 µL; 567 rpm; 1:1000 inoculation; Epoch2; 30-minute sampling",
       "measurement": "Raw unblanked OD600, 44 time points from 0.5 to 22.0 h across 12 complete well trajectories",
-      "licenseStatus": "redistributable_with_attribution_CC-BY-4.0",
-      "redistributionLicense": {
-        "spdx": "CC-BY-4.0",
-        "url": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseStatus": "unverified_deposit_license_paper_is_CC-BY-NC-ND",
+      "licenseEvidence": {
+        "registriesDisagree": true,
+        "figshareApiLicenseField": null,
+        "dataCiteRights": "CC-BY-4.0",
+        "dataCiteRightsUri": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "paperLicense": "CC-BY-NC-ND-4.0",
         "attributionRequired": true,
-        "sourceLicenseVerified": true
+        "sourceLicenseVerified": false,
+        "redistributionStatus": "unverified_do_not_redistribute_pending_author_confirmation",
+        "evidenceArchive": "docs/provenance/2026-12-10/MANIFEST.json",
+        "note": "docs/data-license-note.md",
+        "frozenArtifactLicense": "CC-BY-4.0",
+        "frozenArtifactNote": "The committed normalized JSON/CSV and checksums.json still carry metadata.license = CC-BY-4.0. Their bytes are the locked research-workflow contract, so changing them would invalidate the contract, the golden examples and every published regression at once. The live status above is authoritative; the divergence is declared here on purpose and checked by scripts/audit-data.js."
       },
       "bundled": true,
       "paths": {
@@ -115,7 +123,7 @@
         "normalizedCsvSha256": "03e137484b717970cd4cc47be88c52224e08cbb0713b7d6b4456b91c63985188",
         "dataCardSha256": "c41687e75b224d2d9f889762a04a8806d466cf015daf07e37a871bdf67794a09",
         "checksumsSha256": "cc9f1e54fb90805dcf36718d7cd9aef207ad2fd26008d44614b9da9747aacbae",
-        "acquisitionMetadataSha256": "8a2aa270dd4fd30e982d7b02dcd9f41ba5360f865b417ab32acf13070f46f29b",
+        "acquisitionMetadataSha256": "37fd873bb60d0089faa541a6f4618fc09c533eddc90a656e2187ab6818057f90",
         "observationCount": 528,
         "trainingObservationCount": 352,
         "validationObservationCount": 176,

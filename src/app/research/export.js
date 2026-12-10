@@ -3,7 +3,10 @@ import { researchEvaluationRole, researchSensitivityRows } from "./state.js";
 export const RESEARCH_EXPORT_DISCLOSURES = Object.freeze({
   sourceDoi: "10.6084/m9.figshare.28342064.v1",
   articleDoi: "10.1038/s41597-025-05356-3",
-  license: "CC BY 4.0",
+  // Not a licence claim: the deposit's registries disagree (Figshare API null,
+  // DataCite CC BY 4.0) and the article is CC BY-NC-ND 4.0, so every export says
+  // "unverified" and points at the note rather than quoting a grant it does not have.
+  license: "unverified (Figshare API null; DataCite CC BY 4.0; article CC BY-NC-ND 4.0)",
   en: Object.freeze({
     measurement: "Raw OD600 is not CFU/mL; no OD-to-CFU conversion was applied.",
     validation: "L4 ineligible: source well/plate independence is incompletely documented; validation uses locked held-out units.",

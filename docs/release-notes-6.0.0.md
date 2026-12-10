@@ -106,7 +106,7 @@ Nelder–Mead 在评价预算耗尽前若已找到更优点，仍保留该点。
 
 ## 7. 真实数据与实际结果
 
-来源为 [Aida / Ying (2025) Figshare 数据](https://doi.org/10.6084/m9.figshare.28342064.v1)，许可 `CC BY 4.0`。当前准入范围为 BW25113、无药、`Cond00003`、未扣空白 OD600，共 **12 条曲线、528 个观测**：训练 8 条 / 352 点，已查看开发比较 4 条 / 176 点。源文件中的 `validation` 标签保留用于追溯，但不再解释为未触碰或外部验证。
+来源为 [Aida / Ying (2025) Figshare 数据](https://doi.org/10.6084/m9.figshare.28342064.v1)，许可状态未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0，见 `docs/data-license-note.md`）。当前准入范围为 BW25113、无药、`Cond00003`、未扣空白 OD600，共 **12 条曲线、528 个观测**：训练 8 条 / 352 点，已查看开发比较 4 条 / 176 点。源文件中的 `validation` 标签保留用于追溯，但不再解释为未触碰或外部验证。
 
 固定 `small` 预算、根种子 `123456789` 的实际结果：
 

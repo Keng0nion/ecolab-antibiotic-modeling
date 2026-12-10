@@ -10,7 +10,7 @@
 DOI: 10.6084/m9.figshare.28342064.v1
 Title: Bacterial growth profiles across one-thousand chemical-defined media
 Authors: Honoka Aida, Bei-Wen Ying
-License: CC-BY-4.0
+License: unverified (Figshare API: null; DataCite: CC-BY-4.0; article: CC-BY-NC-ND-4.0)
 Article DOI: 10.1038/s41597-025-05356-3
 ```
 
@@ -143,7 +143,7 @@ npm run audit:data
 
 ## 允许用途
 
-- 在保留 CC BY 4.0 署名的前提下进行数据导入和准入测试；
+- 在保留署名的前提下进行数据导入和准入测试；许可状态未核实，见 `docs/data-license-note.md`；
 - 分析该精确 `Cond00003` 条件下的未处理 BW25113 OD600 轨迹；
 - 开发、测试或展示明确的 OD600 观测模型；
 - 在训练数据上拟合预声明的无药生物参数并报告诊断；

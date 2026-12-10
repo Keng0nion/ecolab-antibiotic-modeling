@@ -77,7 +77,7 @@ npm run preview
 
 ## 内置数据与角色保护
 
-数据 `figshare-bw25113-growth-v1@1.0.0`：Aida / Ying (2025)，[数据 DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，[论文 DOI](https://doi.org/10.1038/s41597-025-05356-3)，`CC BY 4.0`。
+数据 `figshare-bw25113-growth-v1@1.0.0`：Aida / Ying (2025)，[数据 DOI](https://doi.org/10.6084/m9.figshare.28342064.v1)，[论文 DOI](https://doi.org/10.1038/s41597-025-05356-3)，许可未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0，见 docs/data-license-note.md）。
 
 - E. coli BW25113，无药，化学定义培养基 `Cond00003`，并非目标补充 M9。
 - 37 °C、96 孔板、200 µL、567 rpm、1:1000 接种、Epoch2。

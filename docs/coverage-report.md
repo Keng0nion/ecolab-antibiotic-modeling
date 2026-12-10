@@ -587,7 +587,7 @@ if (workbookAvailability.every((exists) => !exists)) {
 可行，且对 #1、#2、#5、#6、#7 是够的：这些断言的是"路径通不通、字段留不留、有没有泄漏"，合成数据同样能证伪。成本是要把 `extractWorkbookData` 从 `scripts/extract-figshare-bw25113.js` 导出，并另写一个 12 列 × 44 行的合成工作簿夹具。
 
 **(ii) 另起 report-only 的 `coverage-with-raw` job，下载三份 XLSX 并校验字节数 + MD5。**
-`npm run data:acquire:figshare` 已经自带校验（`verifySourceBuffer` 比对字节数与 MD5），数据是 CC BY 4.0。代价实测：三份文件共 **4.2 MB**（752 KB + 981 KB + 2.5 MB），下载加校验在本机约 3 秒，CI 上估 10–20 秒；7 个子测试本身约 2 秒。总增量远小于一次普通测试。
+`npm run data:acquire:figshare` 已经自带校验（`verifySourceBuffer` 比对字节数与 MD5），数据许可未核实（Figshare API 无许可 / DataCite CC BY 4.0 / 论文 CC BY-NC-ND 4.0）。代价实测：三份文件共 **4.2 MB**（752 KB + 981 KB + 2.5 MB），下载加校验在本机约 3 秒，CI 上估 10–20 秒；7 个子测试本身约 2 秒。总增量远小于一次普通测试。
 
 ### 推荐：(i) 与 (ii) 都要，但分工明确
 

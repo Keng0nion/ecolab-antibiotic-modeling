@@ -526,7 +526,7 @@ UI インポートは inspect のみ行い、ユーザーが明示的にリプ�
 
 ## ライセンスとデータ帰属
 
-Ecolab 自有のコードは [MIT License](./LICENSE) で公開され、著作権 © 2026 Kengo Kubota。リポジトリ内のサードパーティデータ、論文、出所材料はコードのライセンスによって再ライセンスされません。内蔵の Figshare BW25113 データは引き続き元の `CC BY 4.0` ライセンスと、データカードの署名・出所要件に従います。
+Ecolab 自有のコードは [MIT License](./LICENSE) で公開され、著作権 © 2026 Kengo Kubota。リポジトリ内のサードパーティデータ、論文、出所材料はコードのライセンスによって再ライセンスされません。内蔵の Figshare BW25113 データのライセンス状態は**未確認**です。当該デポジットの Figshare API メタデータはライセンスを宣言しておらず、DataCite は同一 DOI を `CC BY 4.0` と記録し、関連論文は `CC BY-NC-ND 4.0` です。著者による書面確認があるまで、派生サブセットは再配布可能なデータとして扱いません。根拠は [docs/provenance/README.md](./docs/provenance/README.md)、選択肢は [docs/data-license-note.md](./docs/data-license-note.md) を参照してください。
 
 バージョン化された生成サンプル：
 
