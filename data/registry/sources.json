@@ -173,6 +173,49 @@
       "license": {
         "status": "unknown_for_data_redistribution",
         "note": "The candidate requires verification of organism conditions, supplemental data files, and data redistribution rights."
+      },
+      "verifiedAttribution": {
+        "verifiedAt": "2026-12-11",
+        "verifiedBy": "V3a, read from PMC12607625 (read-only)",
+        "authors": [
+          "Elizabeth Vaisbourd",
+          "David Shaanan Glass",
+          "Yifan Yang",
+          "Avi Mayo",
+          "Anat Bren",
+          "Uri Alon"
+        ],
+        "journal": "mBio (ASM)",
+        "year": 2025,
+        "strain": [
+          "Escherichia coli MG1655 (CGSC #6300), main",
+          "Escherichia coli BW25113, validation (Fig. S3)"
+        ],
+        "medium": "M9 minimal + 0.05% casamino acids + 0.2% glucose (M9C); BW25113 validation in M9 + 0.2% glucose",
+        "antibioticCount": 15,
+        "antibiotics": [
+          "nalidixic acid",
+          "nitrofurantoin",
+          "trimethoprim",
+          "streptomycin",
+          "spectinomycin",
+          "chloramphenicol",
+          "thiolutin",
+          "gentamicin",
+          "ampicillin",
+          "tetracycline",
+          "doxycycline",
+          "rifampicin",
+          "fosfomycin",
+          "erythromycin",
+          "ciprofloxacin"
+        ],
+        "concentrationDesign": "sub-MIC series normalized to each drug MIC; one fixed dose per drug for the inoculum experiment",
+        "timeResolutionMinutes": "7-10",
+        "observationWindowHours": "15-50",
+        "dataAvailability": "no repository, no accession, no dataset DOI; only the supplementary PDF (10.1128/mbio.02066-25.SuF1) with Figures S1-S7 and Tables S1-S3",
+        "reusable": "no - the raw growth curves are not deposited, so the source cannot be re-analysed without contacting the authors",
+        "note": "The registry entry's attribution was correct. What was unverified was the strain and the reusability of the data files; both are recorded above. Original fields kept unchanged."
       }
     },
     {

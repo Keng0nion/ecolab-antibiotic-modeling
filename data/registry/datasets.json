@@ -69,7 +69,18 @@
       "measurement": "Bacteriostatic and bactericidal antibiotic behavior at subinhibitory concentrations; exact E. coli strain and reusable data files not yet verified",
       "licenseStatus": "unknown_for_data_redistribution",
       "bundled": false,
-      "candidateUse": "Priority modern concentration-effect validation candidate"
+      "candidateUse": "Priority modern concentration-effect validation candidate",
+      "verifiedAttribution": {
+        "verifiedAt": "2026-12-11",
+        "verifiedBy": "V3a",
+        "strain": "MG1655 (main), BW25113 (validation)",
+        "medium": "M9C + glucose",
+        "antibioticCount": 15,
+        "timeResolutionMinutes": "7-10",
+        "dataAvailability": "supplementary PDF only; the curves are not deposited",
+        "reusable": false,
+        "note": "Attribution was already correct. The measurement field's 'exact E. coli strain and reusable data files not yet verified' is now resolved: strain MG1655, curves not deposited, so this candidate cannot be re-analysed. Original fields kept unchanged."
+      }
     },
     {
       "id": "candidate-broughton-2025-cip-tet",
