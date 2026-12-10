@@ -534,7 +534,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 ## 许可证与数据归属
 
-Ecolab 自有代码以 [MIT License](./LICENSE) 发布，版权所有 © 2026 Kengo Kubota。仓库中的第三方数据、论文和来源材料不因代码许可证而重新授权；内置 Figshare BW25113 数据的许可状态为**未核实**：该沉积的 Figshare API 元数据未声明许可，DataCite 对本 DOI 记录为 `CC BY 4.0`，而相关论文为 `CC BY-NC-ND 4.0`。在作者书面确认前，派生子集不作为可再分发数据；证据见 [docs/provenance/README.md](./docs/provenance/README.md)，处置选项见 [docs/data-license-note.md](./docs/data-license-note.md)。
+Ecolab 自有代码以 [MIT License](./LICENSE) 发布，版权所有 © 2026 Kengo Kubota。仓库中的第三方数据、论文和来源材料不因代码许可证而重新授权；内置 Figshare BW25113 数据的许可状态为**未核实**：该沉积的 Figshare API 元数据未声明许可，DataCite 对本 DOI 记录为 `CC BY 4.0`，而相关论文为 `CC BY-NC-ND 4.0`。许可状态**未核实**；仓库目前**暂托管**这些派生子集；在作者书面回复前，**不应视为已获再分发授权**。证据见 [docs/provenance/README.md](./docs/provenance/README.md)，处置选项见 [docs/data-license-note.md](./docs/data-license-note.md)。
 
 版本化生成示例：
 
