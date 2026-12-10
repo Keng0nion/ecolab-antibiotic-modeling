@@ -189,7 +189,44 @@ Slow-test governance: ① fixed concurrency is done, and CI is now 2 by measurem
 
 基线里的 `expectedTests` 是**不带载荷**的 954（公开 clone 与 CI 的常态）。带载荷时套件是 961，大于基线，门禁只会报 `tests-exceed-expected` 警告、不会失败——这是单边比较的既有设计，不是缺口。**但要注意它意味着"带载荷跑覆盖率"与"不带载荷跑覆盖率"不是同一口径**，两个数字不能混引。
 
-**未验证**：这个工作流**从未在 GitHub Actions 上跑过**，上面的数字全部来自本机。CI 上的实际耗时、`nproc=4` 下并发 2 是否仍不丢文件、以及下载端点在 runner 上是否可达，都还没有观测。
+**已在 GitHub Actions 上实跑（2026-12-10）**，run `48486890133`。详见下一节。
+
+#### A5 第一次真实 CI 运行（run `48486890133`）
+
+| 项 | 值 |
+| --- | --- |
+| 触发方式 | `workflow_dispatch`，`--ref main` |
+| 提交 | `a27f69f`（P0 提交，即本轮第一次推送的 HEAD） |
+| 开始 / 结束（UTC） | `06:22:59` / `06:34:22` |
+| 墙钟时长 | **11 分 23 秒** |
+| runner | `nproc=4`、`mem_total_mb=15982`、`node v20.19.0`、`ubuntu-latest` |
+| 结论 | **success**，11 个步骤全绿 |
+
+| 步骤 | 起止（UTC） | 耗时 |
+| --- | --- | ---: |
+| Acquire the three workbooks（含三项校验） | 06:23:11 → 06:23:13 | **2 s** |
+| Syntax and version checks | 06:23:13 → 06:23:15 | 2 s |
+| Audit the payload and the derived artifacts | 06:23:15 → 06:23:16 | 1 s |
+| **Full suite with the payload present** | 06:23:16 → 06:34:11 | **655 s** |
+| The admission test must run, not skip | 06:34:11 → 06:34:17 | 6 s |
+
+**admission 断言行**（作业摘要原文）：
+
+```
+ADMISSION pass=8 skipped=0 fail=0 run_id=48486890133
+```
+
+**这一步是本工作流存在的理由，它第一次给出了答案：`skipped=0`，`pass=8`。** 公开 clone 里那 7 个子测试（外加 1 个）现在有 CI 证据表明真的跑了。
+
+CI 上全套测试计数：**962 tests / 962 pass / 0 fail / 0 skipped**。与本地 962 一致。
+
+**三个此前"未观测"的问题，现在都有观测了**：
+
+1. **下载端点在 runner 上可达**：acquisition 步骤 2 秒完成，三份文件字节数、MD5、SHA-256 全部校验通过。
+2. **`nproc=4` 下并发 2 不丢文件**：655 s 内跑完 962 项，`fail 0`，无超时。之前 14 次 CI 里 8 并发有 5 次因 600 s 预算丢文件的记录，在并发 2 下没有重现。
+3. **实际耗时**：全套 655 s，比本机 459.9 s 慢 42%，但仍远低于 `timeout-minutes: 40`。
+
+**一个必须记住的口径差**：这次跑的是 `a27f69f`（P0），当时套件是 962 项。当前 HEAD 带载荷是 **967** 项（P2 加了 5 个 deposit-structure 测试）。**引用"CI 962 项全绿"时要说清它对应哪个提交**，不要把它当成当前 HEAD 的 CI 记录。
 
 ### English
 
@@ -203,4 +240,6 @@ The steps are `data:acquire:figshare` (verifies byte count, MD5 and SHA-256 per 
 
 `expectedTests` in the baseline is the **no-payload** 954, because that is the normal state of a public clone and of CI. With the payload the suite is 961, above the baseline, so the gate emits a `tests-exceed-expected` warning rather than failing — the existing one-sided design, not a gap. It does mean a coverage run with the payload and one without are **two different calibers** and their numbers must not be quoted interchangeably.
 
-**Not verified:** this workflow has **never run on GitHub Actions**; every number above is local. Actual CI duration, whether concurrency 2 still loses no files on a 4-core runner, and whether the download endpoint is reachable from a runner are all unobserved.
+**Run on GitHub Actions on 2026-12-10**, run `48486890133`: dispatched on `main` at `a27f69f`, success, 11 min 23 s wall (job 06:23:04 → 06:34:19 UTC) on a 4-core / 15,982 MB `ubuntu-latest` runner with Node v20.19.0. Acquisition with all three checksums took 2 s, so the download endpoint is reachable from a runner; the full suite took **655 s** at concurrency 2 and reported **962 tests, 962 pass, 0 fail, 0 skipped**, so concurrency 2 does not lose files on 4 cores and the 600 s budget is not close. The admission assertion printed `ADMISSION pass=8 skipped=0 fail=0 run_id=48486890133` — the job's whole purpose, answered for the first time.
+
+That run tested `a27f69f` (the P0 commit), where the suite was 962. The current tree with the payload is **967**, five deposit-structure tests later. "CI 962 green" belongs to that commit and must not be quoted as a record of the current HEAD.
