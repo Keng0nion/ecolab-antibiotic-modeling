@@ -96,3 +96,121 @@ https://github.com/Mitchell-SysBio/2025_GrowthCurves
 ```
 
 注：`https://zenodo.org/api/records/<id>` 在本机经代理返回 **HTTP 502**，`zenodo.org/records/<id>/export/json` 返回反爬页面，所以 Zenodo 一侧全部靠页面渲染核验。这一点限制了可自动化的程度。
+
+---
+
+# 追加核查（T5，2026-12-10）
+
+**本节追加，不改上文。** 上文 §0–§5 的结论按当时掌握的信息写，保留原样。本节补上四件事：Mitchell 的药名清单、Cruz-Loya 的定位、Vaisbourd 与 Foerster 的性质、Muetter 的形态。
+
+## 6 方法说明
+
+本轮除页面元数据外，对 Mitchell 的两个 `.mat` 做了**本地只读诊断**：下载（2.7 MB + 5.8 MB，均 < 50 MB），用 zlib 解压 MAT v5 的 `miCOMPRESSED` 段，再对解压后的字节流做字符串扫描。文件未入库、未提交、未再分发，仅用于确认药名是否存在。复现命令：
+
+```bash
+curl -sL -o /tmp/mitchell_p1.mat https://raw.githubusercontent.com/Mitchell-SysBio/2025_GrowthCurves/main/AllGrowthCurves_Part1.mat
+python3 - <<'PY'
+import struct, zlib, re
+b=open("/tmp/mitchell_p1.mat","rb").read(); i=128; out=b""
+while i+8<=len(b):
+    t,s=struct.unpack_from("<II",b,i)
+    if t==15:
+        try: out+=zlib.decompress(b[i+8:i+8+s])
+        except Exception: pass
+        i+=8+s; continue
+    i+=8+s
+    if s%8: i+=8-s%8
+for m in sorted(set(re.findall(rb"[A-Z][a-z]{4,20}", out))):
+    print(m.decode())
+PY
+```
+
+## 7 Mitchell 的药名清单（已核实）
+
+解压后的字符串中，与药物相关的条目（`AllGrowthCurves_Part1.mat` 与 `_Part2.mat` 各出现一次，内容一致）：
+
+```
+Azacitidine, Azithromycin, Carbenicillin, Chloramphenicol, Ciprofloxacin,
+Clarithromycin, Fosfomycin, Furazolidone, Kanamycin, Kasugamycin,
+Nitrofurantoin, Nourseothricin, Rifampicin, Streptozotocin,
+Sulfamethoxazole, Sulfamonomethoxine, Tetracycline HCl, Trimethoprim
+```
+
+**题目问的三种药全部在列**：`Tetracycline HCl`、`Ciprofloxacin`、`Rifampicin`。
+
+**一个必须纠正的点：Mitchell 的数据里没有链霉素。** 清单里只有 `Streptozotocin`（链脲佐菌素，一种 DNA 损伤剂，与链霉素无关）。上文 §3 按题目给定把"链霉素因抗性盒排除"，实际情况更简单：**该数据集根本不含链霉素**，所以它是"缺口"，不是"被排除的候选"。这条改变了 §3 第二行的性质判断，不改变结论。
+
+**多浓度的核实程度**：药名是**直接读出的**（字节级，可复现）；浓度轴是**结构上成立**的，依据三处：
+
+| 位置 | 依据 |
+| --- | --- |
+| `figure1/Fig1_GrowthCurves_V4.m` | `uniDil = unique(allCCData{RI,"uM"}); nColors = length(uniDil)+1;` 按不同浓度建色标 |
+| `supplementary_figure/Table2/getMICdata.m` | `dilutions = allCCData{RI,"uM"}`，遍历浓度找首个抑制浓度（AUC 比值 < 0.05） |
+| `README.md` | "AllGrowthCurves_Part1.mat … contains the growth curve data"，列含 `DrugName` / `uM` / `Strain` |
+
+**未核实**：每种药各有多少个浓度点。该 `.mat` 把 MATLAB `table` 存为 MCOS 不透明对象（顶层 class 17），解析需要 MATLAB 或重型解析器，本轮不做。所以矩阵里记"多浓度（结构成立，点数未核）"，不记"已核实点数"。
+
+## 8 Cruz-Loya：位置、许可、形态（已核实）
+
+| 项 | 值 |
+| --- | --- |
+| 位置 | Dryad `doi:10.5068/D14T2B`（v4，2021-06-15），151 284 B |
+| 许可 | **CC0 1.0**（`https://spdx.org/licenses/CC0-1.0.html`）——本矩阵里**唯一无争议的许可** |
+| 菌株 | BW25113 |
+| 培养基 | LB（10 g/L tryptone, 5 g/L yeast extract, 10 g/L NaCl） |
+| 读出 | **OD600，接种后 24 h 单点**（不是时序） |
+| 药物 × 浓度 | 数据集 1：**12 种抗生素各一个固定亚致死剂量**（AMP 1.2、FOX 1.2、LVX 0.01、CPR 0.005、NTR 2、TMP 0.1、TOB 1.5、GEN 1 …）+ 全部两两组合；数据集 2：**ERY 与 TMP 的浓度系列**（12 步 2 倍稀释） |
+| 重复 | 每条件 4 个重复，同一药物母液 |
+| 温度 | 22 / 25 / 30 / 37 / 41 / 44 / 46 °C |
+| 文件 | `data.csv`（100 887 B）、`conc_data_ERY_TMP.csv`（48 020 B）、`README.txt`（2 377 B） |
+
+**判定**：许可干净、菌株相同、但**只有 24 h 终点值，没有生长曲线**。因此它**不能**约束 κ 或 zMIC（这两个参数需要浓度–生长速率的关系，而这里每个浓度只有一个终点 OD）。它也不是"单一固定浓度"——12 种药是固定浓度，ERY/TMP 是浓度系列。上文 §3 第一行"Kawano 与 Cruz-Loya 只有单一固定浓度"对 Cruz-Loya **只对了一半**：12 药固定，2 药有浓度轴。**限制仍然成立**（不能用 κ/zMIC），但理由要改成"终点值而非时序"，不是"单一浓度"。
+
+## 9 Vaisbourd 2025 与 Foerster 2016
+
+| 标签 | 实际是什么 | 是否 PD 来源 |
+| --- | --- | --- |
+| "Vaisbourd 2025" | Vaisbourd E., Bren A., Alon U. & Glass D. S. (2025), *ACS Synthetic Biology* **14**(4), 1309–1315。合成基因线路/分化电路方向，来自 Uri Alon 实验室 | **不是**。与抗生素药效无关，本矩阵不计入 |
+| "Foerster 2016" | Foerster et al., *BMC Microbiology* 2016, `10.1186/s12866-016-0838-9`，**淋病奈瑟菌**（*Neisseria gonorrhoeae*）时间杀菌曲线与药效建模，CC BY 4.0 | **是 PD 数据，但物种不同**。有 CFU 时间杀菌，可作为方法学参照，不能与大肠杆菌数据合并 |
+
+Vaisbourd 的判定依据是 Alon 实验室的出版物列表（`weizmann.ac.il/mcb/alon/publications`），未能拿到全文（付费墙）。若该文实际含抗生素数据，本条需要更正——目前记为"非 PD"。
+
+## 10 Muetter：与发光论文的对应关系
+
+| 项 | 值 |
+| --- | --- |
+| 记录 | Zenodo `21321592`（v2，2026-07-12），`15261454`（v1，2025-04-22），后者是前者的版本源 |
+| 作者 | Muetter, Malte（ETH Zurich） |
+| 许可 | CC BY 4.0 |
+| 标题 | "Experimental Data For the Luminescence Experiments" |
+| 描述（原文） | "This repository contains all data and models we produced for the Luminescence Paper." |
+| 是否含 CFU | **无证据**。描述只提"data and models"，标题指明读出是发光 |
+| 是否条件匹配杀菌数据 | **否**。发光报告基因读出，不是 CFU 计数，也不是 OD 生长曲线 |
+| 文件清单 | **未能核验**：Zenodo API 与记录页在本轮均返回 403（"unusual traffic"），DataCite 不提供文件列表 |
+
+**结论**：这条记录与 Bollenbach 无关（上文 §1 已纠正），与抗生素药效也无关。它是一个发光报告基因数据集，**不计入 PD 矩阵**。
+
+## 11 计数更新
+
+| 药物 | 可用来源（更新后） | 可用于 κ / zMIC | 计数 |
+| --- | --- | --- | ---: |
+| **环丙沙星** | El Karoui（棋盘，时序）、Mitchell（多浓度，时序）、Cruz-Loya（固定剂量，24 h 终点） | 前两个可用；Cruz-Loya 因终点值不可用 | **2** |
+| 四环素 | El Karoui（棋盘，时序）、Mitchell（多浓度，时序）、Cruz-Loya（无 TET） | 前两个可用 | **2** |
+| 利福平 | Kawano（单浓度，仅参数）、Mitchell（多浓度，时序） | 仅 Mitchell 可用 | **1** |
+| 红霉素 | Kawano（单浓度）、Mitchell（多浓度）、Cruz-Loya（浓度系列但终点值） | Mitchell 可用 | **1** |
+| 甲氧苄啶 | Cruz-Loya（浓度系列，终点值）、Mitchell（多浓度，时序） | Mitchell 可用 | **1** |
+| 氨苄西林 | UPEC（单细胞存活）、Cruz-Loya（固定剂量，终点值）、Foerster（不同物种） | 均不可用于 κ | **0** |
+| 卡那霉素 / 萘啶酸 | Kawano（单浓度） | 否 | **1（不可用）** |
+| 链霉素 | **无**（Mitchell 不含；Kawano 不含） | — | **0** |
+
+**规则不变：≥3 个条件可比的独立来源才开分层重估。** 最高计数从 1 升到 **2**（环丙沙星、四环素），仍不足 3。
+
+因此：**仍不开层次重估**，结论与上文 §0 一致。变化在于"最接近的是环丙沙星（2 个候选，其中 1 个未验证）"这句要改成"**环丙沙星与四环素各有 2 个可用来源，都还差 1 个**"——下一轮只要再找到任一药物的第三个条件匹配来源，就可以开。
+
+## 12 本轮未做 / 未验证
+
+1. **未核实** Mitchell 每种药的具体浓度点数（MCOS 不透明对象，见 §7）。
+2. **未核实** Cruz-Loya 的 `data.csv` 逐列结构（只读了 Dryad 元数据与 `usageNotes`，未下载 CSV）。许可为 CC0，下载没有障碍，只是本轮没有需要。
+3. **未核实** Vaisbourd 2025 全文（付费墙）。
+4. **未核实** Muetter 的文件清单（Zenodo 403）。
+5. **未重新核验** El Karoui 的许可（记录页仍不渲染 Rights 段）。
