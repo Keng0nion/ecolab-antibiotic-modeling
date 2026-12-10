@@ -190,8 +190,17 @@ def load_mean_curve(round_id="Round04"):
     return mean_curve, sd_curve, len(series)
 
 
-def analyse(points, parameters, label):
-    base = information(points, parameters, MEASUREMENT_SD)
+def analyse(points, parameters, label, sigma_od=None):
+    """Information at one design point.
+
+    `sigma_od` defaults to the module constant so this function's original
+    behaviour is unchanged; the sigma audit's re-run passes the measured value
+    explicitly instead of editing the constant, because a constant that gets
+    edited between runs is exactly how the wrong number propagated in the first
+    place.
+    """
+    sigma_od = MEASUREMENT_SD if sigma_od is None else sigma_od
+    base = information(points, parameters, sigma_od)
     free_errors, free_inverse = standard_errors(base)
     if free_errors is None:
         raise SystemExit(f"{label}: information matrix is singular")
