@@ -851,3 +851,12 @@ A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录�
 **本轮不晋级，保持 report-only。** 理由：`--update-tests` 会把 `expectedTests` 抬到当前值，此后"掉最多 N 项测试"就变得不可见——这正是门禁现有 `tests-exceed-expected` 警告存在的意义。P0 与 P2 加的是测试而不是改门禁，所以**让警告继续响**是正确状态，不是待修的缺陷。要晋级必须单独一次提交、单独看 diff。
 
 **测法**（两本台账都是本机实测，不是推算）：`NODE_OPTIONS` 未设、Node v20.19.0、并发 4、`--test-timeout=600000`。不带载荷那一次把 `data/raw/figshare-bw25113-growth-v1/*.xlsx` 临时移出再移回（`/tmp/nopayload.log`，退出 0，墙钟 299 s）；带载荷那一次 967/967（`/tmp/p2-suite.log`，退出 0，墙钟 299 s）。
+
+**本轮（T6，2026-12-10）更新到 965 / 972，并单独提交了 `--update-tests`：**
+
+| 口径 | tests | skipped | pass | 变化 |
+| --- | ---: | ---: | ---: | --- |
+| 不带载荷 | **965** | 2 | 963 | T4 的 5 个许可测试（`src/app/tests/research-view.test.js`） |
+| 带载荷 | **972** | 0 | 972 | 同上，另加 `real-dataset` 与 `deposit-structure` 的 7 个子测试 |
+
+`expectedTests` 记为 **965**（不带载荷口径），因为 CI 的 coverage 作业不下载载荷。带载荷本地跑时门禁会报 `tests-exceed-expected: 972 vs 965`，这是**预期的两本账**，不是回归。

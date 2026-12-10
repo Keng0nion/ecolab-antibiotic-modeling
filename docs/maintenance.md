@@ -228,6 +228,35 @@ CI 上全套测试计数：**962 tests / 962 pass / 0 fail / 0 skipped**。与�
 
 **一个必须记住的口径差**：这次跑的是 `a27f69f`（P0），当时套件是 962 项。当前 HEAD 带载荷是 **967** 项（P2 加了 5 个 deposit-structure 测试）。**引用"CI 962 项全绿"时要说清它对应哪个提交**，不要把它当成当前 HEAD 的 CI 记录。
 
+#### A5 第二次真实 CI 运行（run `48537319529`，T6）
+
+| 项 | 值 |
+| --- | --- |
+| 触发方式 | `workflow_dispatch`，`--ref main` |
+| 提交 | `e7371cb`（本轮最后一个提交） |
+| 开始 / 结束（UTC） | `11:37:51` / `11:49:49` |
+| 墙钟时长 | **11 分 58 秒** |
+| runner | `nproc=4`、`mem_total_mb=15982`、`node v20.19.0`、`ubuntu-latest` |
+| 结论 | **success**，11 个步骤全绿 |
+
+| 步骤 | 耗时 |
+| --- | ---: |
+| Acquire the three workbooks（含三项校验） | **2 s** |
+| Syntax and version checks | 1 s |
+| Audit the payload and the derived artifacts | 1 s |
+| **Full suite with the payload present** | **690 s** |
+| The admission test must run, not skip | 7 s |
+
+```
+ADMISSION pass=8 skipped=0 fail=0 run_id=48537319529
+```
+
+CI 上全套计数：**972 tests / 972 pass / 0 fail / 0 skipped**。与本机带载荷的 972 一致。
+
+**与第一次的差别**：套件从 962 增至 972（P2 的 5 个 deposit-structure 测试 + T4 的 5 个许可测试），全套耗时从 655 s 增至 690 s（+5.3%），仍远低于 `timeout-minutes: 40`。两次都 `skipped=0`，说明准入路径在 CI 上稳定可跑，不是一次侥幸。
+
+**口径仍要记住**：972 是 `e7371cb` 带载荷的数；不带载荷是 **965**（963 pass + 2 skipped），覆盖率门禁记录的 `expectedTests` 是 965，因为 CI 的 coverage 作业不下载载荷。**两本账不能互相替换。**
+
 ### English
 
 The seven admission subtests in `src/tests/real-dataset.test.js` call `t.skip` when the three original XLSX workbooks are absent, and they are absent from every clone: `.gitignore` excludes `data/raw/*` and admits only `acquisition.json`. The one regression that pushes real bytes through the import pipeline therefore never runs in the public repository, and the summary line reads `1 skipped` — indistinguishable, at a glance, from `1 passed`.
