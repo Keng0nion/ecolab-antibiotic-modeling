@@ -1,0 +1,184 @@
+{
+  "kind": "ecolab.accuracy-hierarchical",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "validation/accuracy/hierarchical_few_curve.py",
+  "protocol": {
+    "design": "leave-one-condition-out over the Round02 panel; k curves from the held-out condition predict the rest",
+    "selection": "first k after sorting, no RNG, nested in k (same rule as B0)",
+    "model": "empirical Bayes in parameter space: curve ~ N(condition mean, W), condition mean ~ N(mu, B)",
+    "parameters": [
+      "baselineOd",
+      "amplitudeOd",
+      "ratePerHour",
+      "timingHours"
+    ],
+    "standardisation": "per parameter, from the training folds only",
+    "logisticArm": "read from data/derived/accuracy-k-shot.json rather than recomputed",
+    "role": "DEVELOPMENT_ALREADY_VIEWED",
+    "scope": "same round, same batch, in-pool; the held-out condition contributes nothing to mu, B or W",
+    "coverageDeviation": "model-based normal band, not split conformal; at k=1 there is no calibration residual, so the exact k/(k+1) target is not attainable"
+  },
+  "preRegistered": {
+    "design": "leave-one-condition-out; the held-out condition is given k=1,2,4 curves and the rest are predicted",
+    "comparators": [
+      "per-time-mean baseline",
+      "single-condition parametric fit",
+      "hierarchical prior fit"
+    ],
+    "metrics": [
+      "macro RMSE in OD",
+      "whole-trajectory coverage against k/(n+1)",
+      "band width"
+    ],
+    "pass": "at k<=2 the hierarchical prior must beat the per-time-mean baseline by >=10% in macro RMSE, and whole-trajectory coverage must not fall below nominal minus 2 standard errors",
+    "numericBar": {
+      "baselineK2": 0.005715,
+      "maxAllowedRmse": 0.00514
+    },
+    "independence": "the held-out condition may not contribute to the prior",
+    "onFailure": "report the failure as it is; a k=4 result is not evidence about k<=2"
+  },
+  "results": {
+    "1": {
+      "k": 1,
+      "conditions": 24,
+      "summary": {
+        "training_mean": {
+          "macroRmseMean": 0.006526984019349306,
+          "macroRmseMedian": 0.00625787352735832,
+          "macroRmseMin": 0.0017065714930978562,
+          "macroRmseMax": 0.01291281803687449
+        },
+        "hierarchicalParameter": {
+          "macroRmseMean": 0.019074437468171154,
+          "macroRmseMedian": 0.013848409319847887,
+          "macroRmseMin": 0.006457933880889361,
+          "macroRmseMax": 0.08921980832597379
+        },
+        "hierarchicalTimewise": {
+          "macroRmseMean": 0.007085092935099033,
+          "macroRmseMedian": 0.006032740341036838,
+          "macroRmseMin": 0.0032361222535213607,
+          "macroRmseMax": 0.0156707215133496
+        },
+        "oracleConditionMean": {
+          "macroRmseMean": 0.004622531285283849,
+          "macroRmseMedian": 0.0037794388142448694,
+          "macroRmseMin": 0.0009047432404419409,
+          "macroRmseMax": 0.013800634337201068
+        },
+        "logistic": {
+          "macroRmseMean": 0.008460023025772452,
+          "source": "data/derived/accuracy-k-shot.json"
+        },
+        "hierarchicalParameterBeatsBaselineBy": -1.9223968392790307,
+        "hierarchicalTimewiseBeatsBaselineBy": -0.08550793354100583,
+        "oracleConditionMeanBeatsBaselineBy": 0.29178143050751904,
+        "hierarchicalBeatsBaselineBy": -0.08550793354100583
+      },
+      "coverage": null,
+      "coverageEstimable": false,
+      "passesRmseBar": false
+    },
+    "2": {
+      "k": 2,
+      "conditions": 24,
+      "summary": {
+        "training_mean": {
+          "macroRmseMean": 0.005715367063916131,
+          "macroRmseMedian": 0.005084193398396338,
+          "macroRmseMin": 0.001284139526982678,
+          "macroRmseMax": 0.013304652203859162
+        },
+        "hierarchicalParameter": {
+          "macroRmseMean": 0.016250387657748003,
+          "macroRmseMedian": 0.012663264622247202,
+          "macroRmseMin": 0.0013374649897998866,
+          "macroRmseMax": 0.05184416252042351
+        },
+        "hierarchicalTimewise": {
+          "macroRmseMean": 0.006015822008687027,
+          "macroRmseMedian": 0.0049001889429582494,
+          "macroRmseMin": 0.0032940990212224977,
+          "macroRmseMax": 0.012683580191088431
+        },
+        "oracleConditionMean": {
+          "macroRmseMean": 0.004730296915038846,
+          "macroRmseMedian": 0.0037802851617715766,
+          "macroRmseMin": 0.0009763312753008048,
+          "macroRmseMax": 0.014617416887582007
+        },
+        "logistic": {
+          "macroRmseMean": 0.008049801050098037,
+          "source": "data/derived/accuracy-k-shot.json"
+        },
+        "hierarchicalParameterBeatsBaselineBy": -1.843279788684884,
+        "hierarchicalTimewiseBeatsBaselineBy": -0.052569667251612495,
+        "oracleConditionMeanBeatsBaselineBy": 0.17235466031508417,
+        "hierarchicalBeatsBaselineBy": -0.052569667251612495
+      },
+      "coverage": {
+        "level": 0.6666666666666666,
+        "coverage": 0.9498106060606061,
+        "standardError": 0.002124675079334553,
+        "meanHalfWidth": 0.037188511454088836,
+        "points": 10560
+      },
+      "coverageEstimable": true,
+      "passesRmseBar": false
+    },
+    "4": {
+      "k": 4,
+      "conditions": 24,
+      "summary": {
+        "training_mean": {
+          "macroRmseMean": 0.00618795344681369,
+          "macroRmseMedian": 0.005832033211466189,
+          "macroRmseMin": 0.0015912642370351257,
+          "macroRmseMax": 0.014860498564109152
+        },
+        "hierarchicalParameter": {
+          "macroRmseMean": 0.01764040723658827,
+          "macroRmseMedian": 0.011743697739643087,
+          "macroRmseMin": 0.0021642904088453813,
+          "macroRmseMax": 0.05730289885717987
+        },
+        "hierarchicalTimewise": {
+          "macroRmseMean": 0.006237308036240154,
+          "macroRmseMedian": 0.005460346130810898,
+          "macroRmseMin": 0.003590824921928321,
+          "macroRmseMax": 0.014560796942388331
+        },
+        "oracleConditionMean": {
+          "macroRmseMean": 0.004876439669765517,
+          "macroRmseMedian": 0.0037035474489066126,
+          "macroRmseMin": 0.000804631820383991,
+          "macroRmseMax": 0.0168353013211573
+        },
+        "logistic": {
+          "macroRmseMean": 0.008452326642177684,
+          "source": "data/derived/accuracy-k-shot.json"
+        },
+        "hierarchicalParameterBeatsBaselineBy": -1.85076599043771,
+        "hierarchicalTimewiseBeatsBaselineBy": -0.007975914791646943,
+        "oracleConditionMeanBeatsBaselineBy": 0.21194629021061873,
+        "hierarchicalBeatsBaselineBy": -0.007975914791646943
+      },
+      "coverage": {
+        "level": 0.8,
+        "coverage": 0.9636600378787878,
+        "standardError": 0.002035997344966894,
+        "meanHalfWidth": 0.04420172032904535,
+        "points": 8448
+      },
+      "coverageEstimable": true,
+      "passesRmseBar": false
+    }
+  },
+  "verdict": {
+    "rmseBarMet": false,
+    "coverageBarMet": true,
+    "passed": false,
+    "note": "k=1 coverage is not estimable, so the coverage criterion is evaluated at k=2 and k=4; the RMSE bar decides k=1"
+  }
+}

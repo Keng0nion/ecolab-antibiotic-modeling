@@ -264,8 +264,14 @@ IDENTIFIED_MAX_CONDITION = 1e4
 CONDITION_SENSITIVITY = (1e3, 1e4, 1e6)
 
 
-def fit(model, points):
-    """Multi-start Nelder-Mead; returns parameters, value, flags."""
+def fit(model, points, objective=None):
+    """Multi-start Nelder-Mead; returns parameters, value, flags.
+
+    `objective` overrides the plain sum of squares, so a caller can fit the same
+    model under bounds or a penalty without a second optimiser.
+    """
+    if objective is None:
+        objective = lambda p: sse(model, p, points)  # noqa: E731
     times = [t for t, _ in points]
     values = [y for _, y in points]
     low, high = min(values), max(values)
@@ -279,13 +285,13 @@ def fit(model, points):
     any_converged = False
     for start in starts:
         point, value, converged = nelder_mead(
-            lambda p: sse(model, p, points), start, [max(amplitude * 0.1, 1e-3), max(amplitude * 0.1, 1e-3), 0.1, 1.0]
+            objective, start, [max(amplitude * 0.1, 1e-3), max(amplitude * 0.1, 1e-3), 0.1, 1.0]
         )
         any_converged = any_converged or converged
         if best is None or value < best[1]:
             best = (point, value, converged)
     point, value, converged = best
-    matrix = hessian(lambda p: sse(model, p, points), point, None)
+    matrix = hessian(objective, point, None)
     precision = positive_definite(matrix)
     condition = identifiability(matrix) if precision else None
     identified = bool(precision and condition is not None and condition < IDENTIFIED_MAX_CONDITION)
