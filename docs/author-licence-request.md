@@ -7,6 +7,29 @@
 
 ---
 
+
+> **（T6，2026-12-10 追加）发送时请把下面这一块放在正文最前面，其余内容作为支撑材料附后。** 原草稿的问题散在四节里，收件人需要读完才知道该回答什么。
+>
+> ---
+>
+> 我们只需要您对**一个问题**的回答，其余都是背景：
+>
+> **您是否同意我们以署名方式（Aida & Ying, *Scientific Data* 2025，DOI 10.1038/s41597-025-05356-3），在 GitHub 仓库与 Release 中再分发由该沉积归一化得到的派生子集（JSON/CSV，约 6.9 MB，含逐条 OD600 观测）？**
+>
+> - **是** —— 我们保留现有文件，并按您指定的署名格式标注。
+> - **否** —— 我们在收到回复后 7 天内删除派生子集，保留取数脚本与校验和，并在仓库中说明原因。
+> - **有条件** —— 请写下条件（例如仅限非商业、仅限教学、需逐次申请、需特定署名格式），我们按条件执行。
+>
+> 若您不便回答，回复"请删除"我们同样照办，不需要给出理由。
+>
+> ---
+>
+> **另外两个只读问题**（不影响上面的决定，但会影响我们的引用是否准确）：
+>
+> 1. Figshare 记录 `30780101`（Miyahara 等，UPEC 氨苄西林单细胞存活）的许可字段同样为空。那份数据不是您课题组的，如果您知道该由谁确认，烦请告知。
+> 2. 我们引用了 GitHub 仓库 `kawano270/medium_drug_interplay`（Kawano、Araki、Ying），该仓库根目录没有 LICENSE 文件。若这是您课题组的成果，能否确认其许可？
+>
+
 ## 中文版
 
 **主题：关于 Figshare 数据集 10.6084/m9.figshare.28342064 的许可确认与几点方法学询问**
@@ -71,6 +94,29 @@
 [日期]
 
 ---
+
+
+> **(T6, added 2026-12-10) Put this block at the very top of the message when you send it; the rest is supporting detail.** The original draft scatters its questions across four sections, so the recipient has to read to the end to learn what is being asked.
+>
+> ---
+>
+> We need an answer to **one question**; everything else is background:
+>
+> **Do you agree to our redistributing, with attribution (Aida & Ying, *Scientific Data* 2025, DOI 10.1038/s41597-025-05356-3), the derived subset normalized from that deposit (JSON/CSV, about 6.9 MB, containing per-observation OD600 values) in a GitHub repository and its Releases?**
+>
+> - **Yes** — we keep the files and attribute them in whatever format you specify.
+> - **No** — we delete the derived subset within 7 days of your reply, keep the acquisition script and checksums, and state the reason in the repository.
+> - **Conditional** — please write the conditions (non-commercial only, teaching only, case-by-case permission, a specific attribution format), and we will follow them.
+>
+> If you would rather not decide, replying "please delete" is enough; no reason is needed.
+>
+> ---
+>
+> **Two read-only questions** (they do not affect the decision above, but they affect whether our citations are accurate):
+>
+> 1. The Figshare record `30780101` (Miyahara et al., UPEC ampicillin single-cell survival) also has an empty licence field. That work is not from your group; if you know who should confirm it, we would be grateful.
+> 2. We cite the GitHub repository `kawano270/medium_drug_interplay` (Kawano, Araki, Ying), which has no LICENSE file at its root. If that is your group's work, could you confirm its licence?
+>
 
 ## English version
 
