@@ -12,7 +12,7 @@
 
 8 项里三项缺的是**数据载荷或原始工作簿**（`data/raw` 被 `.gitignore` 排除），五项缺的是**浏览器与 DOM**；其中 `scripts/clean-dist.js` 属于第三种情况——测试有，但只能跑副本，覆盖率记在临时路径上。逐项依据、以及本轮补上测试的 6 个文件各自钉住了什么，见 [附：13 个从未加载文件的处置（A3）](#附13-个从未加载文件的处置a3)。
 
-`--test-coverage-include` 只能把未加载文件计为 0%，不能代替加载它们。载荷到位时 `audit-data.js` 由 `npm run check` 执行，面板重建可复现性属于 A5 周报任务的范围（本轮未做）；DOM 三项需要先把 DOM 无关逻辑拆出来，那是应用启动路径的改动，不在本轮范围。
+`--test-coverage-include` 只能把未加载文件计为 0%，不能代替加载它们。载荷到位时 `audit-data.js` 由 `npm run check` 执行——A5 已在本机实测通过，并新增 `.github/workflows/real-dataset.yml` 每周带载荷跑一次（见 [维护说明](./maintenance.md)）；面板重建可复现性仍属未做项；DOM 三项需要先把 DOM 无关逻辑拆出来，那是应用启动路径的改动，不在本轮范围。
 
 ## 逐文件覆盖率（80 个生产文件）
 
@@ -641,7 +641,7 @@ file:///private/var/folders/.../ecolab-generator-test-g8Zuof/scripts/generate-ex
 
 | 文件 | 处置 | 依据 |
 | --- | --- | --- |
-| `scripts/audit-data.js` | 允许清单 | 需要 `data/raw/figshare-bw25113-growth-v1/` 下的三份 XLSX；`.gitignore` 明确排除 `data/raw/*` 且只放行 `acquisition.json`，所以任何 clone 与 CI 都没有载荷，脚本会在读取处失败。载荷到位时它由 `npm run check` 的 `audit:data` 执行。 |
+| `scripts/audit-data.js` | 允许清单（**已实测执行**） | 需要 `data/raw/figshare-bw25113-growth-v1/` 下的三份 XLSX；`.gitignore` 明确排除 `data/raw/*` 且只放行 `acquisition.json`，所以任何 clone 与 CI 都没有载荷，脚本会在读取处失败。A5 已在本机取回载荷后实跑：`npm run audit:data` → `Data audit passed: 1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records.`（退出 0，自然结束）。常规套件里它仍记 0%，因为载荷不进仓库；由 `.github/workflows/real-dataset.yml` 每周带载荷执行。 |
 | `scripts/clean-dist.js` | 允许清单 | 测试存在且是端到端的（`scripts/tests/clean-dist.test.js`，3 项，0.3 s），但它必须跑**副本**：脚本按自身位置找 `dist/`，跑仓库副本会清掉开发者正在用的构建产物。于是 V8 把这次执行记在临时路径上，仓库路径一条都没有——与 `generate-example-research.js` 同一个机制。这里没有像生成器那样补一项"跑仓库路径"的测试，因为那会真的删掉 `dist/`。 |
 | `scripts/build-cross-condition-panel.js` | 允许清单 | 需要 Round02 原始工作簿（同样被排除）才能重建面板；重建产物 `validation/datasets/figshare-cross-condition-panel-v1` 已入库，并被 `scripts/benchmarks/tests/conformal-cross-condition.test.js` 消费。要测"重建可复现"必须有载荷，属于 A5 的范围。 |
 | `scripts/smoke-safari.js` | 允许清单 | 需要 macOS 的 `/System/Cryptexes/App/usr/bin/safaridriver` 与已构建的 `dist/web`；CI runner 两者都没有，测试机上也不该启动真实浏览器。 |
@@ -665,7 +665,7 @@ SIGTERM 之后 coverage 文件数：0     ← 默认 SIGTERM 也不会 flush
 
 ### 五、未做 / 未验证
 
-- `audit-data.js`、`build-cross-condition-panel.js` 的端到端执行仍未发生：本机 `data/raw` 只有 `acquisition.json`，没有 XLSX。A5 的周报任务会补上这一环，本轮未做。
+- `audit-data.js` 的端到端执行**已在 A5 完成**（本机取回载荷后 `npm run audit:data` 通过）；`build-cross-condition-panel.js` 的重建可复现性仍未执行。
 - `smoke-safari.js`、`smoke-startup-chrome.js` 仍未运行过；`charts.js` / `boot-watchdog.js` / `main.js` 按 A3 要求本轮不动。
 - 白名单从 13 项减到 8 项（其中 `clean-dist.js` 是"有测试但覆盖率记在临时路径"，不是没测），`expectedTests` 随本轮新增测试上调；`unloadedFiles` 的收敛由门禁的 `new-unloaded-file` 规则与新增的 `unloaded-files` 测试共同约束，但门禁本身仍然只检查"集合不再变大"，不检查理由文本——理由由测试检查。
 

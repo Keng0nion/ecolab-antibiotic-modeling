@@ -157,3 +157,50 @@ Slow-test governance: ① fixed concurrency is done, and CI is now 2 by measurem
 単一ファイルの揺らぎは 5.98pp（`scripts/lib/release-utils.js`）に達しますが、意図的にそのままにし、集合の揺らぎは実測 0.11pp です。並列 2 での同一コミット 5 回では `src/app/research` の**ディレクトリ**分岐が 0.81pp 動き、0.2 + 0.5 の許容を超えていますが、**これはもはや誤検知になりません**：命中数を基準にすると 13 回の過去実行の再現で誤検知はゼロで、その 0.81pp はすべて分母に由来します（命中は 1123 で一定）。ディレクトリ別の許容表は[コードカバレッジ報告](./coverage-report.md)にデータとして残していますが、**採用しておらず**、それを根拠にしきい値を変えてもいません。
 
 遅いテストの治理：① 並列度の固定は完了し、CI は実測により 2 です。② `release.test.js` は既に改変ごとに `t.test` を持っており、以前の「未対応」は古い記述です。③ `kill-workflow.test.js` と `research-replay.test.js` の分割は**行いません**。並列 2 では 8 回ともファイルを失っておらず、分割の前提（すべての並列度設定が失敗）が成立しないためです。将来テストの追加や並列度の変更で 600 秒のタイムアウトが再発した場合は、まず共有フィクスチャ抽出の案を出してから着手してください。分割は lcov のレコード集合を変えるため、順序は「ベースライン記録 → 分割 → 再記録」であり、一度のコミットで両方を変えてはいけません。
+
+## 真实数据准入任务（A5）/ Real-dataset admission job (A5)
+
+### 中文
+
+`src/tests/real-dataset.test.js` 的 7 个子测试在缺少三份原始 XLSX 时自己 `t.skip`，而 `data/raw/*` 被 `.gitignore` 排除、只放行 `acquisition.json`。结果是公开仓库里这条唯一"真实字节 → 入库产物"的回归**从不执行**，摘要行只写 `1 skipped`——与 `1 passed` 在界面上同样"绿"。
+
+`.github/workflows/real-dataset.yml` 是它真正执行的地方。触发只有 `schedule`（每周一 03:17 UTC）与 `workflow_dispatch`，**不挂在 `push` / `pull_request` 上**：第三方下载的可用性不该决定 main 是不是绿的，所以这个 job 在结构上不可能挡住任何合并，也不需要额外的 report-only 开关。任务内固定 `--test-concurrency=2`，理由同上一节：4 核 runner 上并发 8 有 5/14 次丢文件，一个每周自己变红的任务只会教人忽略它。
+
+| 步骤 | 作用 |
+| --- | --- |
+| `npm run data:acquire:figshare` | 取回三份工作簿，逐份校验字节数、MD5、SHA-256；任一不符即失败，因此上游静默替换文件会在这里暴露，而不是在下游数字里 |
+| `npm run check:syntax` / `check:version` | 与本地 `npm run check` 的前两步一致 |
+| `npm run audit:data` | 校验载荷与已入库派生产物的一致性——这一步在缺载荷时必然失败，正是它把 `scripts/audit-data.js` 挡在常规套件之外 |
+| `node --test --test-timeout=600000 --test-concurrency=2` | 带载荷跑整套 |
+| 单独再跑 `real-dataset.test.js` 并断言 `skipped=0`、`fail=0`、`pass≥7` | 这个 job 存在的理由：`1 skipped` 与 `7 passed` 在摘要里看起来一样 |
+
+`ADMISSION pass=… skipped=… fail=… run_id=…` 一行写进 job summary，`suite.log` 与 `real-dataset.txt` 作为 artifact 上传，方便直接引用运行编号。
+
+**本地实测（2026-12-10，本机 macOS arm64、`nproc=8`、Node v20.19.0、`unset NODE_OPTIONS`；全部进程自然结束）**：
+
+| 命令 | 结果 | 耗时 |
+| --- | --- | --- |
+| `npm run data:acquire:figshare` | 3 个文件、合计 **4 467 219 字节**（769 714 + 1 004 441 + 2 693 064），字节数/MD5/SHA-256 全部校验通过，退出 0 | 4 s |
+| `npm run audit:data` | `Data audit passed: 1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records.`，退出 0 | <1 s |
+| `node --test src/tests/real-dataset.test.js` | **8 项 / 8 通过 / 0 跳过 / 0 失败**（1 个父测试 + 7 个子测试），退出 0 | 3.7 s |
+| `node --test --test-timeout=600000 --test-concurrency=2`（带载荷整套） | **961 项 / 961 通过 / 0 跳过 / 0 失败**，退出 0 | 459.9 s |
+
+对照：同一棵树、不带载荷时整套是 **954 项 / 953 通过 / 1 跳过**。所以载荷到位后的净变化就是那 7 个子测试从"被跳过"变成"真跑并通过"，**项数 954 → 961、`skipped` 1 → 0**，没有别的变化。
+
+基线里的 `expectedTests` 是**不带载荷**的 954（公开 clone 与 CI 的常态）。带载荷时套件是 961，大于基线，门禁只会报 `tests-exceed-expected` 警告、不会失败——这是单边比较的既有设计，不是缺口。**但要注意它意味着"带载荷跑覆盖率"与"不带载荷跑覆盖率"不是同一口径**，两个数字不能混引。
+
+**未验证**：这个工作流**从未在 GitHub Actions 上跑过**，上面的数字全部来自本机。CI 上的实际耗时、`nproc=4` 下并发 2 是否仍不丢文件、以及下载端点在 runner 上是否可达，都还没有观测。
+
+### English
+
+The seven admission subtests in `src/tests/real-dataset.test.js` call `t.skip` when the three original XLSX workbooks are absent, and they are absent from every clone: `.gitignore` excludes `data/raw/*` and admits only `acquisition.json`. The one regression that pushes real bytes through the import pipeline therefore never runs in the public repository, and the summary line reads `1 skipped` — indistinguishable, at a glance, from `1 passed`.
+
+`.github/workflows/real-dataset.yml` is where it runs. It is triggered by `schedule` (Mondays 03:17 UTC) and `workflow_dispatch` only, never by `push` or `pull_request`: a third-party download must not decide whether main is green, so the job cannot block a merge by construction and needs no report-only switch. It pins `--test-concurrency=2` for the reason recorded above — five of fourteen CI runs at 8 lost files to the 600 s budget on a 4-core runner, and a weekly job that goes red on its own teaches people to ignore it.
+
+The steps are `data:acquire:figshare` (verifies byte count, MD5 and SHA-256 per file and fails on any mismatch, so a silent upstream replacement surfaces here), `check:syntax`, `check:version`, `audit:data`, the full suite, and then a separate run of `real-dataset.test.js` asserting `skipped=0`, `fail=0` and `pass>=7`. That last assertion is the job's reason to exist. `ADMISSION pass=… skipped=… fail=… run_id=…` goes to the job summary so the numbers can be quoted with their run id.
+
+**Measured locally on 2026-12-10** (macOS arm64, `nproc=8`, Node v20.19.0, `NODE_OPTIONS` unset, every process ended on its own): acquisition stored three files totalling **4,467,219 bytes** (769,714 + 1,004,441 + 2,693,064) with all three checksums verified, in 4 s; `audit:data` passed (`1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records`); `real-dataset.test.js` ran **8 tests, 8 pass, 0 skipped, 0 fail** in 3.7 s; the full suite at concurrency 2 with the payload ran **961 tests, 961 pass, 0 skipped, 0 fail** in 459.9 s. Without the payload the same tree runs **954 tests with 1 skipped**, so the net effect of the payload is exactly those seven subtests moving from skipped to passing — 954 → 961, `skipped` 1 → 0, nothing else.
+
+`expectedTests` in the baseline is the **no-payload** 954, because that is the normal state of a public clone and of CI. With the payload the suite is 961, above the baseline, so the gate emits a `tests-exceed-expected` warning rather than failing — the existing one-sided design, not a gap. It does mean a coverage run with the payload and one without are **two different calibers** and their numbers must not be quoted interchangeably.
+
+**Not verified:** this workflow has **never run on GitHub Actions**; every number above is local. Actual CI duration, whether concurrency 2 still loses no files on a 4-core runner, and whether the download endpoint is reachable from a runner are all unobserved.
