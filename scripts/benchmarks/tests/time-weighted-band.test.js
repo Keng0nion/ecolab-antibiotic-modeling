@@ -11,7 +11,23 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { weightsFor } from "../lib/time-weighted-band.js";
+
+const rootPath = fileURLToPath(new URL("../../../", import.meta.url));
+const scriptPath = resolve(rootPath, "scripts/benchmarks/time-weighted-band.js");
+
+function runStudy(outputPath) {
+  execFileSync(process.execPath, [scriptPath, "--replicates", "20", "--json-out", outputPath], {
+    cwd: rootPath,
+    stdio: "pipe",
+  });
+  return readFile(outputPath, "utf8");
+}
 
 const CURVE = [0.05, 0.08, 0.2, 0.55, 0.9, 1.1, 1.18, 1.2, 1.2, 1.2];
 
@@ -73,4 +89,58 @@ test("no weight falls below the floor, and a flat curve sits exactly on it", () 
   const weights = weightsFor(flat, 0.02);
   for (const weight of weights) assert.ok(weight >= 0.02 - 1e-15);
   assert.equal(Math.min(...weights), 0.02);
+});
+
+// The evaluation is a script, not a library, so it is exercised the way the
+// other benchmark studies are: run it as a child process and read what it
+// wrote. This also keeps the entry point loaded by a test instead of joining
+// the never-loaded allow-list.
+test("the study script is deterministic and writes a well-formed report", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-time-weighted-"));
+  try {
+    const first = await runStudy(join(directory, "first.json"));
+    const second = await runStudy(join(directory, "second.json"));
+    // Same seed, same input, same bytes: a drifting report cannot be a
+    // pre-registered result.
+    assert.equal(first, second);
+
+    const report = JSON.parse(first);
+    assert.equal(report.kind, "ecolab.time-weighted-band-evaluation");
+    assert.equal(report.schemaVersion, "1.0.0");
+    assert.equal(report.level, 0.8);
+    assert.equal(report.calibrationUnits, 4);
+    assert.equal(report.orderStatistic, 4);
+    assert.equal(report.exactTarget, 0.8);
+    assert.equal(report.epsilon, 0.02);
+
+    // Every pre-registered set is reported, each with a coverage in [0, 1] and
+    // a threshold verdict attached to it.
+    assert.deepEqual(report.results.map((entry) => entry.name).sort(), [
+      "cond00007_round04",
+      "leave_one_round_out",
+      "round02_panel",
+    ]);
+    assert.equal(report.thresholds.length, report.results.length);
+    for (const result of report.results) {
+      assert.ok(result.coverage >= 0 && result.coverage <= 1);
+      assert.ok(result.standardError > 0);
+      assert.ok(result.bandwidthRatio > 0);
+      // The constant-band control is what proves the evaluator is not biased.
+      assert.ok(result.constantBandCoverage >= 0 && result.constantBandCoverage <= 1);
+      assert.deepEqual(Object.keys(result.epsilonSensitivity).sort(), [
+        "epsilon_0.01",
+        "epsilon_0.02",
+        "epsilon_0.05",
+      ]);
+    }
+    for (const entry of report.thresholds) {
+      assert.equal(typeof entry.passed, "boolean");
+    }
+
+    // The scope statement is part of the result, not an afterthought: C does not
+    // repair cross-batch or cross-medium failure.
+    assert.match(report.scope, /does not repair cross-batch or cross-medium failure/);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
