@@ -1,0 +1,199 @@
+{
+  "kind": "ecolab.accuracy-n0-information",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "validation/accuracy/n0_information.py",
+  "protocol": {
+    "method": "Fisher information on the project's observation model, evaluated at a least-squares fit to real data",
+    "observationModel": "OD600 = baselineOd + scaleOd * f(t), f logistic in linear N with K fixed at 1e9 CFU/mL",
+    "measurementSd": 0.002475,
+    "sigmaLog10N0Scenarios": [
+      0.05,
+      0.1,
+      0.3
+    ],
+    "externalInformation": "one term 1/sigma^2 added to the log10 N0 diagonal",
+    "role": "DEVELOPMENT_ALREADY_VIEWED",
+    "scope": "conditional on the fitted parameters; this is a design calculation, not a fit to a new dataset"
+  },
+  "fit": {
+    "datasetId": "figshare-cond00007-cross-round-v1",
+    "roundId": "Round04",
+    "curvesAveraged": 504,
+    "points": 43,
+    "parameters": {
+      "psiMax": 1.0687496466582656,
+      "log10InitialFraction": -4.762152822429373,
+      "baselineOd": 0.08166420791506249,
+      "scaleOd": 0.25104177474146905
+    },
+    "residualSdOfMeanCurve": 0.008159843428501937,
+    "observedBetweenCurveSdAtEachTimeMedian": 0.011190639973542658
+  },
+  "primary": {
+    "label": "Cond00007 Round04 mean curve, free fit (a point on the psi-N0 ridge)",
+    "timePoints": 43,
+    "parameters": {
+      "psiMax": 1.0687496466582656,
+      "log10InitialFraction": -4.762152822429373,
+      "log10N0": 4.237847177570627,
+      "baselineOd": 0.08166420791506249,
+      "scaleOd": 0.25104177474146905
+    },
+    "psiStandardErrorWithFreeN0": 0.019142185202246906,
+    "log10N0StandardErrorWithFreeN0": 0.08598744815825866,
+    "psiLog10N0Correlation": -0.994595104626752,
+    "scenarios": {
+      "0.05": {
+        "sigmaLog10N0": 0.05,
+        "psiStandardError": 0.0097744983737238,
+        "reductionFraction": 0.48937395232303615,
+        "equivalentFreeCurves": 3.8352534574368606
+      },
+      "0.1": {
+        "sigmaLog10N0": 0.1,
+        "psiStandardError": 0.014571953575327437,
+        "reductionFraction": 0.23875182371462045,
+        "equivalentFreeCurves": 1.7256291545990075
+      },
+      "0.3": {
+        "sigmaLog10N0": 0.3,
+        "psiStandardError": 0.018409383956382915,
+        "reductionFraction": 0.038282005848421896,
+        "equivalentFreeCurves": 1.0811962135457036
+      },
+      "pinned": {
+        "sigmaLog10N0": 0.0,
+        "psiStandardError": 0.0019875247090679776,
+        "reductionFraction": 0.896170437801705,
+        "equivalentFreeCurves": 92.75940504041316
+      }
+    }
+  },
+  "ridgeSensitivity": {
+    "label": "same data, psi pinned at the reported 0.47365/h (other parameters refit)",
+    "timePoints": 43,
+    "parameters": {
+      "psiMax": 0.47365,
+      "log10InitialFraction": -2.0748360575197515,
+      "log10N0": 6.925163942480248,
+      "baselineOd": 0.059721312241408864,
+      "scaleOd": 0.28760794344188034
+    },
+    "psiStandardErrorWithFreeN0": 0.007235754302055158,
+    "log10N0StandardErrorWithFreeN0": 0.03295732836213363,
+    "psiLog10N0Correlation": -0.9783825516944433,
+    "scenarios": {
+      "0.05": {
+        "sigmaLog10N0": 0.05,
+        "psiStandardError": 0.006097268417522447,
+        "reductionFraction": 0.1573417002577533,
+        "equivalentFreeCurves": 1.4083058864956357
+      },
+      "0.1": {
+        "sigmaLog10N0": 0.1,
+        "psiStandardError": 0.006888095041878608,
+        "reductionFraction": 0.04804741090749942,
+        "equivalentFreeCurves": 1.1034924376234376
+      },
+      "0.3": {
+        "sigmaLog10N0": 0.3,
+        "psiStandardError": 0.0071943383753409924,
+        "reductionFraction": 0.005723788424159548,
+        "equivalentFreeCurves": 1.0115466175992558
+      },
+      "pinned": {
+        "sigmaLog10N0": 0.0,
+        "psiStandardError": 0.0014963774920562533,
+        "reductionFraction": 0.7931967519086103,
+        "equivalentFreeCurves": 23.38219557912858
+      }
+    }
+  },
+  "ridgeFit": {
+    "fixedPsi": 0.47365,
+    "parameters": {
+      "psiMax": 0.47365,
+      "log10InitialFraction": -2.0748360575197515,
+      "baselineOd": 0.059721312241408864,
+      "scaleOd": 0.28760794344188034
+    },
+    "residualSd": 0.023112463053244346
+  },
+  "designSensitivity": {
+    "label": "same parameters, every 4th time point",
+    "timePoints": 11,
+    "parameters": {
+      "psiMax": 1.0687496466582656,
+      "log10InitialFraction": -4.762152822429373,
+      "log10N0": 4.237847177570627,
+      "baselineOd": 0.08166420791506249,
+      "scaleOd": 0.25104177474146905
+    },
+    "psiStandardErrorWithFreeN0": 0.04033177758418099,
+    "log10N0StandardErrorWithFreeN0": 0.1817210975084148,
+    "psiLog10N0Correlation": -0.9953585122143095,
+    "scenarios": {
+      "0.05": {
+        "sigmaLog10N0": 0.05,
+        "psiStandardError": 0.011335127432600284,
+        "reductionFraction": 0.7189529420333268,
+        "equivalentFreeCurves": 12.660239256958942
+      },
+      "0.1": {
+        "sigmaLog10N0": 0.1,
+        "psiStandardError": 0.01973971463409276,
+        "reductionFraction": 0.5105667090201571,
+        "equivalentFreeCurves": 4.174581911934002
+      },
+      "0.3": {
+        "sigmaLog10N0": 0.3,
+        "psiStandardError": 0.034555159141649604,
+        "reductionFraction": 0.14322746946807274,
+        "equivalentFreeCurves": 1.362288003651486
+      },
+      "pinned": {
+        "sigmaLog10N0": 0.0,
+        "psiStandardError": 0.003881382462568415,
+        "reductionFraction": 0.9037636649049959,
+        "equivalentFreeCurves": 107.97466085298082
+      }
+    }
+  },
+  "modelAdequacy": {
+    "residualSdFreeFit": 0.008159843428501937,
+    "measurementSd": 0.002475,
+    "residualOverMeasurement": 3.296906435758358,
+    "residualSdRidgeFit": 0.023112463053244346,
+    "meanCurvePeak": {
+      "timeHours": 13.5,
+      "value": 0.3470238095238095
+    },
+    "meanCurveFinal": {
+      "timeHours": 21.5,
+      "value": 0.32125555555555557
+    },
+    "declineAfterPeak": 0.02576825396825394,
+    "note": "the mean curve peaks and then declines, which a saturating logistic cannot represent, so the free fit's residual is about 3x the measurement SD. The information numbers are therefore an order-of-magnitude guide conditional on this model, not a forecast."
+  },
+  "headline": {
+    "reductionInPsiStandardError": {
+      "sigma0.05": {
+        "min": 0.1573417002577533,
+        "max": 0.48937395232303615
+      },
+      "sigma0.1": {
+        "min": 0.04804741090749942,
+        "max": 0.23875182371462045
+      },
+      "sigma0.3": {
+        "min": 0.005723788424159548,
+        "max": 0.038282005848421896
+      }
+    },
+    "freeN0StandardErrorRange": [
+      0.03295732836213363,
+      0.08598744815825866
+    ],
+    "reading": "the curve already pins log10 N0 to 0.033-0.086 on the 43-point design, so an external measurement only helps if it is sharper than that. At sigma(log10 N0)=0.3, the best Aida can supply, the reduction in SE(psi) is 0.6-3.8% on this design. The sparse arm (every 4th point) reaches 14.3% at the same sigma because it determines N0 four times worse; that is a statement about a design we do not have, not about the data we do."
+  }
+}
