@@ -772,3 +772,67 @@ done
 - 没有在 CI 上跑过；全部数字是本机并发 8 的口径。
 - 对照组与 `f1`/`f2` 不在同一棵树（见上），所以"旗标是否改变分母"这个问题**没有干净的同提交对照**。已知的干净事实只有一条：`f1` 与 `f2` 都带旗标、同树，两者之间 `BRH` 也未变（但 `f1` 缺一个文件，不可整体比较）。
 - V8 为何有时多报 4 个槽位，仍然未查明（与《根因》一节同一未决项，不推测）。
+
+## 附：13 个分支缺口文件的特性测试（A4）
+
+A4 的对象是分支覆盖率最低的 13 个文件。**纪律是特性测试，不是补覆盖率**：固定种子或不使用随机数、断言不变量与拒绝码、不用快照、不为触达写空断言。每个测试文件开头都写明了"这个文件钉住的是哪条契约"，理由随测试一起提交。
+
+### 一、结果总表
+
+分支覆盖率，`npm run test:coverage:lcov`（本机 `nproc=8`、Node v20.19.0、并发 8、`unset NODE_OPTIONS`）。"之前"取自交接时的 lcov（提交 `ea56666`），"之后"取自本机运行 `local-A4-3`（954 项，953 通过，1 跳过，0 失败，退出 0，**自然结束**，04:50:44→04:57:20 UTC，墙钟 396 s）。
+
+| 文件 | 分支 % 之前 | 之后 | 新增测试 | 钉住的东西 |
+| --- | ---: | ---: | ---: | --- |
+| `src/cli/qc.js` | 33.33 | **76.92** | 5 + 6 | 四类拒绝（缺 `--dataset`、未知 `--format`、CSV 元数据不全、CSV 元数据用于 JSON）的退出码与 `actual`/`expected`；`--out` 产物；显式 format、BOM 嗅探、非内置数据集 |
+| `src/cli/info.js` | 38.10 | **100.00** | 5 | `datasetRegistry` 缺失、无 bundled 记录、`artifactIntegrity` 缺失、药物无注册记录 |
+| `src/cli/research.js` | 40.00 | **75.00** | 5 + 1 | 未知 preset/locale、空 run-id、越界 seed 四条拒绝；`--run-id` + `--out` 成功路径；不传 `--run-id` 时 run id 含时钟 |
+| `src/analysis/sensitivity-local.js` | 50.94 | **100.00** | 16 | central/forward/backward 三个分子、auto 在盒内/下界/上界的三次选型、越界差分被拒而非降级、步长相对/绝对、`parameters:` 简写 |
+| `src/analysis/monte-carlo.js` | 51.39 | **95.45** | 16 | R-7 分位插值、种子复现、失败样本留在原位、全失败即报错、区间名随观测误差切换、两个上限 |
+| `src/analysis/od-observation-model.js` | 58.97 | **90.91** | 6 | 5 类拒绝码、精确直线恢复、负截距压到下界 |
+| `src/analysis/parameter-scan.js` | 60.47 | **96.15** | 14 | cartesian/oat/explicit 三种候选集的**集合身份**、方法别名、候选失败留原位、硬上限在求值前拦截 |
+| `src/analysis/analysis-manifest.js` | 60.75 | **91.67** | 17 | 24 个拒绝码逐个点名；别名（`modelRef`/`baseParameterRef`/`split`/`plan`/`analysisRunId`/`appVersion`）产出**相同**清单；null 原型对象算 plain、`Map`/`Date` 不算 |
+| `src/analysis/metrics.js` | 61.64 | **97.94** | 8 | 12 种字段别名、删失拒绝、单位来源、baseline 预声明 |
+| `src/analysis/residual-dependence.js` | 62.07 | **87.50** | 8 | 分组排序、合并 lag-1、方差分量手算（2×2）、设计效应公式、`R^-1` 二次型 |
+| `src/cli/io.js` | 64.52 | **96.08** | 16 | 输入四种失败、stdout 单文档、stderr 进度通道、非可序列化 detail 降级 |
+| `src/cli/simulate.js` | 64.62 | **98.26** | 11 | 计划结构/动作/浓度/单位全部拒绝码、`x_zMIC` 精确乘积、preset 归一化后的词表 |
+| `src/app/workers/analysis-worker.js` | 64.62 | **95.15** | 16 | 任务、求值器规格、观察求值器三类边界；`ANALYSIS_API_REQUIRED` 与回调名拒绝；envelope 的 task id 兜底 |
+
+合计新增 **112 项**（其中 6 份交接草稿 37 项、本轮新写 8 个文件 75 项），整套 805 → **954** 项。全项目分支 **84.43% → 88.12%**（`branchesHit` 9169 → 10432，`branchesFound` 10860 → 11838）。
+
+### 二、几个测试暴露出来的真实事实（不是覆盖率数字）
+
+1. **`x_zMIC` 与 `mg/L` 不可互换。** `simulate` 的两条分支只差一个 `unit`，但一条乘 `zMicMgPerL`、一条原样通过。测试断言两者对同一数值给出不同结果，否则"单位写错"会变成"剂量写错"。
+2. **`--run-id` 不是可选项的装饰。** `research` 不传 `--run-id` 时，run id 形如 `research-v2-…-<seed>-<epoch-ms>`，**两次运行必然不同**。这条写进测试是为了防止有人把它"修"成常量，从而让两次不同运行撞成同一个 id。
+3. **`planFromCoursePreset` 返回的是归一化词表**（`concentrationMgPerL`），不是输入词表（`{value, unit}`）。调用方读 `plans[0].plan` 时必须知道手里是哪一种，所以测试按字段断言而不是按整体深比较。
+4. **异步求值器的处理在两个模块里不同，而且这个不同是对的。** `parameter-scan` / `monte-carlo` 把 `ASYNC_EVALUATOR_NOT_SUPPORTED` 记成**该候选/该样本的失败**并继续；`sensitivity-local` 直接抛出，因为它没有"每个候选一行"的记录位。测试分别钉住，避免有人把三者统一成一种行为。
+5. **形状变化触发的是 `INVALID_EVALUATOR_RESULT`，不是 `INCONSISTENT_EVALUATOR_OUTPUT`。** 见下一节。
+
+### 三、确认不可达的分支（没有为它们造场景）
+
+| 位置 | 分支 | 为什么不可达 |
+| --- | --- | --- |
+| `src/analysis/monte-carlo.js:255` | `INCONSISTENT_EVALUATOR_OUTPUT` | `outputVector` 在 `outputNames` 已固定时**总是返回这份名字**；长度不符会先命中 `INVALID_OUTPUT_NAMES` 或逐字段有限性检查。该判断在外部没有可达路径，测试改为钉住实际触发的 `INVALID_EVALUATOR_RESULT` |
+| `src/app/workers/analysis-worker.js:52` | 各 kind 内部的 `finite()` 守卫 | `createSerializableEvaluator` 先跑 `assertJsonSafe`，非有限数在那里就以 `NON_JSON_NUMBER` 失败；`finite()` 只在 spec 已被 JSON 安全检查放行后才可能被调用，因此从公开入口不可达 |
+| `src/app/workers/analysis-worker.js:494-501` | `self.postMessage` 的 Worker 作用域块 | 只在真实 Worker 全局里执行；Node 测试进程没有 `self`。伪造一个 `self` 会让测试跑在与生产不同的加载路径上，本轮不做；该块只能由浏览器 smoke 覆盖（见 A3 允许清单里 `charts.js`/`main.js` 的同一理由） |
+| `src/analysis/parameter-scan.js:301`、`:315` | `candidates.length === 0` 时的 `fraction`/`failureFraction` 兜底 | `SCAN_VALUES_REQUIRED` / `SCAN_CASES_REQUIRED` 保证候选集非空，三个方法都不可能产出 0 个候选 |
+| `src/analysis/analysis-manifest.js:369` | `normalizedDatasetFingerprint ?? fingerprint` 的右侧 | `createAnalysisManifest` 总是同时写入三个同值字段，右侧永不求值 |
+| `src/cli/io.js:116` | 进度事件不可序列化时的 `String(event?.phase ?? "unknown")` 兜底 | 只有 `event` 的 `phase` 取值本身抛错才走到这里（普通对象不会）；属于纯防御 |
+
+这些分支**保留未覆盖**，理由是"改代码或造假状态才能触达"，不是"没写测试"。
+
+### 四、仍然可达但未覆盖的（如实列出，未做）
+
+- `src/analysis/analysis-manifest.js` 还剩 23 个槽位，几乎全是 `??` 链的未取侧（`options.model ?? options.modelRef ?? …`、`dataset.hash` 之后的几级回退）与 `replay.dependencies[*].version/description` 的可选字段。这些别名各写一条测试就能补齐，但边际价值低：每补一条只证明"另一个名字也能用"，而 §一 已经证明了主别名等价。
+- `src/analysis/residual-dependence.js`（87.50）与 `src/analysis/metrics.js`（97.94）剩下的是退化输入分支（单曲线、空分组）。同一轮已经用"手算 2×2 方差分量"钉住了公式本身，退化输入属于另一类契约，留待后续。
+- `src/cli/qc.js` 剩 3 个槽位在格式嗅探的三元表达式上；`src/cli/research.js` 剩 2 个（`workflowEligible === false` 的拒绝与 `selectedValidationUnit ?? null`）。前者需要一个不满足锁定工作流契约的内置数据集——只能靠篡改注册表构造，**不为数字造这种状态**。
+
+### 五、基线重记与复核
+
+`--update` 重记了两次（第一次 937 项，补测后第二次 954 项），两次 diff 都逐段看过：
+
+- `expectedTests` 805 → 954；
+- 每个目录的 `branchesHit` **只增不减**，文件级 **0 处命中下降**；
+- `src/app/research` 的分支百分比 80.72（`branchesFound` 1396，`branchesHit` 仍为 1126）——这是《分支分母翻转的根因》一节记录的同一现象（分母动、分子不动），按 A1 的新规则只作信息输出，不触发失败，**没有**用 `--allow-loss` 掩盖；
+- `unloadedFiles` 仍为 8 项，`lossAllowances` 未出现。
+
+**未做 / 未验证**：`src/cli/serve.js`（行 28.36%）不在 A4 的 13 个文件里，本轮没碰；`src/app/export.js`（分支 66.67%）同理。
