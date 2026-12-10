@@ -298,3 +298,101 @@ test("a cancelled run is an infrastructure failure, not a coverage drop", async 
   assert.ok(!rules.includes("suite-incomplete"));
   assert.match(run.stderr, /infrastructure failure: 2 test file\(s\) were cancelled or timed out/u);
 });
+
+// The test count is the one number in the baseline that is expected to change
+// often. It gets its own switch so raising it cannot drag the floors along, and
+// its own refusal path so a run that lost files cannot lower it by accident.
+test("--update-tests raises only expectedTests and leaves every coverage number alone", async () => {
+  const { writeFile, mkdtemp, readFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const baseline = join(directory, "baseline.json");
+  const before = {
+    kind: "ecolab.coverage-baseline",
+    schemaVersion: "1.0.0",
+    nodeVersion: "v20.19.0",
+    expectedTests: 720,
+    jitter: 0.2,
+    margin: 0.5,
+    overall: { directory: "all", line: 92.38, branch: 84.34, function: 95.19 },
+    directories: { "src/analysis": { directory: "src/analysis", branch: 83.7 } },
+    files: { "src/analysis/metrics.js": { line: 90, branch: 90, function: 90, branchesHit: 9 } },
+    unloadedFiles: ["scripts/audit-data.js"],
+  };
+  await writeFile(baseline, JSON.stringify(before, null, 2), "utf8");
+  const report = join(directory, "coverage-report.txt");
+  await writeFile(report, ["ℹ tests 725", "ℹ pass 724", "ℹ fail 0", "ℹ cancelled 0", "ℹ skipped 1"].join("\n"), "utf8");
+
+  const run = await spawnGate(["--tests-report", report, "--baseline", baseline, "--update-tests"]);
+  assert.equal(run.code, 0);
+  assert.match(run.stdout, /expectedTests 720 -> 725/u);
+  const after = JSON.parse(await readFile(baseline, "utf8"));
+  assert.equal(after.expectedTests, 725);
+  assert.deepEqual({ ...after, expectedTests: 720 }, before, "only expectedTests may change");
+});
+
+test("--update-tests refuses to record the test count of an incomplete run", async () => {
+  const { writeFile, mkdtemp, readFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const baseline = join(directory, "baseline.json");
+  const original = `${JSON.stringify({ expectedTests: 720, jitter: 0.2, margin: 0.5 }, null, 2)}\n`;
+  await writeFile(baseline, original, "utf8");
+  const report = join(directory, "coverage-report.txt");
+  await writeFile(report, ["ℹ tests 708", "ℹ pass 705", "ℹ fail 0", "ℹ cancelled 2", "ℹ skipped 1"].join("\n"), "utf8");
+
+  const run = await spawnGate(["--tests-report", report, "--baseline", baseline, "--update-tests"]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /refusing to record 708 tests/u);
+  assert.equal(await readFile(baseline, "utf8"), original, "the baseline must be untouched");
+});
+
+test("--update-tests without a readable test report exits instead of writing null", async () => {
+  const { writeFile, mkdtemp, readFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const baseline = join(directory, "baseline.json");
+  const original = `${JSON.stringify({ expectedTests: 720 }, null, 2)}\n`;
+  await writeFile(baseline, original, "utf8");
+
+  const run = await spawnGate(["--baseline", baseline, "--update-tests"]);
+  assert.equal(run.code, 2);
+  assert.match(run.stderr, /needs --tests-report/u);
+  assert.equal(await readFile(baseline, "utf8"), original);
+});
+
+test("a suite larger than the baseline warns and asks for --update-tests instead of failing", async () => {
+  const { writeFile, mkdtemp } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = await mkdtemp(join(tmpdir(), "ecolab-gate-"));
+  const lcov = join(directory, "coverage.lcov");
+  await writeFile(lcov, TRACE, "utf8");
+  const baseline = join(directory, "baseline.json");
+  await writeFile(baseline, JSON.stringify({
+    kind: "ecolab.coverage-baseline",
+    expectedTests: 720,
+    jitter: 0,
+    margin: 0,
+    overall: { branch: 33.33 },
+    directories: { "src/analysis": { branch: 50 }, "src/cli": { branch: 25 }, "src/app": { branch: null } },
+    files: {},
+    unloadedFiles: [],
+  }), "utf8");
+  const report = join(directory, "coverage-report.txt");
+  await writeFile(report, ["ℹ tests 725", "ℹ pass 724", "ℹ fail 0", "ℹ cancelled 0", "ℹ skipped 1"].join("\n"), "utf8");
+
+  const run = await spawnGate(["--lcov", lcov, "--tests-report", report, "--baseline", baseline, "--report-only"]);
+  assert.equal(run.code, 0);
+  const summary = JSON.parse(run.stdout);
+  // A bigger suite must not be read as an incomplete one; the only complaint it
+  // earns is the warning that asks for --update-tests.
+  assert.equal(summary.failures.filter((entry) => entry.rule === "suite-incomplete").length, 0);
+  assert.equal(summary.warnings.length, 1);
+  assert.equal(summary.warnings[0].rule, "tests-exceed-expected");
+  assert.match(run.stderr, /warning \(tests-exceed-expected\)/u);
+  assert.match(run.stderr, /loss of up to 5 test\(s\) is invisible/u);
+});

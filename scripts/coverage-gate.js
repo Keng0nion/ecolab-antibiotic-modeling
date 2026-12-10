@@ -19,11 +19,15 @@
  *   4. The set of never-loaded production files must not grow.
  *
  * The baseline is only ever rewritten with an explicit --update, so a coverage
- * change is always a reviewed diff rather than an automatic slide.
+ * change is always a reviewed diff rather than an automatic slide. The expected
+ * test count has its own switch, --update-tests, which rewrites nothing else:
+ * raising it is a separate, reviewable commit, and a suite that grows only warns
+ * until someone raises it.
  *
  * Usage:
  *   node scripts/coverage-gate.js --lcov coverage.lcov [--report-only]
  *   node scripts/coverage-gate.js --lcov coverage.lcov --update
+ *   node scripts/coverage-gate.js --tests-report coverage-report.txt --update-tests
  */
 
 import { readFile, writeFile, readdir } from "node:fs/promises";
@@ -247,16 +251,53 @@ async function main() {
   const baselinePath = optionValue("baseline");
   const reportOnly = hasFlag("report-only");
   const update = hasFlag("update");
+  const updateTests = hasFlag("update-tests");
+  const testsReportPath = optionValue("tests-report");
+  const runSummary = testsReportPath && existsSync(testsReportPath)
+    ? parseTestSummary(await readFile(testsReportPath, "utf8"))
+    : null;
+
+  // Raising the expected test count is deliberately its own operation and its
+  // own commit. Rewriting it through --update would silently move every floor
+  // at the same time, which is exactly the change nobody would review.
+  if (updateTests) {
+    if (update) {
+      console.error("coverage-gate: --update and --update-tests must be separate commits; run one at a time.");
+      process.exitCode = 2;
+      return;
+    }
+    const baseline = await loadBaseline(baselinePath);
+    if (baseline === null) {
+      console.error("coverage-gate: no baseline committed; nothing to raise.");
+      process.exitCode = 2;
+      return;
+    }
+    if (runSummary === null || runSummary.tests === null) {
+      console.error("coverage-gate: --update-tests needs --tests-report pointing at the runner's spec output.");
+      process.exitCode = 2;
+      return;
+    }
+    // A run that lost files cannot tell us how many tests exist. Recording its
+    // count would lower the expectation to the size of the accident.
+    if ((runSummary.cancelled ?? 0) > 0 || (runSummary.fail ?? 0) > 0) {
+      console.error(`coverage-gate: refusing to record ${runSummary.tests} tests from an incomplete run (fail=${runSummary.fail}, cancelled=${runSummary.cancelled}).`);
+      process.exitCode = 2;
+      return;
+    }
+    const previous = baseline.expectedTests ?? null;
+    baseline.expectedTests = runSummary.tests;
+    const target = baselinePath ?? BASELINE_PATH;
+    await writeFile(target, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
+    console.log(`coverage-gate: expectedTests ${previous ?? "unset"} -> ${runSummary.tests} in ${path.relative(projectRoot, target)}; coverage numbers untouched.`);
+    return;
+  }
+
   if (!existsSync(lcovPath)) {
     console.error(`coverage-gate: lcov report not found: ${lcovPath}`);
     process.exitCode = 2;
     return;
   }
   const files = parseLcov(await readFile(lcovPath, "utf8"));
-  const testsReportPath = optionValue("tests-report");
-  const runSummary = testsReportPath && existsSync(testsReportPath)
-    ? parseTestSummary(await readFile(testsReportPath, "utf8"))
-    : null;
   const { directories, overall } = aggregate(files);
   const production = await listProductionFiles();
   const loaded = new Set([...files.keys()].map(normalize));
@@ -316,6 +357,19 @@ async function main() {
   const failures = [];
 
   const expectedTests = Number(optionValue("expected-tests") ?? baseline.expectedTests ?? 0);
+
+  // The test-count check is one-sided on its own: it can see a suite that
+  // shrank, never one that grew. A suite that grew is not a failure — new tests
+  // are the point — but it silently widens the gap the next shrink has to cross,
+  // so say it out loud and ask for --update-tests.
+  const warnings = [];
+  if (runSummary !== null && runSummary.tests !== null && expectedTests > 0 && runSummary.tests > expectedTests) {
+    warnings.push({
+      rule: "tests-exceed-expected",
+      message: `the suite ran ${runSummary.tests} tests but the baseline records ${expectedTests}. `
+        + `Raise it with --update-tests; until then a loss of up to ${runSummary.tests - expectedTests} test(s) is invisible.`,
+    });
+  }
 
   // Cancelled and timed-out work is an infrastructure failure, not a coverage
   // regression. A file that is cancelled stops contributing coverage, so its
@@ -414,9 +468,14 @@ async function main() {
     directories,
     unloadedFiles: unloaded,
     testSummary: runSummary,
+    warnings,
     failures,
   };
   console.log(JSON.stringify(summary, null, 2));
+
+  for (const warning of warnings) {
+    console.error(`coverage-gate: warning (${warning.rule}): ${warning.message}`);
+  }
 
   if (failures.length === 0) {
     console.error("coverage-gate: OK — no directory, file or unloaded-set regression.");
