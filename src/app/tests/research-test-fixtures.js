@@ -315,6 +315,15 @@ export function createCatalogFixture() {
         strain: "BW25113",
         paths: { normalizedJson: "data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json" },
         artifactIntegrity: { normalizedDataSha256: TEST_HASH },
+        licenseStatus: "unverified_deposit_license_paper_is_CC-BY-NC-ND",
+        licenseEvidence: {
+          registriesDisagree: true,
+          figshareApiLicenseField: null,
+          dataCiteRights: "CC-BY-4.0",
+          paperLicense: "CC-BY-NC-ND-4.0",
+          sourceLicenseVerified: false,
+          redistributionStatus: "unverified_do_not_redistribute_pending_author_confirmation",
+        },
       }],
     },
     sourceRegistry: {
@@ -325,6 +334,15 @@ export function createCatalogFixture() {
         doi: "10.6084/m9.figshare.28342064.v1",
         articleDoi: "10.1038/s41597-025-05356-3",
         attribution: "Fixture attribution",
+        license: {
+          status: "unverified_deposit_license_paper_is_CC-BY-NC-ND",
+          registriesDisagree: true,
+          figshareApiLicenseField: null,
+          dataCiteRights: "CC-BY-4.0",
+          paperLicense: "CC-BY-NC-ND-4.0",
+          sourceLicenseVerified: false,
+          redistributionStatus: "unverified_do_not_redistribute_pending_author_confirmation",
+        },
       }],
     },
     resolvedModel: {

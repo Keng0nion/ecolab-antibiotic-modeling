@@ -23,6 +23,27 @@ function safeUrl(value) {
   }
 }
 
+/**
+ * The licence line shown next to the bundled dataset.
+ *
+ * This used to be a hardcoded `CC BY 4.0` paragraph. The deposit's registries
+ * disagree - the Figshare API declares no licence, DataCite records CC BY 4.0,
+ * and the article is CC BY-NC-ND 4.0 - so a hardcoded grant in the UI was the
+ * one place in the product that still claimed a licence the project does not
+ * have. It now reads the same registry field the export path uses and says
+ * "unverified" unless the registry actually records a verified grant.
+ */
+export function licenseDisclosure({ registryRecord, sourceRecord, t }) {
+  const license = sourceRecord?.license ?? null;
+  const status = license?.status ?? registryRecord?.licenseStatus ?? null;
+  const verified = license?.sourceLicenseVerified
+    ?? registryRecord?.licenseEvidence?.sourceLicenseVerified
+    ?? false;
+  if (!status) return t("research.data.licenseUnknown");
+  if (verified === true && typeof license?.spdx === "string" && license.spdx) return license.spdx;
+  return t("research.data.licenseUnverified");
+}
+
 function format(value, digits = 4) {
   if (!Number.isFinite(value)) return "—";
   const absolute = Math.abs(value);
@@ -79,7 +100,7 @@ function bundledCard({ registryRecord, sourceRecord, selectedDataset, busy, t })
     </dl>
     <div class="research-two-column">
       <section><h3>${escapeHtml(t("research.data.conditions"))}</h3><ul class="research-compact-list"><li><i>Escherichia coli</i> BW25113</li><li>Cond00003 · ${escapeHtml(t("research.data.chemDefined"))}</li><li>37 °C · 96-well · 200 µL · 567 rpm</li><li>1:1000 · Epoch2 · ${escapeHtml(t("research.data.untreated"))}</li><li>${escapeHtml(t("research.data.rawUnblanked"))}</li></ul></section>
-      <section><h3>${escapeHtml(t("research.data.provenance"))}</h3><p><a href="${attr(safeUrl(sourceRecord?.url))}" target="_blank" rel="noopener noreferrer">DOI ${escapeHtml(sourceRecord?.doi ?? "10.6084/m9.figshare.28342064.v1")}</a></p><p>${escapeHtml(t("research.data.articleDoi"))}: ${escapeHtml(sourceRecord?.articleDoi ?? "10.1038/s41597-025-05356-3")}</p><p>CC BY 4.0</p><small>${escapeHtml(sourceRecord?.attribution ?? "Aida, Honoka; Ying, Bei-Wen (2025). Bacterial growth profiles across one-thousand chemical-defined media. figshare. Dataset. https://doi.org/10.6084/m9.figshare.28342064.v1")}</small></section>
+      <section><h3>${escapeHtml(t("research.data.provenance"))}</h3><p><a href="${attr(safeUrl(sourceRecord?.url))}" target="_blank" rel="noopener noreferrer">DOI ${escapeHtml(sourceRecord?.doi ?? "10.6084/m9.figshare.28342064.v1")}</a></p><p>${escapeHtml(t("research.data.articleDoi"))}: ${escapeHtml(sourceRecord?.articleDoi ?? "10.1038/s41597-025-05356-3")}</p><p class="research-license-line">${escapeHtml(licenseDisclosure({ registryRecord, sourceRecord, t }))}</p><small>${escapeHtml(sourceRecord?.attribution ?? "Aida, Honoka; Ying, Bei-Wen (2025). Bacterial growth profiles across one-thousand chemical-defined media. figshare. Dataset. https://doi.org/10.6084/m9.figshare.28342064.v1")}</small></section>
     </div>
     <section class="research-limitations"><h3>${escapeHtml(t("research.data.limitations"))}</h3><ul><li>${escapeHtml(t("research.limit.odNotCfu"))}</li><li>${escapeHtml(t("research.limit.unblanked"))}</li><li>${escapeHtml(t("research.limit.noT0"))}</li><li>${escapeHtml(t("research.limit.independence"))}</li><li>${escapeHtml(t("research.limit.medium"))}</li><li>${escapeHtml(t("research.limit.noAntibiotic"))}</li><li>${escapeHtml(t("research.limit.zuso4"))}</li></ul></section>
     <div class="research-actions"><button class="primary-button" type="button" data-action="research-load-bundled" ${selectedBundled || busy ? "disabled" : ""}>${escapeHtml(selectedBundled ? t("research.data.loaded") : t("research.data.loadVerify"))}</button><small>${escapeHtml(t("research.data.integrityNote"))}</small></div>

@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { MESSAGES } from "../i18n.js";
 import { createResearchState } from "../research/state.js";
-import { escapeHtml, renderResearchWorkspace } from "../research/view.js";
+import { escapeHtml, licenseDisclosure, renderResearchWorkspace } from "../research/view.js";
+import { RESEARCH_EXPORT_DISCLOSURES } from "../research/export.js";
 import {
   createCatalogFixture,
   createDatasetRecord,
@@ -532,4 +533,96 @@ test("kill results state when every concentration group is identifiable", () => 
   const html = render(state);
   assert.match(html, /All 1 concentration groups identify their growth rate/);
   assert.equal(html.includes("cannot identify their growth rate"), false);
+});
+
+// T4: the licence line must come from the registry, not from a hardcoded grant.
+// The deposit's registries disagree (Figshare API null, DataCite CC BY 4.0,
+// article CC BY-NC-ND 4.0), so any surface that prints "CC BY 4.0" as a bare
+// statement is claiming a licence the project does not have.
+
+test("the licence line reports unverified status instead of asserting a grant", () => {
+  const state = createResearchState();
+  const catalog = createCatalogFixture();
+  const html = renderResearchWorkspace({
+    state,
+    catalog,
+    registryRecord: catalog.datasetRegistry.records[0],
+    sourceRecord: catalog.sourceRegistry.records[0],
+    t,
+    locale: "en",
+  });
+  assert.equal(html.includes("<p>CC BY 4.0</p>"), false, "no bare licence claim");
+  assert.match(html, /class="research-license-line"/);
+  assert.match(html, /License unverified/);
+  assert.match(html, /Figshare API records none/);
+  assert.match(html, /CC BY-NC-ND 4\.0/);
+});
+
+test("licenseDisclosure falls back to unknown when the registry says nothing", () => {
+  assert.equal(
+    licenseDisclosure({ registryRecord: {}, sourceRecord: {}, t }),
+    "License status unknown.",
+  );
+});
+
+test("licenseDisclosure prints a real grant only when the registry verified one", () => {
+  assert.equal(
+    licenseDisclosure({
+      registryRecord: {},
+      sourceRecord: { license: { status: "verified", sourceLicenseVerified: true, spdx: "CC0-1.0" } },
+      t,
+    }),
+    "CC0-1.0",
+  );
+  assert.match(
+    licenseDisclosure({
+      registryRecord: {},
+      sourceRecord: { license: { status: "verified", sourceLicenseVerified: false, spdx: "CC0-1.0" } },
+      t,
+    }),
+    /unverified/i,
+    "a status without verification is not a grant",
+  );
+});
+
+test("the shipped registry and the UI agree that the bundled data is unverified", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { fileURLToPath } = await import("node:url");
+  const root = fileURLToPath(new URL("../../..", import.meta.url));
+  const datasets = JSON.parse(await readFile(`${root}data/registry/datasets.json`, "utf8"));
+  const sources = JSON.parse(await readFile(`${root}data/registry/sources.json`, "utf8"));
+  const datasetRecord = datasets.records.find((record) => record.id === "figshare-bw25113-growth-v1");
+  const sourceRecord = sources.records.find((record) => record.id === "figshare-bw25113-growth-v1");
+  assert.ok(datasetRecord && sourceRecord, "registry records must exist");
+  assert.equal(sourceRecord.license.sourceLicenseVerified, false);
+
+  const state = createResearchState();
+  const catalog = createCatalogFixture();
+  const html = renderResearchWorkspace({
+    state,
+    catalog,
+    registryRecord: datasetRecord,
+    sourceRecord,
+    t,
+    locale: "en",
+  });
+  assert.equal(html.includes("<p>CC BY 4.0</p>"), false);
+  assert.match(html, /License unverified/);
+  // The export path already used the same judgement; the UI now agrees with it.
+  assert.match(RESEARCH_EXPORT_DISCLOSURES.license, /^unverified/);
+});
+
+test("the Chinese licence line says the same thing", () => {
+  const state = createResearchState();
+  const catalog = createCatalogFixture();
+  const html = renderResearchWorkspace({
+    state,
+    catalog,
+    registryRecord: catalog.datasetRegistry.records[0],
+    sourceRecord: catalog.sourceRegistry.records[0],
+    t: (key) => MESSAGES["zh-CN"][key] ?? key,
+    locale: "zh-CN",
+  });
+  assert.match(html, /许可未核实/);
+  assert.equal(html.includes("<p>CC BY 4.0</p>"), false);
 });
