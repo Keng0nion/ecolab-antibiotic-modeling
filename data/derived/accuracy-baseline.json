@@ -46,7 +46,10 @@
         "withinCurveMeasurementStandardDeviation": {
           "value": 0.002475,
           "note": "residual of a single-curve fit",
-          "tags": { "viewed": "DEVELOPMENT_ALREADY_VIEWED", "marginality": "conditional", "batch": "same-batch", "pool": "in-pool" }
+          "tags": { "viewed": "DEVELOPMENT_ALREADY_VIEWED", "marginality": "conditional", "batch": "same-batch", "pool": "in-pool" },
+          "sigmaNote": "SUPERSEDED 2026-12-10 (T1). The value is kept as frozen; the description is wrong. 0.002475 is not a single-curve fit residual. It is the curve-count-weighted mean of the three round-level random-effects standard errors of psiMax in validation/results/batch.json (varianceComponents.withinCurve.standardDeviation = 0.0024753752153921452), i.e. the standard error of a ROUND MEAN in log10-fold/h. The measured per-observation misfit residual is 0.007793 median / 0.012536 pooled, an order of magnitude larger. The two are different quantities in different units, and using this number as an OD observation sigma understates the noise by 5.1x. See docs/sigma-audit.md and data/derived/accuracy-sigma-audit.json.",
+          "sigmaNoteDate": "2026-12-10",
+          "sigmaNoteTask": "T1"
         },
         "varianceShare": {
           "betweenRound": 0.3,
