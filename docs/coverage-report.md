@@ -668,3 +668,107 @@ SIGTERM 之后 coverage 文件数：0     ← 默认 SIGTERM 也不会 flush
 - `audit-data.js`、`build-cross-condition-panel.js` 的端到端执行仍未发生：本机 `data/raw` 只有 `acquisition.json`，没有 XLSX。A5 的周报任务会补上这一环，本轮未做。
 - `smoke-safari.js`、`smoke-startup-chrome.js` 仍未运行过；`charts.js` / `boot-watchdog.js` / `main.js` 按 A3 要求本轮不动。
 - 白名单从 13 项减到 8 项（其中 `clean-dist.js` 是"有测试但覆盖率记在临时路径"，不是没测），`expectedTests` 随本轮新增测试上调；`unloadedFiles` 的收敛由门禁的 `new-unloaded-file` 规则与新增的 `unloaded-files` 测试共同约束，但门禁本身仍然只检查"集合不再变大"，不检查理由文本——理由由测试检查。
+
+## 附：`--no-flush-bytecode` 实验（A2）
+
+### 假设（不是结论）
+
+给一个实验性 CI job 加 `--no-flush-bytecode`，连续 5 次运行后分支分母（`BRF`）逐字节稳定；**只有 5/5 完全相同才考虑采用**，否则丢弃并记录。
+
+**这条假设没有被证实，也没有被证伪。** 预注册的 5/5 判据只跑了 2 次，其中 1 次不完整。下面每一个数字都写明它来自哪一次运行、能不能支持判据。
+
+### 第一步就撞墙（可复用的事实）
+
+```
+$ NODE_OPTIONS=--no-flush-bytecode node -e '1'
+node: --no-flush-bytecode is not allowed in NODE_OPTIONS
+（退出码 9）
+```
+
+它是 V8 旗标，不能走 `NODE_OPTIONS`，只能作为 node 的命令行参数。已用探针验证 `node --test` 会把 `execArgv` 传给子进程：
+
+```
+$ node --no-flush-bytecode --test probe.test.js
+# CHILD execArgv: ["--no-flush-bytecode"]
+（1 项通过，退出码 0）
+```
+
+所以"加一个环境变量"这个原始设想在 Node 20.19.0 上不成立，必须改成命令行参数。这一点与覆盖率无关，是 V8 旗标白名单的限制。
+
+### 三次运行
+
+同一台机器（`nproc` = 8，Node v20.19.0），`--test-reporter=lcov`。**本机口径，不是 CI**：CI 默认并发 2、runner 4 核，两者数字不可混引。三次都由进程自然结束（`exit` 来自 `logf.txt`，不是人为终止）。
+
+| 运行 | 命令 | 起止（UTC） | 墙钟 | 退出 | SF 记录数 | 是否完整 |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 对照（无旗标） | `node --test --experimental-test-coverage ...` | 03:31→03:37 | 372.2 s | 0 | 195 | 完整 |
+| `f1`（带旗标） | `node --no-flush-bytecode --test ...` | 02:44:37→02:54:49 | 611.4 s | **1** | 194 | **不完整** |
+| `f2`（带旗标） | 同上 | 02:54:49→03:02:54 | 484.8 s | 0 | 195 | 完整 |
+
+`f1` 退出码 1 的原因：`src/analysis/tests/research-replay.test.js` **整体缺席**（该文件在 `f1.lcov` 里没有 `SF:` 记录），与交接时已知的"两个文件在 600 秒预算上掷硬币"是同一件事。连带后果实测：`src/analysis/research-replay.js` 的 `BRH` 从 339 掉到 179。
+
+### 一处必须更正的前提：对照组与 `f1`/`f2` 不在同一棵树上
+
+交接记录写"同一提交 `ea56666`"。**实测不是。** 用 `git show HEAD:<路径>` 的行数逐文件核对三份 lcov 的 `LF`（`LF` 是文件的静态形状，不随运行变化）：
+
+| 文件 | 对照 `LF` | `f1` `LF` | `f2` `LF` | `HEAD` 行数 |
+| --- | ---: | ---: | ---: | ---: |
+| `scripts/tests/unloaded-files.test.js` | **96** | 100 | 100 | 100 |
+
+其余 193 个文件在三次运行里 `LF` 全部等于 `HEAD`。**只有这一个文件对不上，而它只在对照组里对不上。** 也就是说对照组跑的是 `unloaded-files.test.js` 还是 96 行时的树，`f1`/`f2` 跑的是提交后的树。
+
+这一点对结论的影响要说清楚，不能含糊过去：
+
+- 该文件是**测试文件**，不属于门禁的任何受跟踪目录（`directoryOf("scripts/tests/unloaded-files.test.js")` 返回 `null`），所以它不进入任何目录的 `branchesHit`。
+- 因此"对照 vs `f2` 的 `BRF` 差 +10"**不能**说是同提交差异，也不能说是旗标造成的差异——两个变量同时变了。
+- 但下面这条仍然成立且不受影响：**`f1` 与 `f2` 之间**（都带旗标、同一棵树）以及**对照组与 `f2` 之间**，命中数 `BRH` 一次都没动。
+
+### 分母与分子（`f2` vs 对照）
+
+原始求和（含 lcov 里重复的 `src/app/version.js` 记录）与门禁解析器（对重复记录取 `max`）两个口径：
+
+| 口径 | 对照 `BRF`/`BRH`/`LF`/`LH` | `f2` `BRF`/`BRH`/`LF`/`LH` | 差 |
+| --- | --- | --- | --- |
+| 原始求和 | 11542 / 9725 / 47990 / 43673 | 11552 / 9725 / 47994 / 43665 | `BRF` **+10**，`BRH` **0** |
+| 门禁解析器 | 11541 / 9724 / 47989 / 43672 | 11551 / 9724 / 47993 / 43664 | `BRF` **+10**，`BRH` **0** |
+
+两个口径的**差值相同**，所以"分母动了 10、分子没动"这个结论不依赖取哪个口径。`src/app/version.js` 在三份 lcov 里都有两条记录（`BRDA:1,0,0,26` 与 `BRDA:1,0,0,1`），这是 lcov 产物的固有现象，门禁用 `Math.max` 合并。
+
+逐文件看，`BRF` 变动的只有 4 个文件，**命中数一个没动**：
+
+| 文件 | 对照 `BRF`/`BRH` | `f2` `BRF`/`BRH` | 未命中槽位 | `ΔBRF` | `Δuntaken` | 逐格相等 |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `src/analysis/dataset-import.js` | 282 / 243 | 284 / 243 | 39 → 41 | +2 | +2 | 是 |
+| `src/analysis/research-workflow.js` | 422 / 333 | 424 / 333 | 89 → 91 | +2 | +2 | 是 |
+| `src/analysis/sensitivity-morris.js` | 75 / 58 | 74 / 58 | 17 → 16 | −1 | −1 | 是 |
+| `src/app/research/export.js` | 146 / 135 | 153 / 135 | 11 → 18 | +7 | +7 | 是 |
+
+**全部 194 个文件的 `BRH` 变化数为 0。** `ΔBRF = Δuntaken` 四格全部成立——多出来或少掉的槽位全是 `taken=0` 的，与《`src/app/research` 分支分母翻转的根因》一节记录的机制一致。
+
+另有 2 个文件的 `LH` 反向变化（`dataset-import.js` 846 → 842、`research-workflow.js` 2005 → 1997），同样与该节"合并粒度差异：覆盖更粗时报出更多未命中槽位、更少命中行"的判定吻合。
+
+### 结论
+
+1. **`--no-flush-bytecode` 没有冻结分母。** 带旗标的 `f2` 与对照组之间仍有 4 个文件的 `BRF` 不同（合计 +10），而 `BRH` 恒定。
+2. **代价明确且不可接受。** 墙钟 372.2 s → 484.8 s（**+30%**）；2 次里有 1 次让已知边缘文件撞上 600 秒预算，整次运行变成"没跑完"。
+3. **因此不采纳。** 不改 `coverage.yml`，不加任何旗标。
+4. **预注册的 5/5 逐字节判据未完成**——只跑了 2 次，其中 1 次不完整。**不能写成"5 次都不同"**，也不能写成"5/5 相同"。本节只陈述已跑的 2 次。
+
+### 若要把 A2 做完（可选，本轮未做）
+
+```bash
+for i in 1 2 3 4 5; do
+  node --no-flush-bytecode --test --experimental-test-coverage \
+    --test-timeout=900000 --test-concurrency=8 \
+    --test-reporter=lcov --test-reporter-destination=/tmp/a2/f$i.lcov
+done
+```
+
+把 `--test-timeout` 提到 900 s 是为了避免边缘超时污染结果，**但这会改变"是否撞预算"这一观察**，必须在文档里注明这是一次不同条件的运行，不能与本节的 `f1` 混引。同时必须在同一个提交上重跑对照组——本节已经证明跨树比较不成立。
+
+### 未做 / 未验证
+
+- 5/5 判据只完成 2 次（1 次不完整），**判据未达成**。
+- 没有在 CI 上跑过；全部数字是本机并发 8 的口径。
+- 对照组与 `f1`/`f2` 不在同一棵树（见上），所以"旗标是否改变分母"这个问题**没有干净的同提交对照**。已知的干净事实只有一条：`f1` 与 `f2` 都带旗标、同树，两者之间 `BRH` 也未变（但 `f1` 缺一个文件，不可整体比较）。
+- V8 为何有时多报 4 个槽位，仍然未查明（与《根因》一节同一未决项，不推测）。
