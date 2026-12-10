@@ -1,0 +1,10 @@
+{
+  "kind": "ecolab.licence-deadline",
+  "schemaVersion": "1.0.0",
+  "rule": "dueDate = emailSentDate + 28 calendar days; reminder when 7 or fewer days remain",
+  "emailSentDate": null,
+  "dueDate": null,
+  "reminderDaysBefore": 7,
+  "status": "not_scheduled",
+  "note": "Fill emailSentDate and dueDate on the day the email is sent. Until then the deadline script reports 'not scheduled' rather than inventing a date."
+}

@@ -1,0 +1,65 @@
+{
+  "kind": "ecolab.accuracy-shared-n0-rng",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/shared_n0_rng.py",
+  "purpose": "B10's sensitivity arm used random.Random; this recomputes it with xoshiro128ss-splitmix32-v1 and reports both",
+  "seed": 20241210,
+  "draws": 12,
+  "arms": {
+    "pythonRandomAsUsed": {
+      "algorithm": "Mersenne Twister (random.Random), the deviation",
+      "units": [
+        "Curve06140|Round04",
+        "Curve06434|Round04",
+        "Curve06557|Round04",
+        "Curve06864|Round04",
+        "Curve07155|Round04",
+        "Curve07514|Round04",
+        "Curve07758|Round04",
+        "Curve07874|Round04",
+        "Curve07880|Round04",
+        "Curve08178|Round04",
+        "Curve08179|Round04",
+        "Curve08420|Round04"
+      ],
+      "result": {
+        "m0Sse": 0.42476417954095513,
+        "m0Log10N0": 4.384065385949422,
+        "m1Sse": 0.41190856322137503,
+        "statistic": 2098.6619846268904,
+        "rejected": true
+      }
+    },
+    "xoshiroAsRequired": {
+      "algorithm": "xoshiro128ss-splitmix32-v1 (validation/tools/rng.py)",
+      "units": [
+        "Curve06495|Round04",
+        "Curve06553|Round04",
+        "Curve06674|Round04",
+        "Curve07394|Round04",
+        "Curve07464|Round04",
+        "Curve07515|Round04",
+        "Curve07583|Round04",
+        "Curve07633|Round04",
+        "Curve08061|Round04",
+        "Curve08064|Round04",
+        "Curve08235|Round04",
+        "Curve08602|Round04"
+      ],
+      "result": {
+        "m0Sse": 0.45017771833880516,
+        "m0Log10N0": 4.246048595127058,
+        "m1Sse": 0.4254199020440812,
+        "statistic": 4041.6800399508543,
+        "rejected": true
+      }
+    }
+  },
+  "comparison": {
+    "sameSubsample": false,
+    "statisticDifference": 1943.0180553239638,
+    "bothReject": true
+  },
+  "reading": "Both draws reject the shared-N0 model by a wide margin; the subsample changes the statistic, not the verdict. The old value stays in accuracy-shared-n0.json untouched.",
+  "applied": false
+}
