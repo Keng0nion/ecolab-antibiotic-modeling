@@ -127,10 +127,14 @@
     },
     {
       "id": "psi-n0-correlation",
-      "display": "-0.994",
-      "value": -0.994,
+      "display": "-0.794 … -0.996",
+      "value": [
+        -0.9792,
+        -0.996,
+        -0.7941
+      ],
       "unit": "dimensionless",
-      "definition": "Pearson correlation between the per-curve psiMax estimate and the per-curve log10 N0 estimate.",
+      "definition": "Pearson correlation between the per-curve psiMax estimate and the per-curve log10 N0 estimate, recomputed per dataset with the B2a fitter.",
       "definitionSource": "data/derived/accuracy-baseline.json `psiMaxLog10N0Correlation`; no script in the repository produces it (B0 froze it by hand)",
       "originCommit": "d7130ea",
       "script": null,
@@ -139,7 +143,7 @@
         "checkId": "psi-n0-correlation"
       },
       "status": "unreproduced",
-      "statusNote": "This round refitted every curve in the three local datasets with the B2a fitter and got -0.9792 on Cond00003 (504 curves), -0.9962 on Cond00007 Round04 (504), -0.9960 on Cond00007 (564). The documented value sits inside that range but is not reproduced by any committed derivation, and the secondary '-0.942 over 504 curves' is further out. The qualitative claim (strong collinearity) survives; the digit does not.",
+      "statusNote": "No committed derivation produces -0.994. Refitting every local curve gives -0.9792 (Cond00003, 504 curves), -0.9960 (Cond00007, 564), -0.7941 (Round02 panel, 288), so the documented digit is inside the range but not reproducible, and the secondary '-0.942 over 504 curves' is outside it. The correlation depends on the dataset and the fitting window, which is why the ledger records a range. The qualitative claim (strong collinearity) survives; the digit does not.",
       "citedIn": [
         "docs/current-precision-status.md",
         "docs/accuracy-roadmap.md",
@@ -147,7 +151,12 @@
         "docs/experimental-design-accuracy.md",
         "docs/n0-information.md",
         "data/derived/accuracy-baseline.json"
-      ]
+      ],
+      "observedRange": {
+        "cond00003": -0.9792,
+        "cond00007": -0.996,
+        "panel": -0.7941
+      }
     },
     {
       "id": "cond00007-round-psi",
@@ -366,18 +375,68 @@
         "validation/reports/composition-parameter-model.md",
         "docs/accuracy-report.md"
       ]
+    },
+    {
+      "id": "peak-decline-fraction",
+      "display": "98.4% / 99.3% / 86.8%",
+      "value": [
+        0.9841269841269841,
+        0.9929078014184397,
+        0.8680555555555556
+      ],
+      "unit": "fraction of curves",
+      "definition": "Fraction of curves whose peak OD minus final OD exceeds 0.005 OD.",
+      "definitionSource": "data/derived/accuracy-peak-decline.json, groups[*].overall.declineFraction",
+      "originCommit": "778899f",
+      "script": "validation/accuracy/peak_decline.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "peak-decline-fraction"
+      },
+      "status": "verified",
+      "statusNote": "Cond00003 / Cond00007 / Round02 panel. Lowering the threshold to 0.002 adds less than one point, and the fraction is flat across peak-OD terciles, so this is neither a threshold artefact nor saturation.",
+      "citedIn": [
+        "docs/peak-decline.md",
+        "docs/precision-closing-report.md"
+      ]
+    },
+    {
+      "id": "shape-gain-k8",
+      "display": "-7.3%",
+      "value": -0.073,
+      "unit": "relative gain vs mean baseline",
+      "definition": "(RMSE_mean - RMSE_richards) / RMSE_mean at k = 8 training curves on the 24-media panel.",
+      "definitionSource": "data/derived/accuracy-smoothing-vs-shape.json, panel['8'].pooled.richards.gainVsMean",
+      "originCommit": "2e8c0cf",
+      "script": "validation/accuracy/smoothing_vs_shape.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "shape-gain-k8"
+      },
+      "status": "verified",
+      "statusNote": "Negative: the parametric shape is worse than a parameter-free per-time mean at the interval the product actually runs at (12 curves split 8/4). The smoothing baseline gains +0.1%, so neither is needed.",
+      "citedIn": [
+        "docs/w2-smoothing-vs-shape.md",
+        "docs/shape-model-proposal.md",
+        "docs/precision-closing-report.md"
+      ]
     }
   ],
   "watchlist": [
     {
       "pattern": "0\\.002475",
       "claimId": "within-curve-se",
-      "warnWhen": "used as an OD noise level without the word 勘误 or superseded nearby"
+      "warnWhen": "quoted as an OD noise level"
     },
     {
       "pattern": "3\\.8%",
       "claimId": "b2a-original-sigma0.3",
       "warnWhen": "quoted as the current answer"
+    },
+    {
+      "pattern": "0\\.994",
+      "claimId": "psi-n0-correlation",
+      "warnWhen": "quoted as a reproducible number"
     }
   ]
 }

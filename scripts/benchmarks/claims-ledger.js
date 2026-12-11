@@ -171,6 +171,21 @@ const CHECKS = {
     const model = await readJson("validation/results/composition-parameter-model.json");
     return { value: model.results.r.verdict.ratioB };
   },
+  "peak-decline-fraction": async () => {
+    const decline = await readJson("data/derived/accuracy-peak-decline.json");
+    return {
+      value: [
+        decline.groups.cond00003.overall.declineFraction,
+        decline.groups.cond00007.overall.declineFraction,
+        decline.groups.panel.overall.declineFraction,
+      ],
+      tolerance: 1e-9,
+    };
+  },
+  "shape-gain-k8": async () => {
+    const smoothing = await readJson("data/derived/accuracy-smoothing-vs-shape.json");
+    return { value: smoothing.panel["8"].pooled.richards.gainVsMean, tolerance: 1e-3 };
+  },
   "b11-ratio-c": async () => {
     const model = await readJson("validation/results/composition-parameter-model.json");
     return { value: model.results.r.verdict.ratioC };
@@ -185,9 +200,10 @@ function compare(claim, produced) {
   }
   if (Array.isArray(expected) && Array.isArray(produced.value)) {
     if (expected.length !== produced.value.length) return false;
-    const round = produced.round ?? 6;
     return expected.every((value, index) => {
-      const actual = Number(produced.value[index].toFixed(round));
+      const actual = produced.round === undefined
+        ? produced.value[index]
+        : Number(produced.value[index].toFixed(produced.round));
       return Math.abs(actual - value) <= Math.max(tolerance, 1e-9);
     });
   }
@@ -228,20 +244,54 @@ async function checkClaims() {
   return { ledger, failures, notes };
 }
 
+function escapeForPattern(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 async function checkDocs(ledger) {
   const warnings = [];
   const { readdir } = await import("node:fs/promises");
   const docsDir = path.join(root, "docs");
-  const files = (await readdir(docsDir)).filter((name) => name.endsWith(".md"));
-  const markers = ["勘误", "superseded", "mislabeled", "混用", "已废弃", "SUPERSEDED"];
-  for (const entry of ledger.watchlist ?? []) {
-    const pattern = new RegExp(entry.pattern);
-    for (const name of files) {
-      const text = await readFile(path.join(docsDir, name), "utf8");
+  const docs = (await readdir(docsDir))
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => path.join(docsDir, name));
+  const readmes = ["README.md", "README.en.md", "README.ja.md"].map((name) => path.join(root, name));
+  const markers = ["勘误", "superseded", "mislabeled", "混用", "已废弃", "SUPERSEDED", "不再成立"];
+
+  // The watchlist is explicit; on top of it, every claim that is no longer true
+  // contributes its own display value, so a new document cannot quote a dead
+  // number just because nobody remembered to add it to the list.
+  const patterns = (ledger.watchlist ?? []).map((entry) => ({
+    pattern: entry.pattern,
+    claimId: entry.claimId,
+  }));
+  for (const claim of ledger.claims) {
+    if (!["superseded", "mislabeled", "unreproduced"].includes(claim.status)) continue;
+    const display = String(claim.display).split("/")[0].trim();
+    const numeric = display.match(/-?\d+\.?\d*/);
+    if (!numeric) continue;
+    const literal = escapeForPattern(numeric[0]);
+    // Digit boundaries: "3.8" must not fire on 93.81 or 3.73, and "0.994" must not
+    // fire on 0.9946. Without these the scan is noise and gets ignored.
+    const percent = display.includes("%") ? "%" : "";
+    const bounded = `(?<![\\d.])${literal}(?![\\d])${percent}`;
+    if (patterns.some((entry) => entry.pattern === literal || entry.pattern === bounded)) continue;
+    patterns.push({ pattern: bounded, claimId: claim.id });
+  }
+
+  for (const entry of patterns) {
+    let pattern;
+    try {
+      pattern = new RegExp(entry.pattern);
+    } catch {
+      continue;
+    }
+    for (const file of [...docs, ...readmes]) {
+      const text = await readFile(file, "utf8");
       if (!pattern.test(text)) continue;
       if (markers.some((marker) => text.includes(marker))) continue;
       warnings.push(
-        `${name} quotes /${entry.pattern}/ (${entry.claimId}) without a dated correction marker`,
+        `${path.relative(root, file)} quotes /${entry.pattern}/ (${entry.claimId}) without a dated correction marker`,
       );
     }
   }

@@ -22,7 +22,7 @@
 | `between-curve-sd` | 0.0754 | log10-fold/h | **verified** | Curve-count-weighted root mean square of the per-round between-curve standard deviations: sqrt(sum(n_r * sd_r^2) / sum(n_r)). | docs/current-precision-status.md<br>docs/precision-limit-report.md<br>docs/accuracy-roadmap.md<br>…共 4 处 |
 | `between-curve-share` | 69.9% | fraction | **verified** | betweenCurveWithinRound.variance divided by the sum of the three variance components. | docs/current-precision-status.md<br>docs/precision-limit-report.md<br>docs/accuracy-roadmap.md |
 | `within-curve-se` | 0.002475 | log10-fold/h | **mislabeled** | Curve-count-weighted mean of the per-round random-effects standard errors of psiMax: sum(n_r * se_r) / sum(n_r). | docs/current-precision-status.md<br>docs/precision-limit-report.md<br>docs/accuracy-roadmap.md<br>…共 5 处 |
-| `psi-n0-correlation` | -0.994 | dimensionless | **unreproduced** | Pearson correlation between the per-curve psiMax estimate and the per-curve log10 N0 estimate. | docs/current-precision-status.md<br>docs/accuracy-roadmap.md<br>docs/data-inventory-accuracy.md<br>…共 6 处 |
+| `psi-n0-correlation` | -0.794 … -0.996 | dimensionless | **unreproduced** | Pearson correlation between the per-curve psiMax estimate and the per-curve log10 N0 estimate, recomputed per dataset with the B2a fitter. | docs/current-precision-status.md<br>docs/accuracy-roadmap.md<br>docs/data-inventory-accuracy.md<br>…共 6 处 |
 | `cond00007-round-psi` | 0.37808 / 0.44814 / 0.47365 | log10-fold/h | **verified** | Simple arithmetic mean of the per-curve psiMax estimates within each round (Round01 / Round03 / Round04), rounded to 5 decimals. | docs/current-precision-status.md<br>docs/accuracy-roadmap.md<br>docs/data-inventory-accuracy.md<br>…共 4 处 |
 | `b2a-original-sigma0.3` | 3.8% | fraction | **superseded** | Reduction in SE(psiMax) from an external log10 N0 measurement at sigma = 0.3, computed on the 504-curve mean curve charged with a single-curve sigma of 0.002475. | docs/n0-information.md<br>docs/accuracy-report.md<br>docs/accuracy-roadmap.md |
 | `b2a-requested-46.8` | 46.8% | fraction | **verified** | Same configuration as b2a-original-sigma0.3 with the sigma replaced by 0.014: one curve's worth of information, prior at sigma(log10 N0) = 0.3. | docs/n0-information.md |
@@ -33,6 +33,8 @@
 | `b9-bridging-drop` | 29.4% | fraction | **verified** | Relative drop in leave-one-bridge-out RMSE for the (Round03, Round04) pair of Cond00007, additive correction selected by the pre-declared rule. | docs/bridging-correction.md<br>docs/accuracy-report.md |
 | `b11-ratio-b` | 0.983 | ratio | **verified** | Leave-round-out ridge RMSE divided by the between-condition SD of the target, for condition-mean psiMax (1 004 conditions). | validation/reports/composition-parameter-model.md<br>docs/accuracy-report.md |
 | `b11-ratio-c` | 0.560 | ratio | **verified** | Leave-one-component-out ridge RMSE divided by the between-condition SD, for condition-mean psiMax. | validation/reports/composition-parameter-model.md<br>docs/accuracy-report.md |
+| `peak-decline-fraction` | 98.4% / 99.3% / 86.8% | fraction of curves | **verified** | Fraction of curves whose peak OD minus final OD exceeds 0.005 OD. | docs/peak-decline.md<br>docs/precision-closing-report.md |
+| `shape-gain-k8` | -7.3% | relative gain vs mean baseline | **verified** | (RMSE_mean - RMSE_richards) / RMSE_mean at k = 8 training curves on the 24-media panel. | docs/w2-smoothing-vs-shape.md<br>docs/shape-model-proposal.md<br>docs/precision-closing-report.md |
 
 ## 状态说明（为什么每一条是这个状态）
 
@@ -78,7 +80,7 @@ The value is right and reproduces exactly. The label was wrong: data/derived/acc
 
 ### `psi-n0-correlation` —— unreproduced
 
-This round refitted every curve in the three local datasets with the B2a fitter and got -0.9792 on Cond00003 (504 curves), -0.9962 on Cond00007 Round04 (504), -0.9960 on Cond00007 (564). The documented value sits inside that range but is not reproduced by any committed derivation, and the secondary '-0.942 over 504 curves' is further out. The qualitative claim (strong collinearity) survives; the digit does not.
+No committed derivation produces -0.994. Refitting every local curve gives -0.9792 (Cond00003, 504 curves), -0.9960 (Cond00007, 564), -0.7941 (Round02 panel, 288), so the documented digit is inside the range but not reproducible, and the secondary '-0.942 over 504 curves' is outside it. The correlation depends on the dataset and the fitting window, which is why the ledger records a range. The qualitative claim (strong collinearity) survives; the digit does not.
 
 - 引入提交：`d7130ea`
 - 产出脚本：**无**（手工冻结）
@@ -162,6 +164,22 @@ Dropping the component column entirely changes the RMSE only from 0.1557 to 0.15
 
 - 引入提交：`e5ca539`
 - 产出脚本：`validation/accuracy/composition_parameter_model.py`
+- 复算：`node scripts/benchmarks/claims-ledger.js --check`
+
+### `peak-decline-fraction` —— verified
+
+Cond00003 / Cond00007 / Round02 panel. Lowering the threshold to 0.002 adds less than one point, and the fraction is flat across peak-OD terciles, so this is neither a threshold artefact nor saturation.
+
+- 引入提交：`778899f`
+- 产出脚本：`validation/accuracy/peak_decline.py`
+- 复算：`node scripts/benchmarks/claims-ledger.js --check`
+
+### `shape-gain-k8` —— verified
+
+Negative: the parametric shape is worse than a parameter-free per-time mean at the interval the product actually runs at (12 curves split 8/4). The smoothing baseline gains +0.1%, so neither is needed.
+
+- 引入提交：`2e8c0cf`
+- 产出脚本：`validation/accuracy/smoothing_vs_shape.py`
 - 复算：`node scripts/benchmarks/claims-ledger.js --check`
 
 ## 未进台账的数字
