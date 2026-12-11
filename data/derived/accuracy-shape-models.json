@@ -606,7 +606,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0013452933194768924,
+              "rmse": 0.0018435703255577942,
               "converged": true,
               "parameters": {
                 "psi": 0.7577390284757407,
@@ -622,7 +622,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0013489710840666896,
+              "rmse": 0.0018321891828836467,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999995728752,
@@ -638,7 +638,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0013489710911820207,
+              "rmse": 0.0018321891772045107,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999997081908,
@@ -655,7 +655,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0013455186728442332,
+              "rmse": 0.0018445147910906101,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999998715687,
@@ -672,7 +672,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0013455186904848479,
+              "rmse": 0.0018445148410697048,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999996411901,
@@ -698,7 +698,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008838687802301142,
+              "rmse": 0.006984109866235314,
               "converged": true,
               "parameters": {
                 "psi": 1.3222109456358455,
@@ -714,7 +714,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009711487514570167,
+              "rmse": 0.007961816991922234,
               "converged": true,
               "parameters": {
                 "psi": 1.1811446270209598,
@@ -730,7 +730,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008185832409436216,
+              "rmse": 0.006337652799186815,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999751,
@@ -747,7 +747,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.008843169653220543,
+              "rmse": 0.007027685475294566,
               "converged": true,
               "parameters": {
                 "psi": 1.530471407522529,
@@ -764,7 +764,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008842729721810525,
+              "rmse": 0.007027136063480403,
               "converged": true,
               "parameters": {
                 "psi": 1.5301420447258733,
@@ -790,7 +790,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009312691251903309,
+              "rmse": 0.012607826838908978,
               "converged": true,
               "parameters": {
                 "psi": 1.4954896873306658,
@@ -806,7 +806,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009962582337809445,
+              "rmse": 0.013123632839905685,
               "converged": true,
               "parameters": {
                 "psi": 1.1306467530233428,
@@ -822,7 +822,7 @@
               }
             },
             "richards": {
-              "rmse": 0.009001943176767684,
+              "rmse": 0.01233648003394156,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999888,
@@ -839,7 +839,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009312691198941495,
+              "rmse": 0.012607826805156984,
               "converged": true,
               "parameters": {
                 "psi": 1.4954898248134612,
@@ -856,7 +856,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00931185029508449,
+              "rmse": 0.012608195623260387,
               "converged": true,
               "parameters": {
                 "psi": 1.495889413791685,
@@ -882,7 +882,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007586296197964915,
+              "rmse": 0.009168493346401777,
               "converged": true,
               "parameters": {
                 "psi": 0.7428016269401951,
@@ -898,7 +898,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007296960034165734,
+              "rmse": 0.009091835542904962,
               "converged": true,
               "parameters": {
                 "psi": 0.4744411843470877,
@@ -914,7 +914,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007274638974085813,
+              "rmse": 0.00906194653021393,
               "converged": true,
               "parameters": {
                 "psi": 0.5024653032622325,
@@ -931,7 +931,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007586296221158094,
+              "rmse": 0.009168493369029421,
               "converged": true,
               "parameters": {
                 "psi": 0.7428016180391552,
@@ -948,7 +948,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0075863048653711605,
+              "rmse": 0.009168511706842224,
               "converged": true,
               "parameters": {
                 "psi": 0.7428170994725637,
@@ -974,7 +974,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009899190823561665,
+              "rmse": 0.012245324415314006,
               "converged": true,
               "parameters": {
                 "psi": 1.3915051639924534,
@@ -990,7 +990,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010696793048027299,
+              "rmse": 0.012852303132402619,
               "converged": true,
               "parameters": {
                 "psi": 1.422752743340556,
@@ -1006,7 +1006,7 @@
               }
             },
             "richards": {
-              "rmse": 0.009412891607292913,
+              "rmse": 0.011870608642614605,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999512,
@@ -1023,7 +1023,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009943890893876987,
+              "rmse": 0.012257058641431548,
               "converged": true,
               "parameters": {
                 "psi": 1.7352044318263413,
@@ -1040,7 +1040,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00994369311548703,
+              "rmse": 0.01225690838987703,
               "converged": true,
               "parameters": {
                 "psi": 1.7350349097608826,
@@ -1066,7 +1066,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009635010517012902,
+              "rmse": 0.01124575083011772,
               "converged": true,
               "parameters": {
                 "psi": 1.3680070296118432,
@@ -1082,7 +1082,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010376112870485645,
+              "rmse": 0.011938336648570715,
               "converged": true,
               "parameters": {
                 "psi": 1.3495929127019965,
@@ -1098,7 +1098,7 @@
               }
             },
             "richards": {
-              "rmse": 0.00916225149244067,
+              "rmse": 0.0108998100109372,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998583,
@@ -1115,7 +1115,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009631040179973934,
+              "rmse": 0.011325152065643055,
               "converged": true,
               "parameters": {
                 "psi": 1.693030055146362,
@@ -1132,7 +1132,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00963086798643009,
+              "rmse": 0.011324967760457369,
               "converged": true,
               "parameters": {
                 "psi": 1.6928778366543302,
@@ -1158,7 +1158,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008930343026648024,
+              "rmse": 0.008126116099766767,
               "converged": true,
               "parameters": {
                 "psi": 1.349111491891514,
@@ -1174,7 +1174,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009766169577645104,
+              "rmse": 0.00891402863472904,
               "converged": true,
               "parameters": {
                 "psi": 1.0467415928073842,
@@ -1190,7 +1190,7 @@
               }
             },
             "richards": {
-              "rmse": 0.00831233234744732,
+              "rmse": 0.007608330769066263,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999856,
@@ -1207,7 +1207,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00890819139955815,
+              "rmse": 0.008119684944980209,
               "converged": true,
               "parameters": {
                 "psi": 1.381929622008966,
@@ -1224,7 +1224,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008907997706727594,
+              "rmse": 0.00811927016388456,
               "converged": true,
               "parameters": {
                 "psi": 1.3816463277479618,
@@ -1250,7 +1250,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009116570103656354,
+              "rmse": 0.009692432684624717,
               "converged": true,
               "parameters": {
                 "psi": 0.6378845413949761,
@@ -1266,7 +1266,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010481985704405944,
+              "rmse": 0.01248766260543334,
               "converged": true,
               "parameters": {
                 "psi": 0.3014388483003603,
@@ -1282,7 +1282,7 @@
               }
             },
             "richards": {
-              "rmse": 0.010478066351602899,
+              "rmse": 0.012480823339519146,
               "converged": true,
               "parameters": {
                 "psi": 0.2903535471110153,
@@ -1299,7 +1299,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009202396389912113,
+              "rmse": 0.009816575127403861,
               "converged": true,
               "parameters": {
                 "psi": 0.6883451869239663,
@@ -1316,7 +1316,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.009202711511636562,
+              "rmse": 0.009816223891948916,
               "converged": true,
               "parameters": {
                 "psi": 0.6889875607307816,
@@ -1342,7 +1342,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005919150657265745,
+              "rmse": 0.007607984684303955,
               "converged": true,
               "parameters": {
                 "psi": 1.2309104174920225,
@@ -1358,7 +1358,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007125352930430304,
+              "rmse": 0.008488596321311897,
               "converged": true,
               "parameters": {
                 "psi": 0.9080266394597776,
@@ -1374,7 +1374,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005000819059732163,
+              "rmse": 0.007016611719252553,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999829958,
@@ -1391,7 +1391,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005919151031282008,
+              "rmse": 0.0076079849668384035,
               "converged": true,
               "parameters": {
                 "psi": 1.2309103411630506,
@@ -1408,7 +1408,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005918615991680216,
+              "rmse": 0.007607573256541956,
               "converged": true,
               "parameters": {
                 "psi": 1.2308491705456763,
@@ -1434,7 +1434,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0041315528093664655,
+              "rmse": 0.005072163281120415,
               "converged": true,
               "parameters": {
                 "psi": 0.9020400283606562,
@@ -1450,7 +1450,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0053791840087001365,
+              "rmse": 0.006012294515983309,
               "converged": true,
               "parameters": {
                 "psi": 0.6237570692524979,
@@ -1466,7 +1466,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0034459801438978294,
+              "rmse": 0.004685591202335676,
               "converged": true,
               "parameters": {
                 "psi": 1.5494535615485523,
@@ -1483,7 +1483,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.004131552867775334,
+              "rmse": 0.005072163282433438,
               "converged": true,
               "parameters": {
                 "psi": 0.9020400392066623,
@@ -1500,7 +1500,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.004128020048360576,
+              "rmse": 0.005069466393418295,
               "converged": true,
               "parameters": {
                 "psi": 0.9035109119228848,
@@ -1526,7 +1526,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005994468996769083,
+              "rmse": 0.006389968649912143,
               "converged": true,
               "parameters": {
                 "psi": 1.3114629930827648,
@@ -1542,7 +1542,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007105824423560614,
+              "rmse": 0.0072731045868759375,
               "converged": true,
               "parameters": {
                 "psi": 0.9803228189944595,
@@ -1558,7 +1558,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005238199254947493,
+              "rmse": 0.005858160258720462,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997975,
@@ -1575,7 +1575,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005994468975790168,
+              "rmse": 0.006389968578977922,
               "converged": true,
               "parameters": {
                 "psi": 1.3114629440284569,
@@ -1592,7 +1592,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005992675969070588,
+              "rmse": 0.006388228163097119,
               "converged": true,
               "parameters": {
                 "psi": 1.3109638309982645,
@@ -1618,7 +1618,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006463593550091853,
+              "rmse": 0.006857950678639127,
               "converged": true,
               "parameters": {
                 "psi": 1.3741169452691249,
@@ -1634,7 +1634,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0074289222136894395,
+              "rmse": 0.007750668506740585,
               "converged": true,
               "parameters": {
                 "psi": 1.1336242272452375,
@@ -1650,7 +1650,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005882429995276238,
+              "rmse": 0.00627251640348855,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999636,
@@ -1667,7 +1667,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006480742173630959,
+              "rmse": 0.006846995236785942,
               "converged": true,
               "parameters": {
                 "psi": 1.4896762232936456,
@@ -1684,7 +1684,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006479548369319671,
+              "rmse": 0.006846355053588372,
               "converged": true,
               "parameters": {
                 "psi": 1.4895726084071523,
@@ -1710,7 +1710,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008640782253364862,
+              "rmse": 0.011231241688208778,
               "converged": true,
               "parameters": {
                 "psi": 1.3165086857159625,
@@ -1726,7 +1726,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009534407786368644,
+              "rmse": 0.01182642639911502,
               "converged": true,
               "parameters": {
                 "psi": 0.996403741085916,
@@ -1742,7 +1742,7 @@
               }
             },
             "richards": {
-              "rmse": 0.00804969988940704,
+              "rmse": 0.01085882438367508,
               "converged": true,
               "parameters": {
                 "psi": 1.99999999999998,
@@ -1759,7 +1759,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.008629442645689005,
+              "rmse": 0.011224762485475277,
               "converged": true,
               "parameters": {
                 "psi": 1.3433500422552802,
@@ -1776,7 +1776,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008628718834358567,
+              "rmse": 0.011224368610654163,
               "converged": true,
               "parameters": {
                 "psi": 1.342989747247737,
@@ -1802,7 +1802,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006826730810161059,
+              "rmse": 0.008682686515428683,
               "converged": true,
               "parameters": {
                 "psi": 1.478433011206677,
@@ -1818,7 +1818,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007869652629150552,
+              "rmse": 0.009451513673727959,
               "converged": true,
               "parameters": {
                 "psi": 1.157661518433417,
@@ -1834,7 +1834,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0061537301274520425,
+              "rmse": 0.00824101370745387,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999978,
@@ -1851,7 +1851,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00683386779458574,
+              "rmse": 0.008690888778532148,
               "converged": true,
               "parameters": {
                 "psi": 1.518341692400056,
@@ -1868,7 +1868,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0068325394259101556,
+              "rmse": 0.008689820704802531,
               "converged": true,
               "parameters": {
                 "psi": 1.517952895777061,
@@ -1894,7 +1894,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007242187978499302,
+              "rmse": 0.008596487085950975,
               "converged": true,
               "parameters": {
                 "psi": 1.4196856688233574,
@@ -1910,7 +1910,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008142403743686145,
+              "rmse": 0.009354829554364756,
               "converged": true,
               "parameters": {
                 "psi": 1.3437377606298622,
@@ -1926,7 +1926,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006571365244645989,
+              "rmse": 0.008128565915272088,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999837,
@@ -1943,7 +1943,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007155922070561741,
+              "rmse": 0.00858775469381566,
               "converged": true,
               "parameters": {
                 "psi": 1.7053046301119394,
@@ -1960,7 +1960,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007155576619819524,
+              "rmse": 0.008587466412453011,
               "converged": true,
               "parameters": {
                 "psi": 1.7050888259706647,
@@ -1986,7 +1986,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.004604294943606921,
+              "rmse": 0.005995240482626848,
               "converged": true,
               "parameters": {
                 "psi": 1.1766339389645617,
@@ -2002,7 +2002,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0059920382975684385,
+              "rmse": 0.007089660709993498,
               "converged": true,
               "parameters": {
                 "psi": 0.8497573184584899,
@@ -2018,7 +2018,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0037371165439724924,
+              "rmse": 0.005327888495707455,
               "converged": true,
               "parameters": {
                 "psi": 1.9891684758298291,
@@ -2035,7 +2035,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.004604295012000438,
+              "rmse": 0.005995240432048994,
               "converged": true,
               "parameters": {
                 "psi": 1.1766339359221356,
@@ -2052,7 +2052,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.004601820828514819,
+              "rmse": 0.005993366912925973,
               "converged": true,
               "parameters": {
                 "psi": 1.1769032919707691,
@@ -2078,7 +2078,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008821541597122581,
+              "rmse": 0.009009120566106478,
               "converged": true,
               "parameters": {
                 "psi": 1.357159654166642,
@@ -2094,7 +2094,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009667950471717722,
+              "rmse": 0.009745353698938527,
               "converged": true,
               "parameters": {
                 "psi": 1.0316776247226085,
@@ -2110,7 +2110,7 @@
               }
             },
             "richards": {
-              "rmse": 0.00826843578052601,
+              "rmse": 0.008518973414791162,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999664,
@@ -2127,7 +2127,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.008818046773794004,
+              "rmse": 0.009003207402502832,
               "converged": true,
               "parameters": {
                 "psi": 1.3705931296402296,
@@ -2144,7 +2144,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008817620650127821,
+              "rmse": 0.009002891203698666,
               "converged": true,
               "parameters": {
                 "psi": 1.3703096828933519,
@@ -2170,7 +2170,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006334358194251251,
+              "rmse": 0.008575776722213,
               "converged": true,
               "parameters": {
                 "psi": 1.390662563860515,
@@ -2186,7 +2186,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007597108131109861,
+              "rmse": 0.009461911298719497,
               "converged": true,
               "parameters": {
                 "psi": 1.2641349075732595,
@@ -2202,7 +2202,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005680757352027946,
+              "rmse": 0.008129552555875951,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999876,
@@ -2219,7 +2219,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006521708372910023,
+              "rmse": 0.00868348897569356,
               "converged": true,
               "parameters": {
                 "psi": 1.611517449287482,
@@ -2236,7 +2236,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00652098332893523,
+              "rmse": 0.008683006107814705,
               "converged": true,
               "parameters": {
                 "psi": 1.611261873709013,
@@ -2262,7 +2262,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006815391928027099,
+              "rmse": 0.007524436989182622,
               "converged": true,
               "parameters": {
                 "psi": 1.3762097164970104,
@@ -2278,7 +2278,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007804858836579546,
+              "rmse": 0.008366137469830002,
               "converged": true,
               "parameters": {
                 "psi": 1.0782701164265385,
@@ -2294,7 +2294,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006106620758661524,
+              "rmse": 0.006956028363885996,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997597,
@@ -2311,7 +2311,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00680763366644829,
+              "rmse": 0.007510125635892373,
               "converged": true,
               "parameters": {
                 "psi": 1.4143789825380053,
@@ -2328,7 +2328,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006807043794816503,
+              "rmse": 0.007509731826581457,
               "converged": true,
               "parameters": {
                 "psi": 1.4139689149241201,
@@ -2354,7 +2354,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0075305763675264335,
+              "rmse": 0.00859720998851558,
               "converged": true,
               "parameters": {
                 "psi": 1.3778073828236694,
@@ -2370,7 +2370,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008820033021060422,
+              "rmse": 0.009693432075682684,
               "converged": true,
               "parameters": {
                 "psi": 1.428198323632538,
@@ -2386,7 +2386,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007040736047238631,
+              "rmse": 0.008211388781245912,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998799,
@@ -2403,7 +2403,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007875616517074416,
+              "rmse": 0.008895960153668074,
               "converged": true,
               "parameters": {
                 "psi": 1.7870274016358365,
@@ -2420,7 +2420,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00787508252930186,
+              "rmse": 0.008895486157292654,
               "converged": true,
               "parameters": {
                 "psi": 1.7867762362153439,
@@ -2446,7 +2446,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009318592794015576,
+              "rmse": 0.012597610812848365,
               "converged": true,
               "parameters": {
                 "psi": 1.3006062223561818,
@@ -2462,7 +2462,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010023951912164724,
+              "rmse": 0.013103635415211203,
               "converged": true,
               "parameters": {
                 "psi": 1.0494848496552125,
@@ -2478,7 +2478,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008879528627639919,
+              "rmse": 0.012301186428912349,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999981,
@@ -2495,7 +2495,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009322627729226658,
+              "rmse": 0.01260945351381545,
               "converged": true,
               "parameters": {
                 "psi": 1.384290462750948,
@@ -2512,7 +2512,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.009322142877001751,
+              "rmse": 0.012609044225477461,
               "converged": true,
               "parameters": {
                 "psi": 1.3839921497323733,
@@ -2538,7 +2538,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006558689027094643,
+              "rmse": 0.028627621915090242,
               "converged": true,
               "parameters": {
                 "psi": 1.336632184733284,
@@ -2554,7 +2554,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007577452994049929,
+              "rmse": 0.029037834157433464,
               "converged": true,
               "parameters": {
                 "psi": 1.0132318030287712,
@@ -2570,7 +2570,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005840750925245641,
+              "rmse": 0.02831783103237348,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998477,
@@ -2587,7 +2587,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006556269254332238,
+              "rmse": 0.02863166142098065,
               "converged": true,
               "parameters": {
                 "psi": 1.343832939827868,
@@ -2604,7 +2604,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006555284767214587,
+              "rmse": 0.0286309205989222,
               "converged": true,
               "parameters": {
                 "psi": 1.3434755782862506,
@@ -2630,7 +2630,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007829900011018711,
+              "rmse": 0.02148056744815775,
               "converged": true,
               "parameters": {
                 "psi": 1.3702175629257043,
@@ -2646,7 +2646,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008797413363539041,
+              "rmse": 0.02200281273573495,
               "converged": true,
               "parameters": {
                 "psi": 1.1756699677377629,
@@ -2662,7 +2662,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007129688978678468,
+              "rmse": 0.021161182449167162,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999795,
@@ -2679,7 +2679,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00781964451919508,
+              "rmse": 0.02154842920116679,
               "converged": true,
               "parameters": {
                 "psi": 1.5176763031188432,
@@ -2696,7 +2696,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007818867783633944,
+              "rmse": 0.021547650629088037,
               "converged": true,
               "parameters": {
                 "psi": 1.5172907491391467,
@@ -2722,7 +2722,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006427511438905354,
+              "rmse": 0.007086200567428598,
               "converged": true,
               "parameters": {
                 "psi": 1.3474394992693812,
@@ -2738,7 +2738,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.00741509026272248,
+              "rmse": 0.00798626274591453,
               "converged": true,
               "parameters": {
                 "psi": 1.0453500940859817,
@@ -2754,7 +2754,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005736168464980137,
+              "rmse": 0.00646509919857287,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997256,
@@ -2771,7 +2771,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00642421073152783,
+              "rmse": 0.007077851692091474,
               "converged": true,
               "parameters": {
                 "psi": 1.3781659009064624,
@@ -2788,7 +2788,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006423296759911084,
+              "rmse": 0.007077175164422177,
               "converged": true,
               "parameters": {
                 "psi": 1.3777607520744422,
@@ -2809,23 +2809,23 @@
       ],
       "pooled": {
         "logistic": {
-          "rmse": 0.007517230817513452,
+          "rmse": 0.011160827553402466,
           "coverage": 0.5648148148148148
         },
         "gompertz": {
-          "rmse": 0.008407743648444436,
+          "rmse": 0.011839468111488772,
           "coverage": 0.5138888888888888
         },
         "richards": {
-          "rmse": 0.007062677698118746,
+          "rmse": 0.010942332464613659,
           "coverage": 0.5138888888888888
         },
         "baranyi-roberts": {
-          "rmse": 0.0075403271622533135,
+          "rmse": 0.011188425393230787,
           "coverage": 0.5601851851851852
         },
         "delayed-logistic": {
-          "rmse": 0.007539668707262429,
+          "rmse": 0.011187935081312897,
           "coverage": 0.5601851851851852
         }
       },
@@ -2842,7 +2842,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0015596401351575177,
+              "rmse": 0.0013583108999170818,
               "converged": true,
               "parameters": {
                 "psi": 1.5671686103930653,
@@ -2858,7 +2858,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0015595059783758039,
+              "rmse": 0.0013583723251626664,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999931171937,
@@ -2874,7 +2874,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0015595067656570727,
+              "rmse": 0.001358370349743006,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999969323725,
@@ -2891,7 +2891,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.001559583832080128,
+              "rmse": 0.001358363396608194,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999458152,
@@ -2908,7 +2908,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0015595837848496631,
+              "rmse": 0.0013583634854520328,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999977090943,
@@ -2934,7 +2934,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.00889224464940082,
+              "rmse": 0.006737576354689684,
               "converged": true,
               "parameters": {
                 "psi": 1.3182469169039757,
@@ -2950,7 +2950,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009729122525754271,
+              "rmse": 0.007699217799081256,
               "converged": true,
               "parameters": {
                 "psi": 1.0635474047583025,
@@ -2966,7 +2966,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008233271783863003,
+              "rmse": 0.006030568356870331,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998415,
@@ -2983,7 +2983,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.008856289701833456,
+              "rmse": 0.0067251270015162914,
               "converged": true,
               "parameters": {
                 "psi": 1.3988455053879825,
@@ -3000,7 +3000,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008855972801956541,
+              "rmse": 0.00672453820202446,
               "converged": true,
               "parameters": {
                 "psi": 1.3984027134598693,
@@ -3026,7 +3026,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007571016941826766,
+              "rmse": 0.012128031786011817,
               "converged": true,
               "parameters": {
                 "psi": 1.5002242523549576,
@@ -3042,7 +3042,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008375474919399106,
+              "rmse": 0.01265397126936795,
               "converged": true,
               "parameters": {
                 "psi": 1.1200256333953602,
@@ -3058,7 +3058,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007178710088147439,
+              "rmse": 0.01184991637942815,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999773,
@@ -3075,7 +3075,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0075710168163245824,
+              "rmse": 0.012128031647225286,
               "converged": true,
               "parameters": {
                 "psi": 1.5002242864909872,
@@ -3092,7 +3092,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00756996021178045,
+              "rmse": 0.012128571337230694,
               "converged": true,
               "parameters": {
                 "psi": 1.5003385617305396,
@@ -3118,7 +3118,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008086947708847827,
+              "rmse": 0.008469517831859969,
               "converged": true,
               "parameters": {
                 "psi": 0.7568987583536627,
@@ -3134,7 +3134,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007777505048341326,
+              "rmse": 0.008405048967358858,
               "converged": true,
               "parameters": {
                 "psi": 0.4838107927170041,
@@ -3150,7 +3150,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007759927683898286,
+              "rmse": 0.008354856374704366,
               "converged": true,
               "parameters": {
                 "psi": 0.5306132066194027,
@@ -3167,7 +3167,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00808694776409945,
+              "rmse": 0.008469518121950952,
               "converged": true,
               "parameters": {
                 "psi": 0.7568987472628959,
@@ -3184,7 +3184,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008086947653970361,
+              "rmse": 0.00846951771252891,
               "converged": true,
               "parameters": {
                 "psi": 0.7568987030624826,
@@ -3210,7 +3210,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008000645565548251,
+              "rmse": 0.010537189301272497,
               "converged": true,
               "parameters": {
                 "psi": 1.3832298665662415,
@@ -3226,7 +3226,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008858830864437992,
+              "rmse": 0.011191592874910903,
               "converged": true,
               "parameters": {
                 "psi": 1.2851410735845006,
@@ -3242,7 +3242,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0073004838367755846,
+              "rmse": 0.010089371638926689,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997538,
@@ -3259,7 +3259,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007908719998405919,
+              "rmse": 0.010522151185794096,
               "converged": true,
               "parameters": {
                 "psi": 1.6203023323198693,
@@ -3276,7 +3276,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00790846286642302,
+              "rmse": 0.010521935861980691,
               "converged": true,
               "parameters": {
                 "psi": 1.6200967093016887,
@@ -3302,7 +3302,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008203157042432987,
+              "rmse": 0.009856715011182704,
               "converged": true,
               "parameters": {
                 "psi": 1.3598073849832448,
@@ -3318,7 +3318,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009036320410281927,
+              "rmse": 0.010503967556002572,
               "converged": true,
               "parameters": {
                 "psi": 1.1746724028444888,
@@ -3334,7 +3334,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007687715816190699,
+              "rmse": 0.009416097603195103,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997664,
@@ -3351,7 +3351,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.008201059189187185,
+              "rmse": 0.009833625987698411,
               "converged": true,
               "parameters": {
                 "psi": 1.5167239716288428,
@@ -3368,7 +3368,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.008200534738953285,
+              "rmse": 0.009833241756240334,
               "converged": true,
               "parameters": {
                 "psi": 1.5164029270501223,
@@ -3394,7 +3394,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009199760140694504,
+              "rmse": 0.007810927917472315,
               "converged": true,
               "parameters": {
                 "psi": 1.3428146366494176,
@@ -3410,7 +3410,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.01003625367652626,
+              "rmse": 0.008629098454917552,
               "converged": true,
               "parameters": {
                 "psi": 1.0103937523300046,
@@ -3426,7 +3426,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008634429962529151,
+              "rmse": 0.007277365915960079,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999992442,
@@ -3443,7 +3443,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009199760245531426,
+              "rmse": 0.007810927948077004,
               "converged": true,
               "parameters": {
                 "psi": 1.3428145771553321,
@@ -3460,7 +3460,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.009199530926660524,
+              "rmse": 0.0078102766822743435,
               "converged": true,
               "parameters": {
                 "psi": 1.3426293597765198,
@@ -3486,7 +3486,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.004962824872094186,
+              "rmse": 0.008502532810375853,
               "converged": true,
               "parameters": {
                 "psi": 0.64020740306431,
@@ -3502,7 +3502,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008816675535031755,
+              "rmse": 0.012458850466234784,
               "converged": true,
               "parameters": {
                 "psi": 0.30132072234544194,
@@ -3518,7 +3518,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008808225590757881,
+              "rmse": 0.012450145492489387,
               "converged": true,
               "parameters": {
                 "psi": 0.2903230090695818,
@@ -3535,7 +3535,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.004974431643508923,
+              "rmse": 0.008528169399309258,
               "converged": true,
               "parameters": {
                 "psi": 0.6375462386910592,
@@ -3552,7 +3552,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.004974465104263222,
+              "rmse": 0.008528146710620643,
               "converged": true,
               "parameters": {
                 "psi": 0.637903130547807,
@@ -3578,7 +3578,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006014954316621093,
+              "rmse": 0.007318223315298432,
               "converged": true,
               "parameters": {
                 "psi": 1.2157823836243469,
@@ -3594,7 +3594,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007136740224017572,
+              "rmse": 0.00823712556634501,
               "converged": true,
               "parameters": {
                 "psi": 0.8921773402444246,
@@ -3610,7 +3610,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005183383248529111,
+              "rmse": 0.006687263969361547,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999997159,
@@ -3627,7 +3627,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006014954243111181,
+              "rmse": 0.007318223293195135,
               "converged": true,
               "parameters": {
                 "psi": 1.2157823489744777,
@@ -3644,7 +3644,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006014582476912688,
+              "rmse": 0.007317785689213455,
               "converged": true,
               "parameters": {
                 "psi": 1.2156816519540867,
@@ -3670,7 +3670,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.003806168761432886,
+              "rmse": 0.005614478354240426,
               "converged": true,
               "parameters": {
                 "psi": 0.8947617696109449,
@@ -3686,7 +3686,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.005097319476776226,
+              "rmse": 0.006469409487482688,
               "converged": true,
               "parameters": {
                 "psi": 0.6216268469997467,
@@ -3702,7 +3702,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0031075936730593167,
+              "rmse": 0.005273545707238812,
               "converged": true,
               "parameters": {
                 "psi": 1.5236319586820413,
@@ -3719,7 +3719,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.003806168818862579,
+              "rmse": 0.005614478451085579,
               "converged": true,
               "parameters": {
                 "psi": 0.8947617538126962,
@@ -3736,7 +3736,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0038017527954840482,
+              "rmse": 0.005611145642943596,
               "converged": true,
               "parameters": {
                 "psi": 0.8948714074126443,
@@ -3762,7 +3762,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005364981092584536,
+              "rmse": 0.0074612340323731985,
               "converged": true,
               "parameters": {
                 "psi": 1.3206748693337984,
@@ -3778,7 +3778,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0064945541369264195,
+              "rmse": 0.008227571010966371,
               "converged": true,
               "parameters": {
                 "psi": 0.9895986192557125,
@@ -3794,7 +3794,7 @@
               }
             },
             "richards": {
-              "rmse": 0.004623930005149395,
+              "rmse": 0.0070125822137626,
               "converged": true,
               "parameters": {
                 "psi": 1.99999999999954,
@@ -3811,7 +3811,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005364981047847482,
+              "rmse": 0.007461234000640845,
               "converged": true,
               "parameters": {
                 "psi": 1.320674811117425,
@@ -3828,7 +3828,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005362191552984069,
+              "rmse": 0.007459783518815601,
               "converged": true,
               "parameters": {
                 "psi": 1.320473537192569,
@@ -3854,7 +3854,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005897179926854633,
+              "rmse": 0.007586860160460559,
               "converged": true,
               "parameters": {
                 "psi": 1.3639406156374525,
@@ -3870,7 +3870,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.006931485233082262,
+              "rmse": 0.008404772822643703,
               "converged": true,
               "parameters": {
                 "psi": 1.072557056747468,
@@ -3886,7 +3886,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005253970647902221,
+              "rmse": 0.007039149328019336,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999993405,
@@ -3903,7 +3903,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005915885621813263,
+              "rmse": 0.007567089841421657,
               "converged": true,
               "parameters": {
                 "psi": 1.4211735192993284,
@@ -3920,7 +3920,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005914403914390573,
+              "rmse": 0.007566650254620327,
               "converged": true,
               "parameters": {
                 "psi": 1.4206730654822017,
@@ -3946,7 +3946,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.008988406429322976,
+              "rmse": 0.009681838393954513,
               "converged": true,
               "parameters": {
                 "psi": 1.3364439774626073,
@@ -3962,7 +3962,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.009897422036644905,
+              "rmse": 0.010353605154460365,
               "converged": true,
               "parameters": {
                 "psi": 1.0637315252693986,
@@ -3978,7 +3978,7 @@
               }
             },
             "richards": {
-              "rmse": 0.008399524066771018,
+              "rmse": 0.009253052073829239,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998235,
@@ -3995,7 +3995,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009006537855704433,
+              "rmse": 0.009666866930569357,
               "converged": true,
               "parameters": {
                 "psi": 1.4181331327798121,
@@ -4012,7 +4012,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.009006014365877833,
+              "rmse": 0.009666604881251444,
               "converged": true,
               "parameters": {
                 "psi": 1.417863086153798,
@@ -4038,7 +4038,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006781324937803022,
+              "rmse": 0.00853613051851607,
               "converged": true,
               "parameters": {
                 "psi": 1.455081220588409,
@@ -4054,7 +4054,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007818567959055852,
+              "rmse": 0.009311910040875945,
               "converged": true,
               "parameters": {
                 "psi": 1.1044654535130838,
@@ -4070,7 +4070,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006103584784352158,
+              "rmse": 0.008078944910613638,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999994573,
@@ -4087,7 +4087,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006781324934423939,
+              "rmse": 0.008536130495900629,
               "converged": true,
               "parameters": {
                 "psi": 1.4550811243467363,
@@ -4104,7 +4104,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006780488604236433,
+              "rmse": 0.008535432009624042,
               "converged": true,
               "parameters": {
                 "psi": 1.454650685379885,
@@ -4130,7 +4130,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007733212046381685,
+              "rmse": 0.008478229694227466,
               "converged": true,
               "parameters": {
                 "psi": 1.4238228446829235,
@@ -4146,7 +4146,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008550859058672602,
+              "rmse": 0.009266484495454723,
               "converged": true,
               "parameters": {
                 "psi": 1.3572831787396182,
@@ -4162,7 +4162,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007070462714817444,
+              "rmse": 0.008037785402074294,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998155,
@@ -4179,7 +4179,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007603465223134877,
+              "rmse": 0.008510782024452167,
               "converged": true,
               "parameters": {
                 "psi": 1.7281159796202448,
@@ -4196,7 +4196,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007603178361294006,
+              "rmse": 0.008510469454865357,
               "converged": true,
               "parameters": {
                 "psi": 1.727886451364609,
@@ -4222,7 +4222,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.004798895266077456,
+              "rmse": 0.006901763673927522,
               "converged": true,
               "parameters": {
                 "psi": 1.1567914062161004,
@@ -4238,7 +4238,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.00611596228826408,
+              "rmse": 0.007867859156429577,
               "converged": true,
               "parameters": {
                 "psi": 0.8317766091067662,
@@ -4254,7 +4254,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0040056729829363565,
+              "rmse": 0.006325072742409355,
               "converged": true,
               "parameters": {
                 "psi": 1.965807636553388,
@@ -4271,7 +4271,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00479889542425302,
+              "rmse": 0.006901763759557244,
               "converged": true,
               "parameters": {
                 "psi": 1.1567914081818595,
@@ -4288,7 +4288,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.004796866248354653,
+              "rmse": 0.006900245493812816,
               "converged": true,
               "parameters": {
                 "psi": 1.156866261613887,
@@ -4314,7 +4314,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.00963534495023317,
+              "rmse": 0.008942063636838839,
               "converged": true,
               "parameters": {
                 "psi": 1.363601477999414,
@@ -4330,7 +4330,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010417153793709891,
+              "rmse": 0.009678210256304009,
               "converged": true,
               "parameters": {
                 "psi": 1.0557427902879617,
@@ -4346,7 +4346,7 @@
               }
             },
             "richards": {
-              "rmse": 0.009105411002829382,
+              "rmse": 0.008437851437284366,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998934,
@@ -4363,7 +4363,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009618884661172337,
+              "rmse": 0.008929382065328123,
               "converged": true,
               "parameters": {
                 "psi": 1.400122444394907,
@@ -4380,7 +4380,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.009618376009732012,
+              "rmse": 0.008928925298086862,
               "converged": true,
               "parameters": {
                 "psi": 1.3998748567359853,
@@ -4406,7 +4406,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0064076632146806015,
+              "rmse": 0.00803494357256207,
               "converged": true,
               "parameters": {
                 "psi": 1.3938671716118904,
@@ -4422,7 +4422,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0075186785211035405,
+              "rmse": 0.008850758213081447,
               "converged": true,
               "parameters": {
                 "psi": 1.130570592116203,
@@ -4438,7 +4438,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005642677254547505,
+              "rmse": 0.007528405743374089,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999992495,
@@ -4455,7 +4455,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006409391037103556,
+              "rmse": 0.00804795281634285,
               "converged": true,
               "parameters": {
                 "psi": 1.4681911607775606,
@@ -4472,7 +4472,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006408625455677501,
+              "rmse": 0.008047296717539098,
               "converged": true,
               "parameters": {
                 "psi": 1.4678042505659428,
@@ -4498,7 +4498,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006968495637449175,
+              "rmse": 0.008298368575513086,
               "converged": true,
               "parameters": {
                 "psi": 1.3715898162038545,
@@ -4514,7 +4514,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007881474509667795,
+              "rmse": 0.009069386168935361,
               "converged": true,
               "parameters": {
                 "psi": 1.0683709321600876,
@@ -4530,7 +4530,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006337857025508149,
+              "rmse": 0.007782963935230705,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999994311,
@@ -4547,7 +4547,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0069534486391879405,
+              "rmse": 0.008287231774383825,
               "converged": true,
               "parameters": {
                 "psi": 1.4036044465814763,
@@ -4564,7 +4564,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006953069023070668,
+              "rmse": 0.008286861463997564,
               "converged": true,
               "parameters": {
                 "psi": 1.4032092926782112,
@@ -4590,7 +4590,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006486481816177471,
+              "rmse": 0.007336353015338677,
               "converged": true,
               "parameters": {
                 "psi": 1.372685716994316,
@@ -4606,7 +4606,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007767461834761611,
+              "rmse": 0.008295584256445122,
               "converged": true,
               "parameters": {
                 "psi": 1.225988687701857,
@@ -4622,7 +4622,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005777536732247499,
+              "rmse": 0.006797900876684019,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999996385,
@@ -4639,7 +4639,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006665713408837406,
+              "rmse": 0.007420383837303461,
               "converged": true,
               "parameters": {
                 "psi": 1.5793450138707914,
@@ -4656,7 +4656,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006664982877932327,
+              "rmse": 0.007419883650382059,
               "converged": true,
               "parameters": {
                 "psi": 1.5790943283220467,
@@ -4682,7 +4682,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0062253934681173375,
+              "rmse": 0.009097915081427389,
               "converged": true,
               "parameters": {
                 "psi": 1.3108158674607338,
@@ -4698,7 +4698,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007288676007443167,
+              "rmse": 0.009777106034192158,
               "converged": true,
               "parameters": {
                 "psi": 1.044781524773597,
@@ -4714,7 +4714,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005504677311397157,
+              "rmse": 0.008660029322551816,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999995954,
@@ -4731,7 +4731,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006244833294949274,
+              "rmse": 0.00909539765739537,
               "converged": true,
               "parameters": {
                 "psi": 1.3847649596264486,
@@ -4748,7 +4748,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00624391150356222,
+              "rmse": 0.009094917681128325,
               "converged": true,
               "parameters": {
                 "psi": 1.384505039264572,
@@ -4774,7 +4774,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0068766813945291315,
+              "rmse": 0.030006794359409325,
               "converged": true,
               "parameters": {
                 "psi": 1.337999638832584,
@@ -4790,7 +4790,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007858858147014607,
+              "rmse": 0.030417504040757878,
               "converged": true,
               "parameters": {
                 "psi": 1.0095618000997595,
@@ -4806,7 +4806,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006195586419945649,
+              "rmse": 0.029685419441039577,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999995175,
@@ -4823,7 +4823,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006876681463257626,
+              "rmse": 0.030006794469129763,
               "converged": true,
               "parameters": {
                 "psi": 1.3379996439313118,
@@ -4840,7 +4840,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006876122548989777,
+              "rmse": 0.03000598540210346,
               "converged": true,
               "parameters": {
                 "psi": 1.3375815594559817,
@@ -4866,7 +4866,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0077718819689531725,
+              "rmse": 0.02292501252784448,
               "converged": true,
               "parameters": {
                 "psi": 1.3626593770343631,
@@ -4882,7 +4882,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008702240078756801,
+              "rmse": 0.023390046283378915,
               "converged": true,
               "parameters": {
                 "psi": 1.0914943356694549,
@@ -4898,7 +4898,7 @@
               }
             },
             "richards": {
-              "rmse": 0.007066993353488892,
+              "rmse": 0.022585552637679147,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999995008,
@@ -4915,7 +4915,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007728428269803981,
+              "rmse": 0.022953517824398407,
               "converged": true,
               "parameters": {
                 "psi": 1.428614046755349,
@@ -4932,7 +4932,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007728065452849633,
+              "rmse": 0.022952930277865925,
               "converged": true,
               "parameters": {
                 "psi": 1.4282147838097394,
@@ -4958,7 +4958,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006063762019929881,
+              "rmse": 0.007484347794695374,
               "converged": true,
               "parameters": {
                 "psi": 1.3431755216340595,
@@ -4974,7 +4974,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.00710062333904467,
+              "rmse": 0.00833050363964442,
               "converged": true,
               "parameters": {
                 "psi": 1.0245218118459944,
@@ -4990,7 +4990,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005333651431233452,
+              "rmse": 0.0069280291971829866,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998064,
@@ -5007,7 +5007,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006062981084315913,
+              "rmse": 0.007482700780857776,
               "converged": true,
               "parameters": {
                 "psi": 1.3472793944418324,
@@ -5024,7 +5024,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006062117683847196,
+              "rmse": 0.00748215752556315,
               "converged": true,
               "parameters": {
                 "psi": 1.3468105161370578,
@@ -5045,23 +5045,23 @@
       ],
       "pooled": {
         "logistic": {
-          "rmse": 0.007001115997282149,
+          "rmse": 0.011037695607057321,
           "coverage": 0.5625
         },
         "gompertz": {
-          "rmse": 0.007988545923664549,
+          "rmse": 0.011738928818108585,
           "coverage": 0.5885416666666666
         },
         "richards": {
-          "rmse": 0.006586701442161021,
+          "rmse": 0.010844744050280365,
           "coverage": 0.546875
         },
         "baranyi-roberts": {
-          "rmse": 0.006995012856891458,
+          "rmse": 0.011040973317084174,
           "coverage": 0.5364583333333334
         },
         "delayed-logistic": {
-          "rmse": 0.0069943034281332835,
+          "rmse": 0.011040487375886312,
           "coverage": 0.5364583333333334
         }
       },
@@ -5078,7 +5078,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0012937882959716228,
+              "rmse": 0.001815466939951912,
               "converged": true,
               "parameters": {
                 "psi": 0.7290992462781662,
@@ -5094,7 +5094,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.001292169533178497,
+              "rmse": 0.0018185475520108708,
               "converged": true,
               "parameters": {
                 "psi": 0.20486570948434749,
@@ -5110,7 +5110,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0012921844813745976,
+              "rmse": 0.0018185627774947352,
               "converged": true,
               "parameters": {
                 "psi": 0.18502952909952466,
@@ -5127,7 +5127,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.001294290258462529,
+              "rmse": 0.0018154316340108102,
               "converged": true,
               "parameters": {
                 "psi": 1.046622829473483,
@@ -5144,7 +5144,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0012942896751744466,
+              "rmse": 0.0018154316398417112,
               "converged": true,
               "parameters": {
                 "psi": 1.0461646050059485,
@@ -5170,7 +5170,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006815045566918321,
+              "rmse": 0.007220574867408148,
               "converged": true,
               "parameters": {
                 "psi": 1.3146016360687742,
@@ -5186,7 +5186,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007835134649381537,
+              "rmse": 0.008113512702845369,
               "converged": true,
               "parameters": {
                 "psi": 1.0870058570093533,
@@ -5202,7 +5202,7 @@
               }
             },
             "richards": {
-              "rmse": 0.00605679859195463,
+              "rmse": 0.006580988256568516,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999543,
@@ -5219,7 +5219,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006813851696158934,
+              "rmse": 0.007210561288292898,
               "converged": true,
               "parameters": {
                 "psi": 1.4179411802563096,
@@ -5236,7 +5236,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00681327345263241,
+              "rmse": 0.007210014932255635,
               "converged": true,
               "parameters": {
                 "psi": 1.4175983240876537,
@@ -5262,7 +5262,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.010252558020962735,
+              "rmse": 0.012752382918757162,
               "converged": true,
               "parameters": {
                 "psi": 1.5342842932859577,
@@ -5278,7 +5278,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010913481457781477,
+              "rmse": 0.013246195900874665,
               "converged": true,
               "parameters": {
                 "psi": 1.1448785292764452,
@@ -5294,7 +5294,7 @@
               }
             },
             "richards": {
-              "rmse": 0.009945011130402017,
+              "rmse": 0.012481384712444244,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997669,
@@ -5311,7 +5311,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.010252557991192646,
+              "rmse": 0.012752382880303828,
               "converged": true,
               "parameters": {
                 "psi": 1.5342842061628457,
@@ -5328,7 +5328,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.010251617401958566,
+              "rmse": 0.012753067220463904,
               "converged": true,
               "parameters": {
                 "psi": 1.5340892513373627,
@@ -5354,7 +5354,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005172640184995888,
+              "rmse": 0.011010304704253782,
               "converged": true,
               "parameters": {
                 "psi": 0.7459757651975438,
@@ -5370,7 +5370,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.005081521086314515,
+              "rmse": 0.010980572545439552,
               "converged": true,
               "parameters": {
                 "psi": 0.47533047219760205,
@@ -5386,7 +5386,7 @@
               }
             },
             "richards": {
-              "rmse": 0.004990305111226745,
+              "rmse": 0.010940700810799711,
               "converged": true,
               "parameters": {
                 "psi": 0.5202372957432715,
@@ -5403,7 +5403,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0051726398625699145,
+              "rmse": 0.011010304321529163,
               "converged": true,
               "parameters": {
                 "psi": 0.7459757852947088,
@@ -5420,7 +5420,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005172640181349243,
+              "rmse": 0.01101030465900961,
               "converged": true,
               "parameters": {
                 "psi": 0.7459757920839045,
@@ -5446,7 +5446,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.012988087026464302,
+              "rmse": 0.009814825433221553,
               "converged": true,
               "parameters": {
                 "psi": 1.386018396280254,
@@ -5462,7 +5462,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.013561909401541526,
+              "rmse": 0.010482440065988577,
               "converged": true,
               "parameters": {
                 "psi": 1.2607046242920714,
@@ -5478,7 +5478,7 @@
               }
             },
             "richards": {
-              "rmse": 0.012471569744201966,
+              "rmse": 0.009403126059540311,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999962,
@@ -5495,7 +5495,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.012887557120030604,
+              "rmse": 0.009829960687211155,
               "converged": true,
               "parameters": {
                 "psi": 1.6035545310508454,
@@ -5512,7 +5512,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.012887328580185025,
+              "rmse": 0.009829539633573367,
               "converged": true,
               "parameters": {
                 "psi": 1.6033602887757612,
@@ -5538,7 +5538,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.009966588954093077,
+              "rmse": 0.009285585326535405,
               "converged": true,
               "parameters": {
                 "psi": 1.3743283916153635,
@@ -5554,7 +5554,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.010705968382231914,
+              "rmse": 0.009931999633751742,
               "converged": true,
               "parameters": {
                 "psi": 1.153243050525581,
@@ -5570,7 +5570,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0093492977482735,
+              "rmse": 0.008869268421012122,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997484,
@@ -5587,7 +5587,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.009884404165418874,
+              "rmse": 0.009275609963068606,
               "converged": true,
               "parameters": {
                 "psi": 1.5089413099624354,
@@ -5604,7 +5604,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00988423203731218,
+              "rmse": 0.009275305220461563,
               "converged": true,
               "parameters": {
                 "psi": 1.5087241653680081,
@@ -5630,7 +5630,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007054665688970699,
+              "rmse": 0.009097530167307384,
               "converged": true,
               "parameters": {
                 "psi": 1.3594303013198035,
@@ -5646,7 +5646,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008098710084283988,
+              "rmse": 0.009766178799161588,
               "converged": true,
               "parameters": {
                 "psi": 1.1080250091967747,
@@ -5662,7 +5662,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006320157694152036,
+              "rmse": 0.008671495960050646,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998304,
@@ -5679,7 +5679,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007076483139949371,
+              "rmse": 0.009088090296941688,
               "converged": true,
               "parameters": {
                 "psi": 1.4512438387659943,
@@ -5696,7 +5696,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00707555256530594,
+              "rmse": 0.00908761401054185,
               "converged": true,
               "parameters": {
                 "psi": 1.4509953273659042,
@@ -5722,7 +5722,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.011739531620813367,
+              "rmse": 0.007126815931907049,
               "converged": true,
               "parameters": {
                 "psi": 0.6286561557024757,
@@ -5738,7 +5738,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.01582600690899251,
+              "rmse": 0.011065896421869587,
               "converged": true,
               "parameters": {
                 "psi": 0.30160685558997224,
@@ -5754,7 +5754,7 @@
               }
             },
             "richards": {
-              "rmse": 0.01582046017372795,
+              "rmse": 0.011061869371448077,
               "converged": true,
               "parameters": {
                 "psi": 0.2740480209237429,
@@ -5771,7 +5771,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.011747373375327597,
+              "rmse": 0.007137954437097236,
               "converged": true,
               "parameters": {
                 "psi": 0.6138292724327743,
@@ -5788,7 +5788,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.01174738459287039,
+              "rmse": 0.007137957212318877,
               "converged": true,
               "parameters": {
                 "psi": 0.6139859736683421,
@@ -5814,7 +5814,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006656957185094106,
+              "rmse": 0.007019916302332506,
               "converged": true,
               "parameters": {
                 "psi": 1.2803125198282799,
@@ -5830,7 +5830,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007763211778340896,
+              "rmse": 0.007943520707214257,
               "converged": true,
               "parameters": {
                 "psi": 0.948998635231864,
@@ -5846,7 +5846,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0058148326950778085,
+              "rmse": 0.0064198280242457615,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999987912,
@@ -5863,7 +5863,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006656957181694028,
+              "rmse": 0.007019916265385148,
               "converged": true,
               "parameters": {
                 "psi": 1.2803126681916794,
@@ -5880,7 +5880,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006655762517720757,
+              "rmse": 0.007018992641487778,
               "converged": true,
               "parameters": {
                 "psi": 1.2803635868850227,
@@ -5906,7 +5906,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0036296133616465034,
+              "rmse": 0.006046877863542865,
               "converged": true,
               "parameters": {
                 "psi": 0.878207978968812,
@@ -5922,7 +5922,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.004917199823327274,
+              "rmse": 0.006842736840941814,
               "converged": true,
               "parameters": {
                 "psi": 0.6082599963162267,
@@ -5938,7 +5938,7 @@
               }
             },
             "richards": {
-              "rmse": 0.003055882883181858,
+              "rmse": 0.005708027643862302,
               "converged": true,
               "parameters": {
                 "psi": 1.49172681456372,
@@ -5955,7 +5955,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.003629613857506529,
+              "rmse": 0.006046878041683462,
               "converged": true,
               "parameters": {
                 "psi": 0.8782079839177259,
@@ -5972,7 +5972,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0036226578234467587,
+              "rmse": 0.0060426022295059206,
               "converged": true,
               "parameters": {
                 "psi": 0.8792009393581224,
@@ -5998,7 +5998,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005121568194633029,
+              "rmse": 0.007564312357103671,
               "converged": true,
               "parameters": {
                 "psi": 1.2706902980343542,
@@ -6014,7 +6014,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.006336524434869753,
+              "rmse": 0.008276280039665044,
               "converged": true,
               "parameters": {
                 "psi": 0.9477935332414336,
@@ -6030,7 +6030,7 @@
               }
             },
             "richards": {
-              "rmse": 0.004304431841307629,
+              "rmse": 0.007176723190399446,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999993814,
@@ -6047,7 +6047,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005121568244772917,
+              "rmse": 0.007564312371568786,
               "converged": true,
               "parameters": {
                 "psi": 1.2706903317128024,
@@ -6064,7 +6064,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005119500899260396,
+              "rmse": 0.007562952274048737,
               "converged": true,
               "parameters": {
                 "psi": 1.2705422678645555,
@@ -6090,7 +6090,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0072136010681396676,
+              "rmse": 0.0070690674384351615,
               "converged": true,
               "parameters": {
                 "psi": 1.3642489859434797,
@@ -6106,7 +6106,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008213693412416706,
+              "rmse": 0.00790736935367093,
               "converged": true,
               "parameters": {
                 "psi": 1.0416753156247114,
@@ -6122,7 +6122,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006455716131523034,
+              "rmse": 0.006542222924940634,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999214,
@@ -6139,7 +6139,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007186213179606355,
+              "rmse": 0.007064546543193774,
               "converged": true,
               "parameters": {
                 "psi": 1.3861696601016473,
@@ -6156,7 +6156,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.0071857658899660065,
+              "rmse": 0.007064219566449849,
               "converged": true,
               "parameters": {
                 "psi": 1.3860861130769524,
@@ -6182,7 +6182,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007352696629979725,
+              "rmse": 0.010086870945768949,
               "converged": true,
               "parameters": {
                 "psi": 1.3291629578032396,
@@ -6198,7 +6198,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008368102028262192,
+              "rmse": 0.010697303644777004,
               "converged": true,
               "parameters": {
                 "psi": 1.0311332524579888,
@@ -6214,7 +6214,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006677102575275527,
+              "rmse": 0.009700386237909859,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997904,
@@ -6231,7 +6231,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007338876642626648,
+              "rmse": 0.010073436163236537,
               "converged": true,
               "parameters": {
                 "psi": 1.3720663771721213,
@@ -6248,7 +6248,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007338135036616265,
+              "rmse": 0.010073140695339117,
               "converged": true,
               "parameters": {
                 "psi": 1.3715942105263075,
@@ -6274,7 +6274,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007529188877960069,
+              "rmse": 0.008991220943814522,
               "converged": true,
               "parameters": {
                 "psi": 1.4589808626651513,
@@ -6290,7 +6290,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008512631494951337,
+              "rmse": 0.009699257239803303,
               "converged": true,
               "parameters": {
                 "psi": 1.106862955820329,
@@ -6306,7 +6306,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006897973598226527,
+              "rmse": 0.00858605691327218,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997828,
@@ -6323,7 +6323,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.007529188857409166,
+              "rmse": 0.008991220943996932,
               "converged": true,
               "parameters": {
                 "psi": 1.458980934177359,
@@ -6340,7 +6340,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007528559322937592,
+              "rmse": 0.008990020360542406,
               "converged": true,
               "parameters": {
                 "psi": 1.4594157585068837,
@@ -6366,7 +6366,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0075599570133926975,
+              "rmse": 0.009248131460313185,
               "converged": true,
               "parameters": {
                 "psi": 1.4225518515417388,
@@ -6382,7 +6382,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.008471369704737728,
+              "rmse": 0.009936940171709407,
               "converged": true,
               "parameters": {
                 "psi": 1.3205655377707692,
@@ -6398,7 +6398,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006968140405743056,
+              "rmse": 0.008863866578276086,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999999907,
@@ -6415,7 +6415,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0075402658517023805,
+              "rmse": 0.009271019674020015,
               "converged": true,
               "parameters": {
                 "psi": 1.693597948218902,
@@ -6432,7 +6432,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00753984012750983,
+              "rmse": 0.009270719723910218,
               "converged": true,
               "parameters": {
                 "psi": 1.6933297617817398,
@@ -6458,7 +6458,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005098528755258807,
+              "rmse": 0.007240273257704672,
               "converged": true,
               "parameters": {
                 "psi": 1.2003416625789152,
@@ -6474,7 +6474,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0064334879750789975,
+              "rmse": 0.00814878613880272,
               "converged": true,
               "parameters": {
                 "psi": 0.8676146589649625,
@@ -6490,7 +6490,7 @@
               }
             },
             "richards": {
-              "rmse": 0.004213651263334075,
+              "rmse": 0.006704605283081489,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999984122,
@@ -6507,7 +6507,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005098528638327994,
+              "rmse": 0.007240273178761326,
               "converged": true,
               "parameters": {
                 "psi": 1.2003417630456716,
@@ -6524,7 +6524,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.00509534813173767,
+              "rmse": 0.007239122284123239,
               "converged": true,
               "parameters": {
                 "psi": 1.2003268379740732,
@@ -6550,7 +6550,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007599187347481253,
+              "rmse": 0.010697902925449657,
               "converged": true,
               "parameters": {
                 "psi": 1.3664722740728383,
@@ -6566,7 +6566,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0085373021530994,
+              "rmse": 0.011289352796731985,
               "converged": true,
               "parameters": {
                 "psi": 1.0964364809229532,
@@ -6582,7 +6582,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006828059784087702,
+              "rmse": 0.010319227788966868,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999965,
@@ -6599,7 +6599,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.00752856505956064,
+              "rmse": 0.010694304854781247,
               "converged": true,
               "parameters": {
                 "psi": 1.441469182814829,
@@ -6616,7 +6616,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007528330335856117,
+              "rmse": 0.010693844049966726,
               "converged": true,
               "parameters": {
                 "psi": 1.441169798634756,
@@ -6642,7 +6642,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005917713887153677,
+              "rmse": 0.009035827933503195,
               "converged": true,
               "parameters": {
                 "psi": 1.390842979284339,
@@ -6658,7 +6658,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.0070983348941630435,
+              "rmse": 0.009729431863767268,
               "converged": true,
               "parameters": {
                 "psi": 1.1020868543865543,
@@ -6674,7 +6674,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005105429888101227,
+              "rmse": 0.00860950870393081,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999996376,
@@ -6691,7 +6691,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.005946672153530313,
+              "rmse": 0.009037726807087558,
               "converged": true,
               "parameters": {
                 "psi": 1.4438029363890443,
@@ -6708,7 +6708,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005945471523747166,
+              "rmse": 0.009037205083531648,
               "converged": true,
               "parameters": {
                 "psi": 1.4434310501318814,
@@ -6734,7 +6734,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.0063008291194722585,
+              "rmse": 0.007997541628291695,
               "converged": true,
               "parameters": {
                 "psi": 1.3765203338962166,
@@ -6750,7 +6750,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007377029476904975,
+              "rmse": 0.00876387570421161,
               "converged": true,
               "parameters": {
                 "psi": 1.0998700952072533,
@@ -6766,7 +6766,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005535830985786431,
+              "rmse": 0.007472051211333176,
               "converged": true,
               "parameters": {
                 "psi": 1.999999999999982,
@@ -6783,7 +6783,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006300944211110945,
+              "rmse": 0.007974649984309867,
               "converged": true,
               "parameters": {
                 "psi": 1.4411729422537531,
@@ -6800,7 +6800,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006300138931670634,
+              "rmse": 0.007974033678644491,
               "converged": true,
               "parameters": {
                 "psi": 1.4408921237137617,
@@ -6826,7 +6826,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.005935060008535051,
+              "rmse": 0.007714290326627876,
               "converged": true,
               "parameters": {
                 "psi": 1.3786198321900678,
@@ -6842,7 +6842,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007086908280500247,
+              "rmse": 0.008524561196178365,
               "converged": true,
               "parameters": {
                 "psi": 1.1169357564980162,
@@ -6858,7 +6858,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0051578736534633254,
+              "rmse": 0.007188881375405744,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999997804,
@@ -6875,7 +6875,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0059664997979545645,
+              "rmse": 0.007711529431722357,
               "converged": true,
               "parameters": {
                 "psi": 1.4635987645127058,
@@ -6892,7 +6892,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.005965518025487906,
+              "rmse": 0.007711011443206518,
               "converged": true,
               "parameters": {
                 "psi": 1.4632145822984333,
@@ -6918,7 +6918,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006186895007561122,
+              "rmse": 0.009657031918607877,
               "converged": true,
               "parameters": {
                 "psi": 1.3163825958719582,
@@ -6934,7 +6934,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.00720677793741502,
+              "rmse": 0.010283339899756458,
               "converged": true,
               "parameters": {
                 "psi": 1.020383172261529,
@@ -6950,7 +6950,7 @@
               }
             },
             "richards": {
-              "rmse": 0.0055016640180061485,
+              "rmse": 0.00924253194377785,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998046,
@@ -6967,7 +6967,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006171687300267319,
+              "rmse": 0.009651579615453418,
               "converged": true,
               "parameters": {
                 "psi": 1.3567467414435486,
@@ -6984,7 +6984,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006171013500284643,
+              "rmse": 0.009651137672020279,
               "converged": true,
               "parameters": {
                 "psi": 1.3564304280544017,
@@ -7010,7 +7010,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006307678512232319,
+              "rmse": 0.03429628729966326,
               "converged": true,
               "parameters": {
                 "psi": 1.349018788965402,
@@ -7026,7 +7026,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007253698170986004,
+              "rmse": 0.03475646073780879,
               "converged": true,
               "parameters": {
                 "psi": 1.0593003100433864,
@@ -7042,7 +7042,7 @@
               }
             },
             "richards": {
-              "rmse": 0.005714975148874462,
+              "rmse": 0.03396516532715903,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999995095,
@@ -7059,7 +7059,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006305016164703001,
+              "rmse": 0.03432470786097485,
               "converged": true,
               "parameters": {
                 "psi": 1.3924362724921286,
@@ -7076,7 +7076,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006304499824808983,
+              "rmse": 0.03432416581439454,
               "converged": true,
               "parameters": {
                 "psi": 1.3920950262947223,
@@ -7102,7 +7102,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.007612492634498882,
+              "rmse": 0.02598314591038035,
               "converged": true,
               "parameters": {
                 "psi": 1.3685124841906524,
@@ -7118,7 +7118,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.00857499922629748,
+              "rmse": 0.026456099115913508,
               "converged": true,
               "parameters": {
                 "psi": 1.1355862731777715,
@@ -7134,7 +7134,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006868465707014516,
+              "rmse": 0.02567384846919085,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998586,
@@ -7151,7 +7151,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.0075757091542132445,
+              "rmse": 0.02604353747353875,
               "converged": true,
               "parameters": {
                 "psi": 1.475842059248051,
@@ -7168,7 +7168,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.007575352230228099,
+              "rmse": 0.02604295439019371,
               "converged": true,
               "parameters": {
                 "psi": 1.475464005414037,
@@ -7194,7 +7194,7 @@
           },
           "forms": {
             "logistic": {
-              "rmse": 0.006803488525399638,
+              "rmse": 0.007686132541637045,
               "converged": true,
               "parameters": {
                 "psi": 1.3404331487382537,
@@ -7210,7 +7210,7 @@
               }
             },
             "gompertz": {
-              "rmse": 0.007829365773145056,
+              "rmse": 0.008475616083951212,
               "converged": true,
               "parameters": {
                 "psi": 1.0283014310248508,
@@ -7226,7 +7226,7 @@
               }
             },
             "richards": {
-              "rmse": 0.006070898194706404,
+              "rmse": 0.007173311225459903,
               "converged": true,
               "parameters": {
                 "psi": 1.9999999999998015,
@@ -7243,7 +7243,7 @@
               }
             },
             "baranyi-roberts": {
-              "rmse": 0.006800578859592306,
+              "rmse": 0.0076798156486935975,
               "converged": true,
               "parameters": {
                 "psi": 1.355874450952351,
@@ -7260,7 +7260,7 @@
               }
             },
             "delayed-logistic": {
-              "rmse": 0.006799581083852248,
+              "rmse": 0.007679348601791293,
               "converged": true,
               "parameters": {
                 "psi": 1.3554774910003349,
@@ -7281,23 +7281,23 @@
       ],
       "pooled": {
         "logistic": {
-          "rmse": 0.007402834193084837,
+          "rmse": 0.012062717205716297,
           "coverage": 0.4444444444444444
         },
         "gompertz": {
-          "rmse": 0.00850878544151336,
+          "rmse": 0.012687318974070348,
           "coverage": 0.4652777777777778
         },
         "richards": {
-          "rmse": 0.007170745454874665,
+          "rmse": 0.011874278784373521,
           "coverage": 0.4375
         },
         "baranyi-roberts": {
-          "rmse": 0.007386440249901211,
+          "rmse": 0.012070457037535561,
           "coverage": 0.4375
         },
         "delayed-logistic": {
-          "rmse": 0.007385661756451998,
+          "rmse": 0.012069985880406654,
           "coverage": 0.4375
         }
       },
@@ -7307,97 +7307,97 @@
   "verdicts": {
     "1": {
       "logistic": {
-        "pooledRatio": 0.753353385913153,
-        "medianRatio": 0.9330977999051359,
-        "fractionNotWorseThanBaseline": 0.625,
+        "pooledRatio": 1.1185032668359347,
+        "medianRatio": 1.1822624165898599,
+        "fractionNotWorseThanBaseline": 0.16666666666666666,
         "amplitudeMet": true
       },
       "gompertz": {
-        "pooledRatio": 0.8425977995365829,
-        "medianRatio": 1.1939832122799738,
-        "fractionNotWorseThanBaseline": 0.4166666666666667,
+        "pooledRatio": 1.186514503242458,
+        "medianRatio": 1.3389724816764283,
+        "fractionNotWorseThanBaseline": 0.08333333333333333,
         "amplitudeMet": true
       },
       "richards": {
-        "pooledRatio": 0.7077994924800046,
-        "medianRatio": 0.8379787027067782,
-        "fractionNotWorseThanBaseline": 0.625,
+        "pooledRatio": 1.0966063716972418,
+        "medianRatio": 1.1207456492668533,
+        "fractionNotWorseThanBaseline": 0.16666666666666666,
         "amplitudeMet": true
       },
       "baranyi-roberts": {
-        "pooledRatio": 0.7556680294214321,
-        "medianRatio": 0.933717849222425,
-        "fractionNotWorseThanBaseline": 0.625,
+        "pooledRatio": 1.1212690361176383,
+        "medianRatio": 1.1971117011761085,
+        "fractionNotWorseThanBaseline": 0.16666666666666666,
         "amplitudeMet": true
       },
       "delayed-logistic": {
-        "pooledRatio": 0.7556020411195034,
-        "medianRatio": 0.9337498229351764,
-        "fractionNotWorseThanBaseline": 0.625,
+        "pooledRatio": 1.1212198985891437,
+        "medianRatio": 1.1970451326816338,
+        "fractionNotWorseThanBaseline": 0.16666666666666666,
         "amplitudeMet": true
       }
     },
     "2": {
       "logistic": {
-        "pooledRatio": 0.7304922351028562,
-        "medianRatio": 1.1023926103010864,
-        "fractionNotWorseThanBaseline": 0.4166666666666667,
+        "pooledRatio": 1.151666525381716,
+        "medianRatio": 1.288415644117726,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "gompertz": {
-        "pooledRatio": 0.8335200801222136,
-        "medianRatio": 1.2729689597759266,
-        "fractionNotWorseThanBaseline": 0.2916666666666667,
+        "pooledRatio": 1.224832777143299,
+        "medianRatio": 1.4599035803213904,
+        "fractionNotWorseThanBaseline": 0.08333333333333333,
         "amplitudeMet": true
       },
       "richards": {
-        "pooledRatio": 0.6872524695073272,
-        "medianRatio": 0.9954773882350415,
-        "fractionNotWorseThanBaseline": 0.5416666666666666,
+        "pooledRatio": 1.1315340759220454,
+        "medianRatio": 1.2336595544829985,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "baranyi-roberts": {
-        "pooledRatio": 0.7298554371028126,
-        "medianRatio": 1.102516728415747,
-        "fractionNotWorseThanBaseline": 0.4166666666666667,
+        "pooledRatio": 1.152008519675835,
+        "medianRatio": 1.2865768859169902,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "delayed-logistic": {
-        "pooledRatio": 0.7297814157325903,
-        "medianRatio": 1.1024485851786865,
-        "fractionNotWorseThanBaseline": 0.4166666666666667,
+        "pooledRatio": 1.151957816863327,
+        "medianRatio": 1.2865505575895957,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       }
     },
     "4": {
       "logistic": {
-        "pooledRatio": 0.687843212016507,
-        "medianRatio": 0.9938572514076764,
-        "fractionNotWorseThanBaseline": 0.5416666666666666,
+        "pooledRatio": 1.1208218274262238,
+        "medianRatio": 1.2185162304533694,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "gompertz": {
-        "pooledRatio": 0.7906039978467975,
-        "medianRatio": 1.1409416263194305,
-        "fractionNotWorseThanBaseline": 0.4583333333333333,
+        "pooledRatio": 1.1788574493745267,
+        "medianRatio": 1.337027115994937,
+        "fractionNotWorseThanBaseline": 0.08333333333333333,
         "amplitudeMet": true
       },
       "richards": {
-        "pooledRatio": 0.6662784087263743,
-        "medianRatio": 0.890380186858931,
-        "fractionNotWorseThanBaseline": 0.625,
+        "pooledRatio": 1.1033128456466763,
+        "medianRatio": 1.1993614499658347,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "baranyi-roberts": {
-        "pooledRatio": 0.6863199491359775,
-        "medianRatio": 0.996930881373769,
-        "fractionNotWorseThanBaseline": 0.5416666666666666,
+        "pooledRatio": 1.121540983176599,
+        "medianRatio": 1.2172071969502007,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       },
       "delayed-logistic": {
-        "pooledRatio": 0.6862476144840491,
-        "medianRatio": 0.9967997825523469,
-        "fractionNotWorseThanBaseline": 0.5416666666666666,
+        "pooledRatio": 1.121497205047242,
+        "medianRatio": 1.2171672065995944,
+        "fractionNotWorseThanBaseline": 0.125,
         "amplitudeMet": true
       }
     }

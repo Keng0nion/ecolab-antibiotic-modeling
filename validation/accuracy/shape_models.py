@@ -374,7 +374,6 @@ def evaluate_panel(curves: list[dict], quick: bool) -> dict:
             }
             for name in FORMS:
                 fit = fit_form(name, times, mean_curve(train, times))
-                residuals = []
                 calibration_scores = []
                 for curve in calibration:
                     worst = 0.0
@@ -382,10 +381,20 @@ def evaluate_panel(curves: list[dict], quick: bool) -> dict:
                         predicted = fit["parameters"]["baseline"] + fit["parameters"]["scale"] * shape(
                             name, fit["parameters"], [time]
                         )[0]
-                        residual = abs(value - predicted)
-                        residuals.append(value - predicted)
-                        worst = max(worst, residual)
+                        worst = max(worst, abs(value - predicted))
                     calibration_scores.append(worst)
+                # The model's RMSE must be measured on the same curves as the
+                # baseline's, i.e. the holdout. The first version accumulated
+                # residuals from the CALIBRATION curves, so the two RMSEs were
+                # computed on different data and the models looked better than the
+                # baseline at small k purely because of that. Fixed in W2.
+                residuals = []
+                for curve in holdout:
+                    for time, value in zip(curve["times"], curve["values"]):
+                        predicted = fit["parameters"]["baseline"] + fit["parameters"]["scale"] * shape(
+                            name, fit["parameters"], [time]
+                        )[0]
+                        residuals.append(value - predicted)
                 radius = max(calibration_scores) if calibration_scores else float("nan")
                 covered = 0
                 total = 0
