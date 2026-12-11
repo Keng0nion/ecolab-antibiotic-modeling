@@ -1,0 +1,124 @@
+{
+  "kind": "ecolab.accuracy-builtin-generalisation",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/builtin_generalisation.py",
+  "purpose": "compare the bundled development score with the same training mean applied to the rest of the condition",
+  "definitions": {
+    "reference": "per-time arithmetic mean of the training curves",
+    "macroRmse": "mean over curves of each curve's own RMSE",
+    "pooledRmse": "sqrt(sum of squared residuals / total observations)",
+    "p90NearestRank": "the 90th percentile with the nearest-rank rule (ceil(0.9 n) - 1)",
+    "p90Linear": "the 90th percentile with linear interpolation, which is what numpy.percentile returns by default"
+  },
+  "builtin": {
+    "trainingCurves": 8,
+    "developmentCurves": 4,
+    "development": {
+      "curves": 4,
+      "points": 176,
+      "macroRmse": 0.003047562725247655,
+      "pooledRmse": 0.0031805851912959228,
+      "medianRmse": 0.003358761779787178,
+      "p90NearestRank": 0.0038872149851672862,
+      "p90Linear": 0.0038404541838587356,
+      "minRmse": 0.0015855123562489774,
+      "maxRmse": 0.0038872149851672862
+    },
+    "sameConditionComplete": {
+      "curves": 300,
+      "points": 13200,
+      "macroRmse": 0.01176980223863693,
+      "pooledRmse": 0.01659166414585312,
+      "medianRmse": 0.007736034520197599,
+      "p90NearestRank": 0.025216723966717734,
+      "p90Linear": 0.02523012864324225,
+      "minRmse": 0.0009275992350735794,
+      "maxRmse": 0.08047107178909922
+    },
+    "sameConditionGapped": {
+      "curves": 192,
+      "points": 8064,
+      "macroRmse": 0.007527505857978067,
+      "pooledRmse": 0.009380527471039176,
+      "medianRmse": 0.005777521876295863,
+      "p90NearestRank": 0.013166360567569084,
+      "p90Linear": 0.013113983951956999,
+      "minRmse": 0.0021674978373691645,
+      "maxRmse": 0.044895273101686325
+    },
+    "sameConditionByRound": {
+      "single": {
+        "curves": 300,
+        "points": 13200,
+        "macroRmse": 0.01176980223863693,
+        "pooledRmse": 0.01659166414585312,
+        "medianRmse": 0.007736034520197599,
+        "p90NearestRank": 0.025216723966717734,
+        "p90Linear": 0.02523012864324225,
+        "minRmse": 0.0009275992350735794,
+        "maxRmse": 0.08047107178909922
+      }
+    },
+    "ratios": {
+      "macro": 3.8620377330151516,
+      "pooled": 5.216544487240375
+    },
+    "selectionEffect": {
+      "note": "the gapped curves are scored on the points they have, which are mostly the flat early phase, so their RMSE is lower than the complete curves' - this is a selection effect, not better prediction",
+      "macroDifference": -0.004242296380658863,
+      "pooledDifference": -0.007211136674813944
+    }
+  },
+  "cond00007": {
+    "trainingCurves": 8,
+    "developmentCurves": 4,
+    "development": {
+      "curves": 4,
+      "points": 176,
+      "macroRmse": 0.0042812946972034475,
+      "pooledRmse": 0.004519096161140668,
+      "medianRmse": 0.003992335169491424,
+      "p90NearestRank": 0.006480768095961793,
+      "p90Linear": 0.005916334311033896,
+      "minRmse": 0.002659740353869149,
+      "maxRmse": 0.006480768095961793
+    },
+    "otherCurves": {
+      "curves": 552,
+      "points": 23856,
+      "macroRmse": 0.020920384639001154,
+      "pooledRmse": 0.023854999945175117,
+      "medianRmse": 0.018284193777270398,
+      "p90NearestRank": 0.032200548987767835,
+      "p90Linear": 0.03219822782087724,
+      "minRmse": 0.00790787240809608,
+      "maxRmse": 0.10690504129887252
+    },
+    "otherByRound": {
+      "Round03": {
+        "curves": 48,
+        "points": 2112,
+        "macroRmse": 0.020696066321253783,
+        "pooledRmse": 0.021445159975240012,
+        "medianRmse": 0.020091715743794144,
+        "p90NearestRank": 0.02531248597081542,
+        "p90Linear": 0.025012025867758032,
+        "minRmse": 0.012577727089979333,
+        "maxRmse": 0.046336225673430605
+      },
+      "Round04": {
+        "curves": 504,
+        "points": 21744,
+        "macroRmse": 0.020941748288310427,
+        "pooledRmse": 0.02407621971332555,
+        "medianRmse": 0.01804186456802294,
+        "p90NearestRank": 0.03367371007180527,
+        "p90Linear": 0.03331928908479164,
+        "minRmse": 0.00790787240809608,
+        "maxRmse": 0.10690504129887252
+      }
+    }
+  },
+  "applied": false,
+  "appliedNote": "Research report only. src/ untouched, no version bump."
+}

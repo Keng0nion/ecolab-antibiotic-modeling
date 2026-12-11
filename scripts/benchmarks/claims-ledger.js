@@ -186,6 +186,19 @@ const CHECKS = {
     const smoothing = await readJson("data/derived/accuracy-smoothing-vs-shape.json");
     return { value: smoothing.panel["8"].pooled.richards.gainVsMean, tolerance: 1e-3 };
   },
+  "builtin-dev-rmse": async () => {
+    const data = await readJson("data/derived/accuracy-builtin-generalisation.json");
+    return { value: data.builtin.development.macroRmse };
+  },
+  "same-condition-other-curves-rmse": async () => {
+    const data = await readJson("data/derived/accuracy-builtin-generalisation.json");
+    return {
+      value: {
+        macro: data.builtin.sameConditionComplete.macroRmse,
+        pooled: data.builtin.sameConditionComplete.pooledRmse,
+      },
+    };
+  },
   "b11-ratio-c": async () => {
     const model = await readJson("validation/results/composition-parameter-model.json");
     return { value: model.results.r.verdict.ratioC };

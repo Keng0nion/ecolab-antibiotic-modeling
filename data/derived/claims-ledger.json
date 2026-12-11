@@ -420,6 +420,56 @@
         "docs/shape-model-proposal.md",
         "docs/precision-closing-report.md"
       ]
+    },
+    {
+      "id": "builtin-dev-rmse",
+      "display": "0.00305",
+      "value": 0.003047562725247655,
+      "unit": "OD600",
+      "definition": "Macro RMSE of the per-time training mean (8 curves, Curve00025-32) on the 4 bundled development curves (Curve00033-36) of the built-in 12-curve Cond00003 block.",
+      "definitionSource": "data/examples/ecolab-stage6-research-6.2.1.json development metrics; reproduced by validation/accuracy/builtin_generalisation.py",
+      "originCommit": "a9f34ef",
+      "script": "validation/accuracy/builtin_generalisation.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "builtin-dev-rmse"
+      },
+      "status": "verified",
+      "statusNote": "Reproduces to 8 decimals (0.003047562725247655). Scope: four development curves that sit inside the same 12-curve contiguous block as the training curves, so it measures within-block prediction, not prediction of the condition.",
+      "citedIn": [
+        "README.md",
+        "README.en.md",
+        "README.ja.md",
+        "docs/limitations.md",
+        "docs/portfolio-case-study.md",
+        "docs/project-overview.md",
+        "docs/research-workspace.md",
+        "docs/release-notes-6.0.0.md",
+        "data/examples/*.json"
+      ]
+    },
+    {
+      "id": "same-condition-other-curves-rmse",
+      "display": "0.01177 / 0.01659",
+      "value": {
+        "macro": 0.01176980223863693,
+        "pooled": 0.01659166414585312
+      },
+      "unit": "OD600",
+      "definition": "The same training mean applied to the other 300 complete 44-point curves of Cond00003: macro RMSE (mean of per-curve RMSE) and pooled RMSE.",
+      "definitionSource": "data/derived/accuracy-builtin-generalisation.json, builtin.sameConditionComplete",
+      "originCommit": "a82f561",
+      "script": "validation/accuracy/builtin_generalisation.py",
+      "recompute": {
+        "command": "node scripts/benchmarks/claims-ledger.js --check",
+        "checkId": "same-condition-other-curves-rmse"
+      },
+      "status": "verified",
+      "statusNote": "3.86x the development macro and 5.22x the development pooled. The built-in block covers 12 of 504 curves (2.4%) and sits in one contiguous run of curve ids; the other 300 are spread across the round.",
+      "citedIn": [
+        "docs/builtin-generalisation.md",
+        "docs/precision-closing-report.md"
+      ]
     }
   ],
   "watchlist": [

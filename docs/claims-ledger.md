@@ -35,6 +35,8 @@
 | `b11-ratio-c` | 0.560 | ratio | **verified** | Leave-one-component-out ridge RMSE divided by the between-condition SD, for condition-mean psiMax. | validation/reports/composition-parameter-model.md<br>docs/accuracy-report.md |
 | `peak-decline-fraction` | 98.4% / 99.3% / 86.8% | fraction of curves | **verified** | Fraction of curves whose peak OD minus final OD exceeds 0.005 OD. | docs/peak-decline.md<br>docs/precision-closing-report.md |
 | `shape-gain-k8` | -7.3% | relative gain vs mean baseline | **verified** | (RMSE_mean - RMSE_richards) / RMSE_mean at k = 8 training curves on the 24-media panel. | docs/w2-smoothing-vs-shape.md<br>docs/shape-model-proposal.md<br>docs/precision-closing-report.md |
+| `builtin-dev-rmse` | 0.00305 | OD600 | **verified** | Macro RMSE of the per-time training mean (8 curves, Curve00025-32) on the 4 bundled development curves (Curve00033-36) of the built-in 12-curve Cond00003 block. | README.md<br>README.en.md<br>README.ja.md<br>…共 9 处 |
+| `same-condition-other-curves-rmse` | 0.01177 / 0.01659 | OD600 | **verified** | The same training mean applied to the other 300 complete 44-point curves of Cond00003: macro RMSE (mean of per-curve RMSE) and pooled RMSE. | docs/builtin-generalisation.md<br>docs/precision-closing-report.md |
 
 ## 状态说明（为什么每一条是这个状态）
 
@@ -180,6 +182,22 @@ Negative: the parametric shape is worse than a parameter-free per-time mean at t
 
 - 引入提交：`2e8c0cf`
 - 产出脚本：`validation/accuracy/smoothing_vs_shape.py`
+- 复算：`node scripts/benchmarks/claims-ledger.js --check`
+
+### `builtin-dev-rmse` —— verified
+
+Reproduces to 8 decimals (0.003047562725247655). Scope: four development curves that sit inside the same 12-curve contiguous block as the training curves, so it measures within-block prediction, not prediction of the condition.
+
+- 引入提交：`a9f34ef`
+- 产出脚本：`validation/accuracy/builtin_generalisation.py`
+- 复算：`node scripts/benchmarks/claims-ledger.js --check`
+
+### `same-condition-other-curves-rmse` —— verified
+
+3.86x the development macro and 5.22x the development pooled. The built-in block covers 12 of 504 curves (2.4%) and sits in one contiguous run of curve ids; the other 300 are spread across the round.
+
+- 引入提交：`a82f561`
+- 产出脚本：`validation/accuracy/builtin_generalisation.py`
 - 复算：`node scripts/benchmarks/claims-ledger.js --check`
 
 ## 未进台账的数字
