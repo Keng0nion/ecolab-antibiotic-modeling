@@ -275,3 +275,22 @@ GET https://datadryad.org/stash/downloads/file_stream/748390 → 403
 - 规则不变（≥3 个条件可比），**仍不开层次重估**。
 
 **一条新的判断**：链霉素的 0 现在是"确定性的 0"——Vaisbourd 测了 15 种药含链霉素，但没存数据。所以链霉素不是"缺研究"，是"缺公开数据"。这个区别影响下一步该做什么：不是找文献，是要数据。
+
+---
+
+## 16 Cruz-Loya 的 Zenodo 镜像：只有代码，没有数据（W5）
+
+查 DataCite 标题检索，同一数据集在 Zenodo 上有两个记录：
+
+| 记录 | 类型 | 许可 | 文件 |
+| --- | --- | --- | --- |
+| `10.5281/zenodo.4916623`（concept） | **Software** | MIT | — |
+| `10.5281/zenodo.4916624`（v1） | **Software** | MIT | **仅 `get_fr_advi_params.py`，4 844 B** |
+
+**镜像不是数据。** 它是 Dryad 提交里那个分析脚本的副本（Dryad 的 `relatedWorks` 也把它标为 `software`）。`data.csv` 与 `conc_data_ERY_TMP.csv` **不在 Zenodo 上**。
+
+所以"优先尝试 Zenodo 镜像"这条路**走到头了**：不是没找到，是镜像里只有 4.8 kB 的 Python 文件。CSV 的唯一公开位置仍是 Dryad，而 Dryad 的文件端点要 bearer token（§14 已记录 401/403）。
+
+**剩下的唯一路径**：由你在浏览器里登录 Dryad 手动下载两个 CSV（100 887 B + 48 020 B），放到本地。拿到字节后，按 §14 的待办做对照——**先写映射假设**（终点 OD 比 ↔ 生长速率比的粗糙程度），只报方向与量级，不当校准。
+
+**注意许可层级**：Dryad 记录本身是 **CC0 1.0**，所以手动下载后做派生表并提交是允许的（这与 Aida 沉积的 `unverified` 完全不同）。Zenodo 那两个 MIT 记录只覆盖脚本，不覆盖数据。
