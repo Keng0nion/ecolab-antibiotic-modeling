@@ -33,26 +33,46 @@ function daysBetween(from, to) {
   return Math.round((to.getTime() - from.getTime()) / DAY);
 }
 
-async function status() {
-  const config = await loadConfig();
-  if (!config.dueDate) {
-    console.log("licence deadline: not scheduled — the email has not been sent yet.");
-    console.log("Fill data/derived/licence-deadline.json on the day it is sent.");
-    return { scheduled: false };
+/**
+ * Pure decision function, exported so the arithmetic is testable without
+ * touching the clock or the file system. Returns a structured status plus the
+ * lines to print; the caller decides whether to print them.
+ */
+export function evaluateDeadline(config, today = new Date()) {
+  if (!config?.dueDate) {
+    return {
+      scheduled: false,
+      lines: [
+        "licence deadline: not scheduled — the email has not been sent yet.",
+        "Fill data/derived/licence-deadline.json on the day it is sent.",
+      ],
+    };
   }
-  const today = new Date();
   const due = new Date(`${config.dueDate}T00:00:00Z`);
   const remaining = daysBetween(today, due);
   if (remaining < 0) {
-    console.log(`licence deadline: OVERDUE by ${-remaining} day(s) (due ${config.dueDate}).`);
-    console.log("Run the runbook: docs/option-b-runbook.md");
-    return { scheduled: true, remaining, overdue: true };
+    return {
+      scheduled: true,
+      remaining,
+      overdue: true,
+      lines: [
+        `licence deadline: OVERDUE by ${-remaining} day(s) (due ${config.dueDate}).`,
+        "Run the runbook: docs/option-b-runbook.md",
+      ],
+    };
   }
-  console.log(`licence deadline: ${remaining} day(s) remaining (due ${config.dueDate}).`);
-  if (remaining <= (config.reminderDaysBefore ?? 7)) {
-    console.log(`WARNING: within ${config.reminderDaysBefore} days. Prepare the runbook decision.`);
+  const threshold = config.reminderDaysBefore ?? 7;
+  const lines = [`licence deadline: ${remaining} day(s) remaining (due ${config.dueDate}).`];
+  if (remaining <= threshold) {
+    lines.push(`WARNING: within ${threshold} days. Prepare the runbook decision.`);
   }
-  return { scheduled: true, remaining, overdue: false };
+  return { scheduled: true, remaining, overdue: false, warned: remaining <= threshold, lines };
+}
+
+async function status() {
+  const result = evaluateDeadline(await loadConfig());
+  for (const line of result.lines) console.log(line);
+  return result;
 }
 
 const ENDPOINTS = [
@@ -101,12 +121,15 @@ async function snapshot() {
   console.log("Diff this against docs/provenance/2026-12-10/ by hand; do not auto-merge.");
 }
 
-const { scheduled } = await status();
-if (process.argv.includes("--snapshot")) {
-  if (!scheduled) {
-    console.log("refusing to snapshot before the deadline is scheduled: nothing to compare against");
-    process.exitCode = 0;
-  } else {
-    await snapshot();
+const invokedDirectly = process.argv[1] === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  const { scheduled } = await status();
+  if (process.argv.includes("--snapshot")) {
+    if (!scheduled) {
+      console.log("refusing to snapshot before the deadline is scheduled: nothing to compare against");
+      process.exitCode = 0;
+    } else {
+      await snapshot();
+    }
   }
 }
