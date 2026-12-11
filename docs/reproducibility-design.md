@@ -66,3 +66,22 @@ report-only 是刻意的：这个 job 的目的是**观测跨平台漂移**，�
 - **只在两个平台上看过**（macOS arm64 / Python 3.13.12，Linux x86_64 / Python 3.12.3）。第三个平台可能出现更大的漂移；若超过 1e-6，应当**先报告再决定**是否调容差，不得直接放宽。
 - 容差是**相对**的，所以接近 0 的量（例如 `relativeDrop` 在 1e-4 量级）有更大的绝对余量。这在此处可接受：这些量本身的量级远大于 1e-6 的相对扰动。
 - **整数与布尔仍要求精确相等**，只有浮点走容差。
+
+## 7 首次 Linux 运行记录
+
+run **`48689992826`**，`workflow_dispatch`，`main`@`845a8c5`，**success**，约 5 分 20 秒。
+runner：`Linux x86_64`，**Python 3.12.16**（GCC 15.2.0）。
+
+| 脚本 | 模式 | 最大相对差 | 位置 |
+| --- | --- | ---: | --- |
+| `sigma_audit` | 结构 + 1e-6 | **1.430e-08** | `datasets.figshare-cross-condition-panel-v1.perCurve[267].psiMax` |
+| `partial_pooling_n0` | 结构 + 1e-6 | **1.030e-07** | `halfSplitValidation.perTau.0.1.folds.Round04.rmse` |
+| `smoothing_vs_shape` | 结构 + 1e-6 | **2.922e-07** | `cond00003Subsample.2.conditions[1].methods.richards.band.radius` |
+| `peak_decline` | 逐字节 | **0** | — |
+| `ridge_profile` | 逐字节 | **0** | — |
+
+三个数与本机（macOS arm64 / Python 3.13.12）的对照：**1.4e-8、1.0e-7、2.9e-7 完全一致**，即漂移是可重复的、由优化器路径决定，不是随机的。
+
+**两个逐字节比较的脚本在 Linux 上仍然逐字节相同**——这验证了"把它们排除在容差比较之外"的判断：它们没有多起点优化，没有可漂移的东西。
+
+最大漂移落在 `richards.band.radius` 上，与"集中在 Richards 多起点优化"的外部观察一致。
