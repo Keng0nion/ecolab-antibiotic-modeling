@@ -1,0 +1,88 @@
+name: Python reproduction (cross-platform, report-only)
+
+# The frozen JSON artefacts are compared structurally with a numeric tolerance,
+# because a byte comparison answers the wrong question for a file that records an
+# optimiser's output: two platforms can agree to seven digits and disagree in the
+# last bit. This job observes that drift on Linux; it does not enforce anything.
+#
+# Enforcement lives in the main test suite, where peak_decline and ridge_profile
+# are still byte-compared (they have no multi-start optimisation to drift), and in
+# the claims ledger check.
+#
+# Tolerance rationale: docs/reproducibility-design.md.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "validation/**"
+      - "data/derived/**"
+      - ".github/workflows/python-reproduce.yml"
+  pull_request:
+    paths:
+      - "validation/**"
+      - "data/derived/**"
+      - ".github/workflows/python-reproduce.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Record the runtime
+        run: |
+          python -VV
+          uname -sm
+
+      - name: Structure and tolerance checks
+        # Report-only: a drift here is information, not a build failure.
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          status=0
+          for script in \
+            validation/accuracy/sigma_audit.py \
+            validation/accuracy/partial_pooling_n0.py \
+            validation/accuracy/smoothing_vs_shape.py
+          do
+            echo "::group::$script --check"
+            python "$script" --check || status=1
+            echo "::endgroup::"
+          done
+          echo "REPRODUCE_STATUS=$status" >> "$GITHUB_ENV"
+          exit 0
+
+      - name: Byte comparisons (no optimiser, so bytes must match)
+        continue-on-error: true
+        run: |
+          python validation/accuracy/peak_decline.py --check
+          python validation/accuracy/ridge_profile.py --check
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### Python reproduction"
+            echo ""
+            echo "| script | mode |"
+            echo "| --- | --- |"
+            echo "| sigma_audit | structure + 1e-6 |"
+            echo "| partial_pooling_n0 | structure + 1e-6 |"
+            echo "| smoothing_vs_shape | structure + 1e-6 |"
+            echo "| peak_decline | byte |"
+            echo "| ridge_profile | byte |"
+            echo ""
+            echo "Runner: $(uname -sm), $(python -V 2>&1)"
+          } >> "$GITHUB_STEP_SUMMARY"

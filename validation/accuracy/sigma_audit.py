@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 import n0_information  # noqa: E402  (same fitter as B2a, per the protocol)
 from k_shot_prediction import nelder_mead  # noqa: E402
 from validation.tools.rng import Xoshiro128SS  # noqa: E402
+from validation.tools.reproduce import check_frozen, runtime_stamp  # noqa: E402
 
 OUT = ROOT / "data" / "derived" / "accuracy-sigma-audit.json"
 DATASETS = ROOT / "validation" / "datasets"
@@ -356,6 +357,7 @@ def build() -> dict:
     return {
         "kind": "ecolab.accuracy-sigma-audit",
         "schemaVersion": "1.0.0",
+        "runtime": runtime_stamp(),
         "generatedBy": "python3 validation/accuracy/sigma_audit.py",
         "protocol": "docs/sigma-audit-design.md (committed before this script existed)",
         "random": {
@@ -409,11 +411,7 @@ def main() -> None:
     payload = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
 
     if arguments.check:
-        frozen = OUT.read_text(encoding="utf-8")
-        if frozen != payload:
-            raise SystemExit("sigma audit does not reproduce the frozen file")
-        print("sigma audit reproduces the frozen file exactly")
-        return
+        raise SystemExit(check_frozen(OUT, document))
 
     out = Path(arguments.json_out) if arguments.json_out else OUT
     out.write_text(payload, encoding="utf-8")

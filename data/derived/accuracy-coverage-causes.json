@@ -1,6 +1,12 @@
 {
   "kind": "ecolab.accuracy-coverage-causes",
   "schemaVersion": "1.0.0",
+  "runtime": {
+    "python": "3.13.12",
+    "implementation": "CPython",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
   "generatedBy": "python3 validation/accuracy/smoothing_vs_shape.py",
   "protocol": "docs/w1-w3-design.md section 2",
   "result": {

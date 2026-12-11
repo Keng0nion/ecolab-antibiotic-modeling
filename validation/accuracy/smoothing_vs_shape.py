@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 import shape_models  # noqa: E402
 from validation.tools.rng import Xoshiro128SS  # noqa: E402
+from validation.tools.reproduce import check_frozen, runtime_stamp  # noqa: E402
 
 OUT_SHAPE = ROOT / "data" / "derived" / "accuracy-smoothing-vs-shape.json"
 OUT_POOLED = ROOT / "data" / "derived" / "accuracy-pooled-arm.json"
@@ -343,6 +344,7 @@ def build() -> tuple[dict, dict, dict]:
     shape_document = {
         "kind": "ecolab.accuracy-smoothing-vs-shape",
         "schemaVersion": "1.0.0",
+        "runtime": runtime_stamp(),
         "generatedBy": "python3 validation/accuracy/smoothing_vs_shape.py",
         "protocol": "docs/w1-w3-design.md (committed before this script existed)",
         "inputs": {
@@ -365,6 +367,7 @@ def build() -> tuple[dict, dict, dict]:
     pooled_document = {
         "kind": "ecolab.accuracy-pooled-arm",
         "schemaVersion": "1.0.0",
+        "runtime": runtime_stamp(),
         "generatedBy": "python3 validation/accuracy/smoothing_vs_shape.py",
         "protocol": "docs/shape-model-design.md section 4, the arm V1 did not run",
         "cond00003": pooled_arm(cond00003),
@@ -377,6 +380,7 @@ def build() -> tuple[dict, dict, dict]:
     coverage_document = {
         "kind": "ecolab.accuracy-coverage-causes",
         "schemaVersion": "1.0.0",
+        "runtime": runtime_stamp(),
         "generatedBy": "python3 validation/accuracy/smoothing_vs_shape.py",
         "protocol": "docs/w1-w3-design.md section 2",
         "result": coverage_causes(panel),
@@ -397,12 +401,10 @@ def main() -> None:
         (OUT_COVERAGE, coverage_document),
     ]
     if arguments.check:
+        status = 0
         for path, document in payloads:
-            text = json.dumps(shape_models.sanitize(document), indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-            if path.read_text(encoding="utf-8") != text:
-                raise SystemExit(f"{path.name} does not reproduce")
-        print("smoothing vs shape reproduces all three frozen files")
-        return
+            status |= check_frozen(path, shape_models.sanitize(document))
+        raise SystemExit(status)
 
     for path, document in payloads:
         path.write_text(

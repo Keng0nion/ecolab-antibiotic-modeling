@@ -1,6 +1,12 @@
 {
   "kind": "ecolab.accuracy-partial-pooling-n0",
   "schemaVersion": "1.0.0",
+  "runtime": {
+    "python": "3.13.12",
+    "implementation": "CPython",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64"
+  },
   "generatedBy": "python3 validation/accuracy/partial_pooling_n0.py",
   "protocol": "docs/sigma-audit-design.md sections 4 and 8 (committed before this script existed)",
   "inputs": {

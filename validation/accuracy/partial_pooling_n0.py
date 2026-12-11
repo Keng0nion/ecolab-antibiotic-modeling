@@ -26,9 +26,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "validation" / "accuracy"))
+sys.path.insert(0, str(ROOT))
 
 from k_shot_prediction import nelder_mead  # noqa: E402
 from shared_n0 import golden_section, latent_fraction, linear_fit  # noqa: E402
+from validation.tools.reproduce import check_frozen, runtime_stamp  # noqa: E402
 
 OUT = ROOT / "data" / "derived" / "accuracy-partial-pooling-n0.json"
 DATASET = (
@@ -321,6 +323,7 @@ def build() -> dict:
     return {
         "kind": "ecolab.accuracy-partial-pooling-n0",
         "schemaVersion": "1.0.0",
+        "runtime": runtime_stamp(),
         "generatedBy": "python3 validation/accuracy/partial_pooling_n0.py",
         "protocol": "docs/sigma-audit-design.md sections 4 and 8 (committed before this script existed)",
         "inputs": {
@@ -395,10 +398,7 @@ def main() -> None:
     document = build()
     payload = json.dumps(document, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
     if arguments.check:
-        if OUT.read_text(encoding="utf-8") != payload:
-            raise SystemExit("partial pooling does not reproduce the frozen file")
-        print("partial pooling reproduces the frozen file exactly")
-        return
+        raise SystemExit(check_frozen(OUT, document))
 
     OUT.write_text(payload, encoding="utf-8")
     print(f"sigma = {document['inputs']['sigma']:.6f}")
