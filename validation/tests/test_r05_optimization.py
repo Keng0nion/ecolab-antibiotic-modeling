@@ -190,7 +190,9 @@ def test_inference_and_diagnostics_fields():
         assert inf["robust_standard_errors"][name] >= inf["standard_errors"][name] - 1e-15
     diag = r["diagnostics"]
     assert 0.99 < diag["r_squared"] <= 1.0
-    assert diag["aic"] > 0 and diag["bic"] > 0
+    # R06: AIC/BIC use the full Gaussian profile likelihood (including sum log v_i), so
+    # they are finite and can be negative; AICc is reported when n > k + 1.
+    assert np.isfinite(diag["aic"]) and np.isfinite(diag["bic"])
     assert diag["influence"]["status"] == "assessed"
     assert diag["influence"]["n_refit"] == 21
     assert diag["influence"]["max_cooks_distance"] > 0

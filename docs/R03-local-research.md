@@ -24,3 +24,14 @@
 - 新增加性输出 `inference`（协方差、自然尺度标准误、相关矩阵、Jacobian 秩/条件数、KKT 违背量）、`diagnostics`（加权 R²、调整 R²、残差标准误、AIC/BIC、纯误差失拟检验、留一组影响诊断、有效样本量、权重比）、`heterogeneity`（Q、p、I²、τ² DL 与重标 REML）。
 - 全模型起点改为 16 个 scrambled-Sobol 低差异点 + 中点；轮廓端点改为从估计值出发的延续法 + Brent 求根（保留 9 点网格输出）。公共入口 `fit_two_stage`、`profile_f_statistics` 供模拟脚本复用，消除生产/模拟漂移。
 - 界面新增"推断与诊断"表、稳健区间行、稳健 EB 状态与按组先验自由度/离群概率列。测试新增 `validation/tests/test_r05_optimization.py`（23 项）；外部对照见 `research-audit/check_limma_robust.R`、`check_hc3.R`、`check_drc_ll4.R`。详见 `docs/R05-optimization.md`。
+
+## R06 增补（验证程序 1.4.0）
+
+- **代数（变量投影）起点**：`_algebraic_starts` 利用 Regoes 曲线在固定 `(κ, zMIC, ρ=−ψmin/ψmax)` 时对 `ψmax` 线性这一结构，用闭式最小二乘生成 8 个候选起点并并入 `_full_starts`（生产起点 18 → 26）。240 个随机问题（参考 = 47 Sobol + 代数起点）：>1% SSE 失败率 `prod_r05` 2.08% → `prod_r06` **0%**，>1e-6 4.17% → 0.83%；平均耗时 171 → 232 ms。`zMIC` 下界由 0.001 放宽到 0.0001 mg/L，覆盖头孢克肟/头孢曲松等低 zMIC 真实数据。
+- **多重性校正区间**：`familywise_profile_intervals` 给出 Scheffé 同时区间（`4·F(4, n−4)`）与 Bonferroni 区间（`F(1, n−4; 0.9875)`），与 `profile_intervals` 共用同一轮廓缓存。
+- **一阶段诊断**：`stage_one` 新增 `lag1_autocorrelation`、`durbin_watson`、`curvature_t/p`、`hc3_variance/hc3_ratio`、`repeated_minimum/minimum_count`；`analyze` 输出 `stage_one_diagnostics` 汇总；`diagnostics.variance_trend` 报告 `log s²` 对 `log c` 与 `|拟合斜率|` 的 Spearman 趋势。
+- **修正**：`diagnostics.influence.flagged[].group` 填真实组名；AIC/BIC 计入权重对数项 `Σ log v_i` 且 `k=5`，新增 AICc 与 `log_likelihood`；DL τ² 分母改为回归形式 `Σ a_i(1−h_ii)`（metafor 5.2.1 对照 27 例最大相对差 6e-14，旧截距式公式最大偏低 29%）；`profile_f_statistics` 增加真值起点；`fit_f_dist_robustly` 非有限输入位置修正；零方差轨迹（如全部贴检出限）报可操作错误信息。
+- **命名**：`hksj_factor` 实为带杠杆校正的 modified HK 因子（Röver et al. 2015），新增同值别名 `mhk_factor` 与说明；metafor `test="knha"` 的原始 HK 在固定权重下等于模型内 F 区间（R 对照 2e-16）。
+- **真实数据**：`validation/datasets/foerster-2016-timekill-v1/`（23 个原始 time-kill 文件、2 056 观测、130 个左删失；来源 `sunnivas/PDfunction`，GPL-3.0）；`r06_real_data.py` 在 Foerster et al. (2016) 数据上验证：Python Tobit 斜率与 R `censReg` 246 组最大绝对差 1.3e-7；引擎 OLS 对 20 个已发表可识别参数行点估计最大相对差 3.7%（发表值舍入），区间覆盖 100%；忽略删失（截断在 100 CFU/mL）使 10/23 个实验至少一个参数变化 >10%（ψmin 最大 98%，κ 最大 8 倍）。
+- **模拟**：`r06_validation.py` 9 种噪声/违规结构 × m∈{5,8,12,20,40} × 8 真值 × 60 重复 = 21 600 数据集，生产起点与默认种子；新增 AR(1)、检出限截断（lod）、斜率污染（contam）、方差趋势（trend）四种结构。详见 `docs/R06-optimization.md`。
+

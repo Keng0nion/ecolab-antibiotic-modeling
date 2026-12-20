@@ -32,10 +32,11 @@ are reported:
 * ``profile_intervals`` -- the connected profile component at the finite-sample F
   threshold, found by continuation from the estimate and refined with Brent's
   method;
-* ``robust_profile_intervals`` -- the same profile at the Hartung-Knapp-Sidik-Jonkman
-  (HKSJ) scalar threshold inflated by ``max(1, q_HK)``, ``q_HK = sum e_i^2/(1-h_ii) / sum e_i^2``
-  (Knapp & Hartung 2003; IntHout et al. 2014).  It is never narrower than the
-  model-based interval and widens when weights are misspecified or residual
+* ``robust_profile_intervals`` -- the same profile at a scalar threshold inflated by
+  ``max(1, q_HK)``, ``q_HK = sum e_i^2/(1-h_ii) / sum e_i^2``, the leverage-corrected
+  modified Hartung-Knapp factor (Rover, Knapp & Friede 2015; the key ``hksj_factor`` is
+  kept for backward compatibility and equals ``mhk_factor``).  It is never narrower than
+  the model-based interval and widens when weights are misspecified or residual
   heterogeneity is present.  Per-parameter HC3 factors (MacKinnon & White 1985;
   Long & Ervin 2000) are reported as diagnostics in ``inference``.
 
@@ -54,11 +55,13 @@ from scipy.special import digamma, expit, polygamma
 from scipy.stats import chi2 as chi2_dist
 from scipy.stats import f as f_dist
 from scipy.stats import rankdata
+from scipy.stats import spearmanr
+from scipy.stats import t as t_dist
 
 from .profile import finite_sample_threshold
 
 SIGN = np.array([1, -1, 1, 1])
-L = np.log([.001, .001, .1, .001])
+L = np.log([.001, .001, .1, .0001])
 H = np.log([5, 20, 8, 100])
 NAMES = ['psiMax', 'psiMin', 'kappa', 'zMIC']
 METHODS = ('OLS', 'WLS', 'fixed', 'adaptive', 'adaptive-eb')
@@ -133,10 +136,38 @@ def stage_one(rows):
         tc = t - t.mean()
         sxx = tc @ tc
         slope = tc @ y / sxx
-        residual_variance = float(np.sum((y - y.mean() - slope * tc) ** 2) / (m - 2))
+        resid = y - y.mean() - slope * tc
+        sse = float(resid @ resid)
+        residual_variance = sse / (m - 2)
         v = residual_variance / sxx
+        # Stage-one diagnostics (additive; they never change the slope or variance).
+        rho1 = dw = None
+        if m >= 3 and sse > 0:
+            rho1 = float(np.sum(resid[1:] * resid[:-1]) / sse)
+            dw = float(np.sum(np.diff(resid) ** 2) / sse)
+        curv_t = curv_p = None
+        if m >= 4:
+            quad = tc ** 2 - np.mean(tc ** 2)
+            T = np.column_stack([np.ones(m), tc, quad])
+            coef, *_ = np.linalg.lstsq(T, y, rcond=None)
+            rq = y - T @ coef
+            dof = m - 3
+            s2q = float(rq @ rq) / dof
+            xtx_inv = np.linalg.pinv(T.T @ T)
+            se_q = float(np.sqrt(max(s2q * xtx_inv[2, 2], 0.0)))
+            if se_q > 0:
+                curv_t = float(coef[2] / se_q)
+                curv_p = float(2.0 * t_dist.sf(abs(curv_t), dof))
+        hii = np.clip(1.0 / m + tc ** 2 / sxx, 0.0, 1.0 - 1e-8)
+        v_hc3 = float(np.sum(tc ** 2 * (resid / (1.0 - hii)) ** 2) / sxx ** 2)
+        ymin = float(y.min())
+        n_min = int(np.sum(y == ymin))
         out.append(dict(group=key, concentration=float(c[0]), slope=float(slope), variance=v,
-                        df=m - 2, sxx=float(sxx), residual_variance=residual_variance))
+                        df=m - 2, sxx=float(sxx), residual_variance=residual_variance,
+                        lag1_autocorrelation=rho1, durbin_watson=dw,
+                        curvature_t=curv_t, curvature_p=curv_p,
+                        hc3_variance=v_hc3, hc3_ratio=(v_hc3 / v if v > 0 else None),
+                        repeated_minimum=bool(n_min >= 2), minimum_count=n_min))
     if len(out) <= 4 or len({x['concentration'] for x in out}) < 5:
         raise ValueError('Need at least five independent groups and concentrations')
     return out
@@ -358,10 +389,12 @@ def fit_f_dist_robustly(var, df1, winsor_tail_p=(0.05, 0.1)):
         good = fit_f_dist_robustly(x[ok], df1[ok], winsor_tail_p)
         shrunk = np.full(n, good['df2'], float)
         shrunk[ok] = good['df2_shrunk']
+        tail = np.full(n, np.nan)
+        tail[ok] = good['tail_p_value']
+        pout = np.full(n, np.nan)
+        pout[ok] = good['prob_outlier']
         return dict(scale=good['scale'], df2=good['df2'], df2_shrunk=shrunk,
-                    tail_p_value=np.where(ok, good['tail_p_value'][:n] if len(good['tail_p_value']) == n else np.nan, np.nan),
-                    prob_outlier=np.where(ok, good['prob_outlier'][:n] if len(good['prob_outlier']) == n else np.nan, np.nan),
-                    df2_outlier=good['df2_outlier'])
+                    tail_p_value=tail, prob_outlier=pout, df2_outlier=good['df2_outlier'])
     if n == 2:
         s0, d0 = fit_f_dist(x, df1)
         return dict(scale=s0, df2=d0, df2_shrunk=np.full(n, d0), tail_p_value=np.ones(n),
@@ -415,6 +448,7 @@ def _adaptive_eb_full(groups, robust=True, winsor_tail_p=(0.05, 0.1)):
     v = np.array([x['variance'] for x in groups], float)
     df = np.array([x['df'] for x in groups], float)
     sxx = np.array([float(x.get('sxx', 1.0)) for x in groups], float)
+    _require_positive_variances(v)
     s2 = v * sxx
     s0_sq, d0 = fit_f_dist(s2, df)
     df2_group = np.full(len(s2), d0)
@@ -452,6 +486,20 @@ def _adaptive_eb(groups):
     return w, lam, prior_df, prior_variance
 
 
+def _require_positive_variances(v):
+    """Weighted methods need finite positive stage-one variances.
+
+    A trajectory with zero residual variance (constant observations, typically all at a
+    detection limit) has an unidentified slope; inverse-variance weighting would give it
+    infinite weight, so every weighted method (WLS, fixed, adaptive, adaptive-eb) refuses
+    it with an actionable message instead of returning a degenerate fit.
+    """
+    if not np.isfinite(v).all() or np.any(v <= 0):
+        raise ValueError('Positive estimated variances required for weighted fitting: a trajectory has '
+                         'zero or non-finite residual variance (for example constant observations at a '
+                         'detection limit); weighted methods cannot use it. Use OLS or remove that trajectory.')
+
+
 def weights(groups, method):
     """Stage-two weights and shrinkage coefficient for ``method``.
 
@@ -464,8 +512,7 @@ def weights(groups, method):
         raise ValueError('Unknown method')
     if method == 'OLS':
         return np.ones(n), 0.
-    if not np.isfinite(v).all() or np.any(v <= 0):
-        raise ValueError('Positive estimated variances required for weighted fitting')
+    _require_positive_variances(v)
     if method == 'adaptive-eb':
         w, lam, _, _ = _adaptive_eb(groups)
         return w, lam
@@ -487,11 +534,78 @@ def _sobol_starts(n_starts, seed):
     return L + points * (H - L)
 
 
-def _full_starts(seed, n_starts=_FULL_STARTS):
+# Variable-projection start grid: for fixed (kappa, zMIC, rho = -psiMin/psiMax) the
+# Regoes curve is linear in psiMax, g(c) = (1-q) + rho*q, q = expit(kappa*log(c/zMIC) - log(rho)).
+_ALGEBRAIC_STARTS = 8
+_KAPPA_GRID = (0.5, 1.0, 2.0, 4.0, 8.0)
+_RHO_GRID = (0.05, 0.2, 0.5, 1.0, 2.0, 5.0, 20.0)
+
+
+def _algebraic_starts(c, y, w, n_keep=_ALGEBRAIC_STARTS):
+    """Closed-form variable-projection starts for the four-parameter Regoes curve.
+
+    Given ``(kappa, zMIC, rho)`` with ``rho = -psiMin/psiMax`` the curve is linear in
+    ``psiMax``: ``g(c) = (1-q) + rho*q`` with ``q = expit(kappa*log(c/zMIC) - log(rho))``
+    and ``psi(c) = psiMax * g(c)``.  A coarse grid over the three nonlinear directions
+    solves ``psiMax`` in closed form by weighted least squares and keeps the best
+    distinct candidates.  These starts complement the Sobol cloud: they place starts in
+    the right basin when the optimum sits on a box face (large kappa, psiMin at its
+    lower bound), where a space-filling cloud alone can miss it.
+    """
+    c = np.asarray(c, float)
+    y = np.asarray(y, float)
+    w = np.asarray(w, float)
+    if len(c) < 5 or not np.any(c > 0):
+        return []
+    pos = c[c > 0]
+    zmics = np.unique(np.r_[np.quantile(pos, [0.1, 0.25, 0.5, 0.75, 0.9]), pos.min() * 0.5, pos.max() * 2.0])
+    zmics = np.clip(zmics, np.exp(L[3]) * 1.0001, np.exp(H[3]) * 0.9999)
+    logc = np.log(np.maximum(c, 1e-300))
+    w2 = w * w
+    cands = []
+    for k in _KAPPA_GRID:
+        for m in zmics:
+            x = logc - np.log(m)
+            for rho in _RHO_GRID:
+                q = expit(k * x - np.log(rho))
+                g = (1.0 - q) + rho * q
+                wg = w2 * g
+                den = float(wg @ g)
+                if den <= 0:
+                    continue
+                a = float((wg @ y) / den)
+                a_lo = max(np.exp(L[0]), np.exp(L[1]) / rho)
+                a_hi = min(np.exp(H[0]), np.exp(H[1]) / rho)
+                if a_lo > a_hi:
+                    continue
+                a = min(max(a, a_lo), a_hi)
+                z = np.array([np.log(a), np.log(a * rho), np.log(k), np.log(m)])
+                sse = float(np.sum((w * (predict(c, z) - y)) ** 2))
+                cands.append((sse, z))
+    cands.sort(key=lambda item: item[0])
+    out = []
+    for _, z in cands:
+        if all(np.max(np.abs(z - zz)) > 0.15 for zz in out):
+            out.append(z)
+        if len(out) >= n_keep:
+            break
+    return out
+
+
+def _full_starts(seed, n_starts=_FULL_STARTS, c=None, y=None, w=None):
+    """Start design: midpoint + scrambled-Sobol cloud + two uniform draws (+ algebraic starts).
+
+    The Sobol cloud and the two legacy draws are unchanged from R05.  When the data are
+    supplied, ``_ALGEBRAIC_STARTS`` variable-projection starts are appended; they cost one
+    closed-form evaluation each and are deterministic.
+    """
     mid = (L + H) / 2
     rng = np.random.default_rng(int(seed) % (2 ** 32))
     base = [mid, *list(_sobol_starts(max(n_starts - 1, 1), seed))]
-    return base[:max(n_starts, 2)] + list(rng.uniform(L, H, (2, 4)))
+    starts = base[:max(n_starts, 2)] + list(rng.uniform(L, H, (2, 4)))
+    if c is not None and y is not None and w is not None:
+        starts = starts + _algebraic_starts(c, y, w)
+    return starts
 
 
 def _fit_full(c, y, w, starts):
@@ -544,7 +658,7 @@ def fit_two_stage(c, y, w, starts=None, seed=20261202, n_starts=None):
     y = np.asarray(y, float)
     w = np.asarray(w, float)
     if starts is None:
-        starts = _full_starts(seed, n_starts or _FULL_STARTS)
+        starts = _full_starts(seed, n_starts or _FULL_STARTS, c, y, w)
     best = _fit_full(c, y, w, starts)
     if best is None:
         return None
@@ -557,12 +671,14 @@ def profile_f_statistics(c, y, w, z_best, sse_best, z0):
     """Finite-sample profile F statistics for H0: theta_j = theta0_j (j = 0..3).
 
     ``F_j = (n - 4) * (SSE_restricted(z0_j) - SSE_best) / SSE_best``.  Each restricted
-    fit is attempted from the optimum and from the box midpoint; the lower SSE wins.
-    Returns ``(F, ok)`` arrays of length four.
+    fit is attempted from the optimum, from the box midpoint and from ``z0`` itself
+    (which is feasible for the restricted problem); the lower SSE wins.  Returns
+    ``(F, ok)`` arrays of length four.
     """
     c = np.asarray(c, float)
     y = np.asarray(y, float)
     w = np.asarray(w, float)
+    z0 = np.asarray(z0, float)
     n = len(y)
     df = n - 4
     out = np.zeros(4)
@@ -570,7 +686,7 @@ def profile_f_statistics(c, y, w, z_best, sse_best, z0):
     mid = (L + H) / 2
     for j in range(4):
         best_sse, best_ok = np.inf, False
-        for start in (np.asarray(z_best, float), mid):
+        for start in (np.asarray(z_best, float), mid, z0):
             sse_j, _, success = _restricted_fit(c, y, w, j, float(z0[j]), start)
             if success and np.isfinite(sse_j) and sse_j < best_sse:
                 best_sse, best_ok = sse_j, True
@@ -603,7 +719,7 @@ def _kkt_violation(c, y, w, z):
 # --------------------------------------------------------------------------- #
 
 def _robust_factors(c, y, w, z, sse):
-    """HC3 per-parameter variance-inflation factors and the scalar HKSJ factor.
+    """HC3 per-parameter variance-inflation factors and the scalar modified-HK factor.
 
     With ``J = w * d predict / d z``, ``e = w * (predict - y)`` and leverages
     ``h_ii = diag(J (J'J)^-1 J')``:
@@ -611,8 +727,15 @@ def _robust_factors(c, y, w, z, sse):
     * ``q_j = Var_HC3(z_j) / (s^2 (J'J)^-1_jj)`` with the HC3 sandwich
       ``(J'J)^-1 J' diag(e_i^2 / (1 - h_ii)^2) J (J'J)^-1`` (MacKinnon & White 1985;
       Long & Ervin 2000);
-    * ``q_hk = sum_i e_i^2 / (1 - h_ii) / sum_i e_i^2``, the scalar Hartung-Knapp
-      inflation of the covariance (Knapp & Hartung 2003; IntHout et al. 2014).
+    * ``q_hk = sum_i e_i^2 / (1 - h_ii) / sum_i e_i^2``.  This is the leverage-corrected
+      *modified* Hartung-Knapp factor of Rover, Knapp & Friede (2015): multiplying the
+      model covariance by ``q_hk`` gives ``q_mHK (J'J)^-1`` with
+      ``q_mHK = sum_i w_i r_i^2 / (1 - h_ii) / (n - 4)``.  The original HK estimator of
+      Knapp & Hartung (2003) uses ``sum_i w_i r_i^2 / (n - 4)`` without the leverage
+      correction; with fixed weights it equals the model-based F interval (verified
+      against metafor 5.2.1 ``test="knha"`` in research-audit/check_metafor_dl.R).
+      The output key ``hksj_factor`` is kept for backward compatibility and equals
+      ``mhk_factor``.
     """
     J = w[:, None] * model_jac(c, z)
     e = w * (predict(c, z) - y)
@@ -645,7 +768,7 @@ def _hksj_factor(c, y, w, z, sse):
 
 
 def _covariance(c, y, w, z, sse):
-    """Local covariance, standard errors, correlations and Jacobian conditioning."""
+    """Local covariance, standard errors, correlations, leverage and Jacobian conditioning."""
     J = w[:, None] * model_jac(c, z)
     n = len(y)
     s2 = sse / max(n - 4, 1)
@@ -669,19 +792,39 @@ def _covariance(c, y, w, z, sse):
     with np.errstate(divide='ignore', invalid='ignore'):
         corr = np.where(denom > 0, cov_z / denom, 0.0)
     np.fill_diagonal(corr, np.where(se_z > 0, 1.0, 0.0))
+    # leverage and internally studentized weighted residuals (diagnostics only)
+    h = np.einsum('ij,jk,ik->i', J, Ainv, J)
+    e = w * (y - predict(c, z))
+    with np.errstate(divide='ignore', invalid='ignore'):
+        stud = np.where((1.0 - h) > 0, e / np.sqrt(np.maximum(s2 * (1.0 - h), 1e-300)), np.nan)
     return dict(cov_z=cov_z, se_z=se_z, se_theta=se_theta, corr=corr, rank=rank,
-                condition_number=cond, jacobian_norm=float(np.linalg.norm(J)))
+                condition_number=cond, jacobian_norm=float(np.linalg.norm(J)),
+                leverage=h, studentized_residuals=stud)
 
 
 def _heterogeneity(c, y, w, z, sse, residual_df):
-    """Cochran Q, I^2, and DerSimonian-Laird / rescaled REML tau^2."""
+    """Cochran Q, I^2, and DerSimonian-Laird / rescaled REML tau^2.
+
+    The DL denominator is the regression form ``sum_i a_i (1 - h_ii)`` with ``a_i = w_i^2``
+    and ``h_ii`` the leverage of the weighted Jacobian (the intercept-only shortcut
+    ``sum a - sum a^2 / sum a`` is exact only when the design has a single column and
+    understates tau^2 for a four-parameter curve).  Checked against metafor 5.2.1
+    ``rma(..., method="DL")`` in research-audit/check_metafor_dl.R.
+    """
     n = len(y)
     p = 4
     v = 1.0 / (w * w)
     q = float(sse)
     i2 = max(0.0, (q - residual_df) / q) if q > 0 else 0.0
     a = 1.0 / v
-    denom = float(np.sum(a) - np.sum(a * a) / np.sum(a))
+    J = w[:, None] * model_jac(c, z)
+    A = J.T @ J
+    try:
+        Ainv = np.linalg.inv(A)
+    except np.linalg.LinAlgError:
+        Ainv = np.linalg.pinv(A)
+    h = np.einsum('ij,jk,ik->i', J, Ainv, J)
+    denom = float(np.sum(a * (1.0 - h)))
     tau_dl = max(0.0, (q - residual_df) / denom) if denom > 0 else 0.0
     # REML for tau^2 after rescaling v so that the fitted residual scale is 1
     s2 = sse / max(n - p, 1)
@@ -690,11 +833,13 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
     def neg_reml(log_tau2):
         tau2 = float(np.exp(log_tau2))
         wt = 1.0 / np.sqrt(v_hat + tau2)
-        sse_t, zt, ok = _restricted_fit_weights(c, y, wt, z)
-        if not ok or not np.isfinite(sse_t):
+        best = _fit_full(c, y, wt, [np.asarray(z, float), (L + H) / 2])
+        if best is None or not np.isfinite(best[0]):
             return 1e12
-        J = wt[:, None] * model_jac(c, zt)
-        sign, logdet = np.linalg.slogdet(J.T @ J)
+        sse_t, rt = best
+        zt = rt.x
+        Jt = wt[:, None] * model_jac(c, zt)
+        sign, logdet = np.linalg.slogdet(Jt.T @ Jt)
         if sign <= 0:
             return 1e12
         return float(np.sum(np.log(v_hat + tau2)) + logdet + sse_t)
@@ -709,8 +854,9 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
         tau_reml = 0.0 if c0 <= res.fun else float(np.exp(res.x))
     return dict(q_statistic=q, df=int(residual_df),
                 p_value=float(chi2_dist.sf(q, residual_df)) if residual_df > 0 else None,
-                i_squared=float(i2), tau2_dl=float(tau_dl), tau2_reml=float(tau_reml),
-                note='Q equals the weighted SSE; REML uses variances rescaled by the residual scale.')
+                i_squared=float(i2), tau2_dl=float(tau_dl), tau2_dl_denominator=float(denom),
+                tau2_reml=float(tau_reml),
+                note='Q equals the weighted SSE; DL denominator is sum a_i (1 - h_ii) (metafor regression form); REML uses variances rescaled by the residual scale.')
 
 
 def _restricted_fit_weights(c, y, w, start):
@@ -725,7 +871,55 @@ def _restricted_fit_weights(c, y, w, start):
     return float(r.fun @ r.fun), r.x, bool(r.success)
 
 
-def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES):
+def _variance_trend(groups, fitted):
+    """Spearman trend of the stage-one log residual variance against concentration / fitted slope.
+
+    A significant positive trend means the constant-prior empirical-Bayes model
+    ``s_i^2 ~ s0^2 F(df_i, d0)`` is questionable (noise grows with concentration, as in
+    real time-kill data near the detection limit); the diagnostic reports it without
+    changing the weights.
+    """
+    c = np.array([g['concentration'] for g in groups], float)
+    s2 = np.array([g['variance'] * float(g.get('sxx', 1.0)) for g in groups], float)
+    fitted = np.asarray(fitted, float)
+    out = dict(n=int(len(c)))
+    ok = np.isfinite(s2) & (s2 > 0)
+    pos = (c > 0) & ok
+    if int(pos.sum()) >= 5 and np.std(np.log(c[pos])) > 0 and np.std(np.log(s2[pos])) > 0:
+        rho, p = spearmanr(np.log(c[pos]), np.log(s2[pos]))
+        out['log_concentration'] = dict(spearman_rho=float(rho), p_value=float(p), n=int(pos.sum()))
+    if int(ok.sum()) >= 5 and np.std(np.abs(fitted[ok])) > 0 and np.std(np.log(s2[ok])) > 0:
+        rho, p = spearmanr(np.abs(fitted[ok]), np.log(s2[ok]))
+        out['absolute_fitted_slope'] = dict(spearman_rho=float(rho), p_value=float(p), n=int(ok.sum()))
+    return out
+
+
+def _stage_one_summary(groups):
+    """Aggregate of the per-trajectory stage-one diagnostics (additive, descriptive)."""
+    def col(key):
+        return [g[key] for g in groups if g.get(key) is not None]
+
+    rho, dw, cp, hr = col('lag1_autocorrelation'), col('durbin_watson'), col('curvature_p'), col('hc3_ratio')
+    repeated = [g['group'] for g in groups if g.get('repeated_minimum')]
+    return dict(
+        groups=len(groups),
+        median_lag1_autocorrelation=float(np.median(rho)) if rho else None,
+        max_abs_lag1_autocorrelation=float(np.max(np.abs(rho))) if rho else None,
+        median_durbin_watson=float(np.median(dw)) if dw else None,
+        min_curvature_p_value=float(np.min(cp)) if cp else None,
+        n_curvature_flags=int(sum(1 for p in cp if p is not None and p < 0.05)),
+        median_hc3_ratio=float(np.median(hr)) if hr else None,
+        max_hc3_ratio=float(np.max(hr)) if hr else None,
+        n_repeated_minimum=int(len(repeated)),
+        repeated_minimum_groups=repeated,
+        note=('Per-trajectory diagnostics; they never change slopes, variances or weights. '
+              'curvature flags are unadjusted (p < 0.05 per trajectory); repeated minimum values '
+              'suggest left-censoring or clamping at a detection limit, which the uncensored '
+              'stage-one OLS slope does not model.'),
+    )
+
+
+def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
     """Goodness of fit, pure-error lack-of-fit, influence and weight summary."""
     n = len(y)
     p = 4
@@ -739,9 +933,17 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES):
     r2 = 1.0 - sse / sst if sst > 0 else None
     adj = 1.0 - (1.0 - r2) * (n - 1) / df if r2 is not None and df > 0 else None
     sigma = float(np.sqrt(sse / df))
-    ll = -0.5 * n * (np.log(2 * np.pi * sse / n) + 1.0)
-    aic = float(-2 * ll + 2 * p)
-    bic = float(-2 * ll + p * np.log(n))
+    # Gaussian profile log-likelihood with fixed relative variances v_i = 1 / w_i^2:
+    #   -2 l = n log(SSE / n) + sum log(v_i) + const.  The sum log(v_i) term is constant
+    # across parameters for one weight vector but differs between methods, so it must be
+    # kept for AIC/BIC comparisons across methods.  k counts the 4 mean parameters and the
+    # profiled scale (p + 1).
+    v = 1.0 / (w * w)
+    ll = -0.5 * (n * (np.log(2 * np.pi * sse / n) + 1.0) + float(np.sum(np.log(v))))
+    k = p + 1
+    aic = float(-2 * ll + 2 * k)
+    bic = float(-2 * ll + k * np.log(n))
+    aicc = float(aic + 2.0 * k * (k + 1) / (n - k - 1)) if n > k + 1 else None
     # pure-error lack of fit when concentrations are replicated
     lof = dict(status='not_assessable', reason='no_replicated_concentrations')
     conc = np.round(c, 12)
@@ -797,7 +999,9 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES):
         flagged = []
         for k, i in enumerate(np.flatnonzero(loo_ok)):
             if cooks[i] > threshold_cook or np.nanmax(abs_dfb[k]) > threshold_dfb:
-                flagged.append(dict(index=int(i), group=None, cooks_distance=float(cooks[i]),
+                flagged.append(dict(index=int(i),
+                                    group=(None if group_keys is None else group_keys[int(i)]),
+                                    cooks_distance=float(cooks[i]),
                                     max_abs_dfb=float(np.nanmax(abs_dfb[k]))))
         influence = dict(status='assessed' if n_ok == n else 'partial', n_refit=n_ok,
                          max_cooks_distance=max_cook, max_abs_dfb=max_dfb,
@@ -810,7 +1014,8 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES):
     w2 = prec
     eff_n = float((np.sum(w2) ** 2) / np.sum(w2 * w2)) if np.sum(w2 * w2) > 0 else None
     return dict(r_squared=r2, adjusted_r_squared=adj, residual_standard_error=sigma,
-                aic=aic, bic=bic, lack_of_fit=lof, influence=influence,
+                log_likelihood=float(ll), aic=aic, bic=bic, aicc=aicc,
+                lack_of_fit=lof, influence=influence,
                 effective_sample_size=eff_n,
                 weight_ratio=float(np.max(w2) / np.min(w2)) if np.min(w2) > 0 else None)
 
@@ -934,7 +1139,7 @@ def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None):
             thr, label, q_mult = (spec[0], spec[1], spec[2]) if len(spec) >= 3 else (spec[0], spec[1], 1.0)
             if thr <= threshold + 1e-12:
                 copy = dict(out[name])
-                copy.update(threshold_factor=1.0, hksj_factor=float(q_mult), type='profile_F_hksj')
+                copy.update(threshold_factor=1.0, hksj_factor=float(q_mult), mhk_factor=float(q_mult), type='profile_F_hksj')
                 out[name]['robust'] = copy
             else:
                 # start from the F-interval endpoint, which is inside the wider threshold
@@ -948,9 +1153,49 @@ def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None):
                 out[name]['robust'] = dict(low=lv, high=hv, low_at_bound=bool(lb), high_at_bound=bool(hb),
                                            delta_nll_low=float(dl), delta_nll_high=float(dh),
                                            threshold=float(thr), threshold_factor=float(thr / threshold),
-                                           hksj_factor=float(q_mult),
+                                           hksj_factor=float(q_mult), mhk_factor=float(q_mult),
                                            confidence=0.95, type='profile_F_hksj', method='continuation_brent')
     return out, threshold
+
+
+def _familywise_intervals(profs, z_best, n, h0_by_param, confidence=0.95, family_size=4):
+    """Multiplicity-adjusted profile intervals for the four-parameter curve.
+
+    Four marginal 95% profile intervals do not cover all four parameters jointly at 95%.
+    Two standard families are computed from the same profile cache:
+
+    * ``scheffe`` -- projection of the joint confidence region,
+      ``F_j <= family_size * F(family_size, n - 4; confidence)`` (Scheffe 1953);
+    * ``bonferroni`` -- ``F_j <= F(1, n - 4; 1 - (1 - confidence) / family_size)``.
+
+    Returns ``{name: {'scheffe': {...}, 'bonferroni': {...}}}``.  Both are conditional on
+    the same model, bounds and weights as the marginal intervals and are never narrower.
+    """
+    df = n - 4
+    thresholds = dict(
+        bonferroni=float(0.5 * n * np.log1p(f_dist.ppf(1.0 - (1.0 - confidence) / family_size, 1, df) / df)),
+        scheffe=float(0.5 * n * np.log1p(family_size * f_dist.ppf(confidence, family_size, df) / df)),
+    )
+    out = {}
+    for j, name in enumerate(NAMES):
+        prof = profs[j]
+        h0 = h0_by_param[j]
+        entry = {}
+        for label in ('bonferroni', 'scheffe'):
+            thr = thresholds[label]
+            q_lo, lo_b, d_lo = _find_endpoint(prof, thr, -1, h0)
+            q_hi, hi_b, d_hi = _find_endpoint(prof, thr, +1, h0)
+            v_lo, v_hi = float(np.exp(q_lo) * SIGN[j]), float(np.exp(q_hi) * SIGN[j])
+            if v_lo <= v_hi:
+                low_val, high_val, low_b, high_b, dl, dh = v_lo, v_hi, lo_b, hi_b, d_lo, d_hi
+            else:
+                low_val, high_val, low_b, high_b, dl, dh = v_hi, v_lo, hi_b, lo_b, d_hi, d_lo
+            entry[label] = dict(low=low_val, high=high_val, low_at_bound=bool(low_b), high_at_bound=bool(high_b),
+                                delta_nll_low=float(dl), delta_nll_high=float(dh), threshold=float(thr),
+                                confidence=confidence, family_size=family_size,
+                                type='profile_F_' + label, method='continuation_brent')
+        out[name] = entry
+    return out, thresholds
 
 
 # --------------------------------------------------------------------------- #
@@ -964,15 +1209,32 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
 
     * ``robust_profile_intervals`` -- HKSJ-inflated profile intervals (never narrower
       than ``profile_intervals``);
+    * ``familywise_profile_intervals`` -- Scheffe and Bonferroni profile intervals for
+      simultaneous coverage of all four parameters;
+    * ``stage_one_diagnostics`` -- per-trajectory autocorrelation, Durbin-Watson,
+      curvature, HC3 variance ratio and repeated-minimum (possible detection-limit)
+      flags, aggregated;
     * ``inference`` -- covariance, standard errors, correlations, Jacobian rank and
-      condition number, KKT optimality residual, HKSJ factor, HC3 factors;
-    * ``diagnostics`` -- R^2, AIC/BIC, pure-error lack-of-fit, leave-one-group-out
-      influence, effective sample size and weight ratio;
+      condition number, KKT optimality residual, HKSJ factor, HC3 factors, leverage and
+      studentized residuals;
+    * ``diagnostics`` -- R^2, log-likelihood, AIC/AICc/BIC, pure-error lack-of-fit,
+      leave-one-group-out influence, variance-trend tests, effective sample size and
+      weight ratio;
     * ``heterogeneity`` -- Cochran Q, I^2, DerSimonian-Laird and rescaled REML tau^2;
     * for ``adaptive-eb``: ``prior_df_group`` and ``outlier_probability`` from the
       robust empirical-Bayes hyperparameter fit.
     """
-    groups = stage_one(rows)
+    return _analyze_groups(stage_one(rows), method=method, seed=seed, grid=grid, max_restart=max_restart)
+
+
+def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3):
+    """Stage-two analysis on a prepared stage-one table (the body of ``analyze``).
+
+    ``groups`` is the list returned by ``stage_one`` or any table with the same keys
+    (``group``, ``concentration``, ``slope``, ``variance``, ``df``, ``sxx``).  The
+    real-data validation uses it to fit pre-computed censored (Tobit) stage-one slopes
+    with the same stage-two engine.
+    """
     extras = None
     if method == 'adaptive-eb':
         w, lam, prior_df, prior_variance, extras = _adaptive_eb_full(groups)
@@ -982,7 +1244,7 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
     c = np.array([g['concentration'] for g in groups]); y = np.array([g['slope'] for g in groups]); n = len(y)
     threshold = finite_sample_threshold(n, 4)
 
-    starts = _full_starts(seed)
+    starts = _full_starts(seed, _FULL_STARTS, c, y, w)
     best = _fit_full(c, y, w, starts)
     if best is None:
         return {'status': 'NOT_ASSESSED', 'reason': 'unconstrained_failure'}
@@ -1023,11 +1285,15 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
         het = _heterogeneity(c, y, w, r.x, sse_base, n - 4)
     else:
         het = None
-    diag = _diagnostics(c, y, w, r.x, sse_base, cov['se_theta'])
+    group_keys = [g['group'] for g in groups]
+    diag = _diagnostics(c, y, w, r.x, sse_base, cov['se_theta'], group_keys=group_keys)
+    diag['variance_trend'] = _variance_trend(groups, predict(c, r.x))
 
     profiles = {}
     profile_intervals = {}
     robust_intervals = {}
+    familywise_intervals = {}
+    familywise_thresholds = None
     if status == 'GRID_CONSISTENT':
         for j, name in enumerate(NAMES):
             prof = profs[j]
@@ -1047,6 +1313,7 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
             robust = profile_intervals[name].pop('robust', None)
             if robust is not None:
                 robust_intervals[name] = robust
+        familywise_intervals, familywise_thresholds = _familywise_intervals(profs, r.x, n, h0)
 
     inference = dict(
         covariance=[[float(v) for v in row] for row in cov['cov_z']],
@@ -1060,10 +1327,16 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
         kkt_violation=float(kkt),
         hc3_factors={name: (None if not np.isfinite(q_hc3[j]) else float(q_hc3[j])) for j, name in enumerate(NAMES)},
         hksj_factor=(None if not np.isfinite(q_hksj) else float(q_hksj)),
+        mhk_factor=(None if not np.isfinite(q_hksj) else float(q_hksj)),
+        hksj_factor_note=('hksj_factor equals mhk_factor: the leverage-corrected modified Hartung-Knapp factor '
+                          '(Rover, Knapp & Friede 2015). The unadjusted Knapp-Hartung (2003) estimator reduces to the '
+                          'model-based F interval under fixed weights.'),
         hc3_standard_errors={name: (None if not np.isfinite(q_hc3[j]) else float(cov['se_theta'][j] * np.sqrt(max(1.0, q_hc3[j]))))
                              for j, name in enumerate(NAMES)},
         robust_standard_errors={name: float(cov['se_theta'][j] * np.sqrt(max(1.0, q_hksj if np.isfinite(q_hksj) else 1.0)))
                                 for j, name in enumerate(NAMES)},
+        leverage=[float(v) for v in cov['leverage']],
+        studentized_residuals=[(None if not np.isfinite(v) else float(v)) for v in cov['studentized_residuals']],
     )
 
     result = dict(status=status, method=method, units='log10 CFU/mL per hour; concentration mg/L',
@@ -1074,8 +1347,11 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
                   initial_sse=initial, sse=sse_base, restarts=restarts, cycles=logs,
                   delta_nll_threshold=threshold, residual_df=n - 4, profiles=profiles,
                   profile_intervals=profile_intervals, robust_profile_intervals=robust_intervals,
+                  familywise_profile_intervals=familywise_intervals,
+                  familywise_thresholds=familywise_thresholds,
+                  stage_one_diagnostics=_stage_one_summary(groups),
                   inference=inference, diagnostics=diag, heterogeneity=het,
-                  limitations='Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. Independent uncensored linear log10 trajectories required.')
+                  limitations=('Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. familywise_profile_intervals give Scheffe and Bonferroni intervals for simultaneous coverage of the four parameters. Independent uncensored linear log10 trajectories required; stage_one_diagnostics reports autocorrelation, curvature and repeated-minimum flags without changing the fit.'))
     if method == 'adaptive-eb':
         result['prior_df'] = prior_df
         result['prior_variance'] = prior_variance

@@ -1,5 +1,18 @@
 # Changelog
 
+## R06（验证程序 1.4.0，2026-12-20）
+
+### 两阶段引擎：同行专家视角的再优化（不新增功能）
+
+- **代数（变量投影）起点**：`_algebraic_starts` 利用 Regoes 曲线在固定 `(κ, zMIC, ρ=−ψmin/ψmax)` 时对 `ψmax` 线性，闭式求解并给出 8 个起点；`_full_starts` 生产起点 18 → 26。240 个随机问题（参考 = 47 Sobol + 代数起点）：>1% SSE 失败率 `prod_r05` 2.08% → `prod_r06` **0%**，>1e-6 4.17% → 0.83%；平均 171 → 232 ms。`zMIC` 下界 `0.001 → 0.0001 mg/L`，覆盖头孢克肟/头孢曲松等低 zMIC 真实数据。
+- **同时区间**：`familywise_profile_intervals`（Scheffé `4·F(4,n−4)`、Bonferroni `F(1,n−4;0.9875)`）与 `familywise_thresholds`；四个边际 95% 区间的联合覆盖在 R05 数据中仅 0.90（m=40 时 0.82），Scheffé/Bonferroni 校正后联合覆盖 0.99/0.97。
+- **一阶段诊断**：`stage_one` 新增 `lag1_autocorrelation`、`durbin_watson`、`curvature_t/p`、`hc3_variance/hc3_ratio`、`repeated_minimum/minimum_count`；`analyze` 新增 `stage_one_diagnostics`、`diagnostics.variance_trend`、`inference.leverage`、`inference.studentized_residuals`。
+- **修正**：`influence.flagged[].group` 填真实组名；AIC/BIC 使用完整高斯剖面似然（含 `Σ log v_i`，`k=5`），新增 `log_likelihood` 与 AICc；DL τ² 分母改为回归形式 `Σ a_i(1−h_ii)`（metafor 5.2.1 对照 27 例最大相对差 6e-14，旧式最大偏低 29%）；`profile_f_statistics` 增加真值起点；`fit_f_dist_robustly` 非有限位置修正；零方差轨迹（全部贴检出限）给出可操作错误信息。
+- **命名纠正**：`hksj_factor` 实为带杠杆校正的 modified HK 因子（Röver et al. 2015）；新增同值别名 `mhk_factor` 与 `hksj_factor_note`。metafor `test="knha"` 的原始 HK 在固定权重下等于模型内 F 区间（R 对照 2e-16）。
+- **真实数据**：新增 `validation/datasets/foerster-2016-timekill-v1/`（23 个原始文件、2 056 观测、130 个左删失，`sunnivas/PDfunction`，GPL-3.0）与 `r06_real_data.py`：Python Tobit 斜率与 R `censReg` 逐组一致（246 组，最大绝对差 1.3e-7）；引擎 OLS 复现 20 个已发表可识别参数行（最大相对差 3.7%，为发表值舍入）；忽略删失使 10/23 个实验至少一个参数变化 >10%。
+- **模拟**：`r06_validation.py`（21 600 数据集，9 种结构：design/hetero/hetero+/outlier/tau/ar1/lod/contam/trend；生产起点与默认种子）与 `r06_optimizer_stress.py`；`research-audit/check_metafor_dl.R`、`check_foerster_censreg.R`；新增 `test_r06_optimization.py`（25 项）。界面新增同时区间、一阶段诊断与方差趋势行。详见 `docs/R06-optimization.md`。
+
+
 ## R05（验证程序 1.3.0，2026-12-20）
 
 ### 两阶段引擎强度优化（不新增功能）

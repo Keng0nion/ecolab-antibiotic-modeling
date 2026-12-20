@@ -14,6 +14,27 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 
 > 用于教学、模型探索和研究型分析；不是临床决策工具，也不是经过条件匹配验证的通用实验预测器。
 
+## 研究升级 R03–R06（两阶段 Regoes 引擎）
+
+在 6.2.1 应用与冻结科学核心之上，R03–R06 增加了**两阶段 Regoes 药效研究模块**（不改变应用版本、教学核心、黄金示例与发布哈希；`src/` 仅两阶段研究界面随升级更新）。完整复审、文献依据与证据见 [R06 优化报告](./docs/R06-optimization.md)，历史轮次见 [R03 本地研究](./docs/R03-local-research.md)、[R04](./docs/R04-optimization.md)、[R05](./docs/R05-optimization.md)。
+
+- **两阶段引擎**（`validation/models/two_stage_regoes.py`，验证程序 `1.4.0`）：一阶段逐轨迹 OLS 斜率与方差，二阶段四参数 Regoes 曲线加权非线性最小二乘；五种方法 `OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）。
+- **推断**：解析 Jacobian、延续法 + Brent 轮廓区间（有限样本 F 参考）、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间；协方差/条件数/KKT、加权 R²、AIC/AICc/BIC、纯误差失拟、留一影响、Q/I²/τ²(DL/REML)、一阶段自相关/曲率/HC3/重复最小值与方差趋势诊断。
+- **优化**：变量投影（代数）起点 + scrambled-Sobol 多起点（生产 26 起点）；240 个随机问题上 >1% 次优解 0%。
+- **真实数据**：`validation/datasets/foerster-2016-timekill-v1/`（Foerster et al. 2016，23 个原始 time-kill 文件、2 056 观测、130 个左删失，GPL-3.0）与 `validation/research_replication/r06_real_data.py`：Python Tobit 对 R `censReg` 最大绝对差 1.35e-7；20 个已发表参数行与引擎点估计最大相对差 3.7%（发表值舍入），100% 落在区间内；忽略检出限删失会使 10/23 个实验至少一个参数变化 >10%。
+- **模拟**：`r06_validation.py` 21 600 数据集（9 种结构 × m∈{5,8,12,20,40} × 8 真值 × 60 重复），生产起点与默认种子；非 lod 结构下 `adaptive-eb` 的 F 覆盖 0.966、mHK 0.979。
+- **外部对照**：limma 4.0.1（稳健 EB）、drc 4.0.0（LL.4）、metafor 5.2.1（DL/HK）、censReg 0.5.40、R `numDeriv`。
+- **测试**：Python `pytest validation/tests -q` → 208 项；Node `npm test` → 988 项。
+
+```bash
+# 本地两阶段研究界面（Python 3.13；依赖见 validation/requirements.txt）
+python -m validation.local_research_server --port 4173   # 打开 http://127.0.0.1:4173/ ，点击“两阶段 Regoes 研究”
+# 测试与验证
+pytest validation/tests -q                                # 208 项
+python validation/research_replication/r06_validation.py --replicates 60 --workers 8 --out out
+python validation/research_replication/r06_optimizer_stress.py --problems 240 --workers 8 --out out
+```
+
 ## 阅读导航
 
 - [在线网站](#在线网站) · [版本契约](#版本契约) · [命令](#命令)
@@ -40,6 +61,7 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 - 应用：`6.2.1`
 - 科学核心：`2.0.0`（教学动力学不变）
 - 分析引擎：`2.2.0`（拟合识别性门槛、轮廓诊断、端点求根与相关残差敏感性）
+- 独立 Python 验证程序：`1.4.0`（R03–R06 两阶段 Regoes 研究模块与验证）
 - 模型：`ecolab.single-population.regoes-logistic@1.0.0`
 
 根 `package.json` 是应用发布版本权威来源。新版保留教学 Regoes/Logistic 模型，新增直接 OD 尺度 Logistic/Gompertz、训练整曲线交叉验证、联合整曲线 bootstrap、独立整曲线 split-conformal 预测带，以及带校验和的研究包同版复算。原留出数据已被查看，新结果明确标为开发集比较，不是未触碰测试集或外部验证。
@@ -514,6 +536,10 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 - [本次详细更新说明](./docs/release-notes-6.2.1.md)
 - [6.0.0 历史更新说明](./docs/release-notes-6.0.0.md)
 - [变更日志](./docs/changelog.md)
+- [R06 优化报告：同行专家视角的再审查与两阶段引擎再优化](./docs/R06-optimization.md)
+- [R05 全代码复审与两阶段引擎强度优化](./docs/R05-optimization.md)
+- [R04 两阶段引擎大优化](./docs/R04-optimization.md)
+- [R03 本地两阶段研究界面](./docs/R03-local-research.md)
 - [预测带覆盖率研究](./docs/prediction-band-coverage.md)
 - [外部数据模型测试](./docs/external-model-test.md)
 - [参数精度诊断](./docs/parameter-precision.md)

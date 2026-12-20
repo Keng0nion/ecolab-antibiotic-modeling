@@ -14,6 +14,18 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 
 > 教育、モデル探索、研究グレードの分析のため。臨床判断ツールではなく、条件マッチングで検証された汎用実験予測器でもありません。
 
+## 研究アップグレード R03–R06（二段階 Regoes エンジン）
+
+6.2.1 アプリと凍結された科学コアの上に、R03–R06 は**二段階 Regoes 薬力学研究モジュール**を追加しました（アプリ版、教育コア、ゴールデン例、リリースハッシュは不変。`src/` では二段階研究ページのみ更新）。詳細なレビュー・文献・証拠は [R06 最適化レポート](./docs/R06-optimization.md)、過去のラウンドは [R03](./docs/R03-local-research.md)・[R04](./docs/R04-optimization.md)・[R05](./docs/R05-optimization.md) を参照してください。
+
+- **二段階エンジン**（`validation/models/two_stage_regoes.py`、検証プログラム `1.4.0`）：第 1 段で軌跡ごとに OLS 傾きと分散、第 2 段で四パラメータ Regoes 曲線を重み付き非線形最小二乗で推定。手法は `OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`（ガード付き頑健 limma 経験ベイズ）。
+- **推論**：解析的 Jacobian、継続法 + Brent によるプロファイル区間（有限標本 F 基準）、mHK 頑健感度区間、HC3 診断、Scheffe/Bonferroni 同時区間、共分散・条件数・KKT、重み付き R²、AIC/AICc/BIC、純誤差 lack-of-fit、leave-one-group-out 影響診断、Q/I²/τ²(DL/REML)、第 1 段の自己相関・曲率・HC3・重複最小値・分散トレンド診断。
+- **最適化**：変数射影（代数）開始点 + scrambled-Sobol 多開始点（本番 26 開始点）。240 個のランダム問題で 1% 超の準最適解は 0%。
+- **実データ**：`validation/datasets/foerster-2016-timekill-v1/`（Foerster et al. 2016、生 time-kill ファイル 23 本、観測 2,056、左打ち切り 130、GPL-3.0）と `validation/research_replication/r06_real_data.py`：Python Tobit と R `censReg` の最大絶対差 1.35e-7、公表された 20 行のパラメータはエンジン推定と最大 3.7%（公表値の丸め）で一致し区間内に 100% 含まれる、検出限界の打ち切りを無視すると 23 実験中 10 で少なくとも 1 パラメータが 10% 超変化。
+- **シミュレーション**：`r06_validation.py` は 21,600 データセット（9 構造 × m∈{5,8,12,20,40} × 8 真値 × 60 反復）。LOD 構造を除く `adaptive-eb` の F カバレッジ 0.966、mHK 0.979。
+- **外部照合**：limma 4.0.1、drc 4.0.0、metafor 5.2.1、censReg 0.5.40、R `numDeriv`。
+- **テスト**：`pytest validation/tests -q` → 208 件、`npm test` → 988 件。
+
 ## 読書ナビ
 
 - [オンラインサイト](#オンラインサイト) · [バージョン契約](#バージョン契約) · [コマンド](#コマンド)
@@ -40,6 +52,7 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 - アプリ：`6.2.1`
 - 科学コア：`2.0.0`（教育ダイナミクスは不変）
 - 分析エンジン：`2.2.0`（フィット同定可能性ゲート、プロファイル診断、端点求根、依存残差感度）
+- 独立 Python 検証プログラム：`1.4.0`（R03–R06 二段階 Regoes 研究モジュールと検証）
 - モデル：`ecolab.single-population.regoes-logistic@1.0.0`
 
 ルートの `package.json` はアプリリリースバージョンの権威あるソースです。新版は教育用の Regoes/Logistic モデルを保持し、直接 OD スケールの Logistic/Gompertz、訓練データでの曲線全体の交差検証、曲線全体の結合 bootstrap、独立した訓練曲線による split-conformal 予測バンド、チェックサム検証付きの研究パッケージ同バージョンリプレイを新増しました。元の留保データは閲覧済みで、新しい結果は開発セット比較として明示的に標示され、未接触のテストセットや外部検証ではありません。
@@ -507,6 +520,10 @@ UI インポートは inspect のみ行い、ユーザーが明示的にリプ�
 - [今回の詳細更新説明](./docs/release-notes-6.2.1.md)
 - [6.0.0 の履歴リリースノート](./docs/release-notes-6.0.0.md)
 - [変更履歴](./docs/changelog.md)
+- [R06 最適化レポート](./docs/R06-optimization.md)
+- [R05 コードレビューと強化最適化](./docs/R05-optimization.md)
+- [R04 二段階エンジン最適化](./docs/R04-optimization.md)
+- [R03 ローカル二段階研究](./docs/R03-local-research.md)
 - [予測バンドのカバレッジ研究](./docs/prediction-band-coverage.md)
 - [外部データによるモデルテスト](./docs/external-model-test.md)
 - [パラメータ精度の診断](./docs/parameter-precision.md)

@@ -1,6 +1,6 @@
-# EcoLab 6.2.1 + R03/R04/R05 —— 全部代码
+# EcoLab 6.2.1 + R03/R04/R05/R06 —— 全部代码
 
-本包是 EcoLab 6.2.1 完成 R03 研究性升级、R04 与 R05 引擎强度优化后的**完整源码与数据**，可直接运行。R05 的复审、文献、实施与验证见 `docs/R05-optimization.md`。
+本包是 EcoLab 6.2.1 完成 R03 研究性升级、R04/R05/R06 引擎强度优化后的**完整源码与数据**，可直接运行。R05 的复审、文献、实施与验证见 `docs/R05-optimization.md`；R06（同行专家视角的再优化：代数起点、同时区间、一阶段诊断、DL 回归分母、Foerster 2016 真实数据验证、21 600 数据集模拟）见 `docs/R06-optimization.md`。
 产物（论文、日志、结果、截图、验收表）在另一个包 `ecolab-r03-outputs.zip` 中。
 
 ## 目录
@@ -48,7 +48,7 @@ npm run build:web       # 产出 dist/web
 # Python 侧
 python3 -m venv .venv
 .venv/bin/python -m pip install -r validation/requirements.txt pandas matplotlib
-.venv/bin/python -m pytest validation/tests -q          # 183 项
+.venv/bin/python -m pytest validation/tests -q          # 208 项（183 + 25 项 R06 测试）
 .venv/bin/python validation/run_validation.py all --out review-final/science
 ```
 

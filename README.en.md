@@ -14,6 +14,27 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 
 > For teaching, model exploration, and research-grade analysis; not a clinical decision tool, and not a condition-matched validated general-purpose experiment predictor.
 
+## Research upgrades R03–R06 (two-stage Regoes engine)
+
+On top of the 6.2.1 application and its frozen scientific core, R03–R06 add a **two-stage Regoes pharmacodynamic research module** (the application version, teaching core, golden examples and release hashes are unchanged; under `src/` only the two-stage research page was updated). The full review, literature basis and evidence are in the [R06 optimisation report](./docs/R06-optimization.md); earlier rounds are in [R03 local research](./docs/R03-local-research.md), [R04](./docs/R04-optimization.md) and [R05](./docs/R05-optimization.md).
+
+- **Two-stage engine** (`validation/models/two_stage_regoes.py`, validation program `1.4.0`): stage one fits one OLS slope and variance per trajectory; stage two fits the four-parameter Regoes curve by weighted nonlinear least squares with five methods `OLS`, `WLS`, `fixed`, `adaptive`, `adaptive-eb` (guarded robust limma empirical Bayes).
+- **Inference**: analytic Jacobian, continuation + Brent profile intervals (finite-sample F reference), mHK robust sensitivity intervals, HC3 diagnostics, Scheffe/Bonferroni simultaneous intervals; covariance/condition number/KKT, weighted R-squared, AIC/AICc/BIC, pure-error lack-of-fit, leave-one-group-out influence, Q/I-squared/tau-squared (DL/REML), stage-one autocorrelation/curvature/HC3/repeated-minimum and variance-trend diagnostics.
+- **Optimisation**: variable-projection (algebraic) starts plus a scrambled-Sobol multi-start cloud (26 production starts); 0% of 240 random problems stop more than 1% above the optimum.
+- **Real data**: `validation/datasets/foerster-2016-timekill-v1/` (Foerster et al. 2016; 23 raw time-kill files, 2,056 observations, 130 left-censored, GPL-3.0) and `validation/research_replication/r06_real_data.py`: Python Tobit vs R `censReg` max absolute difference 1.35e-7; the 20 informative published parameter rows agree with the engine within 3.7% (published rounding) and are 100% covered by the intervals; ignoring detection-limit censoring changes at least one parameter by >10% in 10 of 23 experiments.
+- **Simulation**: `r06_validation.py` covers 21,600 data sets (9 structures x m in {5,8,12,20,40} x 8 truths x 60 replicates) with production starts and the default seed; outside the LOD structure `adaptive-eb` reaches 0.966 F coverage and 0.979 mHK coverage.
+- **External parity**: limma 4.0.1 (robust EB), drc 4.0.0 (LL.4), metafor 5.2.1 (DL/HK), censReg 0.5.40 and R `numDeriv`.
+- **Tests**: `pytest validation/tests -q` -> 208 passed; `npm test` -> 988 passed.
+
+```bash
+# Local two-stage research page (Python 3.13; see validation/requirements.txt)
+python -m validation.local_research_server --port 4173   # open http://127.0.0.1:4173/ and click the two-stage Regoes entry
+# Tests and validation
+pytest validation/tests -q                                # 208 tests
+python validation/research_replication/r06_validation.py --replicates 60 --workers 8 --out out
+python validation/research_replication/r06_optimizer_stress.py --problems 240 --workers 8 --out out
+```
+
 ## Reading guide
 
 - [Online website](#online-website) · [Version contract](#version-contract) · [Commands](#commands)
@@ -40,6 +61,7 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 - App: `6.2.1`
 - Scientific core: `2.0.0` (teaching dynamics unchanged)
 - Analysis engine: `2.2.0` (fit-identifiability gates, profile diagnostics, root-refined endpoints, and dependence sensitivity)
+- Independent Python validation program: `1.4.0` (R03–R06 two-stage Regoes research module and verification)
 - Model: `ecolab.single-population.regoes-logistic@1.0.0`
 
 The root `package.json` is the authoritative source for the app release version. The new release keeps the teaching Regoes/Logistic model and adds direct OD-scale Logistic/Gompertz, whole-curve cross-validation on training data, joint whole-curve bootstrap, an independent whole-trajectory split-conformal prediction band, and checksum-verified same-version replay of research packages. The previously held-out data has been viewed; new results are explicitly labeled as development-set comparisons, not an untouched test set or external validation.
@@ -507,6 +529,10 @@ Suggested reading order for first-time readers:
 - [Detailed update notes for this release](./docs/release-notes-6.2.1.md)
 - [6.0.0 historical release notes](./docs/release-notes-6.0.0.md)
 - [Changelog](./docs/changelog.md)
+- [R06 optimisation report: expert re-review and second-stage engine refinement](./docs/R06-optimization.md)
+- [R05 full-code review and strength optimisation](./docs/R05-optimization.md)
+- [R04 two-stage engine optimisation](./docs/R04-optimization.md)
+- [R03 local two-stage research page](./docs/R03-local-research.md)
 - [Prediction-band coverage study](./docs/prediction-band-coverage.md)
 - [External-data model test](./docs/external-model-test.md)
 - [Parameter-precision diagnosis](./docs/parameter-precision.md)
