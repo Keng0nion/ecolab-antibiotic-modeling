@@ -1,0 +1,537 @@
+diff --git a/docs/R03-local-research.md b/docs/R03-local-research.md
+index 81a0b6c..65d34ec 100644
+--- a/docs/R03-local-research.md
++++ b/docs/R03-local-research.md
+@@ -3,3 +3,16 @@
+ 在项目根目录执行 `python -m pip install -r validation/requirements.txt`、`npm run build:web`、`python -m validation.local_research_server`。打开 http://127.0.0.1:4173/，点击两阶段 Regoes 研究。下载合成示例，选择 CSV 和四种方法之一，运行，查看第一阶段斜率、方差、权重、收缩系数、四参数、边界和轮廓网格；导出 JSON。更改输入会清除旧结果。Ctrl+C 关闭服务。
+ 
+ 仅绑定 127.0.0.1；不上传外网、不保存输入。服务限制请求 512 KiB、CSV 2000 行，一次只执行一组分析。公开静态网页只提供界面说明，不具备 Python 计算服务。只允许未删失独立 log10 CFU 线性时间序列。网格一致性不等于全局最优或完整置信区间。F 参考为近似，不能用于现有删失似然模型。浏览器交互与 HTTP 接口按本手册独立验收。
++
++## R03.1 增补（验证程序 1.1.0）
++
++第五种方法 `adaptive-eb`（界面标签「经验贝叶斯收缩 WLS-F（R03.1）」）：第一阶段仍为每组 OLS 斜率与方差 `v_i = s_i²/Sxx_i`（`df_i = m_i − 2`）；第二阶段把 `v_i` 向**设计先验** `v0_i = ŝ²_pool / Sxx_i` 收缩，`ŝ²_pool` 为自由度加权合并残差方差。方差齐性下 `r_i = v_i/v0_i` 满足 `E[r_i]=1`、`Var(r_i)=2/df_i`，故以 `λ = clip(Σ(2/df_i) / Σ(r_i−1)², 0, 1)` 度量收缩强度，并按自由度逐组取 `λ_i = ν0/(df_i+ν0)`、`ν0 = d̄·λ/(1−λ)`，权重 `w_i = 1/√((1−λ_i)v_i + λ_i v0_i)`。当所有组时间网格相同且方差齐性时 `λ→1`，退化为等权（与 OLS 一致）；时间网格或噪声异质时保留设计信息。第一阶段输出新增 `sxx` 与 `residual_variance` 两个字段（加性变更，不改变已有字段）。
++
++新增夹具：`validation/datasets/r03_synthetic_wide.csv`（21 组 × 12 点，0–2 h）与 `r03_synthetic_large.csv`（30 组 × 8 点，0–1.5 h），由 `validation/research_replication/make_r03_fixtures.py` 确定性生成。扩大样本的模拟验证见 `validation/research_replication/expanded_coverage.py` 与 `expanded_recovery.py`，方案与结果见 `docs/R03.1-upgrade.md`。
++
++## R04 增补（验证程序 1.2.0）
++
++- `adaptive-eb` 改为 limma 风格经验贝叶斯方差收缩（Smyth 2004）：`s_i² ~ s0² F(df_i, d0)`，`d0`、`s0²` 由 `log s_i²` 的 digamma/trigamma 矩估计，后验方差按 `Sxx_i` 缩放；输出新增 `prior_df`、`prior_variance`（`d0=∞` 时为 `null`，表示方差齐性下完全合并）。
++- 引擎新增解析 Jacobian（`model_jac`）；`analyze` 输出新增 `profile_intervals`：每个参数的 95% 轮廓区间端点（有限样本 `F(1, n−4)` 阈值下的连通分量，二分细化到 5e-4 log 参数），含边界标记与端点 ΔNLL。界面摘要表显示区间与 EB 超参数。
++- 说明：轮廓区间仍是条件近似（模型、边界、权重固定），不是全局证书；F 参考对非线性回归与估计权重仍为近似。详见 `docs/R04-optimization.md`。
++
+diff --git a/docs/changelog.md b/docs/changelog.md
+index 2c8a35b..3286e58 100644
+--- a/docs/changelog.md
++++ b/docs/changelog.md
+@@ -1,5 +1,27 @@
+ # Changelog
+ 
++## R04（验证程序 1.2.0，2026-12-20）
++
++### 两阶段引擎大优化（不新增功能）
++
++- **解析 Jacobian**：`validation/models/two_stage_regoes.py` 新增 `model_jac`，全模型与所有受限拟合改用解析导数（与有限差分相对误差 2–5e-10）；OLS / WLS / fixed / adaptive 与 6.2.1 交付结果最大绝对差 ≤4.3e-9。
++- **`adaptive-eb` 升级为 limma 风格经验贝叶斯**（Smyth 2004 `squeezeVar`/`fitFDist`）：对 `s_i^2 = v_i·Sxx_i` 用 `log s_i^2` 的 digamma/trigamma 矩估计先验尺度 `s0^2` 与先验自由度 `d0`，后验方差 `(df_i s_i^2 + d0 s0^2)/(df_i + d0)` 按 `Sxx_i` 缩放为权重；输出新增 `prior_df`、`prior_variance`。与开源 `pylimma` 的 `fit_f_dist`/`squeeze_var` 逐位一致。
++- **轮廓区间端点**：在 9 点网格上用二分法细化 `ΔNLL = 阈值` 交点，输出 `profile_intervals`（`low`/`high`/边界标记/端点 `delta_nll`/`threshold`/`type`）；保留原 `profiles`、`grid_compatible`。与 R `profile.nls` 的 OLS 区间端点相对差 ≤2.4e-4。
++- **界面**：摘要表显示 `先验自由度 d0`、`先验方差 s0²` 与四参数 `95% 轮廓区间`；状态文案改为“轮廓区间为条件近似（F 参考），非全局证书”。
++- **测试**：新增 `validation/tests/test_r04_optimization.py`（14 项）；Python 测试 146 → 160。
++- **验证研究 R03.5**（`expanded_coverage_v5.py`，种子 20261225）：6 真值 × m=5–40 × 4 噪声结构 × 150 重复 = 21 600 数据集，对照 R04 `adaptive-eb` 与 R03.1 公式；结果见 `docs/R04-optimization.md`。
++- 文档：`docs/R04-optimization.md`（复审、文献、实施、验证）。
++
++## R03.1（验证程序 1.1.0，2026-12-19）
++
++### 两阶段模块：新增 `adaptive-eb`（经验贝叶斯收缩 WLS-F）
++
++- 新方法 `adaptive-eb` 把第一阶段斜率方差向设计先验 `v0_i = ŝ²_pool/Sxx_i` 收缩，收缩强度由 χ² 离散度比 `Σ(2/df_i)/Σ(r_i−1)²` 估计，并按自由度逐组分配收缩权重。`validation/models/two_stage_regoes.py` 的 `METHODS`、CLI、HTTP 服务与界面下拉同步接入；第一阶段输出新增 `sxx` 与 `residual_variance` 两个加性字段。
++- 扩大样本的覆盖率研究（`validation/research_replication/expanded_coverage.py`）：4 个真值情景 × 4 个样本量（m=5/8/12/20）× 2 种噪声结构（design / hetero）× 150 重复 = 4800 个数据集、115 200 行。`adaptive-eb` 的有限样本覆盖率在全部 8 个（噪声结构 × 样本量）单元为 0.960–0.969（均不低于名义 0.95），RMSE 在 8/8 单元低于 `adaptive`（降幅 0.6%–20.5%，均值约 12.8%），边界命中在 7/8 单元更少或持平；WLS_estimated 在 m=5 的覆盖率仅 0.872（design）/ 0.876（hetero），说明收缩修正确有必要。
++- 扩大样本的参数恢复研究（`validation/research_replication/expanded_recovery.py`）：6 种设计（新增 very_narrow、wide、sparse m=5、dense m=20）× 3 档噪声（3%/10%/15%）× 400 重复 = 7200 次拟合，7200/7200 收敛、528 次边界。dense 与 wide 设计在 15% 噪声下 0 次边界，而 sparse 63 次、narrow 105 次、very_narrow 155 次——样本量（时间点数）比噪声水平更能决定 ψmin/κ 的可识别性。
++- 新增确定性夹具 `r03_synthetic_wide.csv`（21 组 × 12 点）与 `r03_synthetic_large.csv`（30 组 × 8 点）。
++- 验证程序版本 1.0.0 → 1.1.0；方案、验收与结果见 `docs/R03.1-upgrade.md`。
++
+ ## Unreleased
+ 
+ ### Validation program: coverage calibration and a second independent fit
+diff --git a/scripts/static/two-stage.html b/scripts/static/two-stage.html
+index 954cbf5..dabc2bc 100644
+--- a/scripts/static/two-stage.html
++++ b/scripts/static/two-stage.html
+@@ -1 +1 @@
+-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLab · 两阶段 Regoes</title><link rel="stylesheet" href="./src/app/styles/two-stage.css"></head><body><main><a href="./index.html">返回 EcoLab / Back</a><h1>两阶段 Regoes 研究分析</h1><p>本地研究模块 / Local research module. 仅支持独立、未删失、线性 log10 CFU 时间序列；F 参考为近似方法，轮廓网格不是完整置信区间。</p><p id="health" role="status">检查本地计算服务…</p><p>CSV 列：group, concentration_mg_l, time_h, log10_cfu_ml, censoring（none）。至少五个独立组及五种浓度，每组至少三个不同时间点。<a href="./two-stage-example.csv" download>合成示例 CSV</a></p><form id="form"><label>CSV 文件 <input id="file" type="file" accept=".csv,text/csv" required></label><label>统计方法 <select id="method"><option value="OLS">OLS-F</option><option value="WLS">WLS-F</option><option value="fixed">固定收缩 WLS-F</option><option value="adaptive">自适应收缩 WLS-F</option></select></label><button id="run" disabled>运行 / Run</button><button id="save" type="button" disabled>导出 JSON</button></form><p id="status" role="status" aria-live="polite"></p><section id="result" hidden><h2>计算结果</h2><div id="summary"></div><h2>第一阶段及权重</h2><div class="scroll" id="groups"></div><h2>轮廓网格（非完整置信区间）</h2><div id="profiles"></div><h2>优化过程</h2><div id="cycles"></div></section></main><script type="module" src="./src/app/research/two-stage-ui.js"></script></body></html>
++<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLab · 两阶段 Regoes</title><link rel="stylesheet" href="./src/app/styles/two-stage.css"></head><body><main><a href="./index.html">返回 EcoLab / Back</a><h1>两阶段 Regoes 研究分析</h1><p>本地研究模块 / Local research module. 仅支持独立、未删失、线性 log10 CFU 时间序列；F 参考为近似方法，轮廓区间为条件近似、非全局证书。</p><p id="health" role="status">检查本地计算服务…</p><p>CSV 列：group, concentration_mg_l, time_h, log10_cfu_ml, censoring（none）。至少五个独立组及五种浓度，每组至少三个不同时间点。<a href="./two-stage-example.csv" download>合成示例 CSV</a></p><form id="form"><label>CSV 文件 <input id="file" type="file" accept=".csv,text/csv" required></label><label>统计方法 <select id="method"><option value="OLS">OLS-F</option><option value="WLS">WLS-F</option><option value="fixed">固定收缩 WLS-F</option><option value="adaptive">自适应收缩 WLS-F</option><option value="adaptive-eb">经验贝叶斯收缩 WLS-F（R03.1）</option></select></label><button id="run" disabled>运行 / Run</button><button id="save" type="button" disabled>导出 JSON</button></form><p id="status" role="status" aria-live="polite"></p><section id="result" hidden><h2>计算结果</h2><div id="summary"></div><h2>第一阶段及权重</h2><div class="scroll" id="groups"></div><h2>轮廓网格与 95% 轮廓区间</h2><div id="profiles"></div><h2>优化过程</h2><div id="cycles"></div></section></main><script type="module" src="./src/app/research/two-stage-ui.js"></script></body></html>
+diff --git a/src/app/research/two-stage-ui.js b/src/app/research/two-stage-ui.js
+index c827eef..34bc24e 100644
+--- a/src/app/research/two-stage-ui.js
++++ b/src/app/research/two-stage-ui.js
+@@ -3,10 +3,11 @@ let result=null;
+ const fmt=v=>typeof v==='number'?Number(v.toPrecision(8)).toString():v===null||v===undefined?'—':String(v);
+ function table(target,headers,rows){const t=document.createElement('table');for(const row of [headers,...rows]){const tr=t.insertRow();for(const value of row){const cell=document.createElement(row===headers?'th':'td');cell.textContent=fmt(value);tr.append(cell);}}target.append(t);}
+ function clear(){result=null;$('save').disabled=true;$('result').hidden=true;for(const id of ['summary','groups','profiles','cycles'])$(id).replaceChildren();}
+-function display(r){$('result').hidden=false;table($('summary'),['指标','结果'],[['状态',r.status],['方法',r.method],['单位',r.units],['收缩系数',r.shrinkage],['残差自由度',r.residual_df],['ΔNLL 阈值',r.delta_nll_threshold],['重启次数',r.restarts],['初始 SSE',r.initial_sse],['最终 SSE',r.sse],['限制',r.limitations??r.reason],...Object.entries(r.parameters??{}).map(([k,v])=>[k,`${fmt(v)}; boundary=${r.boundary[k]}`])]);if(r.groups)table($('groups'),['组','浓度','斜率','方差','权重','自由度'],r.groups.map((g,i)=>[g.group,g.concentration,g.slope,g.variance,r.weights[i],g.df]));for(const [name,points] of Object.entries(r.profiles??{})){const h=document.createElement('h3');h.textContent=name;$('profiles').append(h);table($('profiles'),['参数值','SSE','ΔNLL','网格兼容'],points.map(p=>[p.value,p.sse,p.delta_nll,p.grid_compatible]));}if(r.cycles)table($('cycles'),['轮次','SSE','不一致点','失败点'],r.cycles.map(c=>[c.cycle,c.sse,c.violations,c.failed_points]));}
++function intervalText(r,k){const iv=r.profile_intervals?.[k];if(!iv)return '—';const lo=fmt(iv.low)+(iv.low_at_bound?' (bound)':'');const hi=fmt(iv.high)+(iv.high_at_bound?' (bound)':'');return `${lo} – ${hi}`;}
++function display(r){$('result').hidden=false;const prior=typeof r.prior_df==='number'?[['先验自由度 d0',r.prior_df],['先验方差 s0²',r.prior_variance]]:r.method==='adaptive-eb'?[['先验自由度 d0','∞（方差齐性，合并）'],['先验方差 s0²',r.prior_variance]]:[];table($('summary'),['指标','结果'],[['状态',r.status],['方法',r.method],['单位',r.units],['收缩系数',r.shrinkage],...prior,['残差自由度',r.residual_df],['ΔNLL 阈值',r.delta_nll_threshold],['重启次数',r.restarts],['初始 SSE',r.initial_sse],['最终 SSE',r.sse],['限制',r.limitations??r.reason],...Object.entries(r.parameters??{}).map(([k,v])=>[k,`${fmt(v)}; boundary=${r.boundary[k]}`]),...Object.keys(r.parameters??{}).map(k=>[`${k} 95% 轮廓区间`,intervalText(r,k)])]);if(r.groups)table($('groups'),['组','浓度','斜率','方差','权重','自由度'],r.groups.map((g,i)=>[g.group,g.concentration,g.slope,g.variance,r.weights[i],g.df]));for(const [name,points] of Object.entries(r.profiles??{})){const h=document.createElement('h3');h.textContent=name;$('profiles').append(h);table($('profiles'),['参数值','SSE','ΔNLL','网格兼容'],points.map(p=>[p.value,p.sse,p.delta_nll,p.grid_compatible]));}if(r.cycles)table($('cycles'),['轮次','SSE','不一致点','失败点'],r.cycles.map(c=>[c.cycle,c.sse,c.violations,c.failed_points]));}
+ let ready=false,busy=false;
+ function reset(){clear();$('status').textContent='';}
+ $('file').addEventListener('change',reset);$('method').addEventListener('change',reset);
+-$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;clear();busy=true;$('run').disabled=true;$('file').disabled=true;$('method').disabled=true;$('status').textContent='正在计算…';try{const f=$('file').files[0];if(!f||f.size>480*1024)throw Error('请选择不超过480 KiB的 CSV');const res=await fetch('./api/two-stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:await f.text(),method:$('method').value})});const r=await res.json();if(!res.ok)throw Error(r.error??'计算失败');display(r);result=r;$('save').disabled=false;$('status').textContent=`计算结束：${r.status}；网格诊断不等于完整区间。`;}catch(e){clear();$('status').textContent=String(e.message);}finally{busy=false;$('run').disabled=!ready;$('file').disabled=false;$('method').disabled=false;}});
++$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;clear();busy=true;$('run').disabled=true;$('file').disabled=true;$('method').disabled=true;$('status').textContent='正在计算…';try{const f=$('file').files[0];if(!f||f.size>480*1024)throw Error('请选择不超过480 KiB的 CSV');const res=await fetch('./api/two-stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:await f.text(),method:$('method').value})});const r=await res.json();if(!res.ok)throw Error(r.error??'计算失败');display(r);result=r;$('save').disabled=false;$('status').textContent=`计算结束：${r.status}；轮廓区间为条件近似（F 参考），非全局证书。`;}catch(e){clear();$('status').textContent=String(e.message);}finally{busy=false;$('run').disabled=!ready;$('file').disabled=false;$('method').disabled=false;}});
+ $('save').addEventListener('click',()=>{if(!result)return;const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ecolab-two-stage.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ try{const res=await fetch('./api/two-stage/health');const h=await res.json();ready=res.ok&&h.version==='R03'&&h.local===true;}catch{}$('health').textContent=ready?'R03 本地服务已连接':'静态网页无法运行 Python。请在项目根目录执行 npm run build:web，再执行 python -m validation.local_research_server，打开 http://127.0.0.1:4173/。';$('run').disabled=!ready;
+diff --git a/validation/__init__.py b/validation/__init__.py
+index 2db433c..9b53d84 100644
+--- a/validation/__init__.py
++++ b/validation/__init__.py
+@@ -22,4 +22,4 @@ Scope and honesty boundaries
+ 
+ __all__ = ["__version__"]
+ 
+-__version__ = "1.0.0"
++__version__ = "1.2.0"
+diff --git a/validation/models/two_stage_regoes.py b/validation/models/two_stage_regoes.py
+index 2c97cc7..e5593b0 100644
+--- a/validation/models/two_stage_regoes.py
++++ b/validation/models/two_stage_regoes.py
+@@ -1,89 +1,375 @@
+-"""Research-only two-stage regression of independent uncensored log10 CFU trajectories.
+-F reference is approximate for nonlinear regression and estimated weights.
+-Finite grid support is not an endpoint confidence interval or global certificate.
++"""Two-stage regression of independent uncensored log10 CFU trajectories.
++
++Stage one fits a straight line to each independent trajectory (slope ``b_i``,
++residual variance ``s_i^2``, slope variance ``v_i = s_i^2 / Sxx_i``,
++``df_i = m_i - 2``).  Stage two fits the four-parameter Regoes pharmacodynamic
++function (Regoes et al., 2004, Antimicrob. Agents Chemother. 48:3670-3676) to the
++slopes by weighted nonlinear least squares.
++
++Methods (``METHODS``):
++
++* ``OLS``          -- equal weights;
++* ``WLS``          -- raw inverse-variance weights ``1/sqrt(v_i)``;
++* ``fixed``        -- 50/50 shrinkage of ``v_i`` toward its mean;
++* ``adaptive``     -- moment-based adaptive shrinkage;
++* ``adaptive-eb``  -- design-aware empirical-Bayes variance moderation.
++
++``adaptive-eb`` follows the moderated-variance model of Smyth (2004, Stat. Appl.
++Genet. Mol. Biol. 3:Article 3; the limma ``squeezeVar``/``fitFDist`` algorithm):
++``s_i^2 ~ s0^2 F(df_i, d0)``, the prior scale ``s0^2`` and prior degrees of freedom
++``d0`` are estimated by the method of moments on ``log s_i^2`` (digamma/trigamma),
++and the posterior variance ``(df_i s_i^2 + d0 s0^2) / (df_i + d0)`` is used with the
++design-aware scaling ``v*_i = s_post_i^2 / Sxx_i``.
++
++Inference maps the finite-sample ``F(1, n-4)`` reference to the profiled Gaussian
++delta-NLL.  It is exact for linear Gaussian regression with fixed weights and
++approximate for nonlinear regression and estimated weights.  Profile support is
++evaluated on a grid and refined by bisection to interval endpoints (the connected
++profile component containing the estimate); it is conditional on the model, the
++parameter bounds and the weights, not a global certificate.
+ """
++from __future__ import annotations
++
+ import csv
+ import numpy as np
+ from scipy.optimize import least_squares
+-from scipy.special import expit
++from scipy.special import digamma, expit, polygamma
+ from .profile import finite_sample_threshold
+ 
+-SIGN=np.array([1,-1,1,1]); L=np.log([.001,.001,.1,.001]); H=np.log([5,20,8,100]); NAMES=['psiMax','psiMin','kappa','zMIC']
+-METHODS=('OLS','WLS','fixed','adaptive')
++SIGN = np.array([1, -1, 1, 1])
++L = np.log([.001, .001, .1, .001])
++H = np.log([5, 20, 8, 100])
++NAMES = ['psiMax', 'psiMin', 'kappa', 'zMIC']
++METHODS = ('OLS', 'WLS', 'fixed', 'adaptive', 'adaptive-eb')
+ 
+-def predict(c,z):
+-    a,b,k,m=np.exp(z)*SIGN
++# Optimiser settings shared by the full and restricted fits.
++_FIT_KW = dict(max_nfev=1500, ftol=1e-10, xtol=1e-10, gtol=1e-10)
++
++
++def predict(c, z):
++    """Regoes dose-response function at concentrations ``c`` for log-parameters ``z``."""
++    a, b, k, m = np.exp(z) * SIGN
+     with np.errstate(divide='ignore'):
+-        q=expit(k*np.log(c/m)-np.log(-b/a))
+-    return a*(1-q)+b*q
++        q = expit(k * np.log(c / m) - np.log(-b / a))
++    return a * (1 - q) + b * q
++
++
++def model_jac(c, z):
++    """Analytic Jacobian d predict / d z (shape ``len(c) x 4``).
++
++    ``z`` is the log-parameter vector, so column ``j`` is
++    ``d predict / d z_j = (d predict / d theta_j) * theta_j`` with
++    ``theta = exp(z) * SIGN``.  At ``c = 0`` the terms involving ``log(c/m)`` are
++    zero (the dose-response is flat in the concentration-dependent directions).
++    """
++    a, b, k, m = np.exp(z) * SIGN
++    with np.errstate(divide='ignore'):
++        x = np.log(c / m)
++        q = expit(k * x - np.log(-b / a))
++    v = q * (1 - q)
++    vx = np.zeros_like(x)
++    np.multiply(v, x, out=vx, where=np.isfinite(x))
++    return np.column_stack([
++        a * (1 - q) - (a - b) * v,
++        b * q + (a - b) * v,
++        -(a - b) * k * vx,
++        (a - b) * k * v,
++    ])
++
+ 
+ def stage_one(rows):
+-    groups={}
++    """Fit one OLS line per independent trajectory and return the stage-one table."""
++    groups = {}
+     for row in rows:
+-        if row['censoring']!='none': raise ValueError('Only uncensored trajectories are supported')
+-        c,t,y=map(float,[row['concentration_mg_l'],row['time_h'],row['log10_cfu_ml']])
+-        if not np.isfinite([c,t,y]).all() or c<0 or t<0: raise ValueError('Invalid observation')
+-        groups.setdefault(row['group'],[]).append((c,t,y))
+-    out=[]
+-    for key,items in groups.items():
+-        c,t,y=np.array(items).T; m=len(t)
+-        if m<3 or len(set(t))!=m or len(set(c))!=1: raise ValueError('Invalid independent trajectory')
+-        tc=t-t.mean(); sxx=tc@tc; slope=tc@y/sxx
+-        v=float(np.sum((y-y.mean()-slope*tc)**2)/(m-2)/sxx)
+-        out.append(dict(group=key,concentration=float(c[0]),slope=float(slope),variance=v,df=m-2))
+-    if len(out)<=4 or len({x['concentration'] for x in out})<5: raise ValueError('Need at least five independent groups and concentrations')
++        if row['censoring'] != 'none':
++            raise ValueError('Only uncensored trajectories are supported')
++        try:
++            c, t, y = map(float, [row['concentration_mg_l'], row['time_h'], row['log10_cfu_ml']])
++        except (TypeError, ValueError):
++            raise ValueError('Invalid observation') from None
++        if not np.isfinite([c, t, y]).all() or c < 0 or t < 0:
++            raise ValueError('Invalid observation')
++        groups.setdefault(row['group'], []).append((c, t, y))
++    out = []
++    for key, items in groups.items():
++        c, t, y = np.array(items).T
++        m = len(t)
++        if m < 3 or len(set(t)) != m or len(set(c)) != 1:
++            raise ValueError('Invalid independent trajectory')
++        tc = t - t.mean()
++        sxx = tc @ tc
++        slope = tc @ y / sxx
++        residual_variance = float(np.sum((y - y.mean() - slope * tc) ** 2) / (m - 2))
++        v = residual_variance / sxx
++        out.append(dict(group=key, concentration=float(c[0]), slope=float(slope), variance=v,
++                        df=m - 2, sxx=float(sxx), residual_variance=residual_variance))
++    if len(out) <= 4 or len({x['concentration'] for x in out}) < 5:
++        raise ValueError('Need at least five independent groups and concentrations')
+     return out
+ 
+-def weights(groups,method):
+-    v=np.array([x['variance'] for x in groups]); df=np.array([x['df'] for x in groups]); n=len(v)
+-    if method not in METHODS: raise ValueError('Unknown method')
+-    if method=='OLS': return np.ones(n),0.
+-    if not np.isfinite(v).all() or np.any(v<=0): raise ValueError('Positive estimated variances required for weighted fitting')
+-    d=np.sum((v-v.mean())**2); noise=np.sum(2*v*v/(df+2))
+-    lam=0. if method=='WLS' else .5 if method=='fixed' else float(np.clip((1-1/n)*noise/d,0,1)) if d>0 else 1.
+-    return 1/np.sqrt((1-lam)*v+lam*v.mean()),lam
+-
+-def analyze(rows,method='OLS',seed=20261202,grid=9,max_restart=3):
+-    groups=stage_one(rows); w,lam=weights(groups,method); c=np.array([g['concentration'] for g in groups]); y=np.array([g['slope'] for g in groups]); n=len(y)
+-    def fun(z): return w*(predict(c,z)-y)
+-    def ss(r): return float(r.fun@r.fun)
++
++def _trigamma_inverse(x: float) -> float:
++    """Solve ``trigamma(y) = x`` for ``y > 0`` (Newton iteration, as in limma)."""
++    x = float(x)
++    if not np.isfinite(x) or x <= 0:
++        return float('inf')
++    if x > 1e7:
++        return 1.0 / np.sqrt(x)
++    if x < 1e-6:
++        return 1.0 / x
++    y = 0.5 + 1.0 / x
++    for _ in range(100):
++        step = (polygamma(1, y) - x) / polygamma(2, y)
++        y_new = y - step
++        if not np.isfinite(y_new) or y_new <= 0:
++            y_new = y / 2.0
++        if abs(y_new - y) <= 1e-10 * y:
++            return float(y_new)
++        y = y_new
++    return float(y)
++
++
++def fit_f_dist(var, df1):
++    """Method-of-moments fit of a scaled F distribution (Smyth 2004, ``fitFDist``).
++
++    ``var`` are independent sample variances with ``df1`` degrees of freedom.  Returns
++    ``(s0_sq, d0)`` where ``s0_sq`` is the prior scale and ``d0`` the prior degrees of
++    freedom (``inf`` when the log-variance dispersion does not exceed the chi-square
++    noise, i.e. homogeneous variances, in which case ``s0_sq`` is the pooled variance).
++    """
++    var = np.asarray(var, float)
++    df1 = np.asarray(df1, float)
++    if var.size < 3:
++        return float(np.mean(var)), float('inf')
++    z = np.log(var)
++    e = z - digamma(df1 / 2.0) + np.log(df1 / 2.0)
++    emean = float(np.mean(e))
++    evar = float(np.var(e, ddof=1) - np.mean(polygamma(1, df1 / 2.0)))
++    if not np.isfinite(evar) or evar <= 0:
++        total = float(np.sum(df1))
++        pooled = float(np.sum(df1 * var) / total) if total > 0 else float(np.mean(var))
++        return pooled, float('inf')
++    d0 = 2.0 * _trigamma_inverse(evar)
++    if not np.isfinite(d0) or d0 <= 0:
++        total = float(np.sum(df1))
++        pooled = float(np.sum(df1 * var) / total) if total > 0 else float(np.mean(var))
++        return pooled, float('inf')
++    s0_sq = float(np.exp(emean + digamma(d0 / 2.0) - np.log(d0 / 2.0)))
++    return s0_sq, float(d0)
++
++
++def _adaptive_eb(groups):
++    """Return ``(weights, shrinkage, prior_df, prior_variance)`` for ``adaptive-eb``."""
++    v = np.array([x['variance'] for x in groups], float)
++    df = np.array([x['df'] for x in groups], float)
++    sxx = np.array([float(x.get('sxx', 1.0)) for x in groups], float)
++    s2 = v * sxx
++    s0_sq, d0 = fit_f_dist(s2, df)
++    if np.isinf(d0):
++        post = np.full(len(s2), s0_sq)
++        lam = 1.0
++    else:
++        post = (df * s2 + d0 * s0_sq) / (df + d0)
++        lam = float(d0 / (float(np.mean(df)) + d0))
++    w = 1.0 / np.sqrt(post / sxx)
++    return w, lam, (None if np.isinf(d0) else float(d0)), float(s0_sq)
++
++
++def weights(groups, method):
++    """Stage-two weights and shrinkage coefficient for ``method``.
++
++    Returns ``(w, lam)`` with ``w`` the positive weight vector and ``lam`` the scalar
++    shrinkage coefficient in ``[0, 1]`` (``1`` means fully pooled).  For
++    ``adaptive-eb``, ``lam = d0 / (mean(df) + d0)`` (``1`` when the prior degrees of
++    freedom are infinite); the hyperparameters are available from ``_adaptive_eb``.
++    """
++    v = np.array([x['variance'] for x in groups]); df = np.array([x['df'] for x in groups]); n = len(v)
++    if method not in METHODS:
++        raise ValueError('Unknown method')
++    if method == 'OLS':
++        return np.ones(n), 0.
++    if not np.isfinite(v).all() or np.any(v <= 0):
++        raise ValueError('Positive estimated variances required for weighted fitting')
++    if method == 'adaptive-eb':
++        w, lam, _, _ = _adaptive_eb(groups)
++        return w, lam
++    d = np.sum((v - v.mean()) ** 2); noise = np.sum(2 * v * v / (df + 2))
++    lam = 0. if method == 'WLS' else .5 if method == 'fixed' else float(np.clip((1 - 1 / n) * noise / d, 0, 1)) if d > 0 else 1.
++    return 1 / np.sqrt((1 - lam) * v + lam * v.mean()), lam
++
++
++def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
++    """Run the two-stage analysis and profile diagnostics for one dataset.
++
++    Parameters are unchanged from R03.1.  The returned dict keeps every existing key;
++    additive keys are ``profile_intervals`` (endpoints of the connected profile
++    component at the finite-sample F threshold) and, for ``adaptive-eb``, ``prior_df``
++    and ``prior_variance``.
++    """
++    groups = stage_one(rows)
++    if method == 'adaptive-eb':
++        w, lam, prior_df, prior_variance = _adaptive_eb(groups)
++    else:
++        w, lam = weights(groups, method)
++        prior_df = prior_variance = None
++    c = np.array([g['concentration'] for g in groups]); y = np.array([g['slope'] for g in groups]); n = len(y)
++
++    def fun(z):
++        return w * (predict(c, z) - y)
++
++    def jac(z):
++        return w[:, None] * model_jac(c, z)
++
++    def ss(r):
++        return float(r.fun @ r.fun)
++
+     def choose(rs):
+-        good=[r for r in rs if r.success and np.isfinite(ss(r))]; return min(good,key=ss) if good else None
+-    def fit(z): return least_squares(fun,np.clip(z,L,H),bounds=(L,H),max_nfev=1500,ftol=1e-10,xtol=1e-10,gtol=1e-10)
+-    rng=np.random.default_rng(seed); mid=(L+H)/2; r=choose([fit(z) for z in [mid,*rng.uniform(L,H,(3,4))]])
+-    if r is None: return {'status':'NOT_ASSESSED','reason':'unconstrained_failure'}
+-    initial=ss(r); logs=[]; threshold=finite_sample_threshold(n,4); restarts=0
+-    for cycle in range(max_restart+1):
+-        base=ss(r); seeds=[]; failures=0; profiles={}
+-        for j,name in enumerate(NAMES):
+-            mask=np.arange(4)!=j; prev=r.x.copy(); points=[]
+-            for q in np.unique(np.r_[np.linspace(L[j],H[j],grid),r.x[j]]):
++        good = [r for r in rs if r.success and np.isfinite(ss(r))]
++        return min(good, key=ss) if good else None
++
++    def fit(z):
++        return least_squares(fun, np.clip(z, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
++
++    rng = np.random.default_rng(seed); mid = (L + H) / 2
++    r = choose([fit(z) for z in [mid, *rng.uniform(L, H, (3, 4))]])
++    if r is None:
++        return {'status': 'NOT_ASSESSED', 'reason': 'unconstrained_failure'}
++    initial = ss(r); logs = []; threshold = finite_sample_threshold(n, 4); restarts = 0
++    for cycle in range(max_restart + 1):
++        base = ss(r); seeds = []; failures = 0; profiles = {}
++        for j, name in enumerate(NAMES):
++            mask = np.arange(4) != j; prev = r.x.copy(); points = []
++            for q in np.unique(np.r_[np.linspace(L[j], H[j], grid), r.x[j]]):
+                 def full(a):
+-                    z=r.x.copy(); z[j]=q; z[mask]=a; return z
+-                def rf(z): return least_squares(lambda a:fun(full(a)),np.clip(z[mask],L[mask],H[mask]),bounds=(L[mask],H[mask]),max_nfev=1500,ftol=1e-10,xtol=1e-10,gtol=1e-10)
+-                rr=choose([rf(z) for z in [r.x,mid,prev]])
+-                if rr is None: failures+=1; points.append({'value':float(np.exp(q)*SIGN[j]),'sse':None}); continue
+-                val=ss(rr); prev=full(rr.x)
+-                if val<base-1e-8*max(1,base): seeds.append((val,prev.copy()))
+-                points.append({'value':float(np.exp(q)*SIGN[j]),'sse':val})
+-            profiles[name]=sorted(points,key=lambda p:p['value'])
+-        logs.append({'cycle':cycle,'sse':base,'violations':len(seeds),'failed_points':failures})
+-        if not seeds or cycle==max_restart: break
+-        new=choose([r,*[fit(z) for _,z in sorted(seeds,key=lambda x:x[0])[:4]]])
+-        if new is None or ss(new)>=base-1e-8*max(1,base): break
+-        r=new; restarts+=1
+-    status='GRID_CONSISTENT' if not seeds and not failures and base>1e-25 else 'NOT_ASSESSED'
++                    z = r.x.copy(); z[j] = q; z[mask] = a; return z
++                def rf(z):
++                    return least_squares(lambda a: fun(full(a)), np.clip(z[mask], L[mask], H[mask]),
++                                         jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
++                rr = choose([rf(z) for z in [r.x, mid, prev]])
++                if rr is None:
++                    failures += 1; points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': None}); continue
++                val = ss(rr); prev = full(rr.x)
++                if val < base - 1e-8 * max(1, base):
++                    seeds.append((val, prev.copy()))
++                points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': val})
++            profiles[name] = sorted(points, key=lambda p: p['value'])
++        logs.append({'cycle': cycle, 'sse': base, 'violations': len(seeds), 'failed_points': failures})
++        if not seeds or cycle == max_restart:
++            break
++        new = choose([r, *[fit(z) for _, z in sorted(seeds, key=lambda x: x[0])[:4]]])
++        if new is None or ss(new) >= base - 1e-8 * max(1, base):
++            break
++        r = new; restarts += 1
++    status = 'GRID_CONSISTENT' if not seeds and not failures and base > 1e-25 else 'NOT_ASSESSED'
+     for points in profiles.values():
+         for p in points:
+-            p['delta_nll']=float(n/2*np.log(max(p['sse']/base,1))) if status=='GRID_CONSISTENT' else None
+-            p['grid_compatible']=p['delta_nll']<=threshold if p['delta_nll'] is not None else None
+-    return dict(status=status,method=method,units='log10 CFU/mL per hour; concentration mg/L',groups=groups,weights=(w*w).tolist(),shrinkage=lam,parameters=dict(zip(NAMES,(np.exp(r.x)*SIGN).tolist())),bounds=dict(zip(NAMES,[[float(min(a,b)),float(max(a,b))] for a,b in zip(np.exp(L)*SIGN,np.exp(H)*SIGN)])),boundary=dict(zip(NAMES,(np.minimum(r.x-L,H-r.x)<1e-5).tolist())),initial_sse=initial,sse=base,restarts=restarts,cycles=logs,delta_nll_threshold=threshold,residual_df=n-4,profiles=profiles,limitations='Finite grid only; no complete interval endpoints; conditional approximate F reference; independent uncensored linear log10 trajectories required.')
++            p['delta_nll'] = float(n / 2 * np.log(max(p['sse'] / base, 1))) if status == 'GRID_CONSISTENT' else None
++            p['grid_compatible'] = p['delta_nll'] <= threshold if p['delta_nll'] is not None else None
++
++    profile_intervals = {}
++    if status == 'GRID_CONSISTENT':
++        for j, name in enumerate(NAMES):
++            mask = np.arange(4) != j
++            pts = profiles[name]
++            qs = np.log(np.abs(np.array([p['value'] for p in pts])))  # exp(q) = |value|
++            cache = {float(q): [float(p['sse']), None] for q, p in zip(qs, pts)}
++            cache[float(r.x[j])] = [base, r.x.copy()]
++
++            def eval_at(q, start):
++                def full(a):
++                    z = start.copy(); z[j] = q; z[mask] = a; return z
++                res = least_squares(lambda a: fun(full(a)), np.clip(start[mask], L[mask], H[mask]),
++                                    jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
++                rr = choose([res])
++                if rr is None:
++                    return np.inf, None
++                return ss(rr), full(rr.x)
++
++            def g(q):
++                """delta_nll(q) - threshold with warm starts from the nearest solved q."""
++                if q not in cache:
++                    known = [k for k in cache if cache[k][1] is not None] or [float(r.x[j])]
++                    start = cache[min(known, key=lambda x: abs(x - q))][1]
++                    val, zfull = eval_at(q, start)
++                    cache[q] = [val, zfull]
++                sse = cache[q][0]
++                return float(n / 2 * np.log(max(sse / base, 1))) - threshold
++
++            grid_q = sorted(set([float(q) for q in qs] + [float(r.x[j])]))
++            vals = {q: g(q) for q in grid_q}
++
++            def crossing(q_in, q_out):
++                for _ in range(40):
++                    if abs(q_out - q_in) <= 5e-4:
++                        break
++                    qm = 0.5 * (q_in + q_out)
++                    if g(qm) <= 0:
++                        q_in = qm
++                    else:
++                        q_out = qm
++                return 0.5 * (q_in + q_out)
++
++            if vals[grid_q[0]] <= 0:
++                low_q, low_bound = grid_q[0], True
++            else:
++                low_bound = False; inside = float(r.x[j]); outside = None
++                for q in reversed([q for q in grid_q if q < r.x[j]]):
++                    if vals[q] <= 0:
++                        inside = q
++                    else:
++                        outside = q; break
++                low_q = grid_q[0] if outside is None else crossing(inside, outside)
++                if outside is None:
++                    low_bound = True
++            if vals[grid_q[-1]] <= 0:
++                high_q, high_bound = grid_q[-1], True
++            else:
++                high_bound = False; inside = float(r.x[j]); outside = None
++                for q in [q for q in grid_q if q > r.x[j]]:
++                    if vals[q] <= 0:
++                        inside = q
++                    else:
++                        outside = q; break
++                high_q = grid_q[-1] if outside is None else crossing(inside, outside)
++                if outside is None:
++                    high_bound = True
++            va = float(np.exp(low_q) * SIGN[j]); vb = float(np.exp(high_q) * SIGN[j])
++            da = float(g(low_q) + threshold); db = float(g(high_q) + threshold)
++            if va <= vb:
++                low_val, high_val, low_b, high_b, dlow, dhigh = va, vb, low_bound, high_bound, da, db
++            else:
++                low_val, high_val, low_b, high_b, dlow, dhigh = vb, va, high_bound, low_bound, db, da
++            profile_intervals[name] = dict(
++                low=low_val, high=high_val, low_at_bound=bool(low_b), high_at_bound=bool(high_b),
++                delta_nll_low=dlow, delta_nll_high=dhigh,
++                threshold=float(threshold), confidence=0.95, type='profile_F')
++
++    result = dict(status=status, method=method, units='log10 CFU/mL per hour; concentration mg/L',
++                  groups=groups, weights=(w * w).tolist(), shrinkage=lam,
++                  parameters=dict(zip(NAMES, (np.exp(r.x) * SIGN).tolist())),
++                  bounds=dict(zip(NAMES, [[float(min(a, b)), float(max(a, b))] for a, b in zip(np.exp(L) * SIGN, np.exp(H) * SIGN)])),
++                  boundary=dict(zip(NAMES, (np.minimum(r.x - L, H - r.x) < 1e-5).tolist())),
++                  initial_sse=initial, sse=base, restarts=restarts, cycles=logs,
++                  delta_nll_threshold=threshold, residual_df=n - 4, profiles=profiles,
++                  profile_intervals=profile_intervals,
++                  limitations='Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights; independent uncensored linear log10 trajectories required.')
++    if method == 'adaptive-eb':
++        result['prior_df'] = prior_df
++        result['prior_variance'] = prior_variance
++    return result
++
+ 
+ def main():
+-    import argparse,json
+-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('csv');p.add_argument('--method',choices=METHODS,default='OLS');p.add_argument('--out',required=True); a=p.parse_args()
+-    with open(a.csv,newline='') as f: result=analyze(list(csv.DictReader(f)),a.method)
+-    with open(a.out,'w') as f: json.dump(result,f,indent=2,allow_nan=False)
+-    return 0 if result['status']=='GRID_CONSISTENT' else 2
++    import argparse, json
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument('csv'); p.add_argument('--method', choices=METHODS, default='OLS'); p.add_argument('--out', required=True)
++    a = p.parse_args()
++    with open(a.csv, newline='') as f:
++        result = analyze(list(csv.DictReader(f)), a.method)
++    with open(a.out, 'w') as f:
++        json.dump(result, f, indent=2, allow_nan=False)
++    return 0 if result['status'] == 'GRID_CONSISTENT' else 2
++
+ 
+-if __name__=='__main__': raise SystemExit(main())
++if __name__ == '__main__':
++    raise SystemExit(main())

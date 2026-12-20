@@ -1,5 +1,41 @@
 # Changelog
 
+## R05（验证程序 1.3.0，2026-12-20）
+
+### 两阶段引擎强度优化（不新增功能）
+
+- **守卫式稳健经验贝叶斯**：`validation/models/two_stage_regoes.py` 新增 `fit_f_dist_robustly`（limma 4.0.1 `fitFDistRobustly` 的 Python 移植，Phipson et al. 2016）；`adaptive-eb` 仅在至少一组 `prob_outlier ≥ 0.5` 时采用逐组 `df2.shrunk` 的稳健收缩，否则退化为 R04 的 Smyth 超参数。与 limma 对照最大相对差 ≤7.3e-8。输出新增 `robust_eb`、`prior_df_group`、`outlier_probability`。
+- **HKSJ 灵敏度区间与 HC3 诊断**：新增 `_robust_factors`（参数级 HC3 因子 + 标量 HKSJ 因子）；`analyze` 输出 `robust_profile_intervals`（阈值 × `max(1, q_HK)`，永不窄于 F 区间）与 `inference.hc3_factors`/`hksj_factor`/`robust_standard_errors`。与 R `numDeriv` 手工计算相对差 ≤3.5e-9。
+- **推断与诊断（加性字段）**：`inference`（协方差、标准误、相关、Jacobian 秩/条件数、KKT 违背量）、`diagnostics`（加权 R²、AIC/BIC、纯误差失拟、留一影响、有效样本量、权重比）、`heterogeneity`（Q、I²、τ² DL/REML）。
+- **全局优化**：16 个 scrambled-Sobol 起点 + 中点；240 个随机问题的压力测试中，>1% SSE 失败率由 4 随机起点的 5.0% 降到 1.7%。
+- **轮廓区间**：延续法 + Brent 求根（保留 9 点网格与 `grid_compatible`）；同一缓存同时给出 F 与 HKSJ 阈值端点。
+- **生产对齐模拟**：新增 `validation/research_replication/r05_validation.py`（8 000 数据集）与 `r05_optimizer_stress.py`；`fit_two_stage`/`profile_f_statistics` 公共入口消除模拟与生产漂移。
+- **外部对照**：drc 4.0.0 `LL.4` 点估计（≤3.3e-5）、limma 4.0.1 稳健 EB、R `numDeriv` HC3/HKSJ；R `nls`/`profile.nls` 对照沿用。
+- **界面**：`two-stage.html`/`two-stage-ui.js` 增加推断与诊断表、稳健区间、稳健 EB 状态；`validation/__init__.py` 1.2.0 → 1.3.0；新增 23 项 Python 测试。详见 `docs/R05-optimization.md`。
+
+
+## R04（验证程序 1.2.0，2026-12-20）
+
+### 两阶段引擎大优化（不新增功能）
+
+- **解析 Jacobian**：`validation/models/two_stage_regoes.py` 新增 `model_jac`，全模型与所有受限拟合改用解析导数（与有限差分相对误差 2–5e-10）；OLS / WLS / fixed / adaptive 与 6.2.1 交付结果最大绝对差 ≤4.3e-9。
+- **`adaptive-eb` 升级为 limma 风格经验贝叶斯**（Smyth 2004 `squeezeVar`/`fitFDist`）：对 `s_i^2 = v_i·Sxx_i` 用 `log s_i^2` 的 digamma/trigamma 矩估计先验尺度 `s0^2` 与先验自由度 `d0`，后验方差 `(df_i s_i^2 + d0 s0^2)/(df_i + d0)` 按 `Sxx_i` 缩放为权重；输出新增 `prior_df`、`prior_variance`。与开源 `pylimma` 的 `fit_f_dist`/`squeeze_var` 逐位一致。
+- **轮廓区间端点**：在 9 点网格上用二分法细化 `ΔNLL = 阈值` 交点，输出 `profile_intervals`（`low`/`high`/边界标记/端点 `delta_nll`/`threshold`/`type`）；保留原 `profiles`、`grid_compatible`。与 R `profile.nls` 的 OLS 区间端点相对差 ≤2.4e-4。
+- **界面**：摘要表显示 `先验自由度 d0`、`先验方差 s0²` 与四参数 `95% 轮廓区间`；状态文案改为“轮廓区间为条件近似（F 参考），非全局证书”。
+- **测试**：新增 `validation/tests/test_r04_optimization.py`（14 项）；Python 测试 146 → 160。
+- **验证研究 R03.5**（`expanded_coverage_v5.py`，种子 20261225）：6 真值 × m=5–40 × 4 噪声结构 × 150 重复 = 21 600 数据集，对照 R04 `adaptive-eb` 与 R03.1 公式；结果见 `docs/R04-optimization.md`。
+- 文档：`docs/R04-optimization.md`（复审、文献、实施、验证）。
+
+## R03.1（验证程序 1.1.0，2026-12-19）
+
+### 两阶段模块：新增 `adaptive-eb`（经验贝叶斯收缩 WLS-F）
+
+- 新方法 `adaptive-eb` 把第一阶段斜率方差向设计先验 `v0_i = ŝ²_pool/Sxx_i` 收缩，收缩强度由 χ² 离散度比 `Σ(2/df_i)/Σ(r_i−1)²` 估计，并按自由度逐组分配收缩权重。`validation/models/two_stage_regoes.py` 的 `METHODS`、CLI、HTTP 服务与界面下拉同步接入；第一阶段输出新增 `sxx` 与 `residual_variance` 两个加性字段。
+- 扩大样本的覆盖率研究（`validation/research_replication/expanded_coverage.py`）：4 个真值情景 × 4 个样本量（m=5/8/12/20）× 2 种噪声结构（design / hetero）× 150 重复 = 4800 个数据集、115 200 行。`adaptive-eb` 的有限样本覆盖率在全部 8 个（噪声结构 × 样本量）单元为 0.960–0.969（均不低于名义 0.95），RMSE 在 8/8 单元低于 `adaptive`（降幅 0.6%–20.5%，均值约 12.8%），边界命中在 7/8 单元更少或持平；WLS_estimated 在 m=5 的覆盖率仅 0.872（design）/ 0.876（hetero），说明收缩修正确有必要。
+- 扩大样本的参数恢复研究（`validation/research_replication/expanded_recovery.py`）：6 种设计（新增 very_narrow、wide、sparse m=5、dense m=20）× 3 档噪声（3%/10%/15%）× 400 重复 = 7200 次拟合，7200/7200 收敛、528 次边界。dense 与 wide 设计在 15% 噪声下 0 次边界，而 sparse 63 次、narrow 105 次、very_narrow 155 次——样本量（时间点数）比噪声水平更能决定 ψmin/κ 的可识别性。
+- 新增确定性夹具 `r03_synthetic_wide.csv`（21 组 × 12 点）与 `r03_synthetic_large.csv`（30 组 × 8 点）。
+- 验证程序版本 1.0.0 → 1.1.0；方案、验收与结果见 `docs/R03.1-upgrade.md`。
+
 ## Unreleased
 
 ### Validation program: coverage calibration and a second independent fit

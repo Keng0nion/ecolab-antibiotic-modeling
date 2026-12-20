@@ -775,7 +775,30 @@ function profileModelValue(value, transform) {
       : value;
 }
 
-function profileLikelihood(fit, fitOptions, names, targetNames, seed, strain, pointCount) {
+// Bounded restart controller; callbacks share the same objective and bounds.
+export function restartKillProfileFit(initialFit, scan, refit, maxRestarts = 3) {
+  let fit = initialFit;
+  let profiles = null;
+  const diagnostics = { status: "NOT_ASSESSED", cycles: [], restarts: 0 };
+  for (let cycle = 0; cycle <= maxRestarts; cycle += 1) {
+    const candidates = [];
+    profiles = scan(fit, candidates);
+    diagnostics.cycles.push({ cycle, objective: fit.objectiveValue, violations: candidates.length });
+    if (!candidates.length) {
+      diagnostics.status = fit.converged && Object.values(profiles).every(p => p.status === "ASSESSED") ? "GRID_CONSISTENT" : "NOT_ASSESSED";
+      break;
+    }
+    if (cycle === maxRestarts) break;
+    candidates.sort((a,b) => a.objective-b.objective);
+    const retry = refit(candidates[0].parameters, cycle);
+    if (!retry.converged || !Number.isFinite(retry.objectiveValue) || retry.objectiveValue >= fit.objectiveValue - 1e-4) break;
+    fit = retry;
+    diagnostics.restarts += 1;
+  }
+  return { fit, profiles, diagnostics };
+}
+
+function profileLikelihood(fit, fitOptions, names, targetNames, seed, strain, pointCount, candidates = []) {
   const profiles = {};
   for (const targetName of targetNames) {
     const nuisanceNames = names.filter((name) => name !== targetName);
@@ -820,6 +843,9 @@ function profileLikelihood(fit, fitOptions, names, targetNames, seed, strain, po
         nelderMead: { maxEvaluations: 1200 },
         seed: deriveSeed(seed, "profile", strain, targetName, index),
       });
+      if (refit.converged && Number.isFinite(refit.objectiveValue) && refit.objectiveValue < fit.objectiveValue - 1e-4) {
+        candidates.push({ objective: refit.objectiveValue, parameters: refit.resolvedParameters });
+      }
       return {
         value,
         negativeLogLikelihood: refit.objectiveValue,
@@ -833,7 +859,7 @@ function profileLikelihood(fit, fitOptions, names, targetNames, seed, strain, po
     const likelihoodProfile = points.map(({ value, negativeLogLikelihood, converged, terminationReason }) => ({
       value,
       negativeLogLikelihood,
-      deltaNegativeLogLikelihood: Math.max(0, negativeLogLikelihood - minimum),
+      deltaNegativeLogLikelihood: Math.max(0, negativeLogLikelihood - fit.objectiveValue),
       converged,
       terminationReason,
     })).sort((a, b) => a.value - b.value);
@@ -1032,7 +1058,7 @@ function fitStrain(strain, strainUnits, observations, facts, context) {
     differentialEvolution: { populationSize: 32, maxEvaluations: 4000, tolerance: 1e-3, objectiveTolerance: 1e-4 },
     nelderMead: { maxEvaluations: 3000 },
   };
-  const fit = fitParameters(fitOptions);
+  let fit = fitParameters(fitOptions);
   if (fit.status === "NOT_IDENTIFIABLE") {
     const reason = fit.fitDiagnostics.identifiability.reason;
     const profileTargets = {
@@ -1140,6 +1166,41 @@ function fitStrain(strain, strainUnits, observations, facts, context) {
         .map((unit) => ({ independentUnitId: unit.independentUnitId, missingTimes: unit.missingTimes })),
     };
   }
+  const profileTargetNames = {
+    psiMinLog10PerHour: `drugs.${drugId}.psiMinLog10PerHour`,
+    hillKappa: `drugs.${drugId}.hillKappa`,
+    zMicMgPerL: zMicName,
+  };
+  const profileSelected = context.profileLikelihood
+    && (context.profileLikelihoodStrains.size === 0 || context.profileLikelihoodStrains.has(strain));
+  let profileDiagnostics = null;
+  const optimizationRestart = { status: "NOT_ASSESSED", cycles: [], restarts: 0 };
+  if (profileSelected) {
+    const audit = restartKillProfileFit(fit,
+      (currentFit, candidates) => profileLikelihood(currentFit, fitOptions, names,
+        Object.values(profileTargetNames), context.seed, strain, context.profilePoints, candidates),
+      (parameters, cycle) => fitParameters({ ...fitOptions, initialParameters: parameters,
+        seed: deriveSeed(context.seed, "profile-restart", strain, cycle) }));
+    fit = audit.fit;
+    profileDiagnostics = audit.profiles;
+    Object.assign(optimizationRestart, audit.diagnostics);
+    if (optimizationRestart.status !== "GRID_CONSISTENT") {
+      // Gating granularity: a fit-level inconsistency (main fit not converged, or a scan
+      // cycle that still had violating points) invalidates every profile; a consistent fit
+      // invalidates only the profiles whose own refits failed.
+      const lastCycle = optimizationRestart.cycles.at(-1);
+      const fitLevelInconsistent = !audit.fit.converged || (lastCycle?.violations ?? 0) > 0;
+      for (const profile of Object.values(profileDiagnostics)) {
+        if (!fitLevelInconsistent && profile.status === "ASSESSED") continue;
+        profile.status = "NOT_ASSESSED";
+        profile.reason = "profile_optimization_consistency_not_established";
+        profile.identifiability = { ...profile.identifiability, status: "NOT_ASSESSED", reason: profile.reason, oneSided95Bound: null };
+        profile.mainEstimateWithinProfile95 = null;
+        profile.compatibleValues95 = [];
+        profile.profileCompatibleRange95 = { lower: null, upper: null };
+      }
+    }
+  }
   const errors = standardErrors(fit, names, training, fitContext);
   const bootstrap = context.fitAllRolesForOracle
     ? null
@@ -1209,24 +1270,6 @@ function fitStrain(strain, strainUnits, observations, facts, context) {
         "Coverage estimates depend on the observation model and the declared validation units; between-study independence is not established by this result.",
       ],
     };
-  const profileTargetNames = {
-    psiMinLog10PerHour: `drugs.${drugId}.psiMinLog10PerHour`,
-    hillKappa: `drugs.${drugId}.hillKappa`,
-    zMicMgPerL: zMicName,
-  };
-  const profileSelected = context.profileLikelihood
-    && (context.profileLikelihoodStrains.size === 0 || context.profileLikelihoodStrains.has(strain));
-  const profileDiagnostics = profileSelected
-    ? profileLikelihood(
-      fit,
-      fitOptions,
-      names,
-      Object.values(profileTargetNames),
-      context.seed,
-      strain,
-      context.profilePoints,
-    )
-    : null;
   const mappedProfiles = profileDiagnostics
     ? Object.fromEntries(Object.entries(profileDiagnostics).map(([name, profile]) => [intervalNameMap[name] ?? name, profile]))
     : Object.fromEntries(Object.keys(profileTargetNames).map((name) => [name, {
@@ -1340,12 +1383,13 @@ function fitStrain(strain, strainUnits, observations, facts, context) {
         terminationReason: fit.optimization?.terminationReason ?? null,
       },
       boundary: { status: "ASSESSED", parametersAtBound },
+      optimizationRestart,
       sigmaAtLowerBound: fit.resolvedParameters.errorSigmaLog10 <= sigmaLower + sigmaTolerance,
       profileLikelihood: profileAssessed
         ? { status: "ASSESSED", reason: null }
         : {
           status: "NOT_ASSESSED",
-          reason: profileSelected ? "profile_refits_not_all_converged" : context.profileLikelihood
+          reason: profileSelected ? "profile_optimization_consistency_not_established" : context.profileLikelihood
             ? "profile_likelihood_not_selected_for_strain"
             : "profile_likelihood_not_requested",
         },

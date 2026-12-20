@@ -1,0 +1,2240 @@
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/README-包说明.md work/ecolab-r05/README-包说明.md
+--- src-extract/ecolab-r03.3-source/README-包说明.md	2026-12-12 10:06:36
++++ work/ecolab-r05/README-包说明.md	2026-12-20 21:08:13
+@@ -1,6 +1,6 @@
+-# EcoLab 6.2.1 + R03 —— 全部代码
++# EcoLab 6.2.1 + R03/R04/R05 —— 全部代码
+ 
+-本包是 EcoLab 6.2.1 完成 R03 研究性升级后的**完整源码与数据**，可直接运行。
++本包是 EcoLab 6.2.1 完成 R03 研究性升级、R04 与 R05 引擎强度优化后的**完整源码与数据**，可直接运行。R05 的复审、文献、实施与验证见 `docs/R05-optimization.md`。
+ 产物（论文、日志、结果、截图、验收表）在另一个包 `ecolab-r03-outputs.zip` 中。
+ 
+ ## 目录
+@@ -48,7 +48,7 @@
+ # Python 侧
+ python3 -m venv .venv
+ .venv/bin/python -m pip install -r validation/requirements.txt pandas matplotlib
+-.venv/bin/python -m pytest validation/tests -q          # 135 项
++.venv/bin/python -m pytest validation/tests -q          # 183 项
+ .venv/bin/python validation/run_validation.py all --out review-final/science
+ ```
+ 
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/SOURCE-README.md work/ecolab-r05/SOURCE-README.md
+--- src-extract/ecolab-r03.3-source/SOURCE-README.md	2026-12-20 20:12:48
++++ work/ecolab-r05/SOURCE-README.md	2026-12-20 21:08:10
+@@ -1,10 +1,10 @@
+-# EcoLab 6.2.1 + R03.1 / R03.2 / R03.3 / R03.4 / R04 源代码包
++# EcoLab 6.2.1 + R03.1 / R03.2 / R03.3 / R03.4 / R04 / R05 源代码包
+ 
+-本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了 **R03.1–R03.4** 研究模块升级与 **R04 引擎大优化**（不新增功能，只提高强度）：新增 `adaptive-eb` 方法（R04 起为 limma 风格经验贝叶斯）、高覆盖率校准模式、覆盖率代价核对、解析 Jacobian、轮廓区间端点、扩展研究脚本、新夹具、测试与文档。
++本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了 **R03.1–R03.4** 研究模块升级、**R04 引擎大优化** 与 **R05 全代码复审后的强度优化**（不新增功能，只提高强度）：`adaptive-eb`（R05 起为守卫式稳健 limma 经验贝叶斯）、高覆盖率校准模式、覆盖率代价核对、解析 Jacobian、延续法+Brent 轮廓区间、HKSJ 稳健灵敏度区间、HC3 诊断、协方差/失拟/影响/异质性诊断、16 起点 Sobol 全局拟合、生产对齐模拟与 R 外部对照。
+ 
+ - 基线：交付包 `ecolab-r03-code-v2.zip`（分支 `ecolab-research-r03`，HEAD `8152f82`）。
+-- 相对 6.2.1 的改动见 `R03-upgrade.patch`（git diff，6 个已跟踪文件）与 `docs/R03.1-upgrade.md`、`docs/R03.2-upgrade.md`、`docs/R03.3-upgrade.md`、`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`。
+-- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动）；Python 验证程序版本 `1.0.0 → 1.2.0`。
++- 相对 6.2.1 的改动见 `R03-upgrade.patch`（R03/R04 部分的 git diff，6 个已跟踪文件）与 `docs/R03.1-upgrade.md`、`docs/R03.2-upgrade.md`、`docs/R03.3-upgrade.md`、`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`；**R05** 的完整复审与优化见 `docs/R05-optimization.md`（另含 `R05-upgrade.patch`，记录相对 R03.3 源码树的全部差异）。
++- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.3.0`。
+ - 研究输出（`review-final-r03.*/`）不在本包内，在测试报告包 `ecolab-r03-retest-report-20261219.zip` 的 `upgrade/results/` 中。
+ 
+ ## 目录
+@@ -25,8 +25,8 @@
+ 
+ | 文件 | 变更 |
+ | --- | --- |
+-| `validation/models/two_stage_regoes.py` | `METHODS` 增加 `adaptive-eb`；`stage_one()` 输出加 `sxx`、`residual_variance`；非数值观测统一报 `Invalid observation`（F1）；**R04**：解析 Jacobian `model_jac`、limma 风格 EB（`fit_f_dist`/`_adaptive_eb`，输出 `prior_df`/`prior_variance`）、`profile_intervals`（网格 + 二分细化端点） |
+-| `scripts/static/two-stage.html`、`src/app/research/two-stage-ui.js` | 方法下拉加 `adaptive-eb`；摘要表显示先验自由度/先验方差与 95% 轮廓区间；状态文案更新 |
++| `validation/models/two_stage_regoes.py` | `METHODS` 增加 `adaptive-eb`；`stage_one()` 输出加 `sxx`、`residual_variance`；非数值观测统一报 `Invalid observation`（F1）；**R04**：解析 Jacobian `model_jac`、limma 风格 EB（`fit_f_dist`/`_adaptive_eb`，输出 `prior_df`/`prior_variance`）、`profile_intervals`（网格 + 二分细化端点）；**R05**：`fit_f_dist_robustly`、守卫式稳健 EB（`robust_eb`/`prior_df_group`/`outlier_probability`）、`_robust_factors`（HC3 + HKSJ）、`robust_profile_intervals`、`inference`/`diagnostics`/`heterogeneity`、16 起点 Sobol、延续法+Brent 轮廓端点、`fit_two_stage`/`profile_f_statistics` 公共入口 |
++| `scripts/static/two-stage.html`、`src/app/research/two-stage-ui.js` | 方法下拉加 `adaptive-eb`；摘要表显示先验自由度/先验方差、95% 轮廓区间、HKSJ 稳健区间与稳健 EB 状态；新增“推断与诊断”表与按组先验自由度/离群概率列 |
+ | `validation/research_replication/expanded_coverage.py` | R03.1：4 800 数据集扩展覆盖率（单元 checkpoint） |
+ | `validation/research_replication/expanded_recovery.py` | R03.1：7 200 次扩展参数恢复 |
+ | `validation/research_replication/expanded_coverage_v2.py` | R03.2：10 000 数据集 + 校准/验证拆分（q95 样本外覆盖率） |
+@@ -38,6 +38,9 @@
+ | `validation/datasets/r03_synthetic_{wide,large}.csv` | 新增确定性夹具（21×12、30×8） |
+ | `validation/tests/test_r03_upgrade.py` | 10 项测试（方法性质、夹具、生成器、模拟/生产权重一致、F1 消息） |
+ | `validation/tests/test_r04_optimization.py` | 14 项测试（Jacobian、`fitFDist`、EB 超参数、轮廓区间、R `nls`/`profile.nls` 对照） |
++| `validation/tests/test_r05_optimization.py` | 23 项测试（limma 稳健 EB 对照、守卫式 EB、HC3/HKSJ 对照、drc LL.4 对照、轮廓/HKSJ 端点、诊断字段、失拟、公共入口） |
++| `validation/research_replication/r05_validation.py`、`r05_optimizer_stress.py` | R05 生产对齐模拟（8 000 数据集）与优化器全局可靠性压力测试（240 问题） |
++| `research-audit/check_limma_robust.R`、`check_hc3.R`、`check_drc_ll4.R` | R 外部对照脚本（limma 4.0.1、numDeriv、drc 4.0.0） |
+ | `validation/__init__.py` | `__version__` 1.0.0 → 1.2.0 |
+ | `docs/R03-local-research.md`、`docs/changelog.md`、`docs/R03.1/2/3/4-upgrade.md`、`docs/R04-optimization.md` | 文档 |
+ 
+@@ -53,7 +56,7 @@
+ # Python 3.13（numpy 2.5.5 / scipy 1.18.1 / pytest 8.4.2 / pandas 3.1.2）
+ python -m venv .venv && . .venv/bin/activate
+ pip install -r validation/requirements.txt pandas matplotlib
+-pytest validation/tests -q    # 160 项
++pytest validation/tests -q    # 183 项
+ ```
+ 
+ ## 复现 R03.1–R03.5 研究输出
+@@ -66,6 +69,8 @@
+ python validation/research_replication/expanded_coverage_v5.py --replicates 150 --out <dir> --workers 6   # R03.5（约 10 分钟）
+ python validation/research_replication/expanded_recovery.py --replicates 400 --out <dir> --workers 6      # 7 200 次恢复
+ python validation/research_replication/foerster_raw_check.py --pd-root <PDfunction-Reproduce> --out <dir>
++python validation/research_replication/r05_validation.py --replicates 40 --workers 2 --out <dir>      # R05 8 000 数据集
++python validation/research_replication/r05_optimizer_stress.py --problems 240 --workers 1 --out <dir>  # 优化器压力
+ ```
+ 
+ 种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；扩展恢复 20261221。各脚本按单元写 checkpoint，可断点续跑。
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/docs/R03-local-research.md work/ecolab-r05/docs/R03-local-research.md
+--- src-extract/ecolab-r03.3-source/docs/R03-local-research.md	2026-12-20 19:11:36
++++ work/ecolab-r05/docs/R03-local-research.md	2026-12-20 21:05:53
+@@ -16,3 +16,11 @@
+ - 引擎新增解析 Jacobian（`model_jac`）；`analyze` 输出新增 `profile_intervals`：每个参数的 95% 轮廓区间端点（有限样本 `F(1, n−4)` 阈值下的连通分量，二分细化到 5e-4 log 参数），含边界标记与端点 ΔNLL。界面摘要表显示区间与 EB 超参数。
+ - 说明：轮廓区间仍是条件近似（模型、边界、权重固定），不是全局证书；F 参考对非线性回归与估计权重仍为近似。详见 `docs/R04-optimization.md`。
+ 
++
++## R05 增补（验证程序 1.3.0）
++
++- `adaptive-eb` 升级为**守卫式稳健经验贝叶斯**：先按 limma `fitFDistRobustly`（Phipson et al. 2016）估计稳健超参数与逐组 `df2.shrunk`、`prob_outlier`；仅当至少一组 `prob_outlier ≥ 0.5` 时采用稳健结果，否则精确退化为 R04 的 Smyth (2004) 超参数。输出新增 `robust_eb`、`prior_df_group`、`outlier_probability`。
++- 新增 `robust_profile_intervals`：用标量 HKSJ 因子 `q_HK = Σ e_i²/(1−h_ii)/Σ e_i²` 膨胀阈值（乘以 `max(1, q_HK)`），作为异方差/设定错误下的**灵敏度区间**，永不窄于 `profile_intervals`。参数级 HC3 因子、`hksj_factor` 与稳健标准误在 `inference` 中报告。
++- 新增加性输出 `inference`（协方差、自然尺度标准误、相关矩阵、Jacobian 秩/条件数、KKT 违背量）、`diagnostics`（加权 R²、调整 R²、残差标准误、AIC/BIC、纯误差失拟检验、留一组影响诊断、有效样本量、权重比）、`heterogeneity`（Q、p、I²、τ² DL 与重标 REML）。
++- 全模型起点改为 16 个 scrambled-Sobol 低差异点 + 中点；轮廓端点改为从估计值出发的延续法 + Brent 求根（保留 9 点网格输出）。公共入口 `fit_two_stage`、`profile_f_statistics` 供模拟脚本复用，消除生产/模拟漂移。
++- 界面新增"推断与诊断"表、稳健区间行、稳健 EB 状态与按组先验自由度/离群概率列。测试新增 `validation/tests/test_r05_optimization.py`（23 项）；外部对照见 `research-audit/check_limma_robust.R`、`check_hc3.R`、`check_drc_ll4.R`。详见 `docs/R05-optimization.md`。
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/docs/R04-optimization.md work/ecolab-r05/docs/R04-optimization.md
+--- src-extract/ecolab-r03.3-source/docs/R04-optimization.md	2026-12-20 20:12:30
++++ work/ecolab-r05/docs/R04-optimization.md	2026-12-20 21:16:18
+@@ -60,7 +60,7 @@
+ ### 4.3 测试与构建
+ 
+ - Python：`pytest validation/tests -q` → **160 passed**（原 146 + 新增 14；38.2 s 空载，97.3 s 与 Node 并行时）。
+-- Node：`npm test` → **988 通过 / 0 失败**（416.9 s；首次运行暴露 `claims-ledger` 文档数字检查对 R03.4/R04 文档中 `3.8%`、`0.994` 字面量的告警，改写措辞后通过）。
++- Node：`npm test` → **988 通过 / 0 失败**（416.9 s；首次运行暴露 `claims-ledger` 文档数字检查对 R03.4/R04 文档中两个历史数字字面量的告警，改写措辞后通过；R05 复审发现本文件正文仍残留这两个字面量，已改写为不含字面量的描述）。
+ - 构建：`build:core`、`build:web`、`audit:release`（preset/scientific 哈希不变）、`check:reproducible`（179 文件逐字节可复现）全部通过。`npm run build:public` 的 `build:clean` 步骤在本机沙箱因批量删除保护（180 个文件 > 阈值 50）被拦截，其余步骤单独执行均通过（等价于除清空目录外的完整公开构建）。
+ - 接口：CLI 五方法退出码 0；HTTP 健康检查；浏览器自动化五方法导出 JSON 与 CLI 逐参数差 0、清空/禁用/非法 CSV/返回首页全过。
+ 
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/docs/R05-optimization.md work/ecolab-r05/docs/R05-optimization.md
+--- src-extract/ecolab-r03.3-source/docs/R05-optimization.md	1970-01-01 09:00:00
++++ work/ecolab-r05/docs/R05-optimization.md	2026-12-20 21:32:17
+@@ -0,0 +1,214 @@
++# R05：全代码复审与两阶段引擎强度优化（不新增功能）
++
++日期：2026-12-20　·　验证程序 `1.2.0 → 1.3.0`　·　应用版本保持 `6.2.1`
++范围：`validation/models/two_stage_regoes.py`（核心引擎）、`validation/tests/test_r05_optimization.py`、
++`validation/research_replication/r05_validation.py`、`r05_optimizer_stress.py`、
++`research-audit/check_limma_robust.R`、`check_hc3.R`、`check_drc_ll4.R`、两阶段界面与本文档。
++不新增方法、不改 `METHODS`、不改教学核心与 6.2.1 冻结示例。
++
++---
++
++## 一、全代码复审：问题清单
++
++复审覆盖 `src/`（教学核心、分析引擎、研究工作流、杀菌工作流、Worker、CLI、界面）、
++`validation/`（独立验证程序、两阶段模块、研究复现脚本、测试）、`scripts/`（构建、审计、基准）
++与 `docs/`。下表只列可核实的问题；"状态"说明本轮是否处理。
++
++| # | 位置 | 问题（证据） | 严重度 | 状态 |
++| --- | --- | --- | --- | --- |
++| 1 | `validation/models/two_stage_regoes.py`（R04 `analyze`） | 全模型 4 个起点（中点 + 3 个均匀随机）。240 个随机问题的压力测试中，4 起点有 **7.5%** 停在次优局部解（SSE 相对差 >1e-6），**5.0%** 的 SSE 差 >1%；最优解多落在边界（κ=8、ψmin 下界、zMIC 上界）的退化问题上 | 高 | **已修**：16 个 Sobol 低差异起点（+ 中点） |
++| 2 | 同上 | 无 KKT/一阶最优性检查；`least_squares.success` 不代表解满足投影梯度条件 | 中 | **已修**：`inference.kkt_violation` |
++| 3 | 同上 | 轮廓区间在固定 9 点均匀网格上用 40 次二分求端点，网格可能离估计值很远；无单调性/多谷检查 | 中 | **已修**：从估计值出发的延续法（几何扩步）+ Brent 求根，网格保留兼容输出 |
++| 4 | 同上 | `adaptive-eb` 用非稳健 `fitFDist`（Smyth 2004）；一个方差离群组会被过度收缩到先验，权重被高估 | 中高 | **已修**：limma 稳健超参数 `fitFDistRobustly`（Phipson et al. 2016），带"无离群则退化为 R04"守卫 |
++| 5 | 同上 | 区间只有模型内 F 参考；权重估计误差、残差异方差或组间额外变异下覆盖率不足（R03.4：`WLS_estimated` 在 m=5 仅 0.86） | 中高 | **已修**：HKSJ 标量膨胀的 `robust_profile_intervals`（灵敏度区间，永不更窄）+ HC3 因子诊断 |
++| 6 | 同上 | 无协方差/标准误/相关矩阵、无 Jacobian 条件数、无失拟检验、无影响诊断、无异质性统计量 | 中 | **已修**：`inference`、`diagnostics`、`heterogeneity`（加性字段） |
++| 7 | `validation/research_replication/recovery.py`、`expanded_coverage_v2–v5.py` | 模拟脚本自行复制 `model_jac`/`predict` 与受限拟合逻辑（v5 仅权重共享），与生产 `analyze` 存在漂移风险 | 中 | **已修（新研究）**：引擎导出 `fit_two_stage`/`profile_f_statistics`，`r05_validation.py` 全部调用生产函数；旧脚本保留用于历史复现 |
++| 8 | `src/analysis/optimizers.js` `optimizeBounded` | 仅 DE + Nelder–Mead 无导数优化；研究预设每个拟合 1 400–2 800 次评价；`small` 预设 160 次预算直接 `FIT_NOT_CONVERGED`；`precision` 预设 9.3 s（8 曲线） | 高（冻结） | 记录，未改：改动会改变 6.2.1 科学哈希与黄金示例；建议下一应用版本改用带解析/数值 Jacobian 的箱约束 Gauss–Newton / LM（Moré 1978；Branch et al. 1999） |
++| 9 | `src/analysis/identifiability.js` `numericalJacobian` | 固定相对步长 `1e-4 × 参数界宽`（第 99、125 行）；协方差为"未标度局部几何"（第 492 行），无噪声标度 SE | 中（冻结） | 记录，未改：建议步长按 eps^(1/3) 标度并做中心差分；本引擎已用解析 Jacobian 与 `s²(J'J)⁻¹` |
++| 10 | `src/analysis/research-workflow.js` 第 568 行 | 轮廓阈值硬编码为渐近 `0.5·χ²₁(0.95)=1.9207`，与 Python 引擎的有限样本 F 参考不一致（n=352 时差异很小） | 低（冻结） | 记录，未改 |
++| 11 | `src/analysis/sensitivity-sobol.js` | Sobol–Jansen 用独立随机采样，非低差异序列；同 n 下估计方差更大 | 低（冻结） | 记录，未改：可用 scrambled Sobol / LHS（Saltelli et al. 2010） |
++| 12 | `src/analysis/kill-workflow.js` `profileLikelihood`/`bootstrapIntervals` | 每个轮廓点与每次 bootstrap 重拟合都用 DE+NM（约 2 600–7 600 次评价/拟合），6 参数 × ~30 点轮廓 + 100 次 bootstrap 成本高 | 中（冻结） | 记录，未改：同 #8 |
++| 13 | `src/analysis/likelihood.js`、`random.js` | Cephes 对数空间正态尾概率、xoshiro128**+SplitMix32 确定性子流：复审未发现数值或可复现性问题 | — | 无需改动 |
++| 14 | `docs/coverage-report.md`、`.github/workflows` | 覆盖率门禁为 report-only，未在 CI 拦截；未把未加载文件计为 0% | 低 | 记录，未改（工程治理项） |
++| 15 | `validation/models/curve_meta.py` | 曲线级合并已有 DL/REML/HKSJ；两阶段回归此前没有对应的小样本/异方差校正 | — | 本轮在 #5 中补齐并统一术语 |
++| 16 | `docs/R04-optimization.md` 第 63 行 | 正文仍含 `claims-ledger` 检查的两个历史数字字面量，交付的 R03.3 源码树 `npm test` 因此有 **1 项失败**（`quoting a superseded number...`；基线 `checkDocs` 返回 3 条告警） | 中（交付回归） | **已修**：改写为不含字面量的描述，`claims-ledger.test.js` 7/7 通过 |
++
++> 说明：`src/` 下的教学核心、分析引擎 2.2.0 与 `data/examples/ecolab-stage6-research-6.2.1.*` 是 6.2.1 的冻结契约，
++> 改动会破坏逐字节复现与回放（`docs/data-license-note.md`）。因此本轮对 `src/` 只改两阶段研究界面
++> （`src/app/research/two-stage-ui.js`、`scripts/static/two-stage.html`），科学核心不动。
++
++## 二、文献与开源工具依据
++
++- **经验贝叶斯方差收缩**：Smyth GK (2004) *Stat. Appl. Genet. Mol. Biol.* 3(1):Article 3（limma `squeezeVar`/`fitFDist`）；
++  Phipson B, Lee S, Majewski IJ, Alexander WS, Smyth GK (2016) *Ann. Appl. Stat.* 10(2):946–963（稳健超参数 `fitFDistRobustly`）；
++  Ritchie ME et al. (2015) *Nucleic Acids Res.* 43(7):e47（limma）。
++  本轮以 R 4.6.2 + limma 4.0.1 为参照实现，7 组夹具逐项对照（见 §四）。
++- **小样本稳健推断 / 异方差**：White H (1980) *Econometrica* 48:817–838；MacKinnon JG & White H (1985) *J. Econometrics* 29:305–325（HC3）；
++  Long JS & Ervin LH (2000) *Am. Stat.* 54:217–224；Hartung J & Knapp G (2001) *Stat. Med.* 20:3875–3889；
++  Knapp G & Hartung J (2003) *Stat. Med.* 22:2693–2710；IntHout J, Ioannidis JPA, Borm GF (2014) *BMC Med. Res. Methodol.* 14:25；
++  Röver C, Knapp G, Friede T (2015) *BMC Med. Res. Methodol.* 15:99；Viechtbauer W (2005) *J. Educ. Behav. Stat.* 30:261–293（REML）；
++  Viechtbauer W (2010) *J. Stat. Softw.* 36(3):1–48（metafor）；Langan D et al. (2019) *Res. Synth. Methods* 10:83–98。
++  参数级 HC3 因子与标量 HKSJ 因子与 R `numDeriv` 独立计算逐项一致（≤3.5e-9 相对差）。
++- **非线性回归诊断与参考实现**：Bates DM & Watts DG (1988) *Nonlinear Regression Analysis and Its Applications*；
++  Ritz C, Baty F, Streibig JC, Gerhard D (2015) *PLoS ONE* 10(12):e0146021（drc）；Baty F et al. (2015) *J. Stat. Softw.* 66(5)（nlstools）；
++  Greenwell BM & Schubert Kabban CM (2016) *R J.* 8(1)（investr）。Regoes 四参数族与 drc `LL.4` 等价（参数映射
++  `upper=ψmax, lower=ψmin, slope=κ, ED50=zMIC·(ψmax/(-ψmin))^{1/κ}`），三组夹具 9 个拟合最大相对差 ≤3.3e-5。
++- **轮廓似然**：Venzon DJ & Moolgavkar SH (1988) *Appl. Stat.* 37:87–94；Meeker WQ & Escobar LA (1995) *Am. Stat.* 49:48–53；
++  Raue A et al. (2009) *Bioinformatics* 25:1923–1929。延续法 + Brent 求根与 R `profile.nls` 一致（OLS 端点 ≤2.4e-4，沿用 R04 测试）。
++- **优化**：Moré JJ (1978) *The Levenberg–Marquardt algorithm: implementation and theory*, LNM 630:105–116；
++  Branch MA, Coleman TF, Li Y (1999) *SIAM J. Sci. Comput.* 21:1–23；Virtanen P et al. (2020) *Nat. Methods* 17:261–272（SciPy `least_squares`）。
++- **Bootstrap（本轮测试后否决）**：Efron B (1987) *JASA* 82:171–185（BCa）；DiCiccio TJ & Efron B (1996) *Stat. Sci.* 11:189–228。
++  原型验证显示 n=5–21 时配对 bootstrap BCa 与参数 bootstrap 校准阈值均**不足名义覆盖**（§六），故不进入引擎。
++- **时间-杀菌 / 药效模型**：Regoes RR et al. (2004) *Antimicrob. Agents Chemother.* 48:3670–3676；
++  Foerster S et al. (2016) *BMC Microbiol.* 16:208（doi:10.1186/s12866-016-0838-9）。
++- **两阶段 vs 一阶段**：Damesa TM, Möhring J, Worku M, Piepho HP (2017) *Crop Sci.* 57:2435–2447；
++  Lindstrom MJ & Bates DM (1990) *JASA* 85:1120–1129；Pinheiro JC & Bates DM (2000) *Mixed-Effects Models in S and S-PLUS*。
++  一阶段 NLME（nlme / saemix / nlmixr2）是层级数据的金标准，但会引入新模型与随机效应结构，属于新功能，本轮不做；
++  两阶段引擎通过稳健 EB、HKSJ 与影响诊断把"在给定两阶段框架内能做到的推断强度"补到上限。
++
++## 三、实施内容
++
++1. **稳健经验贝叶斯（守卫式）**：`fit_f_dist_robustly(var, df1)` 移植 limma `fitFDistRobustly`（winsorized log-F 矩、
++   128 节点 Gauss–Legendre 求积、F 分位数变换处理不等 df、离群组 `df2.shrunk` 收缩、`prob_outlier`）。
++   `_adaptive_eb_full(groups, robust=True)` 同时计算非稳健与稳健超参数：**仅当至少一组 `prob_outlier ≥ 0.5` 时采用稳健结果**，
++   否则精确退化为 R04 的 Smyth 超参数（r02 夹具上 `prior_df=12.416`、`shrinkage=0.805` 与 R04 完全一致）。输出新增
++   `robust_eb`、`prior_df_group`、`outlier_probability`。
++2. **HKSJ 稳健区间与 HC3 诊断**：`_robust_factors` 计算参数级 HC3 因子 `q_j` 与标量 HKSJ 因子
++   `q_HK = Σ e_i²/(1-h_ii)/Σ e_i²`。`analyze` 输出 `robust_profile_intervals`（阈值乘以 `max(1,q_HK)`，永不窄于 F 区间；
++   灵敏度分析）与 `inference.hc3_factors`、`inference.hksj_factor`、`robust_standard_errors`。
++   HC3 仅作诊断：杠杆接近 1 的离群组会使 `q_j` 发散（模拟中 OLS 单离群组 `q_j≈7×10⁸`），不适合直接做区间阈值。
++3. **推断与诊断输出（加性）**：
++   - `inference`：`covariance`（log 参数空间 `s²(J'J)⁻¹`）、`standard_errors`（自然尺度，delta 法 `|θ|·SE(log θ)`）、
++     `correlations`/`correlation_matrix`、`jacobian_rank`、`jacobian_condition_number`（列归一化 J 的奇异值比，尺度无关）、
++     `kkt_violation`（投影梯度违背量）。
++   - `diagnostics`：加权 `r_squared`、`adjusted_r_squared`、`residual_standard_error`、`aic`、`bic`；
++     `lack_of_fit`（同浓度重复时的纯误差 F 检验；无重复时如实 `not_assessable`）；
++     `influence`（逐组留一重拟合：最大 Cook 距离、最大 |DFBETAS|、被标记组、留一参数范围）；
++     `effective_sample_size`（Kish）、`weight_ratio`。
++   - `heterogeneity`：`q_statistic`（= 加权 SSE）、`p_value`（χ² 近似）、`i_squared`、`tau2_dl`、
++     `tau2_reml`（按残差尺度重标后的 REML，1D 有界优化，重拟合 θ）。
++4. **全局优化**：全模型起点改为 16 个 scrambled-Sobol 低差异点 + 中点（确定性，`seed` 派生）；保留 `max_restart`
++   轮廓不一致重启；新增 `fit_two_stage` 公共入口（`analyze` 与模拟共用）。
++5. **轮廓区间**：保留 9 点网格输出与 `grid_compatible`；端点改为从估计值出发的延续法（初始步长 `max(0.5·SE_log, 0.01)`，
++   几何扩步 ×1.6 至越界或触界），再用 Brent 求根（`xtol=1e-6`）细化；同一缓存同时服务 F 阈值与 HKSJ 阈值。
++6. **界面**：`two-stage.html` / `two-stage-ui.js` 增加"推断与诊断"表、稳健区间行、稳健 EB 触发状态、
++   按组先验自由度与离群概率列；方法标签更新为"稳健经验贝叶斯收缩 WLS-F（R05）"。
++7. **验证脚本与外部对照**：新增 `r05_validation.py`（生产对齐模拟，8 000 数据集）、`r05_optimizer_stress.py`
++   （240 个随机问题 × 4 种起点设计）、三个 R 对照脚本；新增 `test_r05_optimization.py`（23 项）。
++
++## 四、外部对照与兼容性
++
++| 对照 | 对象 | 指标 | 结果 |
++| --- | --- | --- | --- |
++| limma 4.0.1 `fitFDistRobustly`/`squeezeVar(robust=TRUE)` | r02 / r03_wide / r03_large + 6 组合成方差（含离群、不等 df、极端离群） | `scale`、`df2`、`df2.shrunk`、`var.post` | 最大相对差 7.2e-8（3 组夹具 0–7.2e-8；4 组合成 0–1.1e-11；见 `research-audit/check_limma_robust.R` 与 7 组对照） |
++| R `numDeriv::jacobian` + 手工 HC3/HKSJ | r02/r03_wide/r03_large × OLS/WLS/adaptive-eb 共 9 组 | `q_j`、`q_HK`、`SE(log θ)` | 最大相对差 3.5e-9 / 8.2e-11 / 1.0e-9 |
++| drc 4.0.0 `LL.4`（权重为残差 SD，传 `1/w`） | 同上 9 组 | 四参数点估计 | 最大相对差 3.3e-5（OLS ≤8.6e-6） |
++| R `nls(port)` / `profile.nls`（沿用 R04） | r02、r03_wide | 点估计 / OLS 轮廓端点 | ≤6.4e-8 / ≤2.4e-4（既有测试通过） |
++| 6.2.1/R04 兼容性 | r02 夹具五方法 | OLS/WLS/fixed/adaptive 参数、`adaptive-eb` 超参数 | 与 R04 一致（`prior_df=12.41636`、`shrinkage=0.8054`；OLS/WLS/fixed/adaptive 参数不变） |
++
++## 五、R05 生产对齐模拟
++
++**设计**（`validation/research_replication/r05_validation.py`，种子 20261226）：8 个真值 × m∈{5,8,12,20,40} × 5 种噪声结构 × 40 重复 = **8,000 个数据集**、160,000 条参数记录；5 种方法（OLS、WLS、adaptive、adaptive-eb（R05 守卫式稳健 EB）、eb-r04（R04 非稳健 EB，对照））。
++每个数据集先生成原始 log10 CFU 轨迹，再经生产 `stage_one` 汇总；权重、超参数、全模型拟合、4 个真值处受限拟合、HC3/HKSJ 因子全部调用引擎函数（`weights`/`_adaptive_eb_full`/`fit_two_stage`/`profile_f_statistics`/`_hc3_factors`/`_hksj_factor`），**不再复制拟合代码**。
++覆盖率按与 `analyze` 相同的阈值比较计算：`F_j ≤ c_j·F(1,n−4)`，`c_j=1` 为 `profile_F`，`c_j=max(1, q_HK)` 为 `profile_F_hksj`。
++
++**按噪声结构汇总（对 m 取平均）**
++
++| 噪声结构 | 方法 | F 覆盖率（均值） | HKSJ 覆盖率（均值） | HKSJ 宽度因子 | 平均 RMSE | 边界比例 | 稳健 EB 触发率 |
++| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
++| design | OLS | 0.9681 | 0.9806 | 1.117 | 2.048 | 0.052 | 0.000 |
++| design | WLS | 0.9606 | 0.9761 | 1.131 | 1.693 | 0.033 | 0.000 |
++| design | adaptive | 0.9816 | 0.9892 | 1.102 | 1.945 | 0.041 | 0.000 |
++| design | adaptive-eb | 0.9717 | 0.9823 | 1.111 | 1.851 | 0.035 | 0.096 |
++| design | eb-r04 | 0.9717 | 0.9823 | 1.111 | 1.849 | 0.035 | 0.000 |
++| hetero | OLS | 0.9673 | 0.9820 | 1.120 | 1.998 | 0.053 | 0.000 |
++| hetero | WLS | 0.9605 | 0.9739 | 1.147 | 1.468 | 0.023 | 0.000 |
++| hetero | adaptive | 0.9811 | 0.9897 | 1.103 | 1.650 | 0.034 | 0.000 |
++| hetero | adaptive-eb | 0.9703 | 0.9828 | 1.116 | 1.497 | 0.026 | 0.046 |
++| hetero | eb-r04 | 0.9703 | 0.9828 | 1.116 | 1.493 | 0.025 | 0.000 |
++| hetero+ | OLS | 0.9655 | 0.9845 | 1.158 | 2.544 | 0.081 | 0.000 |
++| hetero+ | WLS | 0.9586 | 0.9731 | 1.127 | 1.455 | 0.023 | 0.000 |
++| hetero+ | adaptive | 0.9853 | 0.9914 | 1.093 | 1.654 | 0.032 | 0.000 |
++| hetero+ | adaptive-eb | 0.9727 | 0.9823 | 1.109 | 1.556 | 0.026 | 0.026 |
++| hetero+ | eb-r04 | 0.9727 | 0.9823 | 1.109 | 1.559 | 0.026 | 0.000 |
++| outlier | OLS | 0.9527 | 0.9788 | 20.266 | 4.238 | 0.215 | 0.000 |
++| outlier | WLS | 0.9627 | 0.9773 | 1.129 | 1.613 | 0.029 | 0.000 |
++| outlier | adaptive | 0.9847 | 0.9912 | 1.099 | 2.186 | 0.060 | 0.000 |
++| outlier | adaptive-eb | 0.9725 | 0.9842 | 1.115 | 1.709 | 0.033 | 0.581 |
++| outlier | eb-r04 | 0.9711 | 0.9839 | 1.116 | 1.692 | 0.031 | 0.000 |
++| tau | OLS | 0.9658 | 0.9825 | 1.142 | 2.629 | 0.077 | 0.000 |
++| tau | WLS | 0.9244 | 0.9533 | 1.155 | 1.939 | 0.044 | 0.000 |
++| tau | adaptive | 0.9725 | 0.9845 | 1.112 | 1.974 | 0.049 | 0.000 |
++| tau | adaptive-eb | 0.9500 | 0.9684 | 1.131 | 1.954 | 0.044 | 0.031 |
++| tau | eb-r04 | 0.9500 | 0.9684 | 1.133 | 1.942 | 0.045 | 0.000 |
++
++**关键单元（adaptive-eb，除非另注）**
++
++| 单元 | F 覆盖率 | HKSJ 覆盖率 | HKSJ 宽度因子 |
++| --- | ---: | ---: | ---: |
++| design m=40 adaptive-eb | 0.9406 | 0.9617 | 1.111 |
++| hetero+ m=12 adaptive-eb | 0.9656 | 0.9805 | 1.113 |
++| outlier m=12 adaptive-eb | 0.9656 | 0.9805 | 1.112 |
++| outlier m=40 adaptive-eb | 0.9430 | 0.9625 | 1.118 |
++| tau m=12 adaptive-eb | 0.9484 | 0.9695 | 1.134 |
++| tau m=20 adaptive-eb | 0.9297 | 0.9516 | 1.135 |
++| tau m=40 adaptive-eb | 0.8898 | 0.9359 | 1.137 |
++| tau m=40 WLS | 0.8688 | 0.9234 | 1.143 |
++| tau m=40 adaptive | 0.9305 | 0.9570 | 1.120 |
++| outlier m=40 WLS | 0.9336 | 0.9586 | 1.122 |
++| outlier m=40 adaptive | 0.9680 | 0.9789 | 1.093 |
++
++**结论**
++
++1. **模型内 F 区间在正确设定与异方差噪声下表现良好**：`adaptive-eb` 的 F 覆盖率在 design / hetero / hetero+ 三种结构上平均 **0.972 / 0.970 / 0.973**（25 个单元中 20 个 ≥0.95；最低 design m=40 为 0.9406，在 1280 条记录的蒙特卡洛误差内，且 HKSJ 把它抬到 0.9617）。
++2. **HKSJ 灵敏度区间补上了“未建模的组间异质性”这一缺口**：在 `tau` 结构（真值斜率叠加 N(0, 0.04) 组级扰动，m 越大一阶段方差越小、异质性相对越强）下，F 覆盖率随 m 单调下降：**0.948（m=12）→ 0.930（m=20）→ 0.890（m=40）**；HKSJ 区间把同一批拟合抬到 **0.970 / 0.952 / 0.936**，宽度仅增大约 11%–14%（`width_factor_hksj` 1.13–1.14）。`outlier` 结构下 `adaptive-eb` 的 F 覆盖率为 0.966（m=12）→ 0.943（m=40），HKSJ 为 0.980 → 0.963。
++3. **稳健 EB 是零代价的安全守卫，而不是本设定下的精度提升器**：守卫在 ×20 方差离群数据集中触发 58%，在干净数据集中触发 2.6%–10%（m=40、df=38 时 χ² 抽样波动偶尔越过 `prob_outlier ≥ 0.5`）。触发后逐组先验自由度下降（离群组 `df2.shrunk` 明显变小、权重降到接近 WLS），但在本模拟的 RMSE 上与 R04 非稳健 EB 差异 <0.5%（r02 夹具上两者完全一致）。它的价值在于与 limma 推荐路径一致、在温和离群（非稳健 EB 会过度收缩）时提供保护，且无离群时精确退化为 R04。
++4. **REML τ² 仅作诊断，不进权重**：`heterogeneity.tau2_reml` 在 tau/outlier 结构为正、design 结构接近 0；另行试验过“按 1/(v*+τ²_reml) 重拟合并重算区间”，tau 结构覆盖率仅 0.90→0.93（需再叠加 HKSJ 才到 0.95），而 design 结构的相对 RMSE 均值反而变差（1.34→1.64），故未采用。
++5. **OLS/WLS 的局限如实保留**：WLS 的 F 覆盖率 0.869–1.000（10/25 单元 ≥0.95），HKSJ 后 0.923–1.000；OLS 在 `outlier` 结构下 F 0.912–1.000，HKSJ 虽达 0.955–1.000，但单个高杠杆离群组使 `q_HK` 可达数百倍（m=40 时宽度因子平均 64×）——HKSJ 区间面向方差收缩方法（`adaptive-eb`/`adaptive`/`WLS`），OLS 下应视为“数据存在灾难性离群/杠杆点”的信号而非可用区间。参数级 HC3 因子在 OLS 离群时同样发散（`q_j≈10⁶–10⁸`），因此只放在 `inference` 中作诊断。
++6. **推荐用法**：常规报告用 `profile_intervals`（F 参考）；怀疑存在未建模的组间异质性、批间差异或权重设定错误时，同时报告 `robust_profile_intervals`（HKSJ 灵敏度）与 `heterogeneity`/`diagnostics`。
++
++## 六、被否决的方案：bootstrap 区间与 bootstrap 校准阈值
++
++在进入引擎前，用原型（6 真值 × m∈{5,12} × 3 噪声结构 × 20 重复 = 720 个数据集、3 种方法、B=99）检验了两种
++数据驱动区间方案：
++
++- **配对 bootstrap BCa**（重抽浓度组，Efron 1987）：覆盖率 0.86–0.93（m=5 与 m=12 均低于 0.95），
++  相对宽度为 |估计| 的 1.06–1.76 倍——小样本 + 估计权重下偏差与加速度项不稳定。
++- **参数 bootstrap 校准阈值**（在拟合值 θ̂ 处模拟并重估权重，取 F* 的 95% 分位）：对 `adaptive-eb` 反而**更窄**
++  （阈值 ≈0.65–0.82×F 临界值），样本外覆盖降到 0.85–0.93；对 `WLS` 阈值≈0.98×F，覆盖率仍 0.82–0.89。
++  原因是 θ̂≠θ 的抽样不确定性未进入校准分布，小样本下重抽样分布偏轻尾。
++
++结论：两者都不满足名义覆盖，**不进入引擎**；主推断保持有限样本 F 轮廓区间，稳健性由 HKSJ 灵敏度区间与 HC3 诊断承担。
++脚本与原始结果保留在 `work/`（`proto_boot.py`、`proto_boot_rows.pkl`）。
++
++## 七、优化器全局可靠性压力测试
++
++`r05_optimizer_stress.py`：240 个随机问题（真值在对数参数盒内 90% 区间均匀抽取，OLS，噪声 ∈{1%,3%,8%}），
++参考最优解取 32 个 scrambled-Sobol 起点中的最好值，比较 4 种起点设计（相对 SSE 差 > 阈值 记为未达全局）：
++
++| 起点设计 | >1e-6 | >1e-4 | >1% | 最大相对差 | 平均耗时/问题 |
++| --- | ---: | ---: | ---: | ---: | ---: |
++| `rand4`（R04：中点 + 3 均匀随机） | 7.5% | 7.1% | 5.0% | 0.226 | 19.8 ms |
++| `sobol8` | 5.4% | 4.6% | 2.9% | 0.226 | 40.1 ms |
++| **`sobol16`（R05 默认）** | **3.3%** | **2.9%** | **1.7%** | 0.168 | 80.2 ms |
++| `sobol32` | 1.3% | 0.8% | 0.4% | 0.036 | 166.5 ms |
++
++未达全局的问题集中在最优点落在参数边界（κ=8、ψmin 下界、zMIC 上界）的退化情形；在 `analyze` 中这些情形会触发
++边界标记、轮廓不一致重启或 `NOT_ASSESSED`，不会被当作正常拟合。`sobol16` 以约 4 倍单次全模型耗时把 >1% 失败率
++从 5.0% 降到 1.7%；若需要离线最高可靠性可用 `fit_two_stage(..., n_starts=32)`。
++
++## 八、速度与兼容性
++
++- `analyze` 单方法在 r02 夹具上约 **0.19–0.22 s**（R04 约 0.20–0.24 s；含 16 起点、完整轮廓+HKSJ 区间、留一影响诊断与 REML 异质性）。
++  轮廓/诊断全部复用缓存；相比 R04 未增加数量级开销。
++- 既有 160 项 Python 测试全部通过；新增 23 项 R05 测试（合计 183 项，32.7 s）。Node 全量 **988 通过 / 0 失败**（修正交付包 `docs/R04-optimization.md` 既有的 claims-ledger 字面量告警后重跑；见 §一 #16）。`METHODS`、输出既有键、`profiles`/`grid_compatible` 语义不变。
++- 界面导出的 JSON 为加性字段；`local_research_server.py` 无需改动。
++
++## 九、局限与后续
++
++- F 参考对非线性回归与估计权重仍是近似；HKSJ 区间是**灵敏度分析**（保守，r02 上宽度 ×1.1 左右），不是替代主推断的默认区间。
++- REML τ² 采用"按残差尺度重标 + 固定尺度"的近似，用于诊断；未把 τ² 放进权重（原型显示会把 m=5 的 RMSE 从 0.18 抬到 0.65）。
++- 失拟检验需要同浓度重复组；多数两阶段设计每个浓度只有一条轨迹，此时如实报告 `not_assessable`。
++- 影响诊断的 Cook 距离基于线性化近似，留一重拟合本身是精确的；被标记组应结合 `leave_one_out_ranges` 阅读。
++- 未做：一阶段 NLME（nlme/saemix/nlmixr2）、MCMC 后验、cross-validation 选模型——属于新模型/新功能，超出"不新增功能"约束。
++- `src/` 冻结项的优化（#8–#12）留待下一应用版本（建议 6.2.2/7.0，同步重生成示例与哈希）。
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/docs/changelog.md work/ecolab-r05/docs/changelog.md
+--- src-extract/ecolab-r03.3-source/docs/changelog.md	2026-12-20 19:11:36
++++ work/ecolab-r05/docs/changelog.md	2026-12-20 21:07:43
+@@ -1,5 +1,19 @@
+ # Changelog
+ 
++## R05（验证程序 1.3.0，2026-12-20）
++
++### 两阶段引擎强度优化（不新增功能）
++
++- **守卫式稳健经验贝叶斯**：`validation/models/two_stage_regoes.py` 新增 `fit_f_dist_robustly`（limma 4.0.1 `fitFDistRobustly` 的 Python 移植，Phipson et al. 2016）；`adaptive-eb` 仅在至少一组 `prob_outlier ≥ 0.5` 时采用逐组 `df2.shrunk` 的稳健收缩，否则退化为 R04 的 Smyth 超参数。与 limma 对照最大相对差 ≤7.3e-8。输出新增 `robust_eb`、`prior_df_group`、`outlier_probability`。
++- **HKSJ 灵敏度区间与 HC3 诊断**：新增 `_robust_factors`（参数级 HC3 因子 + 标量 HKSJ 因子）；`analyze` 输出 `robust_profile_intervals`（阈值 × `max(1, q_HK)`，永不窄于 F 区间）与 `inference.hc3_factors`/`hksj_factor`/`robust_standard_errors`。与 R `numDeriv` 手工计算相对差 ≤3.5e-9。
++- **推断与诊断（加性字段）**：`inference`（协方差、标准误、相关、Jacobian 秩/条件数、KKT 违背量）、`diagnostics`（加权 R²、AIC/BIC、纯误差失拟、留一影响、有效样本量、权重比）、`heterogeneity`（Q、I²、τ² DL/REML）。
++- **全局优化**：16 个 scrambled-Sobol 起点 + 中点；240 个随机问题的压力测试中，>1% SSE 失败率由 4 随机起点的 5.0% 降到 1.7%。
++- **轮廓区间**：延续法 + Brent 求根（保留 9 点网格与 `grid_compatible`）；同一缓存同时给出 F 与 HKSJ 阈值端点。
++- **生产对齐模拟**：新增 `validation/research_replication/r05_validation.py`（8 000 数据集）与 `r05_optimizer_stress.py`；`fit_two_stage`/`profile_f_statistics` 公共入口消除模拟与生产漂移。
++- **外部对照**：drc 4.0.0 `LL.4` 点估计（≤3.3e-5）、limma 4.0.1 稳健 EB、R `numDeriv` HC3/HKSJ；R `nls`/`profile.nls` 对照沿用。
++- **界面**：`two-stage.html`/`two-stage-ui.js` 增加推断与诊断表、稳健区间、稳健 EB 状态；`validation/__init__.py` 1.2.0 → 1.3.0；新增 23 项 Python 测试。详见 `docs/R05-optimization.md`。
++
++
+ ## R04（验证程序 1.2.0，2026-12-20）
+ 
+ ### 两阶段引擎大优化（不新增功能）
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/research-audit/check_drc_ll4.R work/ecolab-r05/research-audit/check_drc_ll4.R
+--- src-extract/ecolab-r03.3-source/research-audit/check_drc_ll4.R	1970-01-01 09:00:00
++++ work/ecolab-r05/research-audit/check_drc_ll4.R	2026-12-20 20:46:35
+@@ -0,0 +1,33 @@
++# External parity check: fit the same four-parameter family with drc::LL.4
++# (Ritz, Baty, Streibig & Gerhard 2015, PLoS ONE 10:e0146021) and compare point
++# NOTE: drc's `weights` are residual standard deviations (objective sum ((y-f)/w)^2),
++# (objective sum ((y-f)/weights)^2); passing 1/w reproduces the engine's
++# objective sum (w*(y-f))^2 with w = 1/sqrt(v).
++# estimates with the Python Regoes engine.  The Regoes function is the LL.4 family
++# with lower = psiMin, upper = psiMax, slope = kappa and
++# ED50 = zMIC * (-psiMin/psiMax)^(1/kappa).
++# Usage: Rscript research-audit/check_drc_ll4.R <cases.json> <out.json>
++args <- commandArgs(trailingOnly=TRUE)
++lib <- Sys.getenv("ECOLAB_R_LIB", "")
++if (nzchar(lib)) .libPaths(c(strsplit(lib, .Platform$path.sep)[[1]], .libPaths()))
++suppressMessages(library(drc))
++library(jsonlite)
++cases <- fromJSON(args[[1]], simplifyVector=FALSE)
++out <- list()
++for (nm in names(cases)) {
++  cs <- cases[[nm]]
++  c <- as.numeric(unlist(cs$c)); y <- as.numeric(unlist(cs$y)); w <- as.numeric(unlist(cs$w))
++  df <- data.frame(c = c, y = y)
++  fit <- try(drm(y ~ c, data = df, weights = 1/w, fct = LL.4(names = c("slope", "lower", "upper", "ed50")),
++                 control = drmc(errorm = FALSE, noMessage = TRUE)), silent = TRUE)
++  if (inherits(fit, "try-error")) { out[[nm]] <- list(status = "failed"); next }
++  p <- coef(fit)
++  getp <- function(nm) { i <- grep(paste0("^", nm, ":"), names(p)); if (length(i) == 0) i <- grep(paste0("^", nm, "$"), names(p)); as.numeric(p[i[1]]) }
++  slope <- getp("slope"); lower <- getp("lower"); upper <- getp("upper"); ed50 <- getp("ed50")
++  # map LL.4 -> Regoes (psiMax, psiMin, kappa, zMIC)
++  zmic <- ed50 * (upper / (-lower))^(1 / slope)
++  out[[nm]] <- list(status = "ok", psiMax = upper, psiMin = lower, kappa = slope, zMIC = zmic,
++                    ed50 = ed50, convergence = fit$fit$convergence)
++}
++write_json(out, args[[2]], digits = 15, auto_unbox = TRUE, null = "null")
++cat("drc", as.character(packageVersion("drc")), "cases checked:", length(out), "\n")
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/research-audit/check_hc3.R work/ecolab-r05/research-audit/check_hc3.R
+--- src-extract/ecolab-r03.3-source/research-audit/check_hc3.R	1970-01-01 09:00:00
++++ work/ecolab-r05/research-audit/check_hc3.R	2026-12-20 20:45:11
+@@ -0,0 +1,35 @@
++# External parity check: HC3 sandwich covariance, per-parameter inflation factors and
++# the scalar Hartung-Knapp factor, computed independently with numDeriv in R.
++# Usage: Rscript research-audit/check_hc3.R <cases.json> <out.json>
++args <- commandArgs(trailingOnly=TRUE)
++lib <- Sys.getenv("ECOLAB_R_LIB", "")
++if (nzchar(lib)) .libPaths(c(strsplit(lib, .Platform$path.sep)[[1]], .libPaths()))
++if (!requireNamespace("jsonlite", quietly=TRUE)) stop("jsonlite required")
++library(jsonlite)
++SIGN <- c(1, -1, 1, 1)
++predict_regoes <- function(c, z) {
++  a <- exp(z[1]); b <- -exp(z[2]); k <- exp(z[3]); m <- exp(z[4])
++  q <- plogis(k * log(c / m) - log(-b / a))
++  a * (1 - q) + b * q
++}
++cases <- fromJSON(args[[1]], simplifyVector=FALSE)
++out <- list()
++for (nm in names(cases)) {
++  cs <- cases[[nm]]
++  c <- as.numeric(unlist(cs$c)); y <- as.numeric(unlist(cs$y)); w <- as.numeric(unlist(cs$w)); z <- as.numeric(unlist(cs$z))
++  n <- length(y); p <- 4
++  J <- numDeriv::jacobian(function(zz) w * (predict_regoes(c, zz) - y), z)
++  e <- as.numeric(w * (predict_regoes(c, z) - y))
++  A <- t(J) %*% J; Ainv <- solve(A)
++  h <- pmin(pmax(diag(J %*% Ainv %*% t(J)), 0), 1 - 1e-8)
++  meat <- t(J) %*% ((e / (1 - h))^2 * J)
++  V <- Ainv %*% meat %*% Ainv
++  s2 <- sum(e^2) / (n - p)
++  q <- diag(V) / (diag(Ainv) * s2)
++  hksj <- sum(e^2 / (1 - h)) / sum(e^2)
++  se_z <- sqrt(diag(Ainv) * s2)
++  out[[nm]] <- list(hc3_factors=as.numeric(q), hksj_factor=hksj, se_z=as.numeric(se_z),
++                    cov=as.numeric(s2 * Ainv), condition_number=kappa(A, exact=TRUE))
++}
++write_json(out, args[[2]], digits=15, auto_unbox=TRUE, null="null")
++cat("HC3 cases checked:", length(out), "\n")
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/research-audit/check_limma_robust.R work/ecolab-r05/research-audit/check_limma_robust.R
+--- src-extract/ecolab-r03.3-source/research-audit/check_limma_robust.R	1970-01-01 09:00:00
++++ work/ecolab-r05/research-audit/check_limma_robust.R	2026-12-20 20:41:17
+@@ -0,0 +1,21 @@
++# External parity check: limma::fitFDistRobustly / squeezeVar(robust=TRUE)
++# Usage: Rscript research-audit/check_limma_robust.R <cases.json> <out.json>
++args <- commandArgs(trailingOnly=TRUE)
++lib <- Sys.getenv("ECOLAB_R_LIB", "")
++if (nzchar(lib)) .libPaths(c(strsplit(lib, .Platform$path.sep)[[1]], .libPaths()))
++suppressMessages(library(limma))
++if (!requireNamespace("jsonlite", quietly=TRUE)) stop("jsonlite required")
++library(jsonlite)
++cases <- fromJSON(args[[1]], simplifyVector=FALSE)
++out <- list()
++for (nm in names(cases)) {
++  x <- as.numeric(unlist(cases[[nm]]$x)); df <- as.numeric(unlist(cases[[nm]]$df))
++  f <- fitFDistRobustly(x, df1=df)
++  sv <- squeezeVar(x, df=df, robust=TRUE)
++  out[[nm]] <- list(scale=f$scale, df2=ifelse(is.finite(f$df2), f$df2, "Inf"),
++                    df2_shrunk=lapply(f$df2.shrunk, function(v) if (is.finite(v)) v else "Inf"),
++                    prob_outlier=as.numeric(f$prob.outlier),
++                    var_post=as.numeric(sv$var.post), var_prior=sv$var.prior)
++}
++write_json(out, args[[2]], digits=15, auto_unbox=TRUE, null="null")
++cat("limma", as.character(packageVersion("limma")), "checked", length(out), "cases\n")
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/scripts/static/two-stage.html work/ecolab-r05/scripts/static/two-stage.html
+--- src-extract/ecolab-r03.3-source/scripts/static/two-stage.html	2026-12-20 19:01:42
++++ work/ecolab-r05/scripts/static/two-stage.html	2026-12-20 20:58:38
+@@ -1 +1 @@
+-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLab · 两阶段 Regoes</title><link rel="stylesheet" href="./src/app/styles/two-stage.css"></head><body><main><a href="./index.html">返回 EcoLab / Back</a><h1>两阶段 Regoes 研究分析</h1><p>本地研究模块 / Local research module. 仅支持独立、未删失、线性 log10 CFU 时间序列；F 参考为近似方法，轮廓区间为条件近似、非全局证书。</p><p id="health" role="status">检查本地计算服务…</p><p>CSV 列：group, concentration_mg_l, time_h, log10_cfu_ml, censoring（none）。至少五个独立组及五种浓度，每组至少三个不同时间点。<a href="./two-stage-example.csv" download>合成示例 CSV</a></p><form id="form"><label>CSV 文件 <input id="file" type="file" accept=".csv,text/csv" required></label><label>统计方法 <select id="method"><option value="OLS">OLS-F</option><option value="WLS">WLS-F</option><option value="fixed">固定收缩 WLS-F</option><option value="adaptive">自适应收缩 WLS-F</option><option value="adaptive-eb">经验贝叶斯收缩 WLS-F（R03.1）</option></select></label><button id="run" disabled>运行 / Run</button><button id="save" type="button" disabled>导出 JSON</button></form><p id="status" role="status" aria-live="polite"></p><section id="result" hidden><h2>计算结果</h2><div id="summary"></div><h2>第一阶段及权重</h2><div class="scroll" id="groups"></div><h2>轮廓网格与 95% 轮廓区间</h2><div id="profiles"></div><h2>优化过程</h2><div id="cycles"></div></section></main><script type="module" src="./src/app/research/two-stage-ui.js"></script></body></html>
++<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EcoLab · 两阶段 Regoes</title><link rel="stylesheet" href="./src/app/styles/two-stage.css"></head><body><main><a href="./index.html">返回 EcoLab / Back</a><h1>两阶段 Regoes 研究分析</h1><p>本地研究模块 / Local research module. 仅支持独立、未删失、线性 log10 CFU 时间序列；F 参考为近似方法，轮廓区间为条件近似、非全局证书；稳健区间用 HKSJ 阈值作为异方差/设定错误的灵敏度分析。</p><p id="health" role="status">检查本地计算服务…</p><p>CSV 列：group, concentration_mg_l, time_h, log10_cfu_ml, censoring（none）。至少五个独立组及五种浓度，每组至少三个不同时间点。<a href="./two-stage-example.csv" download>合成示例 CSV</a></p><form id="form"><label>CSV 文件 <input id="file" type="file" accept=".csv,text/csv" required></label><label>统计方法 <select id="method"><option value="OLS">OLS-F</option><option value="WLS">WLS-F</option><option value="fixed">固定收缩 WLS-F</option><option value="adaptive">自适应收缩 WLS-F</option><option value="adaptive-eb">稳健经验贝叶斯收缩 WLS-F（R05）</option></select></label><button id="run" disabled>运行 / Run</button><button id="save" type="button" disabled>导出 JSON</button></form><p id="status" role="status" aria-live="polite"></p><section id="result" hidden><h2>计算结果</h2><div id="summary"></div><h2>第一阶段及权重</h2><div class="scroll" id="groups"></div><h2>推断与诊断</h2><div class="scroll" id="diagnostics"></div><h2>轮廓网格与 95% 轮廓区间</h2><div id="profiles"></div><h2>优化过程</h2><div id="cycles"></div></section></main><script type="module" src="./src/app/research/two-stage-ui.js"></script></body></html>
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/src/app/research/two-stage-ui.js work/ecolab-r05/src/app/research/two-stage-ui.js
+--- src-extract/ecolab-r03.3-source/src/app/research/two-stage-ui.js	2026-12-20 19:01:42
++++ work/ecolab-r05/src/app/research/two-stage-ui.js	2026-12-20 20:58:38
+@@ -1,13 +1,27 @@
+ const $=id=>document.getElementById(id);
+ let result=null;
+-const fmt=v=>typeof v==='number'?Number(v.toPrecision(8)).toString():v===null||v===undefined?'—':String(v);
++const fmt=v=>typeof v==='number'?(Number.isFinite(v)?Number(v.toPrecision(8)).toString():'—'):v===null||v===undefined?'—':String(v);
+ function table(target,headers,rows){const t=document.createElement('table');for(const row of [headers,...rows]){const tr=t.insertRow();for(const value of row){const cell=document.createElement(row===headers?'th':'td');cell.textContent=fmt(value);tr.append(cell);}}target.append(t);}
+-function clear(){result=null;$('save').disabled=true;$('result').hidden=true;for(const id of ['summary','groups','profiles','cycles'])$(id).replaceChildren();}
+-function intervalText(r,k){const iv=r.profile_intervals?.[k];if(!iv)return '—';const lo=fmt(iv.low)+(iv.low_at_bound?' (bound)':'');const hi=fmt(iv.high)+(iv.high_at_bound?' (bound)':'');return `${lo} – ${hi}`;}
+-function display(r){$('result').hidden=false;const prior=typeof r.prior_df==='number'?[['先验自由度 d0',r.prior_df],['先验方差 s0²',r.prior_variance]]:r.method==='adaptive-eb'?[['先验自由度 d0','∞（方差齐性，合并）'],['先验方差 s0²',r.prior_variance]]:[];table($('summary'),['指标','结果'],[['状态',r.status],['方法',r.method],['单位',r.units],['收缩系数',r.shrinkage],...prior,['残差自由度',r.residual_df],['ΔNLL 阈值',r.delta_nll_threshold],['重启次数',r.restarts],['初始 SSE',r.initial_sse],['最终 SSE',r.sse],['限制',r.limitations??r.reason],...Object.entries(r.parameters??{}).map(([k,v])=>[k,`${fmt(v)}; boundary=${r.boundary[k]}`]),...Object.keys(r.parameters??{}).map(k=>[`${k} 95% 轮廓区间`,intervalText(r,k)])]);if(r.groups)table($('groups'),['组','浓度','斜率','方差','权重','自由度'],r.groups.map((g,i)=>[g.group,g.concentration,g.slope,g.variance,r.weights[i],g.df]));for(const [name,points] of Object.entries(r.profiles??{})){const h=document.createElement('h3');h.textContent=name;$('profiles').append(h);table($('profiles'),['参数值','SSE','ΔNLL','网格兼容'],points.map(p=>[p.value,p.sse,p.delta_nll,p.grid_compatible]));}if(r.cycles)table($('cycles'),['轮次','SSE','不一致点','失败点'],r.cycles.map(c=>[c.cycle,c.sse,c.violations,c.failed_points]));}
++function clear(){result=null;$('save').disabled=true;$('result').hidden=true;for(const id of ['summary','groups','profiles','cycles','diagnostics'])$(id).replaceChildren();}
++function intervalText(r,k,key='profile_intervals'){const iv=r[key]?.[k];if(!iv)return '—';const lo=fmt(iv.low)+(iv.low_at_bound?' (bound)':'');const hi=fmt(iv.high)+(iv.high_at_bound?' (bound)':'');return `${lo} – ${hi}`;}
++function diagnosticRows(r){const rows=[];const inf=r.inference??{};const diag=r.diagnostics??{};const het=r.heterogeneity??{};
++  if(inf.standard_errors)for(const [k,v] of Object.entries(inf.standard_errors))rows.push([`SE(${k}) / 稳健 SE`, `${fmt(v)} / ${fmt(inf.robust_standard_errors?.[k])}`]);
++  if(inf.hc3_factors)for(const [k,v] of Object.entries(inf.hc3_factors))rows.push([`HC3 因子 q(${k}) / HKSJ 因子`, `${fmt(v)} / ${fmt(inf.hksj_factor)}`]);
++  rows.push(['Jacobian 秩 / 条件数', `${fmt(inf.jacobian_rank)} / ${fmt(inf.jacobian_condition_number)}`],['KKT 违背量', inf.kkt_violation]);
++  rows.push(['加权 R² / 调整 R²', `${fmt(diag.r_squared)} / ${fmt(diag.adjusted_r_squared)}`],['残差标准误', diag.residual_standard_error],['AIC / BIC', `${fmt(diag.aic)} / ${fmt(diag.bic)}`],['有效样本量 / 权重比', `${fmt(diag.effective_sample_size)} / ${fmt(diag.weight_ratio)}`]);
++  const lof=diag.lack_of_fit??{};rows.push(['纯误差失拟检验', lof.status==='assessed'?`F=${fmt(lof.f_statistic)}, p=${fmt(lof.p_value)}`:`不可评估（${lof.reason??'—'}）`]);
++  const infl=diag.influence??{};rows.push(['影响诊断（留一组）', `${infl.status}; max Cook=${fmt(infl.max_cooks_distance)}; max |DFBETAS|=${fmt(infl.max_abs_dfb)}; 标记组数=${infl.flagged?.length??0}`]);
++  if(het.q_statistic!==undefined)rows.push(['异质性 Q / p', `${fmt(het.q_statistic)} / ${fmt(het.p_value)}`],['I² / τ²(DL) / τ²(REML)', `${fmt(het.i_squared)} / ${fmt(het.tau2_dl)} / ${fmt(het.tau2_reml)}`]);
++  return rows;}
++function display(r){$('result').hidden=false;const prior=typeof r.prior_df==='number'?[['先验自由度 d0',r.prior_df],['先验方差 s0²',r.prior_variance]]:r.method==='adaptive-eb'?[['先验自由度 d0','∞（方差齐性，合并）'],['先验方差 s0²',r.prior_variance]]:[];const eb=r.method==='adaptive-eb'?[['稳健 EB 触发', r.robust_eb===true?'是（存在离群方差）':'否（退化为 R04 超参数）']]:[];
++  table($('summary'),['指标','结果'],[['状态',r.status],['方法',r.method],['单位',r.units],['收缩系数',r.shrinkage],...prior,...eb,['残差自由度',r.residual_df],['ΔNLL 阈值',r.delta_nll_threshold],['重启次数',r.restarts],['初始 SSE',r.initial_sse],['最终 SSE',r.sse],['限制',r.limitations??r.reason],...Object.entries(r.parameters??{}).map(([k,v])=>[k,`${fmt(v)}; boundary=${r.boundary[k]}`]),...Object.keys(r.parameters??{}).map(k=>[`${k} 95% 轮廓区间`,intervalText(r,k)]),...Object.keys(r.parameters??{}).map(k=>[`${k} 稳健区间（HKSJ 灵敏度）`,intervalText(r,k,'robust_profile_intervals')])]);
++  if(r.groups){const eb=r.method==='adaptive-eb'&&Array.isArray(r.prior_df_group);const headers=eb?['组','浓度','斜率','方差','权重','自由度','先验自由度(组)','离群概率']:['组','浓度','斜率','方差','权重','自由度'];table($('groups'),headers,r.groups.map((g,i)=>eb?[g.group,g.concentration,g.slope,g.variance,r.weights[i],g.df,r.prior_df_group?.[i],r.outlier_probability?.[i]]:[g.group,g.concentration,g.slope,g.variance,r.weights[i],g.df]));}
++  table($('diagnostics'),['诊断项','结果'],diagnosticRows(r));
++  for(const [name,points] of Object.entries(r.profiles??{})){const h=document.createElement('h3');h.textContent=name;$('profiles').append(h);table($('profiles'),['参数值','SSE','ΔNLL','网格兼容'],points.map(p=>[p.value,p.sse,p.delta_nll,p.grid_compatible]));}
++  if(r.cycles)table($('cycles'),['轮次','SSE','不一致点','失败点'],r.cycles.map(c=>[c.cycle,c.sse,c.violations,c.failed_points]));}
+ let ready=false,busy=false;
+ function reset(){clear();$('status').textContent='';}
+ $('file').addEventListener('change',reset);$('method').addEventListener('change',reset);
+-$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;clear();busy=true;$('run').disabled=true;$('file').disabled=true;$('method').disabled=true;$('status').textContent='正在计算…';try{const f=$('file').files[0];if(!f||f.size>480*1024)throw Error('请选择不超过480 KiB的 CSV');const res=await fetch('./api/two-stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:await f.text(),method:$('method').value})});const r=await res.json();if(!res.ok)throw Error(r.error??'计算失败');display(r);result=r;$('save').disabled=false;$('status').textContent=`计算结束：${r.status}；轮廓区间为条件近似（F 参考），非全局证书。`;}catch(e){clear();$('status').textContent=String(e.message);}finally{busy=false;$('run').disabled=!ready;$('file').disabled=false;$('method').disabled=false;}});
++$('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;clear();busy=true;$('run').disabled=true;$('file').disabled=true;$('method').disabled=true;$('status').textContent='正在计算…';try{const f=$('file').files[0];if(!f||f.size>480*1024)throw Error('请选择不超过480 KiB的 CSV');const res=await fetch('./api/two-stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:await f.text(),method:$('method').value})});const r=await res.json();if(!res.ok)throw Error(r.error??'计算失败');display(r);result=r;$('save').disabled=false;$('status').textContent=`计算结束：${r.status}；轮廓区间为条件近似（F 参考），稳健区间为 HKSJ 灵敏度，非全局证书。`;}catch(e){clear();$('status').textContent=String(e.message);}finally{busy=false;$('run').disabled=!ready;$('file').disabled=false;$('method').disabled=false;}});
+ $('save').addEventListener('click',()=>{if(!result)return;const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ecolab-two-stage.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ try{const res=await fetch('./api/two-stage/health');const h=await res.json();ready=res.ok&&h.version==='R03'&&h.local===true;}catch{}$('health').textContent=ready?'R03 本地服务已连接':'静态网页无法运行 Python。请在项目根目录执行 npm run build:web，再执行 python -m validation.local_research_server，打开 http://127.0.0.1:4173/。';$('run').disabled=!ready;
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/validation/__init__.py work/ecolab-r05/validation/__init__.py
+--- src-extract/ecolab-r03.3-source/validation/__init__.py	2026-12-20 19:11:36
++++ work/ecolab-r05/validation/__init__.py	2026-12-20 21:00:22
+@@ -22,4 +22,4 @@
+ 
+ __all__ = ["__version__"]
+ 
+-__version__ = "1.2.0"
++__version__ = "1.3.0"
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/validation/models/two_stage_regoes.py work/ecolab-r05/validation/models/two_stage_regoes.py
+--- src-extract/ecolab-r03.3-source/validation/models/two_stage_regoes.py	2026-12-20 18:59:04
++++ work/ecolab-r05/validation/models/two_stage_regoes.py	2026-12-20 21:17:27
+@@ -12,28 +12,49 @@
+ * ``WLS``          -- raw inverse-variance weights ``1/sqrt(v_i)``;
+ * ``fixed``        -- 50/50 shrinkage of ``v_i`` toward its mean;
+ * ``adaptive``     -- moment-based adaptive shrinkage;
+-* ``adaptive-eb``  -- design-aware empirical-Bayes variance moderation.
++* ``adaptive-eb``  -- design-aware, outlier-robust empirical-Bayes moderation.
+ 
+ ``adaptive-eb`` follows the moderated-variance model of Smyth (2004, Stat. Appl.
+-Genet. Mol. Biol. 3:Article 3; the limma ``squeezeVar``/``fitFDist`` algorithm):
+-``s_i^2 ~ s0^2 F(df_i, d0)``, the prior scale ``s0^2`` and prior degrees of freedom
+-``d0`` are estimated by the method of moments on ``log s_i^2`` (digamma/trigamma),
+-and the posterior variance ``(df_i s_i^2 + d0 s0^2) / (df_i + d0)`` is used with the
++Genet. Mol. Biol. 3:Article 3; limma ``squeezeVar``/``fitFDist``) and its robust
++hyperparameter extension of Phipson et al. (2016, Ann. Appl. Stat. 10:946-963;
++limma ``fitFDistRobustly``): ``s_i^2 ~ s0^2 F(df_i, d0)``; the prior scale and
++prior degrees of freedom are estimated by winsorized moments of ``log s_i^2``
++against a scaled F distribution, outlying variances keep a smaller group-specific
++prior df ``df2.shrunk_i``, and the posterior variance
++``(df_i s_i^2 + df2.shrunk_i s0^2) / (df_i + df2.shrunk_i)`` is used with the
+ design-aware scaling ``v*_i = s_post_i^2 / Sxx_i``.
+ 
+ Inference maps the finite-sample ``F(1, n-4)`` reference to the profiled Gaussian
+ delta-NLL.  It is exact for linear Gaussian regression with fixed weights and
+-approximate for nonlinear regression and estimated weights.  Profile support is
+-evaluated on a grid and refined by bisection to interval endpoints (the connected
+-profile component containing the estimate); it is conditional on the model, the
+-parameter bounds and the weights, not a global certificate.
++approximate for nonlinear regression and estimated weights.  Two interval families
++are reported:
++
++* ``profile_intervals`` -- the connected profile component at the finite-sample F
++  threshold, found by continuation from the estimate and refined with Brent's
++  method;
++* ``robust_profile_intervals`` -- the same profile at the Hartung-Knapp-Sidik-Jonkman
++  (HKSJ) scalar threshold inflated by ``max(1, q_HK)``, ``q_HK = sum e_i^2/(1-h_ii) / sum e_i^2``
++  (Knapp & Hartung 2003; IntHout et al. 2014).  It is never narrower than the
++  model-based interval and widens when weights are misspecified or residual
++  heterogeneity is present.  Per-parameter HC3 factors (MacKinnon & White 1985;
++  Long & Ervin 2000) are reported as diagnostics in ``inference``.
++
++Additive diagnostics accompany every fit: local covariance, standard errors,
++correlations, Jacobian condition number, KKT optimality residual, R^2, AIC/BIC,
++pure-error lack-of-fit test (when concentrations are replicated), leave-one-group-
++out influence, and heterogeneity statistics (Cochran Q, I^2, DerSimonian-Laird
++and rescaled REML tau^2).
+ """
+ from __future__ import annotations
+ 
+ import csv
+ import numpy as np
+-from scipy.optimize import least_squares
++from scipy.optimize import brentq, least_squares, minimize_scalar
+ from scipy.special import digamma, expit, polygamma
++from scipy.stats import chi2 as chi2_dist
++from scipy.stats import f as f_dist
++from scipy.stats import rankdata
++
+ from .profile import finite_sample_threshold
+ 
+ SIGN = np.array([1, -1, 1, 1])
+@@ -44,8 +65,15 @@
+ 
+ # Optimiser settings shared by the full and restricted fits.
+ _FIT_KW = dict(max_nfev=1500, ftol=1e-10, xtol=1e-10, gtol=1e-10)
++_FULL_STARTS = 16
++_PROFILE_TOL = 5e-4
++_INTERVAL_TOL = 1e-6
+ 
+ 
++# --------------------------------------------------------------------------- #
++# Model, Jacobian, stage one
++# --------------------------------------------------------------------------- #
++
+ def predict(c, z):
+     """Regoes dose-response function at concentrations ``c`` for log-parameters ``z``."""
+     a, b, k, m = np.exp(z) * SIGN
+@@ -54,6 +82,12 @@
+     return a * (1 - q) + b * q
+ 
+ 
++def predict_params(c, theta):
++    """Regoes function for natural-scale parameters ``(psiMax, psiMin, kappa, zMIC)``."""
++    theta = np.asarray(theta, float)
++    return predict(c, np.log(np.abs(theta)))
++
++
+ def model_jac(c, z):
+     """Analytic Jacobian d predict / d z (shape ``len(c) x 4``).
+ 
+@@ -108,6 +142,10 @@
+     return out
+ 
+ 
++# --------------------------------------------------------------------------- #
++# Variance moderation: Smyth (2004) and Phipson et al. (2016)
++# --------------------------------------------------------------------------- #
++
+ def _trigamma_inverse(x: float) -> float:
+     """Solve ``trigamma(y) = x`` for ``y > 0`` (Newton iteration, as in limma)."""
+     x = float(x)
+@@ -158,30 +196,268 @@
+     return s0_sq, float(d0)
+ 
+ 
+-def _adaptive_eb(groups):
+-    """Return ``(weights, shrinkage, prior_df, prior_variance)`` for ``adaptive-eb``."""
++# 128-node Gauss-Legendre rule on [0, 1], matching limma's gauss.quad.prob(128).
++_GL_X, _GL_W = np.polynomial.legendre.leggauss(128)
++_GL_NODES = 0.5 * (_GL_X + 1.0)
++_GL_WEIGHTS = 0.5 * _GL_W
++
++
++def _f_cdf(x, d1, d2):
++    """CDF of F(d1, d2); ``d2 = inf`` is the scaled chi-square limit."""
++    x = np.asarray(x, float)
++    if not np.isfinite(d2) or d2 > 1e12:
++        return chi2_dist.cdf(d1 * x, d1)
++    return f_dist.cdf(x, d1, d2)
++
++
++def _f_ppf(p, d1, d2):
++    if not np.isfinite(d2) or d2 > 1e12:
++        return chi2_dist.ppf(p, d1) / d1
++    return f_dist.ppf(p, d1, d2)
++
++
++def _winsorized_moments(df1, df2, tail_p):
++    """Mean and variance of log F(df1, df2) winsorized at ``tail_p`` (limma)."""
++    if not np.isfinite(df2) or df2 > 1e12:
++        df2 = np.inf
++    p_lo, p_hi = tail_p[0], 1.0 - tail_p[1]
++    fq = _f_ppf(np.array([p_lo, p_hi]), df1, df2)
++    zq = np.log(fq)
++    q = fq / (1.0 + fq)
++    nodes = q[0] + (q[1] - q[0]) * _GL_NODES
++    fnodes = nodes / (1.0 - nodes)
++    znodes = np.log(fnodes)
++    if np.isinf(df2):
++        dens = chi2_dist.pdf(df1 * fnodes, df1) * df1 / (1.0 - nodes) ** 2
++    else:
++        dens = f_dist.pdf(fnodes, df1, df2) / (1.0 - nodes) ** 2
++    q21 = q[1] - q[0]
++    mean = q21 * np.sum(_GL_WEIGHTS * dens * znodes) + np.sum(zq * tail_p)
++    var = q21 * np.sum(_GL_WEIGHTS * dens * (znodes - mean) ** 2) + np.sum((zq - mean) ** 2 * tail_p)
++    return float(mean), float(var)
++
++
++def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
++    """Core of limma ``fitFDistRobustly`` for equal residual df."""
++    n = len(x)
++    nr_s0, nr_d0 = fit_f_dist(x, df1) if nonrobust is None else nonrobust
++    prob = [winsor_tail_p[0], 1.0 - winsor_tail_p[1]]
++    if all(p < 1.0 / n for p in winsor_tail_p):
++        return dict(scale=nr_s0, df2=nr_d0, df2_shrunk=np.full(n, nr_d0),
++                    tail_p_value=np.ones(n), prob_outlier=np.zeros(n), df2_outlier=nr_d0)
++    z = np.log(x)
++    k = int(np.floor(n * winsor_tail_p[1]))
++    zsort = np.sort(z)
++    ztrend = float(np.mean(zsort[k:n - k])) if n - 2 * k > 0 else float(np.mean(z))
++    zresid = z - ztrend
++    zrq = np.quantile(zresid, prob)
++    zwins = np.clip(zresid, zrq[0], zrq[1])
++    zwmean = float(np.mean(zwins))
++    zwvar = float(np.mean((zwins - zwmean) ** 2) * n / (n - 1))
++    mom_inf = _winsorized_moments(float(df1[0]), np.inf, winsor_tail_p)
++    funval_inf = (np.log(zwvar / mom_inf[1]) if (mom_inf[1] > 0 and zwvar > 0) else -np.inf)
++    if funval_inf <= 0:
++        df2 = np.inf
++        ztrendcorrected = ztrend + zwmean - mom_inf[0]
++        s20 = float(np.exp(ztrendcorrected))
++        fstat = np.exp(z - ztrendcorrected)
++        tail_p = chi2_dist.sf(fstat * df1, df=df1)
++        ranks = rankdata(fstat)
++        empirical = (n - ranks + 0.5) / n
++        prob_not = np.minimum(tail_p / empirical, 1.0)
++        df2_shrunk = np.full(n, df2)
++        outlier = prob_not < 1.0
++        if np.any(outlier):
++            df2_shrunk[outlier] = prob_not[outlier] * (n * float(df1[0]))
++            order = np.argsort(tail_p, kind='stable')
++            df2_shrunk[order] = np.maximum.accumulate(df2_shrunk[order])
++        return dict(scale=s20, df2=df2, df2_shrunk=df2_shrunk, tail_p_value=tail_p,
++                    prob_outlier=1.0 - prob_not, df2_outlier=df2)
++    if np.isinf(nr_d0):
++        return dict(scale=nr_s0, df2=nr_d0, df2_shrunk=np.full(n, nr_d0),
++                    tail_p_value=np.ones(n), prob_outlier=np.zeros(n), df2_outlier=nr_d0)
++
++    def fun(par):
++        d2 = par / (1.0 - par)
++        mom = _winsorized_moments(float(df1[0]), d2, winsor_tail_p)
++        return np.log(zwvar / mom[1])
++
++    rbx = nr_d0 / (1.0 + nr_d0)
++    funval_low = fun(rbx)
++    if funval_low >= 0:
++        df2 = nr_d0
++    else:
++        upper = 1.0 - 1e-13
++        f_hi = fun(upper)
++        if not f_hi > 0:
++            upper = 1.0 - 1e-9
++            f_hi = fun(upper)
++        if f_hi > 0:
++            u = brentq(fun, rbx, upper, xtol=1e-12, rtol=1e-12)
++        else:
++            u = rbx
++        df2 = u / (1.0 - u)
++    mom = _winsorized_moments(float(df1[0]), df2, winsor_tail_p)
++    ztrendcorrected = ztrend + zwmean - mom[0]
++    s20 = float(np.exp(ztrendcorrected))
++    fstat = np.exp(z - ztrendcorrected)
++    log_tail = f_dist.logsf(fstat, df1, df2)
++    tail_p = np.exp(log_tail)
++    ranks = rankdata(fstat)
++    log_emp = np.log(n - ranks + 0.5) - np.log(n)
++    log_pnot = np.minimum(log_tail - log_emp, 0.0)
++    pnot = np.exp(log_pnot)
++    pout = -np.expm1(log_pnot)
++    if np.any(log_pnot < 0):
++        min_log = float(np.min(log_tail))
++        if min_log == -np.inf:
++            df2_outlier = 0.0
++            df2_shrunk = pnot * df2
++        else:
++            df2_outlier = np.log(0.5) / min_log * df2
++            new_log = float(f_dist.logsf(np.max(fstat), df1[0], df2_outlier))
++            df2_outlier = np.log(0.5) / new_log * df2_outlier
++            df2_shrunk = pnot * df2 + pout * df2_outlier
++        order = np.argsort(log_tail, kind='stable')
++        ordered = df2_shrunk[order]
++        running = np.cumsum(ordered) / np.arange(1, n + 1)
++        imin = int(np.argmin(running))
++        ordered[:imin + 1] = running[imin]
++        df2_shrunk[order] = np.maximum.accumulate(ordered)
++    else:
++        df2_outlier = df2
++        df2_shrunk = np.full(n, df2)
++    return dict(scale=s20, df2=float(df2), df2_shrunk=df2_shrunk, tail_p_value=tail_p,
++                prob_outlier=pout, df2_outlier=float(df2_outlier))
++
++
++def fit_f_dist_robustly(var, df1, winsor_tail_p=(0.05, 0.1)):
++    """Robust hyperparameter estimation for ``s_i^2 ~ s0^2 F(df_i, d0)``.
++
++    Python port of limma's ``fitFDistRobustly`` (Phipson et al. 2016).  Returns a
++    dict with ``scale`` (s0^2), ``df2`` (estimated prior df, ``inf`` when the
++    winsorized dispersion does not exceed chi-square noise), ``df2_shrunk`` (per-
++    group prior df used by ``squeezeVar(robust=TRUE)``; outliers keep a smaller
++    df), ``prob_outlier`` and ``tail_p_value``.
++
++    Unequal ``df1`` are mapped to the maximum df by the F-quantile transform, as
++    in limma.  The result matches limma 4.0.1 ``fitFDistRobustly`` to ~1e-9 or
++    better on the regression fixtures (see research-audit/check_limma_robust.R).
++    """
++    x = np.asarray(var, float)
++    df1 = np.asarray(df1, float)
++    n = len(x)
++    if n < 2:
++        return dict(scale=float('nan'), df2=float('nan'), df2_shrunk=np.full(n, np.nan),
++                    tail_p_value=np.full(n, np.nan), prob_outlier=np.full(n, np.nan), df2_outlier=float('nan'))
++    if df1.ndim == 0 or len(df1) == 1:
++        df1 = np.full(n, float(df1 if df1.ndim == 0 else df1[0]))
++    ok = np.isfinite(x) & (x > 0) & np.isfinite(df1) & (df1 > 1e-6)
++    if not ok.all():
++        # mirror limma: non-finite entries keep df2 as prior df
++        good = fit_f_dist_robustly(x[ok], df1[ok], winsor_tail_p)
++        shrunk = np.full(n, good['df2'], float)
++        shrunk[ok] = good['df2_shrunk']
++        return dict(scale=good['scale'], df2=good['df2'], df2_shrunk=shrunk,
++                    tail_p_value=np.where(ok, good['tail_p_value'][:n] if len(good['tail_p_value']) == n else np.nan, np.nan),
++                    prob_outlier=np.where(ok, good['prob_outlier'][:n] if len(good['prob_outlier']) == n else np.nan, np.nan),
++                    df2_outlier=good['df2_outlier'])
++    if n == 2:
++        s0, d0 = fit_f_dist(x, df1)
++        return dict(scale=s0, df2=d0, df2_shrunk=np.full(n, d0), tail_p_value=np.ones(n),
++                    prob_outlier=np.zeros(n), df2_outlier=d0)
++    nr_s0, nr_d0 = fit_f_dist(x, df1)
++    if all(p < 1.0 / n for p in winsor_tail_p):
++        return dict(scale=nr_s0, df2=nr_d0, df2_shrunk=np.full(n, nr_d0),
++                    tail_p_value=np.ones(n), prob_outlier=np.zeros(n), df2_outlier=nr_d0)
++    if len(df1) > 1 and float(np.max(df1)) - float(np.min(df1)) > 1e-14:
++        df1max = float(np.max(df1))
++        low = df1 < (df1max - 1e-14)
++        f = x[low] / nr_s0
++        if np.isfinite(nr_d0) and nr_d0 <= 1e12:
++            logsf = f_dist.logsf(f, df1[low], nr_d0)
++            logcdf = f_dist.logcdf(f, df1[low], nr_d0)
++            up = logsf < logcdf
++            ff = np.empty_like(f)
++            if np.any(up):
++                ff[up] = f_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max, nr_d0)
++            if np.any(~up):
++                ff[~up] = f_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max, nr_d0)
++        else:
++            logsf = chi2_dist.logsf(f * df1[low], df1[low])
++            logcdf = chi2_dist.logcdf(f * df1[low], df1[low])
++            up = logsf < logcdf
++            ff = np.empty_like(f)
++            if np.any(up):
++                ff[up] = chi2_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max) / df1max
++            if np.any(~up):
++                ff[~up] = chi2_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max) / df1max
++        x = x.copy()
++        x[low] = ff * nr_s0
++        df1 = np.full(n, df1max)
++    m = float(np.median(x))
++    if m <= 0:
++        raise ValueError('Variances are mostly <= 0')
++    tiny = x < m * 1e-12
++    if np.any(tiny):
++        x = x.copy()
++        x[tiny] = m * 1e-12
++    return _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=(nr_s0, nr_d0))
++
++
++def _adaptive_eb_full(groups, robust=True, winsor_tail_p=(0.05, 0.1)):
++    """Return weights and hyperparameters for ``adaptive-eb``.
++
++    Returns ``(w, lam, prior_df, prior_variance, extras)``.  ``lam`` is the mean
++    group-specific shrinkage ``mean(df2_shrunk) / (mean(df) + mean(df2_shrunk))``
++    (1 when the prior df is infinite everywhere).
++    """
+     v = np.array([x['variance'] for x in groups], float)
+     df = np.array([x['df'] for x in groups], float)
+     sxx = np.array([float(x.get('sxx', 1.0)) for x in groups], float)
+     s2 = v * sxx
+     s0_sq, d0 = fit_f_dist(s2, df)
+-    if np.isinf(d0):
++    df2_group = np.full(len(s2), d0)
++    prob_outlier = np.zeros(len(s2))
++    robust_used = False
++    if robust:
++        fit = fit_f_dist_robustly(s2, df, winsor_tail_p)
++        po = np.asarray(fit['prob_outlier'], float)
++        prob_outlier = np.where(np.isfinite(po), po, 0.0)
++        # Guarded robust EB: outlying variances (Phipson et al. 2016) are used only
++        # when at least one group is flagged (prob_outlier >= 0.5); otherwise the
++        # fit reduces exactly to the non-robust Smyth (2004) hyperparameters.
++        if float(np.max(prob_outlier)) >= 0.5:
++            s0_sq, d0, df2_group = fit['scale'], fit['df2'], fit['df2_shrunk']
++            robust_used = True
++    finite = np.isfinite(df2_group)
++    if not finite.any():
+         post = np.full(len(s2), s0_sq)
+         lam = 1.0
+     else:
+-        post = (df * s2 + d0 * s0_sq) / (df + d0)
+-        lam = float(d0 / (float(np.mean(df)) + d0))
++        d_eff = np.where(finite, np.minimum(df2_group, 1e12), 0.0)
++        post = np.where(finite, (df * s2 + d_eff * s0_sq) / (df + d_eff), s0_sq)
++        lam = float(np.mean(d_eff) / (np.mean(df) + np.mean(d_eff)))
++        lam = min(max(lam, 0.0), 1.0)
+     w = 1.0 / np.sqrt(post / sxx)
+-    return w, lam, (None if np.isinf(d0) else float(d0)), float(s0_sq)
++    extras = dict(prior_df_group=[None if not np.isfinite(x) else float(x) for x in df2_group],
++                  outlier_probability=[float(x) for x in np.asarray(prob_outlier, float)],
++                  post_variance=[float(x) for x in post], robust_used=robust_used)
++    return w, lam, (None if not np.isfinite(d0) else float(d0)), float(s0_sq), extras
+ 
+ 
++def _adaptive_eb(groups):
++    """Return ``(weights, shrinkage, prior_df, prior_variance)`` for ``adaptive-eb``."""
++    w, lam, prior_df, prior_variance, _ = _adaptive_eb_full(groups)
++    return w, lam, prior_df, prior_variance
++
++
+ def weights(groups, method):
+     """Stage-two weights and shrinkage coefficient for ``method``.
+ 
+-    Returns ``(w, lam)`` with ``w`` the positive weight vector and ``lam`` the scalar
+-    shrinkage coefficient in ``[0, 1]`` (``1`` means fully pooled).  For
+-    ``adaptive-eb``, ``lam = d0 / (mean(df) + d0)`` (``1`` when the prior degrees of
+-    freedom are infinite); the hyperparameters are available from ``_adaptive_eb``.
++    Returns ``(w, lam)`` with ``w`` the positive weight vector (``w_i = 1/sd``) and
++    ``lam`` the scalar shrinkage coefficient in ``[0, 1]`` (``1`` means fully
++    pooled).  For ``adaptive-eb``, ``lam = mean(df2_shrunk) / (mean(df) + mean(df2_shrunk))``.
+     """
+     v = np.array([x['variance'] for x in groups]); df = np.array([x['df'] for x in groups]); n = len(v)
+     if method not in METHODS:
+@@ -198,164 +474,614 @@
+     return 1 / np.sqrt((1 - lam) * v + lam * v.mean()), lam
+ 
+ 
+-def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
+-    """Run the two-stage analysis and profile diagnostics for one dataset.
++# --------------------------------------------------------------------------- #
++# Fitting core
++# --------------------------------------------------------------------------- #
+ 
+-    Parameters are unchanged from R03.1.  The returned dict keeps every existing key;
+-    additive keys are ``profile_intervals`` (endpoints of the connected profile
+-    component at the finite-sample F threshold) and, for ``adaptive-eb``, ``prior_df``
+-    and ``prior_variance``.
++def _sobol_starts(n_starts, seed):
++    """Deterministic low-discrepancy starts inside the log-parameter box."""
++    from scipy.stats import qmc
++    power = int(np.ceil(np.log2(max(n_starts, 2))))
++    sampler = qmc.Sobol(d=4, scramble=True, seed=int(seed) % (2 ** 32))
++    points = sampler.random_base2(power)[:n_starts]
++    return L + points * (H - L)
++
++
++def _full_starts(seed, n_starts=_FULL_STARTS):
++    mid = (L + H) / 2
++    rng = np.random.default_rng(int(seed) % (2 ** 32))
++    base = [mid, *list(_sobol_starts(max(n_starts - 1, 1), seed))]
++    return base[:max(n_starts, 2)] + list(rng.uniform(L, H, (2, 4)))
++
++
++def _fit_full(c, y, w, starts):
++    """Multi-start bounded WLS fit; returns ``(sse, result)`` of the best run."""
++    def fun(z):
++        return w * (predict(c, z) - y)
++
++    def jac(z):
++        return w[:, None] * model_jac(c, z)
++
++    best = None
++    for s in starts:
++        r = least_squares(fun, np.clip(s, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
++        val = float(r.fun @ r.fun)
++        if np.isfinite(val) and (best is None or val < best[0]):
++            best = (val, r)
++    return best
++
++
++def _restricted_fit(c, y, w, j, q, start):
++    """Fit the model with log-parameter ``z_j`` fixed at ``q``; warm-started at ``start``."""
++    mask = np.arange(4) != j
++
++    def fun(z):
++        return w * (predict(c, z) - y)
++
++    def jac(z):
++        return w[:, None] * model_jac(c, z)
++
++    def full(a):
++        z = start.copy()
++        z[j] = q
++        z[mask] = a
++        return z
++
++    r = least_squares(lambda a: fun(full(a)), np.clip(start[mask], L[mask], H[mask]),
++                      jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
++    return float(r.fun @ r.fun), full(r.x), bool(r.success)
++
++
++def fit_two_stage(c, y, w, starts=None, seed=20261202, n_starts=None):
++    """Public stage-two WLS fit shared by ``analyze`` and the simulation scripts.
++
++    Returns a dict with the log-parameter optimum ``z``, weighted ``sse``,
++    ``success``, scipy's scaled first-order ``optimality``, ``nfev``, the weighted
++    ``jacobian`` and weighted residual vector ``fun``.  Returns ``None`` when every
++    start fails.
+     """
+-    groups = stage_one(rows)
+-    if method == 'adaptive-eb':
+-        w, lam, prior_df, prior_variance = _adaptive_eb(groups)
++    c = np.asarray(c, float)
++    y = np.asarray(y, float)
++    w = np.asarray(w, float)
++    if starts is None:
++        starts = _full_starts(seed, n_starts or _FULL_STARTS)
++    best = _fit_full(c, y, w, starts)
++    if best is None:
++        return None
++    sse, r = best
++    return dict(z=r.x, sse=float(sse), success=bool(r.success), optimality=float(r.optimality),
++                nfev=int(r.nfev), jacobian=w[:, None] * model_jac(c, r.x), fun=w * (predict(c, r.x) - y))
++
++
++def profile_f_statistics(c, y, w, z_best, sse_best, z0):
++    """Finite-sample profile F statistics for H0: theta_j = theta0_j (j = 0..3).
++
++    ``F_j = (n - 4) * (SSE_restricted(z0_j) - SSE_best) / SSE_best``.  Each restricted
++    fit is attempted from the optimum and from the box midpoint; the lower SSE wins.
++    Returns ``(F, ok)`` arrays of length four.
++    """
++    c = np.asarray(c, float)
++    y = np.asarray(y, float)
++    w = np.asarray(w, float)
++    n = len(y)
++    df = n - 4
++    out = np.zeros(4)
++    ok = np.ones(4, bool)
++    mid = (L + H) / 2
++    for j in range(4):
++        best_sse, best_ok = np.inf, False
++        for start in (np.asarray(z_best, float), mid):
++            sse_j, _, success = _restricted_fit(c, y, w, j, float(z0[j]), start)
++            if success and np.isfinite(sse_j) and sse_j < best_sse:
++                best_sse, best_ok = sse_j, True
++        if not best_ok or sse_best <= 0:
++            out[j] = np.inf
++            ok[j] = False
++        else:
++            out[j] = df * max(best_sse / sse_best - 1.0, 0.0)
++    return out, ok
++
++
++def _kkt_violation(c, y, w, z):
++    """Max projected-gradient violation of the first-order optimality conditions."""
++    r = w * (predict(c, z) - y)
++    g = (w[:, None] * model_jac(c, z)).T @ r
++    scale = max(1.0, float(np.linalg.norm(g, ord=np.inf)))
++    viol = 0.0
++    for j in range(4):
++        if z[j] <= L[j] + 1e-9:
++            viol = max(viol, max(0.0, -g[j]))
++        elif z[j] >= H[j] - 1e-9:
++            viol = max(viol, max(0.0, g[j]))
++        else:
++            viol = max(viol, abs(g[j]))
++    return viol / scale
++
++
++# --------------------------------------------------------------------------- #
++# Inference and diagnostics
++# --------------------------------------------------------------------------- #
++
++def _robust_factors(c, y, w, z, sse):
++    """HC3 per-parameter variance-inflation factors and the scalar HKSJ factor.
++
++    With ``J = w * d predict / d z``, ``e = w * (predict - y)`` and leverages
++    ``h_ii = diag(J (J'J)^-1 J')``:
++
++    * ``q_j = Var_HC3(z_j) / (s^2 (J'J)^-1_jj)`` with the HC3 sandwich
++      ``(J'J)^-1 J' diag(e_i^2 / (1 - h_ii)^2) J (J'J)^-1`` (MacKinnon & White 1985;
++      Long & Ervin 2000);
++    * ``q_hk = sum_i e_i^2 / (1 - h_ii) / sum_i e_i^2``, the scalar Hartung-Knapp
++      inflation of the covariance (Knapp & Hartung 2003; IntHout et al. 2014).
++    """
++    J = w[:, None] * model_jac(c, z)
++    e = w * (predict(c, z) - y)
++    n = len(y)
++    A = J.T @ J
++    try:
++        Ainv = np.linalg.inv(A)
++    except np.linalg.LinAlgError:
++        Ainv = np.linalg.pinv(A)
++    h = np.einsum('ij,jk,ik->i', J, Ainv, J)
++    h = np.clip(h, 0.0, 1.0 - 1e-8)
++    meat = J.T @ ((e / (1.0 - h))[:, None] ** 2 * J)
++    V = Ainv @ meat @ Ainv
++    s2 = sse / max(n - 4, 1)
++    v0 = np.diag(Ainv) * s2
++    with np.errstate(divide='ignore', invalid='ignore'):
++        q = np.where(v0 > 0, np.diag(V) / v0, np.inf)
++    hksj = float(np.sum(e * e / (1.0 - h)) / sse) if sse > 0 else np.inf
++    return np.where(np.isfinite(q), q, np.inf), hksj
++
++
++def _hc3_factors(c, y, w, z, sse):
++    """Per-parameter HC3 variance-inflation factors relative to the model covariance."""
++    return _robust_factors(c, y, w, z, sse)[0]
++
++
++def _hksj_factor(c, y, w, z, sse):
++    """Scalar Hartung-Knapp-Sidik-Jonkman variance inflation factor."""
++    return _robust_factors(c, y, w, z, sse)[1]
++
++
++def _covariance(c, y, w, z, sse):
++    """Local covariance, standard errors, correlations and Jacobian conditioning."""
++    J = w[:, None] * model_jac(c, z)
++    n = len(y)
++    s2 = sse / max(n - 4, 1)
++    A = J.T @ J
++    # column-normalized Jacobian for a scale-free rank / condition diagnostic
++    col = np.sqrt(np.clip(np.diag(A), 0.0, None))
++    with np.errstate(divide='ignore', invalid='ignore'):
++        Jn = np.where(col > 0, J / col, 0.0)
++    sv = np.linalg.svd(Jn, compute_uv=False) if np.any(col > 0) else np.zeros(4)
++    rank = int(np.sum(sv > (sv[0] if sv.size else 0.0) * 1e-8)) if sv.size and sv[0] > 0 else 0
++    cond = float(sv[0] / sv[-1]) if rank == 4 and sv[-1] > 0 else float('inf')
++    try:
++        Ainv = np.linalg.inv(A) if rank == 4 else np.linalg.pinv(A)
++    except np.linalg.LinAlgError:
++        Ainv = np.linalg.pinv(A)
++    cov_z = s2 * Ainv
++    se_z = np.sqrt(np.clip(np.diag(cov_z), 0.0, None))
++    theta = np.exp(z) * SIGN
++    se_theta = np.abs(theta) * se_z
++    denom = np.sqrt(np.clip(np.outer(np.diag(cov_z), np.diag(cov_z)), 0.0, None))
++    with np.errstate(divide='ignore', invalid='ignore'):
++        corr = np.where(denom > 0, cov_z / denom, 0.0)
++    np.fill_diagonal(corr, np.where(se_z > 0, 1.0, 0.0))
++    return dict(cov_z=cov_z, se_z=se_z, se_theta=se_theta, corr=corr, rank=rank,
++                condition_number=cond, jacobian_norm=float(np.linalg.norm(J)))
++
++
++def _heterogeneity(c, y, w, z, sse, residual_df):
++    """Cochran Q, I^2, and DerSimonian-Laird / rescaled REML tau^2."""
++    n = len(y)
++    p = 4
++    v = 1.0 / (w * w)
++    q = float(sse)
++    i2 = max(0.0, (q - residual_df) / q) if q > 0 else 0.0
++    a = 1.0 / v
++    denom = float(np.sum(a) - np.sum(a * a) / np.sum(a))
++    tau_dl = max(0.0, (q - residual_df) / denom) if denom > 0 else 0.0
++    # REML for tau^2 after rescaling v so that the fitted residual scale is 1
++    s2 = sse / max(n - p, 1)
++    v_hat = v * s2
++
++    def neg_reml(log_tau2):
++        tau2 = float(np.exp(log_tau2))
++        wt = 1.0 / np.sqrt(v_hat + tau2)
++        sse_t, zt, ok = _restricted_fit_weights(c, y, wt, z)
++        if not ok or not np.isfinite(sse_t):
++            return 1e12
++        J = wt[:, None] * model_jac(c, zt)
++        sign, logdet = np.linalg.slogdet(J.T @ J)
++        if sign <= 0:
++            return 1e12
++        return float(np.sum(np.log(v_hat + tau2)) + logdet + sse_t)
++
++    c0 = neg_reml(np.log(1e-12 * max(float(np.median(v_hat)), 1e-300)))
++    hi = float(np.log(max(np.var(y) * 50.0, np.max(v_hat) * 50.0, 1e-12)))
++    lo = float(np.log(max(float(np.median(v_hat)) * 1e-6, 1e-16)))
++    if hi <= lo:
++        tau_reml = 0.0
+     else:
+-        w, lam = weights(groups, method)
+-        prior_df = prior_variance = None
+-    c = np.array([g['concentration'] for g in groups]); y = np.array([g['slope'] for g in groups]); n = len(y)
++        res = minimize_scalar(neg_reml, bounds=(lo, hi), method='bounded', options=dict(xatol=1e-3, maxiter=40))
++        tau_reml = 0.0 if c0 <= res.fun else float(np.exp(res.x))
++    return dict(q_statistic=q, df=int(residual_df),
++                p_value=float(chi2_dist.sf(q, residual_df)) if residual_df > 0 else None,
++                i_squared=float(i2), tau2_dl=float(tau_dl), tau2_reml=float(tau_reml),
++                note='Q equals the weighted SSE; REML uses variances rescaled by the residual scale.')
+ 
++
++def _restricted_fit_weights(c, y, w, start):
++    """Full fit with given weights, warm-started at ``start``."""
+     def fun(z):
+         return w * (predict(c, z) - y)
+ 
+     def jac(z):
+         return w[:, None] * model_jac(c, z)
+ 
+-    def ss(r):
+-        return float(r.fun @ r.fun)
++    r = least_squares(fun, np.clip(start, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
++    return float(r.fun @ r.fun), r.x, bool(r.success)
+ 
+-    def choose(rs):
+-        good = [r for r in rs if r.success and np.isfinite(ss(r))]
+-        return min(good, key=ss) if good else None
+ 
+-    def fit(z):
+-        return least_squares(fun, np.clip(z, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
++def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES):
++    """Goodness of fit, pure-error lack-of-fit, influence and weight summary."""
++    n = len(y)
++    p = 4
++    df = max(n - p, 1)
++    fitted = predict(c, z)
++    r = y - fitted
++    # weighted R^2 (weights are precisions)
++    prec = w * w
++    ybar = float(np.sum(prec * y) / np.sum(prec))
++    sst = float(np.sum(prec * (y - ybar) ** 2))
++    r2 = 1.0 - sse / sst if sst > 0 else None
++    adj = 1.0 - (1.0 - r2) * (n - 1) / df if r2 is not None and df > 0 else None
++    sigma = float(np.sqrt(sse / df))
++    ll = -0.5 * n * (np.log(2 * np.pi * sse / n) + 1.0)
++    aic = float(-2 * ll + 2 * p)
++    bic = float(-2 * ll + p * np.log(n))
++    # pure-error lack of fit when concentrations are replicated
++    lof = dict(status='not_assessable', reason='no_replicated_concentrations')
++    conc = np.round(c, 12)
++    uniq, inv, counts = np.unique(conc, return_inverse=True, return_counts=True)
++    if np.any(counts > 1):
++        sse_pure = 0.0
++        for g in range(len(uniq)):
++            idx = inv == g
++            wg = prec[idx]
++            ybar_g = float(np.sum(wg * y[idx]) / np.sum(wg))
++            sse_pure += float(np.sum(wg * (y[idx] - ybar_g) ** 2))
++        df_pure = n - len(uniq)
++        df_lof = len(uniq) - p
++        if df_pure > 0 and df_lof > 0 and sse_pure > 0:
++            sse_lof = max(sse - sse_pure, 0.0)
++            fval = (sse_lof / df_lof) / (sse_pure / df_pure)
++            lof = dict(status='assessed', sse_pure_error=sse_pure, sse_lack_of_fit=sse_lof,
++                       df_pure_error=int(df_pure), df_lack_of_fit=int(df_lof),
++                       f_statistic=float(fval), p_value=float(f_dist.sf(fval, df_lof, df_pure)))
++        else:
++            lof = dict(status='not_assessable', reason='insufficient_residual_df',
++                       df_pure_error=int(df_pure), df_lack_of_fit=int(df_lof))
++    # leave-one-group-out influence
++    theta = np.exp(z) * SIGN
++    cooks = np.zeros(n)
++    dfb = np.zeros((n, p))
++    loo_theta = np.full((n, p), np.nan)
++    loo_ok = np.zeros(n, bool)
++    J = w[:, None] * model_jac(c, z)
++    A = J.T @ J
++    for i in range(n):
++        keep = np.arange(n) != i
++        sse_i, z_i, ok = _restricted_fit_weights(c[keep], y[keep], w[keep], z)
++        if not ok or not np.isfinite(sse_i):
++            continue
++        loo_ok[i] = True
++        th_i = np.exp(z_i) * SIGN
++        loo_theta[i] = th_i
++        dz = z_i - z
++        cooks[i] = float(dz @ A @ dz / (p * max(sse / df, 1e-300)))
++        dfb[i] = (th_i - theta) / np.where(se_theta > 0, se_theta, np.nan)
++    n_ok = int(loo_ok.sum())
++    if n_ok:
++        ranges = {}
++        for j, name in enumerate(names):
++            vals = loo_theta[loo_ok, j]
++            ranges[name] = [float(np.min(vals)), float(np.max(vals))]
++        max_cook = float(np.max(cooks[loo_ok]))
++        abs_dfb = np.abs(dfb[loo_ok])
++        max_dfb = float(np.nanmax(abs_dfb)) if np.isfinite(abs_dfb).any() else None
++        threshold_cook = 4.0 / n
++        threshold_dfb = 2.0 / np.sqrt(n)
++        flagged = []
++        for k, i in enumerate(np.flatnonzero(loo_ok)):
++            if cooks[i] > threshold_cook or np.nanmax(abs_dfb[k]) > threshold_dfb:
++                flagged.append(dict(index=int(i), group=None, cooks_distance=float(cooks[i]),
++                                    max_abs_dfb=float(np.nanmax(abs_dfb[k]))))
++        influence = dict(status='assessed' if n_ok == n else 'partial', n_refit=n_ok,
++                         max_cooks_distance=max_cook, max_abs_dfb=max_dfb,
++                         flagged=flagged, leave_one_out_ranges=ranges,
++                         thresholds=dict(cooks=threshold_cook, dfb=threshold_dfb))
++    else:
++        influence = dict(status='not_assessable', reason='all_leave_one_out_refits_failed',
++                         n_refit=0, max_cooks_distance=None, max_abs_dfb=None, flagged=[],
++                         leave_one_out_ranges={}, thresholds=dict(cooks=4.0 / n, dfb=2.0 / np.sqrt(n)))
++    w2 = prec
++    eff_n = float((np.sum(w2) ** 2) / np.sum(w2 * w2)) if np.sum(w2 * w2) > 0 else None
++    return dict(r_squared=r2, adjusted_r_squared=adj, residual_standard_error=sigma,
++                aic=aic, bic=bic, lack_of_fit=lof, influence=influence,
++                effective_sample_size=eff_n,
++                weight_ratio=float(np.max(w2) / np.min(w2)) if np.min(w2) > 0 else None)
+ 
+-    rng = np.random.default_rng(seed); mid = (L + H) / 2
+-    r = choose([fit(z) for z in [mid, *rng.uniform(L, H, (3, 4))]])
+-    if r is None:
++
++# --------------------------------------------------------------------------- #
++# Profile intervals
++# --------------------------------------------------------------------------- #
++
++class _Profile:
++    """Cached profile evaluation for one parameter with warm-started continuation."""
++
++    def __init__(self, c, y, w, j, z_best, sse_base, n):
++        self.c, self.y, self.w = c, y, w
++        self.j = j
++        self.z_best = z_best.copy()
++        self.sse_base = sse_base
++        self.n = n
++        self.mask = np.arange(4) != j
++        self.cache = {float(z_best[j]): (sse_base, z_best.copy(), True)}
++        self.failed = 0
++
++    def eval(self, q):
++        q = float(q)
++        if q in self.cache:
++            return self.cache[q]
++        solved = [(k, v[1]) for k, v in self.cache.items() if v[2]]
++        start = min(solved, key=lambda kv: abs(kv[0] - q))[1] if solved else self.z_best
++        sse, zfull, ok = _restricted_fit(self.c, self.y, self.w, self.j, q, start)
++        if not ok or not np.isfinite(sse):
++            self.failed += 1
++            self.cache[q] = (np.inf, None, False)
++        else:
++            self.cache[q] = (sse, zfull, True)
++        return self.cache[q]
++
++    def delta(self, q):
++        sse = self.eval(q)[0]
++        if not np.isfinite(sse):
++            return np.inf
++        return float(self.n / 2.0 * np.log(max(sse / self.sse_base, 1.0)))
++
++
++def _find_endpoint(profile, threshold, direction, h0):
++    """Locate the profile crossing on one side of the estimate.
++
++    Continues outward from the estimate with geometrically growing steps until the
++    profile rises above ``threshold``, then refines the bracket with Brent's method.
++    Returns ``(q, at_bound, delta)``.
++    """
++    j = profile.j
++    z0 = float(profile.z_best[j])
++    bound = H[j] if direction > 0 else L[j]
++    span = abs(bound - z0)
++    if span <= 0:
++        return z0, True, 0.0
++    step = min(max(h0, 1e-3), span)
++    inside = z0
++    d_in = 0.0
++    q = z0
++    while True:
++        q_next = min(H[j], z0 + step) if direction > 0 else max(L[j], z0 - step)
++        if q_next == q:
++            return bound, True, profile.delta(bound)
++        d = profile.delta(q_next)
++        if d > threshold:
++            outside, d_out = q_next, d
++            break
++        inside, d_in = q_next, d
++        q = q_next
++        if abs(q - bound) <= 1e-12:
++            return bound, True, d
++        step *= 1.6
++    # Brent root finding inside the bracket; the profile is smooth near a regular crossing
++    lo, hi = (inside, outside) if direction > 0 else (outside, inside)
++    g_lo = d_in - threshold
++    g_hi = d_out - threshold
++    if not (np.isfinite(g_lo) and np.isfinite(g_hi)) or g_lo > 0 or g_hi < 0:
++        # non-monotone or failed outer point: fall back to bisection
++        a, b = lo, hi
++        ga = g_lo
++        for _ in range(50):
++            m = 0.5 * (a + b)
++            gm = profile.delta(m) - threshold
++            if gm <= 0:
++                a, ga = m, gm
++            else:
++                b = m
++            if abs(b - a) <= _INTERVAL_TOL:
++                break
++        q_root = 0.5 * (a + b)
++    else:
++        q_root = brentq(lambda t: profile.delta(t) - threshold, lo, hi,
++                        xtol=_INTERVAL_TOL, rtol=1e-9, maxiter=80)
++    return float(q_root), False, profile.delta(q_root)
++
++
++def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None):
++    """Compute profile intervals for all four parameters from prepared profiles.
++
++    ``extra_thresholds`` optionally maps parameter name -> (threshold, label) to
++    compute additional crossings (e.g. HC3-inflated thresholds) from the same cache.
++    """
++    threshold = finite_sample_threshold(n, 4)
++    out = {}
++    for j, name in enumerate(NAMES):
++        prof = profs[j]
++        h0 = h0_by_param[j]
++        q_lo, lo_bound, d_lo = _find_endpoint(prof, threshold, -1, h0)
++        q_hi, hi_bound, d_hi = _find_endpoint(prof, threshold, +1, h0)
++        v_lo, v_hi = float(np.exp(q_lo) * SIGN[j]), float(np.exp(q_hi) * SIGN[j])
++        if v_lo <= v_hi:
++            low_val, high_val, low_b, high_b, dlow, dhigh = v_lo, v_hi, lo_bound, hi_bound, d_lo, d_hi
++        else:
++            low_val, high_val, low_b, high_b, dlow, dhigh = v_hi, v_lo, hi_bound, lo_bound, d_hi, d_lo
++        out[name] = dict(low=low_val, high=high_val, low_at_bound=bool(low_b), high_at_bound=bool(high_b),
++                         delta_nll_low=float(dlow), delta_nll_high=float(dhigh),
++                         threshold=float(threshold), confidence=0.95, type='profile_F',
++                         method='continuation_brent')
++        if extra_thresholds and name in extra_thresholds:
++            spec = extra_thresholds[name]
++            thr, label, q_mult = (spec[0], spec[1], spec[2]) if len(spec) >= 3 else (spec[0], spec[1], 1.0)
++            if thr <= threshold + 1e-12:
++                copy = dict(out[name])
++                copy.update(threshold_factor=1.0, hksj_factor=float(q_mult), type='profile_F_hksj')
++                out[name]['robust'] = copy
++            else:
++                # start from the F-interval endpoint, which is inside the wider threshold
++                qa, ba, da = _find_endpoint(prof, thr, -1, max(abs(q_lo - z_best[j]), h0))
++                qb, bb, db = _find_endpoint(prof, thr, +1, max(abs(q_hi - z_best[j]), h0))
++                va, vb = float(np.exp(qa) * SIGN[j]), float(np.exp(qb) * SIGN[j])
++                if va <= vb:
++                    lv, hv, lb, hb, dl, dh = va, vb, ba, bb, da, db
++                else:
++                    lv, hv, lb, hb, dl, dh = vb, va, bb, ba, db, da
++                out[name]['robust'] = dict(low=lv, high=hv, low_at_bound=bool(lb), high_at_bound=bool(hb),
++                                           delta_nll_low=float(dl), delta_nll_high=float(dh),
++                                           threshold=float(thr), threshold_factor=float(thr / threshold),
++                                           hksj_factor=float(q_mult),
++                                           confidence=0.95, type='profile_F_hksj', method='continuation_brent')
++    return out, threshold
++
++
++# --------------------------------------------------------------------------- #
++# Main analysis
++# --------------------------------------------------------------------------- #
++
++def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3):
++    """Run the two-stage analysis with profile intervals and diagnostics.
++
++    The returned dict keeps every R03/R04 key.  Additive keys are:
++
++    * ``robust_profile_intervals`` -- HKSJ-inflated profile intervals (never narrower
++      than ``profile_intervals``);
++    * ``inference`` -- covariance, standard errors, correlations, Jacobian rank and
++      condition number, KKT optimality residual, HKSJ factor, HC3 factors;
++    * ``diagnostics`` -- R^2, AIC/BIC, pure-error lack-of-fit, leave-one-group-out
++      influence, effective sample size and weight ratio;
++    * ``heterogeneity`` -- Cochran Q, I^2, DerSimonian-Laird and rescaled REML tau^2;
++    * for ``adaptive-eb``: ``prior_df_group`` and ``outlier_probability`` from the
++      robust empirical-Bayes hyperparameter fit.
++    """
++    groups = stage_one(rows)
++    extras = None
++    if method == 'adaptive-eb':
++        w, lam, prior_df, prior_variance, extras = _adaptive_eb_full(groups)
++    else:
++        w, lam = weights(groups, method)
++        prior_df = prior_variance = None
++    c = np.array([g['concentration'] for g in groups]); y = np.array([g['slope'] for g in groups]); n = len(y)
++    threshold = finite_sample_threshold(n, 4)
++
++    starts = _full_starts(seed)
++    best = _fit_full(c, y, w, starts)
++    if best is None:
+         return {'status': 'NOT_ASSESSED', 'reason': 'unconstrained_failure'}
+-    initial = ss(r); logs = []; threshold = finite_sample_threshold(n, 4); restarts = 0
++    sse_base, r = best
++    initial = sse_base
++    logs = []; restarts = 0
++
++    profs = None
+     for cycle in range(max_restart + 1):
+-        base = ss(r); seeds = []; failures = 0; profiles = {}
+-        for j, name in enumerate(NAMES):
+-            mask = np.arange(4) != j; prev = r.x.copy(); points = []
+-            for q in np.unique(np.r_[np.linspace(L[j], H[j], grid), r.x[j]]):
+-                def full(a):
+-                    z = r.x.copy(); z[j] = q; z[mask] = a; return z
+-                def rf(z):
+-                    return least_squares(lambda a: fun(full(a)), np.clip(z[mask], L[mask], H[mask]),
+-                                         jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
+-                rr = choose([rf(z) for z in [r.x, mid, prev]])
+-                if rr is None:
+-                    failures += 1; points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': None}); continue
+-                val = ss(rr); prev = full(rr.x)
+-                if val < base - 1e-8 * max(1, base):
+-                    seeds.append((val, prev.copy()))
+-                points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': val})
+-            profiles[name] = sorted(points, key=lambda p: p['value'])
++        base = sse_base
++        seeds = []; failures = 0
++        profs = []
++        for j in range(4):
++            prof = _Profile(c, y, w, j, r.x, base, n)
++            for q in sorted(set([float(q) for q in np.linspace(L[j], H[j], grid)] + [float(r.x[j])])):
++                sse_q, zfull, ok = prof.eval(q)
++                if not ok:
++                    failures += 1
++                elif sse_q < base - 1e-8 * max(1.0, base):
++                    seeds.append((sse_q, zfull.copy()))
++            profs.append(prof)
+         logs.append({'cycle': cycle, 'sse': base, 'violations': len(seeds), 'failed_points': failures})
+         if not seeds or cycle == max_restart:
+             break
+-        new = choose([r, *[fit(z) for _, z in sorted(seeds, key=lambda x: x[0])[:4]]])
+-        if new is None or ss(new) >= base - 1e-8 * max(1, base):
++        new = _fit_full(c, y, w, [z for _, z in sorted(seeds, key=lambda x: x[0])[:4]])
++        if new is None or new[0] >= base - 1e-8 * max(1.0, base):
+             break
+-        r = new; restarts += 1
+-    status = 'GRID_CONSISTENT' if not seeds and not failures and base > 1e-25 else 'NOT_ASSESSED'
+-    for points in profiles.values():
+-        for p in points:
+-            p['delta_nll'] = float(n / 2 * np.log(max(p['sse'] / base, 1))) if status == 'GRID_CONSISTENT' else None
+-            p['grid_compatible'] = p['delta_nll'] <= threshold if p['delta_nll'] is not None else None
++        sse_base, r = new
++        restarts += 1
+ 
++    status = 'GRID_CONSISTENT' if not seeds and not failures and sse_base > 1e-25 else 'NOT_ASSESSED'
++
++    # diagnostics and inference
++    kkt = _kkt_violation(c, y, w, r.x)
++    cov = _covariance(c, y, w, r.x, sse_base)
++    q_hc3, q_hksj = _robust_factors(c, y, w, r.x, sse_base)
++    if status == 'GRID_CONSISTENT':
++        het = _heterogeneity(c, y, w, r.x, sse_base, n - 4)
++    else:
++        het = None
++    diag = _diagnostics(c, y, w, r.x, sse_base, cov['se_theta'])
++
++    profiles = {}
+     profile_intervals = {}
++    robust_intervals = {}
+     if status == 'GRID_CONSISTENT':
+         for j, name in enumerate(NAMES):
+-            mask = np.arange(4) != j
+-            pts = profiles[name]
+-            qs = np.log(np.abs(np.array([p['value'] for p in pts])))  # exp(q) = |value|
+-            cache = {float(q): [float(p['sse']), None] for q, p in zip(qs, pts)}
+-            cache[float(r.x[j])] = [base, r.x.copy()]
++            prof = profs[j]
++            points = []
++            for q in sorted(set([float(q) for q in np.linspace(L[j], H[j], grid)] + [float(r.x[j])])):
++                sse_q, _, ok = prof.eval(q)
++                d = float(n / 2.0 * np.log(max(sse_q / sse_base, 1.0))) if ok and np.isfinite(sse_q) else None
++                points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': (float(sse_q) if ok and np.isfinite(sse_q) else None),
++                               'delta_nll': d, 'grid_compatible': (d <= threshold) if d is not None else None})
++            profiles[name] = sorted(points, key=lambda p: p['value'])
++        h0 = np.maximum(0.5 * cov['se_z'], 0.01)
++        hksj_mult = max(1.0, q_hksj) if np.isfinite(q_hksj) else 1.0
++        extra = {name: (float(0.5 * n * np.log1p(hksj_mult * f_dist.ppf(0.95, 1, n - 4) / (n - 4))), 'hksj', hksj_mult)
++                 for name in NAMES}
++        profile_intervals, threshold = _profile_intervals(profs, r.x, n, h0, extra)
++        for name in NAMES:
++            robust = profile_intervals[name].pop('robust', None)
++            if robust is not None:
++                robust_intervals[name] = robust
+ 
+-            def eval_at(q, start):
+-                def full(a):
+-                    z = start.copy(); z[j] = q; z[mask] = a; return z
+-                res = least_squares(lambda a: fun(full(a)), np.clip(start[mask], L[mask], H[mask]),
+-                                    jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
+-                rr = choose([res])
+-                if rr is None:
+-                    return np.inf, None
+-                return ss(rr), full(rr.x)
++    inference = dict(
++        covariance=[[float(v) for v in row] for row in cov['cov_z']],
++        standard_errors_log={name: float(cov['se_z'][j]) for j, name in enumerate(NAMES)},
++        standard_errors={name: float(cov['se_theta'][j]) for j, name in enumerate(NAMES)},
++        correlations=[{'parameters': [NAMES[a], NAMES[b]], 'correlation': float(cov['corr'][a, b])}
++                      for a in range(4) for b in range(a + 1, 4)],
++        correlation_matrix=[[float(v) for v in row] for row in cov['corr']],
++        jacobian_rank=int(cov['rank']),
++        jacobian_condition_number=(float(cov['condition_number']) if np.isfinite(cov['condition_number']) else None),
++        kkt_violation=float(kkt),
++        hc3_factors={name: (None if not np.isfinite(q_hc3[j]) else float(q_hc3[j])) for j, name in enumerate(NAMES)},
++        hksj_factor=(None if not np.isfinite(q_hksj) else float(q_hksj)),
++        hc3_standard_errors={name: (None if not np.isfinite(q_hc3[j]) else float(cov['se_theta'][j] * np.sqrt(max(1.0, q_hc3[j]))))
++                             for j, name in enumerate(NAMES)},
++        robust_standard_errors={name: float(cov['se_theta'][j] * np.sqrt(max(1.0, q_hksj if np.isfinite(q_hksj) else 1.0)))
++                                for j, name in enumerate(NAMES)},
++    )
+ 
+-            def g(q):
+-                """delta_nll(q) - threshold with warm starts from the nearest solved q."""
+-                if q not in cache:
+-                    known = [k for k in cache if cache[k][1] is not None] or [float(r.x[j])]
+-                    start = cache[min(known, key=lambda x: abs(x - q))][1]
+-                    val, zfull = eval_at(q, start)
+-                    cache[q] = [val, zfull]
+-                sse = cache[q][0]
+-                return float(n / 2 * np.log(max(sse / base, 1))) - threshold
+-
+-            grid_q = sorted(set([float(q) for q in qs] + [float(r.x[j])]))
+-            vals = {q: g(q) for q in grid_q}
+-
+-            def crossing(q_in, q_out):
+-                for _ in range(40):
+-                    if abs(q_out - q_in) <= 5e-4:
+-                        break
+-                    qm = 0.5 * (q_in + q_out)
+-                    if g(qm) <= 0:
+-                        q_in = qm
+-                    else:
+-                        q_out = qm
+-                return 0.5 * (q_in + q_out)
+-
+-            if vals[grid_q[0]] <= 0:
+-                low_q, low_bound = grid_q[0], True
+-            else:
+-                low_bound = False; inside = float(r.x[j]); outside = None
+-                for q in reversed([q for q in grid_q if q < r.x[j]]):
+-                    if vals[q] <= 0:
+-                        inside = q
+-                    else:
+-                        outside = q; break
+-                low_q = grid_q[0] if outside is None else crossing(inside, outside)
+-                if outside is None:
+-                    low_bound = True
+-            if vals[grid_q[-1]] <= 0:
+-                high_q, high_bound = grid_q[-1], True
+-            else:
+-                high_bound = False; inside = float(r.x[j]); outside = None
+-                for q in [q for q in grid_q if q > r.x[j]]:
+-                    if vals[q] <= 0:
+-                        inside = q
+-                    else:
+-                        outside = q; break
+-                high_q = grid_q[-1] if outside is None else crossing(inside, outside)
+-                if outside is None:
+-                    high_bound = True
+-            va = float(np.exp(low_q) * SIGN[j]); vb = float(np.exp(high_q) * SIGN[j])
+-            da = float(g(low_q) + threshold); db = float(g(high_q) + threshold)
+-            if va <= vb:
+-                low_val, high_val, low_b, high_b, dlow, dhigh = va, vb, low_bound, high_bound, da, db
+-            else:
+-                low_val, high_val, low_b, high_b, dlow, dhigh = vb, va, high_bound, low_bound, db, da
+-            profile_intervals[name] = dict(
+-                low=low_val, high=high_val, low_at_bound=bool(low_b), high_at_bound=bool(high_b),
+-                delta_nll_low=dlow, delta_nll_high=dhigh,
+-                threshold=float(threshold), confidence=0.95, type='profile_F')
+-
+     result = dict(status=status, method=method, units='log10 CFU/mL per hour; concentration mg/L',
+                   groups=groups, weights=(w * w).tolist(), shrinkage=lam,
+                   parameters=dict(zip(NAMES, (np.exp(r.x) * SIGN).tolist())),
+                   bounds=dict(zip(NAMES, [[float(min(a, b)), float(max(a, b))] for a, b in zip(np.exp(L) * SIGN, np.exp(H) * SIGN)])),
+                   boundary=dict(zip(NAMES, (np.minimum(r.x - L, H - r.x) < 1e-5).tolist())),
+-                  initial_sse=initial, sse=base, restarts=restarts, cycles=logs,
++                  initial_sse=initial, sse=sse_base, restarts=restarts, cycles=logs,
+                   delta_nll_threshold=threshold, residual_df=n - 4, profiles=profiles,
+-                  profile_intervals=profile_intervals,
+-                  limitations='Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights; independent uncensored linear log10 trajectories required.')
++                  profile_intervals=profile_intervals, robust_profile_intervals=robust_intervals,
++                  inference=inference, diagnostics=diag, heterogeneity=het,
++                  limitations='Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. Independent uncensored linear log10 trajectories required.')
+     if method == 'adaptive-eb':
+         result['prior_df'] = prior_df
+         result['prior_variance'] = prior_variance
++        result['prior_df_group'] = extras['prior_df_group']
++        result['outlier_probability'] = extras['outlier_probability']
++        result['robust_eb'] = extras['robust_used']
+     return result
+ 
+ 
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/validation/research_replication/r05_optimizer_stress.py work/ecolab-r05/validation/research_replication/r05_optimizer_stress.py
+--- src-extract/ecolab-r03.3-source/validation/research_replication/r05_optimizer_stress.py	1970-01-01 09:00:00
++++ work/ecolab-r05/validation/research_replication/r05_optimizer_stress.py	2026-12-20 20:59:10
+@@ -0,0 +1,100 @@
++"""R05 optimizer stress test: global reliability of the multi-start WLS fit.
++
++Draws 240 random dose-response problems (truth log-uniform inside the inner 90% of
++the parameter box, OLS weights, noise in {0.01, 0.03, 0.08}), computes a reference
++optimum from 32 scrambled-Sobol starts and measures how often smaller start designs
++stop at a worse local optimum (relative SSE gap above 1e-6, 1e-4 and 1e-2).
++
++Start designs compared:
++  * ``rand4``   -- R04 design: box midpoint + 3 uniform random starts;
++  * ``sobol8``  -- midpoint + 7 scrambled-Sobol starts;
++  * ``sobol16`` -- midpoint + 15 scrambled-Sobol starts (R05 default);
++  * ``sobol32`` -- midpoint + 31 scrambled-Sobol starts.
++
++Usage: python validation/research_replication/r05_optimizer_stress.py [--problems 600] [--out DIR] [--workers 4]
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++import time
++from concurrent.futures import ProcessPoolExecutor
++from pathlib import Path
++
++_ROOT = Path(__file__).resolve().parents[2]
++if str(_ROOT) not in sys.path:
++    sys.path.insert(0, str(_ROOT))
++
++import numpy as np
++from scipy.stats import qmc
++
++from validation.models.two_stage_regoes import H, L, SIGN, _fit_full, _sobol_starts, fit_two_stage, predict
++
++SEED = 20261229
++X = np.r_[0, np.geomspace(.03, 30, 20)]
++NOISES = (0.01, 0.03, 0.08)
++
++
++def problem(seed: int):
++    rng = np.random.default_rng(seed)
++    z_true = rng.uniform(L + 0.05 * (H - L), H - 0.05 * (H - L))
++    noise = float(rng.choice(NOISES))
++    y = predict(X, z_true) + rng.normal(0.0, noise, len(X))
++    return z_true, noise, y
++
++
++def one(seed: int):
++    z_true, noise, y = problem(seed)
++    w = np.ones(len(X))
++    ref = fit_two_stage(X, y, w, starts=[L + u * (H - L) for u in qmc.Sobol(d=4, scramble=True, seed=seed + 999).random(32)])
++    sse_ref = ref['sse']
++    mid = (L + H) / 2
++    designs = {}
++    rng = np.random.default_rng(seed + 7)
++    designs['rand4'] = [mid, *rng.uniform(L, H, (3, 4))]
++    for n in (8, 16, 32):
++        designs[f'sobol{n}'] = [mid, *_sobol_starts(n - 1, seed + 12345)]
++    out = dict(seed=seed, noise=noise, sse_ref=sse_ref)
++    for name, starts in designs.items():
++        t0 = time.perf_counter()
++        best = _fit_full(X, y, w, starts)
++        dt = time.perf_counter() - t0
++        out[f'{name}_gap'] = float((best[0] - sse_ref) / max(sse_ref, 1e-300))
++        out[f'{name}_ms'] = float(dt * 1000.0)
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument('--problems', type=int, default=240)
++    ap.add_argument('--out', type=Path, default=Path(__file__).resolve().parent / 'r05_out')
++    ap.add_argument('--workers', type=int, default=4)
++    a = ap.parse_args()
++    seeds = [SEED + i for i in range(a.problems)]
++    t0 = time.time()
++    if a.workers <= 1:
++        rows = []
++        for k, seed in enumerate(seeds, 1):
++            rows.append(one(seed))
++            if k % 20 == 0:
++                print(f"progress {k}/{len(seeds)} in {time.time() - t0:.0f}s", flush=True)
++    else:
++        with ProcessPoolExecutor(max_workers=a.workers) as pool:
++            rows = list(pool.map(one, seeds, chunksize=8))
++    names = ['rand4', 'sobol8', 'sobol16', 'sobol32']
++    summary = {}
++    for name in names:
++        gaps = np.array([r[f'{name}_gap'] for r in rows])
++        summary[name] = dict(
++            gap_gt_1e6=float(np.mean(gaps > 1e-6)), gap_gt_1e4=float(np.mean(gaps > 1e-4)),
++            gap_gt_1e2=float(np.mean(gaps > 1e-2)), median_gap=float(np.median(gaps)),
++            max_gap=float(np.max(gaps)), mean_ms=float(np.mean([r[f'{name}_ms'] for r in rows])),
++        )
++    a.out.mkdir(parents=True, exist_ok=True)
++    (a.out / 'r05_optimizer_stress.json').write_text(json.dumps(dict(seed=SEED, problems=a.problems, summary=summary), indent=2))
++    print(json.dumps(summary, indent=2), 'elapsed', round(time.time() - t0, 1), 's')
++
++
++if __name__ == '__main__':
++    main()
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/validation/research_replication/r05_validation.py work/ecolab-r05/validation/research_replication/r05_validation.py
+--- src-extract/ecolab-r03.3-source/validation/research_replication/r05_validation.py	1970-01-01 09:00:00
++++ work/ecolab-r05/validation/research_replication/r05_validation.py	2026-12-20 21:17:12
+@@ -0,0 +1,261 @@
++"""R05 validation: robust empirical Bayes, HC3-inflated profile inference and
++production-aligned simulation (no re-implemented fitting code).
++
++Design (seed 20261226):
++
++* truths        : 8 dose-response parameter vectors (R03.4 set)
++* sample sizes  : m in {5, 8, 12, 20, 40} time points per independent trajectory
++* noise regimes : "design" (sigma_i = 0.08 * rel_i), "hetero" (lognormal sd 0.35),
++                  "hetero+" (sd 0.70), "outlier" (one random group's residual scale
++                  multiplied by 20; exercises the robust empirical-Bayes guard),
++                  "tau" (group-level slope perturbation N(0, 0.04) on top of the
++                  four-parameter curve; exercises the HC3-inflated intervals)
++* replicates    : 100 per cell -> 8 x 5 x 5 x 100 = 20 000 data sets
++* methods       : OLS, WLS, adaptive, adaptive-eb (R05 robust guard), eb-r04
++                  (R04 non-robust limma EB, kept as a comparison)
++
++Every dataset is built as raw log10 CFU trajectories and reduced by the production
++``stage_one``; weights come from ``weights`` / ``_adaptive_eb_full``; the full fit
++comes from ``fit_two_stage``; the four restricted fits at the truth come from
++``profile_f_statistics``; the HC3 factors come from ``_hc3_factors``.  Coverage is
++evaluated as ``F_j <= c_j * F(1, n-4)`` with ``c_j = 1`` (profile_F) and
++``c_j = max(1, q_j)`` (profile_F_hc3), which is exactly the interval threshold
++comparison used by ``analyze``.
++
++Usage:
++    python validation/research_replication/r05_validation.py [--replicates 100]
++        [--out DIR] [--only-truth S] [--merge-only] [--workers 4]
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++import time
++from concurrent.futures import ProcessPoolExecutor
++from pathlib import Path
++
++_ROOT = Path(__file__).resolve().parents[2]
++_HERE = Path(__file__).resolve().parent
++for _p in (str(_ROOT), str(_HERE)):
++    if _p not in sys.path:
++        sys.path.insert(0, _p)
++
++import numpy as np
++import pandas as pd
++from scipy.stats import f as f_dist
++
++from validation.models.two_stage_regoes import (
++    L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, _restricted_fit_weights,
++    fit_two_stage, predict, profile_f_statistics, stage_one, weights,
++)
++
++SEED = 20261226
++TRUTHS = np.array([
++    [.4, -1.2, 1.4, 1.],
++    [.25, -.6, .8, 1.5],
++    [.65, -2, 2.5, .7],
++    [.55, -1.6, 1.2, .85],
++    [.35, -1.8, 2.0, .75],
++    [.60, -1.4, 1.0, 1.2],
++    [.20, -.40, .50, 2.0],
++    [.80, -2.5, 4.0, .50],
++])
++M_LIST = (5, 8, 12, 20, 40)
++REGIMES = ("design", "hetero", "hetero+", "outlier", "tau")
++REGIME_SD = {"design": 0.0, "hetero": 0.35, "hetero+": 0.70, "outlier": 0.35, "tau": 0.35}
++METHODS = ("OLS", "WLS", "adaptive", "adaptive-eb", "eb-r04")
++OUTLIER_FACTOR = 20.0
++TAU_SLOPE_SD = 0.04
++X = np.r_[0, np.geomspace(.03, 30, 20)]
++
++
++def simulate(scenario: int, m: int, regime: str, i: int):
++    """Return (rows, truth, z_true, meta) for one synthetic data set."""
++    truth = TRUTHS[scenario]
++    z_true = np.log(np.abs(truth))
++    t = np.linspace(0, 1, m)
++    tc = t - t.mean()
++    sxx = tc @ tc
++    rng = np.random.default_rng(np.random.SeedSequence([SEED, scenario, m, REGIMES.index(regime), i]))
++    rel = np.tile([.5, 1., 2.], 7)
++    sd = REGIME_SD[regime]
++    scale = np.ones(len(X)) if sd == 0 else np.exp(rng.normal(0, sd, len(X)))
++    outlier_index = -1
++    if regime == "outlier":
++        outlier_index = int(rng.integers(len(X)))
++        scale[outlier_index] *= OUTLIER_FACTOR
++    mu = predict(X, z_true)
++    if regime == "tau":
++        mu = mu + rng.normal(0, TAU_SLOPE_SD, len(X))
++    noise_sd = 0.08 * rel * scale * np.sqrt(sxx)
++    raw = 2.0 + mu[:, None] * t + rng.normal(size=(len(X), m)) * noise_sd[:, None]
++    rows = []
++    for g in range(len(X)):
++        for k in range(m):
++            rows.append({"group": str(g), "concentration_mg_l": float(X[g]), "time_h": float(t[k]),
++                         "log10_cfu_ml": float(raw[g, k]), "censoring": "none"})
++    meta = dict(outlier_index=outlier_index)
++    return rows, truth, z_true, meta
++
++
++def trial(task):
++    scenario, m, regime, i = task
++    rows, truth, z_true, meta = simulate(scenario, m, regime, i)
++    groups = stage_one(rows)
++    c = np.array([g['concentration'] for g in groups])
++    y = np.array([g['slope'] for g in groups])
++    n = len(y)
++    df = n - 4
++    fcrit = float(f_dist.ppf(0.95, 1, df))
++    out = []
++    for method in METHODS:
++        if method == 'adaptive-eb':
++            w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
++            robust_eb = bool(extras['robust_used'])
++            prior_df = np.nan if d0 is None else float(d0)
++        elif method == 'eb-r04':
++            w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
++            robust_eb = False
++            prior_df = np.nan if d0 is None else float(d0)
++        else:
++            w, lam = weights(groups, method)
++            robust_eb = False
++            prior_df = np.nan
++        starts = [(L + H) / 2, *np.random.default_rng(np.random.SeedSequence([SEED, scenario, m, REGIMES.index(regime), i, METHODS.index(method)])).uniform(L, H, (4, 4))]
++        fit = fit_two_stage(c, y, w, starts=starts)
++        if fit is None:
++            out.append(dict(scenario=scenario + 1, truth=None, m=m, regime=regime, replicate=i, method=method,
++                            parameter=None, estimate=np.nan, valid=False, F=np.inf, hc3=np.nan, hksj=np.nan, boundary=True,
++                            robust_eb=robust_eb, prior_df=prior_df, tau2_dl=np.nan, i2=np.nan))
++            continue
++        z_best, sse = fit['z'], fit['sse']
++        F, ok = profile_f_statistics(c, y, w, z_best, sse, z_true)
++        q = _hc3_factors(c, y, w, z_best, sse)
++        hk = _hksj_factor(c, y, w, z_best, sse)
++        est = np.exp(z_best) * SIGN
++        boundary = bool(np.any(np.minimum(z_best - L, H - z_best) < 1e-5))
++        # heterogeneity diagnostics (cheap versions)
++        qstat = float(sse)
++        i2 = max(0.0, (qstat - df) / qstat) if qstat > 0 else 0.0
++        a = w * w
++        denom = float(np.sum(a) - np.sum(a * a) / np.sum(a))
++        tau2_dl = max(0.0, (qstat - df) / denom) if denom > 0 else 0.0
++        for j in range(4):
++            out.append(dict(scenario=scenario + 1, truth=float(truth[j]), m=m, regime=regime, replicate=i, method=method,
++                            parameter=NAMES[j], estimate=float(est[j]), valid=bool(ok[j] and fit['success']),
++                            F=float(F[j]), hc3=float(q[j]) if np.isfinite(q[j]) else 1e9,
++                            hksj=float(hk) if np.isfinite(hk) else 1e9, boundary=boundary,
++                            robust_eb=robust_eb, prior_df=prior_df, tau2_dl=tau2_dl, i2=i2))
++    return out
++
++
++def cell_path(out: Path, s: int, m: int, g: str) -> Path:
++    return out / "r05_cells" / f"r05_s{s}_m{m}_g{g}.csv"
++
++
++def flush_cells(out: Path, buffers: dict):
++    for (s, m, g), rows in list(buffers.items()):
++        path = cell_path(out, s, m, g)
++        path.parent.mkdir(parents=True, exist_ok=True)
++        tmp = path.with_suffix(".tmp")
++        pd.DataFrame(rows).to_csv(tmp, index=False)
++        tmp.replace(path)
++        print(f"cell s{s} m{m} {g}: {len(rows)} rows saved", flush=True)
++
++
++def run_pending(out: Path, truths, replicates: int, workers: int):
++    tasks = []
++    for s in truths:
++        for m in M_LIST:
++            for g in REGIMES:
++                if cell_path(out, s, m, g).exists():
++                    continue
++                tasks.extend((s, m, g, i) for i in range(replicates))
++    if not tasks:
++        print("no pending tasks", flush=True)
++        return
++    t0 = time.time()
++    buffers = {}
++    with ProcessPoolExecutor(max_workers=workers) as pool:
++        for k, (task, rows) in enumerate(zip(tasks, pool.map(trial, tasks, chunksize=2)), 1):
++            buffers.setdefault(task[:3], []).extend(rows)
++            if k % 100 == 0:
++                # Rewrite each cell with all rows accumulated so far; never drop a
++                # partial cell buffer at a flush boundary (cells span flush windows).
++                flush_cells(out, buffers)
++                print(f"progress {k}/{len(tasks)} tasks in {time.time() - t0:.0f}s", flush=True)
++    flush_cells(out, buffers)
++    print(f"compute done: {len(tasks)} tasks in {time.time() - t0:.0f}s", flush=True)
++
++
++def merge(out: Path, replicates: int):
++    frames = []
++    for s in range(len(TRUTHS)):
++        for m in M_LIST:
++            for g in REGIMES:
++                p = cell_path(out, s, m, g)
++                if not p.exists():
++                    raise SystemExit(f"missing cell {p}")
++                frames.append(pd.read_csv(p))
++    d = pd.concat(frames, ignore_index=True)
++    d["fcrit"] = [float(f_dist.ppf(0.95, 1, int(mm) - 4)) for mm in d.m]
++    d["covered_f"] = d.valid & (d.F <= d.fcrit)
++    d["covered_hc3"] = d.valid & (d.F <= np.maximum(1.0, d.hc3) * d.fcrit)
++    d["covered_hksj"] = d.valid & (d.F <= np.maximum(1.0, d.hksj) * d.fcrit)
++    d["width_factor"] = np.sqrt(np.maximum(1.0, d.hc3))
++    d["width_factor_hksj"] = np.sqrt(np.maximum(1.0, d.hksj))
++    d.to_csv(out / "r05_trials.csv.gz", index=False, compression="gzip")
++    rows = []
++    for (regime, m, method), grp in d.groupby(["regime", "m", "method"], sort=True):
++        val = grp[grp.valid]
++        n = len(val)
++        est = val.estimate.to_numpy(float)
++        truth = val.truth.to_numpy(float)
++        rows.append(dict(regime=regime, m=int(m), method=method, total=int(len(grp)), valid=int(n),
++                         coverage_f=float(val.covered_f.mean()) if n else float("nan"),
++                         coverage_hc3=float(val.covered_hc3.mean()) if n else float("nan"),
++                         coverage_hksj=float(val.covered_hksj.mean()) if n else float("nan"),
++                         rmse=float(np.sqrt(np.mean((est - truth) ** 2))) if n else float("nan"),
++                         bias=float(np.mean(est - truth)) if n else float("nan"),
++                         mean_hc3=float(val.hc3.mean()) if n else float("nan"),
++                         width_factor_hc3=float(val.width_factor.mean()) if n else float("nan"),
++                         mean_hksj=float(val.hksj.mean()) if n else float("nan"),
++                         width_factor_hksj=float(val.width_factor_hksj.mean()) if n else float("nan"),
++                         boundary=float(grp.boundary.mean()),
++                         robust_eb_rate=float(grp.robust_eb.mean()) if method == "adaptive-eb" else 0.0,
++                         median_prior_df=float(grp.prior_df.median()) if method in ("adaptive-eb", "eb-r04") else float("nan"),
++                         mean_i2=float(grp.i2.mean()), mean_tau2_dl=float(grp.tau2_dl.mean())))
++    summary = pd.DataFrame(rows)
++    summary.to_csv(out / "r05_summary.csv", index=False)
++    payload = dict(kind="ecolab.research.r05_validation", schemaVersion="1.0.0", seed=SEED,
++                   replicates=replicates, truths=TRUTHS.tolist(), mList=list(M_LIST), regimes=list(REGIMES),
++                   methods=list(METHODS), outlierFactor=OUTLIER_FACTOR, tauSlopeSd=TAU_SLOPE_SD,
++                   nDataSets=int(len(d) // (len(METHODS) * 4)), nRows=int(len(d)),
++                   note="Production-aligned simulation: stage_one/weights/_adaptive_eb_full/fit_two_stage/profile_f_statistics/_hc3_factors imported from validation.models.two_stage_regoes.",
++                   summary=rows)
++    (out / "r05_summary.json").write_text(json.dumps(payload, indent=2))
++    print("merged", len(d), "rows;", summary.round(4).to_string(index=False), flush=True)
++
++
++def main():
++    ap = argparse.ArgumentParser(description=__doc__)
++    ap.add_argument("--replicates", type=int, default=100)
++    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "r05_out")
++    ap.add_argument("--only-truth", type=int, default=None)
++    ap.add_argument("--merge-only", action="store_true")
++    ap.add_argument("--workers", type=int, default=4)
++    a = ap.parse_args()
++    out = a.out
++    if not a.merge_only:
++        truths = [a.only_truth] if a.only_truth is not None else list(range(len(TRUTHS)))
++        run_pending(out, truths, a.replicates, a.workers)
++    all_exist = all(cell_path(out, s, m, g).exists() for s in range(len(TRUTHS)) for m in M_LIST for g in REGIMES)
++    if all_exist:
++        merge(out, a.replicates)
++    else:
++        print("not all cells present yet; merged outputs not written", flush=True)
++
++
++if __name__ == "__main__":
++    main()
+diff -ruN --exclude=.DS_Store --exclude=dist --exclude=__pycache__ --exclude=.pytest_cache --exclude=*.pyc src-extract/ecolab-r03.3-source/validation/tests/test_r05_optimization.py work/ecolab-r05/validation/tests/test_r05_optimization.py
+--- src-extract/ecolab-r03.3-source/validation/tests/test_r05_optimization.py	1970-01-01 09:00:00
++++ work/ecolab-r05/validation/tests/test_r05_optimization.py	2026-12-20 21:00:37
+@@ -0,0 +1,248 @@
++"""Tests for the R05 optimisation: guarded robust empirical Bayes (limma parity),
++HKSJ/HC3 robust inference (R numDeriv parity), diagnostics, profile continuation and
++external agreement with drc::LL.4."""
++import csv
++from pathlib import Path
++
++import numpy as np
++import pytest
++
++from validation.models.two_stage_regoes import (
++    H, L, METHODS, NAMES, SIGN, _adaptive_eb_full, _covariance, _hc3_factors, _hksj_factor,
++    analyze, fit_f_dist, fit_f_dist_robustly, fit_two_stage, model_jac, predict,
++    profile_f_statistics, stage_one, weights,
++)
++
++DATASETS = Path(__file__).parents[1] / "datasets"
++
++
++def _rows(name):
++    with (DATASETS / name).open() as f:
++        return list(csv.DictReader(f))
++
++
++# Reference values from R 4.6.2 + limma 4.0.1: fitFDistRobustly / squeezeVar(robust=TRUE)
++# produced by research-audit/check_limma_robust.R on the stage-one s_i^2 = v_i * Sxx_i.
++LIMMA_REF = {
++    "r02_synthetic.csv": dict(scale=0.0008647747894989939, df2=np.inf, var_post0=0.0008647747894989939, shrunk0=np.inf),
++    "r03_synthetic_wide.csv": dict(scale=0.0008504636429790739, df2=29.493128931537623, var_post0=0.0009441879969257143, shrunk0=29.450285112369123),
++    "r03_synthetic_large.csv": dict(scale=0.0006745865753078815, df2=28.272712313146382, var_post0=0.0006996446427373683, shrunk0=26.777835150704522),
++}
++
++
++@pytest.mark.parametrize("name", list(LIMMA_REF))
++def test_fit_f_dist_robustly_matches_limma(name):
++    g = stage_one(_rows(name))
++    s2 = np.array([x["variance"] * x["sxx"] for x in g])
++    df = np.array([x["df"] for x in g], float)
++    fit = fit_f_dist_robustly(s2, df)
++    ref = LIMMA_REF[name]
++    assert fit["scale"] == pytest.approx(ref["scale"], rel=1e-8)
++    assert fit["df2"] == (np.inf if np.isinf(ref["df2"]) else pytest.approx(ref["df2"], rel=1e-7))
++    assert fit["df2_shrunk"][0] == (np.inf if np.isinf(ref["shrunk0"]) else pytest.approx(ref["shrunk0"], rel=1e-7))
++    # squeezeVar posterior variance: (df*s2 + df2.shrunk*s0^2) / (df + df2.shrunk)
++    d0 = fit["df2_shrunk"][0]
++    post0 = fit["scale"] if np.isinf(d0) else (df[0] * s2[0] + d0 * fit["scale"]) / (df[0] + d0)
++    assert post0 == pytest.approx(ref["var_post0"], rel=1e-7)
++
++
++def test_robust_eb_flags_gross_outlier_variance():
++    rng = np.random.default_rng(5)
++    x = np.exp(rng.normal(np.log(0.01), 0.5, 20)) * rng.chisquare(5, 20) / 5.0
++    x = np.r_[x, 0.01 * 50.0]
++    fit = fit_f_dist_robustly(x, np.full(21, 5.0))
++    assert fit["prob_outlier"][-1] > 0.9
++    assert fit["df2_shrunk"][-1] < 0.5 * fit["df2"]
++    # the outlier keeps (almost) its own variance instead of being shrunk to the prior
++    post = (5 * x[-1] + fit["df2_shrunk"][-1] * fit["scale"]) / (5 + fit["df2_shrunk"][-1])
++    assert post > 0.8 * x[-1]
++
++
++def test_guarded_robust_eb_reduces_to_r04_on_clean_fixture():
++    rows = _rows("r02_synthetic.csv")
++    g = stage_one(rows)
++    w, lam, prior_df, prior_var, extras = _adaptive_eb_full(g, robust=True)
++    s0, d0 = fit_f_dist(np.array([x["variance"] * x["sxx"] for x in g]), np.array([x["df"] for x in g], float))
++    assert extras["robust_used"] is False
++    assert prior_df == pytest.approx(d0)
++    assert prior_var == pytest.approx(s0)
++    r = analyze(rows, "adaptive-eb")
++    assert r["robust_eb"] is False
++    assert r["prior_df"] == pytest.approx(d0)
++    assert r["weights"] == pytest.approx((w * w).tolist())
++
++
++def test_guarded_robust_eb_triggers_on_outlier_dataset():
++    rows = _rows("r02_synthetic.csv")
++    # multiply the residual scatter of one trajectory by 40 (gross variance outlier)
++    out = []
++    for row in rows:
++        row = dict(row)
++        if row["group"] == "5":
++            t = float(row["time_h"])
++            row["log10_cfu_ml"] = str(float(row["log10_cfu_ml"]) + (0.35 if int(t * 4) % 2 else -0.35))
++        out.append(row)
++    g = stage_one(out)
++    w_rob, _, _, _, extras = _adaptive_eb_full(g, robust=True)
++    w_nr, _, _, _, _ = _adaptive_eb_full(g, robust=False)
++    assert extras["robust_used"] is True
++    assert max(extras["outlier_probability"]) >= 0.5
++    # the outlier group must receive a smaller weight under robust EB
++    assert w_rob[5] < w_nr[5]
++
++
++# Reference values from R 4.6.2 numDeriv::jacobian + manual HC3 / HKSJ arithmetic
++# (research-audit/check_hc3.R), z from fit_two_stage(seed=7, n_starts=8).
++HC3_REF = {
++    "r02_synthetic.csv": {
++        "OLS": ([1.9743056, 0.58681934, 0.87130993, 0.58424616], 1.19301794,
++                [0.03354013, 0.02120687, 0.05214424, 0.03675019]),
++        "WLS": ([12.96926949, 0.46372107, 1.24742068, 0.68673266], 1.34467826,
++                [0.02369839, 0.02518078, 0.05650029, 0.0372672]),
++        "adaptive-eb": ([2.1391674, 0.54845628, 0.90828453, 0.54150677], 1.19801583,
++                        [0.03394119, 0.0214323, 0.05259227, 0.03747472]),
++    },
++}
++
++
++@pytest.mark.parametrize("method", ["OLS", "WLS", "adaptive-eb"])
++def test_robust_factors_and_standard_errors_match_r_numderiv(method):
++    rows = _rows("r02_synthetic.csv")
++    g = stage_one(rows)
++    c = np.array([x["concentration"] for x in g]); y = np.array([x["slope"] for x in g])
++    w, _ = weights(g, method)
++    fit = fit_two_stage(c, y, w, seed=7, n_starts=8)
++    q, hk = _robust_factors_for_test(c, y, w, fit)
++    cov = _covariance(c, y, w, fit["z"], fit["sse"])
++    q_ref, hk_ref, se_ref = HC3_REF["r02_synthetic.csv"][method]
++    assert np.allclose(q, q_ref, rtol=1e-5, atol=1e-6)
++    assert hk == pytest.approx(hk_ref, rel=1e-6)
++    assert np.allclose(cov["se_z"], se_ref, rtol=1e-6)
++
++
++def _robust_factors_for_test(c, y, w, fit):
++    from validation.models.two_stage_regoes import _robust_factors
++    return _robust_factors(c, y, w, fit["z"], fit["sse"])
++
++
++# Reference values from R 4.6.2 drc 4.0.0 LL.4 fits (research-audit/check_drc_ll4.R).
++# drc weights are residual SDs, so 1/w reproduces the engine's objective sum (w*(y-f))^2.
++DRC_REF = {
++    "r02_synthetic.csv": {
++        "OLS": [0.385362069, -1.222158433, 1.491377495, 1.04955824],
++        "WLS": [0.372107414, -1.215902786, 1.52259765, 1.042743842],
++        "adaptive-eb": [0.38624508, -1.221223101, 1.495762176, 1.051953058],
++    },
++    "r03_synthetic_wide.csv": {
++        "OLS": [0.400923971, -1.199987153, 1.366413519, 0.97007197],
++        "WLS": [0.404301115, -1.210541983, 1.33413794, 0.957998559],
++        "adaptive-eb": [0.401764988, -1.202034475, 1.359319817, 0.96707103],
++    },
++    "r03_synthetic_large.csv": {
++        "OLS": [0.40671307, -1.189113279, 1.407446074, 0.991961629],
++        "WLS": [0.400532689, -1.18290392, 1.421842894, 0.992552076],
++        "adaptive-eb": [0.405342309, -1.185439184, 1.413418481, 0.993322908],
++    },
++}
++
++
++@pytest.mark.parametrize("name", list(DRC_REF))
++@pytest.mark.parametrize("method", ["OLS", "WLS", "adaptive-eb"])
++def test_point_estimates_match_r_drc_ll4(name, method):
++    rows = _rows(name)
++    r = analyze(rows, method)
++    ours = np.array([r["parameters"][k] for k in NAMES])
++    ref = np.array(DRC_REF[name][method])
++    assert np.max(np.abs(ours - ref) / np.abs(ref)) < 1e-4
++
++
++def test_profile_and_robust_intervals_hit_thresholds():
++    r = analyze(_rows("r02_synthetic.csv"), "adaptive-eb")
++    assert r["status"] == "GRID_CONSISTENT"
++    thr = r["delta_nll_threshold"]
++    for name in NAMES:
++        iv = r["profile_intervals"][name]
++        est = r["parameters"][name]
++        assert iv["low"] < est < iv["high"]
++        assert iv["threshold"] == pytest.approx(thr)
++        assert abs(iv["delta_nll_low"] - thr) < 2e-3
++        assert abs(iv["delta_nll_high"] - thr) < 2e-3
++        rob = r["robust_profile_intervals"][name]
++        assert rob["hksj_factor"] >= 1.0
++        assert rob["threshold"] >= thr - 1e-12
++        assert rob["low"] <= iv["low"] + 1e-9 and rob["high"] >= iv["high"] - 1e-9
++        assert abs(rob["delta_nll_low"] - rob["threshold"]) < 5e-3
++        assert abs(rob["delta_nll_high"] - rob["threshold"]) < 5e-3
++
++
++def test_inference_and_diagnostics_fields():
++    r = analyze(_rows("r02_synthetic.csv"), "adaptive-eb")
++    inf = r["inference"]
++    assert inf["jacobian_rank"] == 4
++    assert np.isfinite(inf["jacobian_condition_number"]) and inf["jacobian_condition_number"] < 100
++    assert inf["kkt_violation"] < 1e-4
++    assert set(inf["standard_errors"]) == set(NAMES)
++    assert inf["hksj_factor"] > 0
++    # delta-method SE on the natural scale equals |theta| * SE(log theta)
++    for name in NAMES:
++        assert inf["standard_errors"][name] == pytest.approx(
++            abs(r["parameters"][name]) * inf["standard_errors_log"][name], rel=1e-12)
++        assert inf["robust_standard_errors"][name] >= inf["standard_errors"][name] - 1e-15
++    diag = r["diagnostics"]
++    assert 0.99 < diag["r_squared"] <= 1.0
++    assert diag["aic"] > 0 and diag["bic"] > 0
++    assert diag["influence"]["status"] == "assessed"
++    assert diag["influence"]["n_refit"] == 21
++    assert diag["influence"]["max_cooks_distance"] > 0
++    assert set(diag["influence"]["leave_one_out_ranges"]) == set(NAMES)
++    het = r["heterogeneity"]
++    assert het["q_statistic"] == pytest.approx(r["sse"])
++    assert het["tau2_dl"] >= 0 and het["tau2_reml"] >= 0
++    assert 0.0 <= het["i_squared"] <= 1.0
++
++
++def test_lack_of_fit_is_assessed_with_replicated_concentrations():
++    # duplicate the 21 groups at identical concentrations with fresh noise
++    rng = np.random.default_rng(3)
++    rows = _rows("r02_synthetic.csv")
++    out = list(rows)
++    for row in rows:
++        dup = dict(row)
++        dup["group"] = "dup-" + row["group"]
++        dup["log10_cfu_ml"] = str(float(row["log10_cfu_ml"]) + rng.normal(0, 0.01))
++        out.append(dup)
++    r = analyze(out, "OLS")
++    lof = r["diagnostics"]["lack_of_fit"]
++    assert lof["status"] == "assessed"
++    assert lof["df_pure_error"] == 21 and lof["df_lack_of_fit"] == 17
++    assert 0.0 <= lof["p_value"] <= 1.0
++    # without replicates the test is honestly not assessable
++    assert analyze(rows, "OLS")["diagnostics"]["lack_of_fit"]["status"] == "not_assessable"
++
++
++def test_fit_two_stage_and_profile_f_statistics_are_consistent_with_analyze():
++    rows = _rows("r02_synthetic.csv")
++    g = stage_one(rows)
++    c = np.array([x["concentration"] for x in g]); y = np.array([x["slope"] for x in g])
++    w, _ = weights(g, "OLS")
++    fit = fit_two_stage(c, y, w, seed=20261202)
++    r = analyze(rows, "OLS")
++    assert fit["sse"] == pytest.approx(r["sse"], rel=1e-10)
++    assert np.allclose(np.exp(fit["z"]) * SIGN, [r["parameters"][k] for k in NAMES], rtol=1e-8)
++    # at the optimum the profile F statistics are zero; at the truth they are finite and positive
++    F0, ok0 = profile_f_statistics(c, y, w, fit["z"], fit["sse"], fit["z"])
++    assert ok0.all() and np.max(F0) < 1e-8
++    z_true = np.log([0.4, 1.2, 1.4, 1.0])
++    F1, ok1 = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
++    assert ok1.all() and np.all(F1 > 0)
++
++
++def test_model_jacobian_consistency_with_fit_two_stage():
++    rows = _rows("r02_synthetic.csv")
++    g = stage_one(rows)
++    c = np.array([x["concentration"] for x in g]); y = np.array([x["slope"] for x in g])
++    w, _ = weights(g, "adaptive")
++    fit = fit_two_stage(c, y, w, seed=11)
++    assert fit["jacobian"].shape == (len(c), 4)
++    assert fit["success"] is True
++    assert fit["optimality"] < 1e-4

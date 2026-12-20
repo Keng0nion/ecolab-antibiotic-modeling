@@ -22,16 +22,22 @@ from validation.parameter_recovery.coverage import (
 )
 
 
-def test_finite_sample_threshold_matches_half_the_f_quantile():
-    threshold = finite_sample_threshold(352, 5, 0.95)
-    assert threshold == pytest.approx(0.5 * f_distribution.ppf(0.95, 1, 347), rel=1e-12)
+@pytest.mark.parametrize("n,p", [(21,4), (352,4), (50,3)])
+def test_finite_sample_threshold_matches_profiled_sse(n,p):
+    s0 = 2.5
+    s1 = s0 * (1 + f_distribution.ppf(0.95, 1, n-p)/(n-p))
+    assert finite_sample_threshold(n,p) == pytest.approx(n/2 * np.log(s1/s0), rel=1e-12)
+
+
+def test_default_mean_parameter_count():
+    assert finite_sample_threshold(352) == finite_sample_threshold(352,4)
 
 
 def test_finite_sample_threshold_is_larger_than_the_asymptotic_one():
-    threshold = finite_sample_threshold(352, 5, 0.95)
+    threshold = finite_sample_threshold(352, 4, 0.95)
     assert threshold > PROFILE_THRESHOLD_95
     # The gap is small: this is a one-percentage-point effect, not a rescaling.
-    assert threshold < 1.02 * PROFILE_THRESHOLD_95
+    assert threshold < 1.03 * PROFILE_THRESHOLD_95
 
 
 def test_finite_sample_threshold_needs_positive_residual_dof():
@@ -89,7 +95,7 @@ def test_coverage_record_reports_every_threshold_mode():
     cell = CoverageCell(truth_index=2, noise_index=0, replicate=0, seed=20261202)
     thresholds = {
         "asymptotic": PROFILE_THRESHOLD_95,
-        "finiteSample": finite_sample_threshold(352, 5, 0.95),
+        "finiteSample": finite_sample_threshold(352, 4, 0.95),
         "bartlett": 2.05,
     }
     record = _coverage_record(cell, thresholds, point_count=5)

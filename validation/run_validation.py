@@ -412,7 +412,7 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
         labels = {
             "asymptotic": "渐近 χ²₁（项目默认、与 JS 一致）",
             "finiteSample": "有限样本 F(1, n−p)",
-            "bartlett": "经验矩校准（样本内，仅作对照）",
+            "bartlett": "经验矩校准（独立校准集，仅作对照）",
         }
         ratio_keys = {
             "asymptotic": "asymptoticLikelihoodRatio",
@@ -440,11 +440,11 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
         )
         lines.append("")
         lines.append(
-            "这两个矩在几千个样本下仍然会动：换一批种子，均值在 0.97–1.01 之间、p95 在 3.65–3.96 之间。"
-            "也就是说，用样本内矩去校准阈值，引入的抽样误差和它想修正的偏差同量级；"
-            f"本例中矩校准因子 {_format_number(coverage['thresholds']['bartlettScale'], 4)} 把区间改窄，"
-            "覆盖率反而降到 0.945。确定性更强的 F 阈值没有这个问题，因此推荐用它，"
-            "而不是用样本内分位或矩去「凑」覆盖率。"
+            "独立校准集得到的矩校准因子为 "
+            f"{_format_number(coverage['thresholds']['bartlettScale'], 4)}；"
+            "独立验证集覆盖率为 "
+            f"{_format_number(coverage['overall']['bartlett']['coverage'], 5)}。"
+            "合并参数覆盖率及 Wilson 区间仅作描述性比较。"
         )
         lines.append("")
         lines.append("| 参数 | 渐近覆盖率 | 有限样本 | 矩校准 | 平均偏差 | 半宽/经验标准差 |")
@@ -475,16 +475,11 @@ def build_summary_markdown(results: dict, environment: dict) -> str:
                     f"{'是' if entry['attainsNominal'] else '否'} |"
                 )
             lines.append("")
-            lines.append(
-                "540 个数据集（18 单元 × 30 次）的标准误约为 0.009，单点估计 0.9407 与 0.95 的 "
-                "Wilson 区间仍然重叠；规模扩大后为 0.9475。早期版本在同一规模报告 0.919"
-                "（Wilson [0.892, 0.939]，不含 0.95）；当前实现修正了单侧区间计数"
-                "（log10 N0 有 7 个开区间曾被误记为未覆盖），并在同一设计下得到 0.9407。"
-            )
+            lines.append("上述结果为本次运行的实际分规模统计，不引用历史固定数值。")
             lines.append("")
         lines.append(
-            "区间在参数边界处可能仍然低于阈值，此时该侧是开的：区间向边界外延伸，"
-            "而不是在边界处截断。覆盖率按单侧区间计数，这类样本不再被误记为未覆盖。"
+            "区间在搜索边界处可能仍然低于阈值，此时该侧端点尚未确定，"
+            "不能由此证明区间在参数域外无界。当前覆盖率计数规则须结合搜索范围解读。"
         )
         lines.append("")
 

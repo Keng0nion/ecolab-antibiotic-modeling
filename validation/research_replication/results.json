@@ -1,0 +1,398 @@
+[
+  {
+    "group": "F:WT",
+    "n": 11,
+    "excluded": 1,
+    "parameters": [
+      0.19800072370143432,
+      -4.754412715578049,
+      1.1275924750541688,
+      0.0017386943237305652
+    ],
+    "sse": 0.38619394688328523,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 23.973441285749878,
+    "boundary": false
+  },
+  {
+    "group": "F:WHOG",
+    "n": 12,
+    "excluded": 0,
+    "parameters": [
+      0.3719608981825723,
+      -0.9649065436565049,
+      0.6920212482034063,
+      0.03273238649890768
+    ],
+    "sse": 0.025830704732093986,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 8.073650077128088,
+    "boundary": false
+  },
+  {
+    "group": "F:WHOK",
+    "n": 9,
+    "excluded": 0,
+    "parameters": [
+      0.3238264842403554,
+      -0.31989945991998836,
+      1.4744836293141315,
+      18.311086365479934
+    ],
+    "sse": 0.002861926848463597,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 8.609606822345919,
+    "boundary": false
+  },
+  {
+    "group": "F:WHOL",
+    "n": 9,
+    "excluded": 0,
+    "parameters": [
+      0.3855208523993273,
+      -0.44137847665207225,
+      1.5638041447593567,
+      6.3510066072194356
+    ],
+    "sse": 0.006395173146996205,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 3.95718239310291,
+    "boundary": false
+  },
+  {
+    "group": "F:WHOM",
+    "n": 12,
+    "excluded": 0,
+    "parameters": [
+      0.2682121616176808,
+      -0.5139379229915085,
+      3.4882314098079985,
+      0.2121865752576382
+    ],
+    "sse": 0.010447058311982027,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 7.555992504335321,
+    "boundary": false
+  },
+  {
+    "group": "F:WHON",
+    "n": 12,
+    "excluded": 0,
+    "parameters": [
+      0.3523016539667936,
+      -0.262235571988161,
+      1.5794343729074098,
+      1.7405058451658744
+    ],
+    "sse": 0.006239963970616233,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 3.979359911936673,
+    "boundary": false
+  },
+  {
+    "group": "A:Mellitin",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.37615070587157623,
+      -99.99999999999996,
+      0.3300725976727191,
+      4.7038403199750345
+    ],
+    "sse": 1.5549699190867685,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 2909.117547586753,
+    "boundary": true
+  },
+  {
+    "group": "A:Mellitin_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.40851799311714343,
+      -6.7962476354928,
+      2.414495003626319,
+      0.00867842653240763
+    ],
+    "sse": 1.4733928060625567,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 16.048847579436398,
+    "boundary": false
+  },
+  {
+    "group": "A:Pexiganan",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.15729741687085563,
+      -6.213438933330447,
+      2.0051276984076036,
+      0.048002893227121576
+    ],
+    "sse": 20.69672572744621,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 54.03596260094884,
+    "boundary": false
+  },
+  {
+    "group": "A:Pex_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.22269301073692924,
+      -7.007584373376147,
+      4.587940113366633,
+      0.0014194859133749966
+    ],
+    "sse": 12.091178661615432,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 74.31230678862416,
+    "boundary": false
+  },
+  {
+    "group": "A:CP1",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.0369934892522237,
+      -16.413108986341964,
+      0.9171958967423017,
+      0.00039062500000000035
+    ],
+    "sse": 5.2295992339233,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 1140.0889562223142,
+    "boundary": true
+  },
+  {
+    "group": "A:CP1_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.03592815504614319,
+      -6.961073739997817,
+      2.8735984343681573,
+      0.0020844874683896876
+    ],
+    "sse": 5.927569134166353,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 223.48968696383417,
+    "boundary": false
+  },
+  {
+    "group": "A:PA13",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.09350051833903751,
+      -7.872656222135992,
+      1.2890218611817121,
+      0.005810990017918788
+    ],
+    "sse": 19.235202616834883,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 223.62761785750948,
+    "boundary": false
+  },
+  {
+    "group": "A:PA13_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.3241576948905276,
+      -6.776467476982018,
+      3.1800225139395644,
+      0.004615741303501123
+    ],
+    "sse": 9.804133120405124,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 35.90292780308824,
+    "boundary": false
+  },
+  {
+    "group": "A:SLM1",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.13387466020916675,
+      -9.195121696758418,
+      1.419751716019552,
+      0.014487568885266972
+    ],
+    "sse": 27.246188997091576,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 117.92069542907167,
+    "boundary": false
+  },
+  {
+    "group": "A:SLM1_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.07729924393840953,
+      -7.380159441308187,
+      3.609212923162092,
+      0.004035176025175358
+    ],
+    "sse": 6.228701000553851,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 114.15863851127784,
+    "boundary": false
+  },
+  {
+    "group": "A:pFdK5",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      7.616281959490948e-05,
+      -7.8148041688537955,
+      2.7815057929751252,
+      0.0031250000000000036
+    ],
+    "sse": 12.704808763320447,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 261644.7307433491,
+    "boundary": true
+  },
+  {
+    "group": "A:pFdK5_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.00998316621305747,
+      -6.7315492214589385,
+      9.058089347082598,
+      0.05136529405229396
+    ],
+    "sse": 2.7339123777066714,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 831.1984139937557,
+    "boundary": false
+  },
+  {
+    "group": "A:pFdK5 20_80",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.10682678212800206,
+      -8.123605148384792,
+      2.8403640864347244,
+      0.04072798274337679
+    ],
+    "sse": 29.990514383037834,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 104.81001926035493,
+    "boundary": false
+  },
+  {
+    "group": "A:pFdK5 20_80_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.134041014106455,
+      -7.2593091500727835,
+      2.2338374367060965,
+      0.007456182709530934
+    ],
+    "sse": 39.706953611774445,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 86.20930616561225,
+    "boundary": false
+  },
+  {
+    "group": "A:FK20",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.0001555563431461532,
+      -7.337684657570742,
+      3.1642521383518702,
+      0.0031250000000000036
+    ],
+    "sse": 2.5060198111424494,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 128061.14841853782,
+    "boundary": true
+  },
+  {
+    "group": "A:FK20_Ancestor",
+    "n": 24,
+    "excluded": 0,
+    "parameters": [
+      0.1542182345921657,
+      -7.05886797001174,
+      2.307348261986232,
+      0.0031250000000000036
+    ],
+    "sse": 0.6466221592058297,
+    "success": true,
+    "starts": 16,
+    "successful_starts": 16,
+    "rank": 4,
+    "condition": 135.68235339676983,
+    "boundary": true
+  }
+]

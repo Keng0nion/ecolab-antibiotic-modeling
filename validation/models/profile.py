@@ -46,9 +46,8 @@ DEFAULT_LATENT_BOUNDS: dict[str, tuple[float, float]] = {
 #: 0.5 * chi2.ppf(0.95, df=1); the 95% profile-likelihood threshold.
 PROFILE_THRESHOLD_95 = 1.920729410347062
 
-#: Number of estimated quantities behind the Gaussian likelihood: two latent
-#: parameters plus ``baselineOd``, ``scaleOd`` and the residual scale.
-DEFAULT_ESTIMATED_PARAMETER_COUNT = 5
+#: Free mean parameters: two latent parameters plus baselineOd and scaleOd.
+DEFAULT_ESTIMATED_PARAMETER_COUNT = 4
 
 
 def finite_sample_threshold(
@@ -56,16 +55,10 @@ def finite_sample_threshold(
     parameter_count: int = DEFAULT_ESTIMATED_PARAMETER_COUNT,
     confidence: float = 0.95,
 ) -> float | None:
-    """Finite-sample likelihood-ratio threshold on the ``0.5 * LR`` scale.
+    """Extra-SSE F reference mapped to profiled Gaussian delta-NLL.
 
-    The asymptotic reference for a one-degree-of-freedom likelihood ratio is
-    ``0.5 * chi2.ppf(confidence, 1)``. For a Gaussian model with ``p`` estimated
-    parameters the exact reference is instead ``0.5 * F(1, n - p)``, which is
-    slightly larger. The difference is small but it is the reason a nominal 95%
-    profile interval built on the chi-square quantile under-covers by roughly one
-    percentage point when the design is modest.
-
-    Returns ``None`` when the residual degrees of freedom are not positive.
+    Exact for regular linear Gaussian regression, approximate for nonlinear
+    regression. Count free mean parameters, excluding profiled variance.
     """
 
     from scipy.stats import f as f_distribution
@@ -73,7 +66,9 @@ def finite_sample_threshold(
     degrees_of_freedom = int(observation_count) - int(parameter_count)
     if degrees_of_freedom <= 0:
         return None
-    return float(0.5 * f_distribution.ppf(confidence, 1, degrees_of_freedom))
+    return float(0.5 * observation_count * math.log1p(
+        f_distribution.ppf(confidence, 1, degrees_of_freedom) / degrees_of_freedom
+    ))
 
 
 def calibrated_threshold(
