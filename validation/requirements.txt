@@ -1,8 +1,10 @@
-# Independent Python validation program.
+# Independent Python validation program and the R03-R06 research replication
+# scripts (validation/research_replication/*.py).
 #
 # These are the only third-party packages this program needs. The Ecolab
 # application itself has no third-party runtime dependencies; this file is
 # scoped to validation/ and does not affect the web build or the Node.js core.
 numpy>=1.24,<3
 scipy>=1.10,<2
+pandas>=2.0,<4
 pytest>=7.4,<9
