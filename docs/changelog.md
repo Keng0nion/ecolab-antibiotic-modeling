@@ -1,0 +1,193 @@
+# Changelog
+
+## R07（验证程序 1.5.0，2026-12-21）
+
+### 强度优化与交付整理（应用版本保持 6.2.1）
+
+- **文档卫生**：删除过期 `README-包说明.md`；`SOURCE-README.md` 为唯一包说明；新增 `docs/INDEX.md`（71 份文档按新人→使用者→验证者→维护者，标注历史记录）；`expanded_coverage` v1–v4 移入 `validation/research_replication/archive/`（v5 留原位，`archive/README.md`，结果文件未删，测试导入路径同步）。
+- **证据呈现修正**：新增 `r07_evidence.py`（B1 发现并修正 R06 `r06_validation.py merge()` 阈值自由度 bug（误用 `F(1,m−4)`；m=5 的 1.000 是 `F(1,1)=161.45` 而非 `F(1,17)=4.451`），重算修正覆盖（adaptive-eb 非 lod F 0.942–0.951，见 `results/r07_r06_coverage_corrected.csv`），并给出实际轮廓区间宽度/参数盒占比/端点碰盒比例（seed 20261226，5 重复/单元，5 方法；m=5 宽度仅略大于 m=40））；B2 机制复分析（ψmin 相对 RMSE 由 −0.4/−0.6 浅真值、20.9% 的 −20 边界全局解与相对尺度造成；κ m=40 反升由 κ=0.5 平坦脊少数解驱动，17 个极端解 100–200 随机起点复拟合 SSE 改进 ≤1e-12）；B3 将“100% 落在区间内”改述为“点估计复现度”，同步 `REPORT.md`/`docs/R06-optimization.md`/`docs/R03-local-research.md`；B4 在 `docs/limitations.md` 与 `docs/R07-optimization.md` 新增验证范围声明（真实 time-kill 仅 Foerster 2016，淋病奈瑟菌 23 文件 9 药；大肠杆菌 time-kill 真实验证未完成，仅模拟支持）。
+- **参数盒越界处理**：`analyze` 在最优解贴盒时新增 `box_constrained: {参数: 'lower'|'upper'}`（自然尺度，无约束时不加键，默认 CLI 五方法输出与 R06 逐字节一致）；CLI stderr 与两阶段 UI 摘要表提示“估计值受参数盒限制，区间可能偏窄/偏宽”；Foerster 23 文件中恰好 19_3 CX（zMIC lower）与 19_3 Gen（psiMin lower）触发，其余 21 个不触发；放宽盒实验（`r07_box_relaxation.py`）显示优化器失败率 0→5%、耗时 2×、覆盖率不变但边界解相对 RMSE 爆炸、19_3 Gen 跑到 −500，**不建议改默认盒**。
+- **可选 Tobit 一阶段**：新增 `tobit_slope`、`stage_one(..., censoring='tobit')`、`analyze(..., censoring='tobit')` 与 CLI `--censoring`；默认 `ols` 路径逐字节不变。246 组与 R `censReg` 斜率最大绝对差 1.25e-7、SE 最大相对差 1.26e-7；3 个无有限 MLE 组（19_3 Gen 2.5、19_3 Spec 50、22_3 CIP 0.15625）默认可操作报错、`on_unbounded='drop'` 可剔除（并更正 R06 报告对 3 个 unbounded 组的误识别）；lod 模拟（20 重复）adaptive-eb F 覆盖 0.213（R06 朴素截断 m=8–40 有效格；R06 原表 0.373 含 m=5 仅 2.08% 有效的 1.000 假象，勘误见 `docs/R07-optimization.md`）→0.84–0.90，m=5 有效率 2.08%→100%（平均丢弃 8.6 组；m=8–40 原本即 100%），但仍低于 0.95，不宣称达标。
+- **wild bootstrap 评估**：原型（m∈{12,40}、tau/contam、B=19、10 重复、320 数据集）逐参数校准联合覆盖 0.74–0.83→0.48–0.64，max 统计量校准 2 改善/1 持平/1 变差，成本 1.22–1.36×（单起点热启动）；无稳定改善，不落地代码。
+- **PDfunction 额外数据**：核对 Figure4 等；`22_3_2015_WT_CX1.txt` 与 v1 `19_3_2015_WT_CX.txt` 逐字节相同；`22_3_2015_WT_CX2.txt` 是唯一未收录 Figure4 独立重复（96 行/12 浓度，拟合落到 ψmin 下界），不并入 v1、不改校验和；GPL-3.0 数据与 MIT 代码分开标注与分发。
+- **测试**：新增 `validation/tests/test_r07_optimization.py`（9 项）；Python 217 项、Node 988 项全绿；`check:version`、`audit:data`、`check:syntax`、`build:web` 通过。详见 `docs/R07-optimization.md`。
+
+## R06（验证程序 1.4.0，2026-12-20）
+
+### 两阶段引擎：同行专家视角的再优化（不新增功能）
+
+- **代数（变量投影）起点**：`_algebraic_starts` 利用 Regoes 曲线在固定 `(κ, zMIC, ρ=−ψmin/ψmax)` 时对 `ψmax` 线性，闭式求解并给出 8 个起点；`_full_starts` 生产起点 18 → 26。240 个随机问题（参考 = 47 Sobol + 代数起点）：>1% SSE 失败率 `prod_r05` 2.08% → `prod_r06` **0%**，>1e-6 4.17% → 0.83%；平均 171 → 232 ms。`zMIC` 下界 `0.001 → 0.0001 mg/L`，覆盖头孢克肟/头孢曲松等低 zMIC 真实数据。
+- **同时区间**：`familywise_profile_intervals`（Scheffé `4·F(4,n−4)`、Bonferroni `F(1,n−4;0.9875)`）与 `familywise_thresholds`；四个边际 95% 区间的联合覆盖在 R05 数据中仅 0.90（m=40 时 0.82），Scheffé/Bonferroni 校正后联合覆盖 0.99/0.97。
+- **一阶段诊断**：`stage_one` 新增 `lag1_autocorrelation`、`durbin_watson`、`curvature_t/p`、`hc3_variance/hc3_ratio`、`repeated_minimum/minimum_count`；`analyze` 新增 `stage_one_diagnostics`、`diagnostics.variance_trend`、`inference.leverage`、`inference.studentized_residuals`。
+- **修正**：`influence.flagged[].group` 填真实组名；AIC/BIC 使用完整高斯剖面似然（含 `Σ log v_i`，`k=5`），新增 `log_likelihood` 与 AICc；DL τ² 分母改为回归形式 `Σ a_i(1−h_ii)`（metafor 5.2.1 对照 27 例最大相对差 6e-14，旧式最大偏低 29%）；`profile_f_statistics` 增加真值起点；`fit_f_dist_robustly` 非有限位置修正；零方差轨迹（全部贴检出限）给出可操作错误信息。
+- **命名纠正**：`hksj_factor` 实为带杠杆校正的 modified HK 因子（Röver et al. 2015）；新增同值别名 `mhk_factor` 与 `hksj_factor_note`。metafor `test="knha"` 的原始 HK 在固定权重下等于模型内 F 区间（R 对照 2e-16）。
+- **真实数据**：新增 `validation/datasets/foerster-2016-timekill-v1/`（23 个原始文件、2 056 观测、130 个左删失，`sunnivas/PDfunction`，GPL-3.0）与 `r06_real_data.py`：Python Tobit 斜率与 R `censReg` 逐组一致（246 组，最大绝对差 1.3e-7）；引擎 OLS 复现 20 个已发表可识别参数行（最大相对差 3.7%，为发表值舍入）；忽略删失使 10/23 个实验至少一个参数变化 >10%。
+- **模拟**：`r06_validation.py`（21 600 数据集，9 种结构：design/hetero/hetero+/outlier/tau/ar1/lod/contam/trend；生产起点与默认种子）与 `r06_optimizer_stress.py`；`research-audit/check_metafor_dl.R`、`check_foerster_censreg.R`；新增 `test_r06_optimization.py`（25 项）。界面新增同时区间、一阶段诊断与方差趋势行。详见 `docs/R06-optimization.md`。
+
+
+## R05（验证程序 1.3.0，2026-12-20）
+
+### 两阶段引擎强度优化（不新增功能）
+
+- **守卫式稳健经验贝叶斯**：`validation/models/two_stage_regoes.py` 新增 `fit_f_dist_robustly`（limma 4.0.1 `fitFDistRobustly` 的 Python 移植，Phipson et al. 2016）；`adaptive-eb` 仅在至少一组 `prob_outlier ≥ 0.5` 时采用逐组 `df2.shrunk` 的稳健收缩，否则退化为 R04 的 Smyth 超参数。与 limma 对照最大相对差 ≤7.3e-8。输出新增 `robust_eb`、`prior_df_group`、`outlier_probability`。
+- **HKSJ 灵敏度区间与 HC3 诊断**：新增 `_robust_factors`（参数级 HC3 因子 + 标量 HKSJ 因子）；`analyze` 输出 `robust_profile_intervals`（阈值 × `max(1, q_HK)`，永不窄于 F 区间）与 `inference.hc3_factors`/`hksj_factor`/`robust_standard_errors`。与 R `numDeriv` 手工计算相对差 ≤3.5e-9。
+- **推断与诊断（加性字段）**：`inference`（协方差、标准误、相关、Jacobian 秩/条件数、KKT 违背量）、`diagnostics`（加权 R²、AIC/BIC、纯误差失拟、留一影响、有效样本量、权重比）、`heterogeneity`（Q、I²、τ² DL/REML）。
+- **全局优化**：16 个 scrambled-Sobol 起点 + 中点；240 个随机问题的压力测试中，>1% SSE 失败率由 4 随机起点的 5.0% 降到 1.7%。
+- **轮廓区间**：延续法 + Brent 求根（保留 9 点网格与 `grid_compatible`）；同一缓存同时给出 F 与 HKSJ 阈值端点。
+- **生产对齐模拟**：新增 `validation/research_replication/r05_validation.py`（8 000 数据集）与 `r05_optimizer_stress.py`；`fit_two_stage`/`profile_f_statistics` 公共入口消除模拟与生产漂移。
+- **外部对照**：drc 4.0.0 `LL.4` 点估计（≤3.3e-5）、limma 4.0.1 稳健 EB、R `numDeriv` HC3/HKSJ；R `nls`/`profile.nls` 对照沿用。
+- **界面**：`two-stage.html`/`two-stage-ui.js` 增加推断与诊断表、稳健区间、稳健 EB 状态；`validation/__init__.py` 1.2.0 → 1.3.0；新增 23 项 Python 测试。详见 `docs/R05-optimization.md`。
+
+
+## R04（验证程序 1.2.0，2026-12-20）
+
+### 两阶段引擎大优化（不新增功能）
+
+- **解析 Jacobian**：`validation/models/two_stage_regoes.py` 新增 `model_jac`，全模型与所有受限拟合改用解析导数（与有限差分相对误差 2–5e-10）；OLS / WLS / fixed / adaptive 与 6.2.1 交付结果最大绝对差 ≤4.3e-9。
+- **`adaptive-eb` 升级为 limma 风格经验贝叶斯**（Smyth 2004 `squeezeVar`/`fitFDist`）：对 `s_i^2 = v_i·Sxx_i` 用 `log s_i^2` 的 digamma/trigamma 矩估计先验尺度 `s0^2` 与先验自由度 `d0`，后验方差 `(df_i s_i^2 + d0 s0^2)/(df_i + d0)` 按 `Sxx_i` 缩放为权重；输出新增 `prior_df`、`prior_variance`。与开源 `pylimma` 的 `fit_f_dist`/`squeeze_var` 逐位一致。
+- **轮廓区间端点**：在 9 点网格上用二分法细化 `ΔNLL = 阈值` 交点，输出 `profile_intervals`（`low`/`high`/边界标记/端点 `delta_nll`/`threshold`/`type`）；保留原 `profiles`、`grid_compatible`。与 R `profile.nls` 的 OLS 区间端点相对差 ≤2.4e-4。
+- **界面**：摘要表显示 `先验自由度 d0`、`先验方差 s0²` 与四参数 `95% 轮廓区间`；状态文案改为“轮廓区间为条件近似（F 参考），非全局证书”。
+- **测试**：新增 `validation/tests/test_r04_optimization.py`（14 项）；Python 测试 146 → 160。
+- **验证研究 R03.5**（`expanded_coverage_v5.py`，种子 20261225）：6 真值 × m=5–40 × 4 噪声结构 × 150 重复 = 21 600 数据集，对照 R04 `adaptive-eb` 与 R03.1 公式；结果见 `docs/R04-optimization.md`。
+- 文档：`docs/R04-optimization.md`（复审、文献、实施、验证）。
+
+## R03.1（验证程序 1.1.0，2026-12-19）
+
+### 两阶段模块：新增 `adaptive-eb`（经验贝叶斯收缩 WLS-F）
+
+- 新方法 `adaptive-eb` 把第一阶段斜率方差向设计先验 `v0_i = ŝ²_pool/Sxx_i` 收缩，收缩强度由 χ² 离散度比 `Σ(2/df_i)/Σ(r_i−1)²` 估计，并按自由度逐组分配收缩权重。`validation/models/two_stage_regoes.py` 的 `METHODS`、CLI、HTTP 服务与界面下拉同步接入；第一阶段输出新增 `sxx` 与 `residual_variance` 两个加性字段。
+- 扩大样本的覆盖率研究（`validation/research_replication/expanded_coverage.py`）：4 个真值情景 × 4 个样本量（m=5/8/12/20）× 2 种噪声结构（design / hetero）× 150 重复 = 4800 个数据集、115 200 行。`adaptive-eb` 的有限样本覆盖率在全部 8 个（噪声结构 × 样本量）单元为 0.960–0.969（均不低于名义 0.95），RMSE 在 8/8 单元低于 `adaptive`（降幅 0.6%–20.5%，均值约 12.8%），边界命中在 7/8 单元更少或持平；WLS_estimated 在 m=5 的覆盖率仅 0.872（design）/ 0.876（hetero），说明收缩修正确有必要。
+- 扩大样本的参数恢复研究（`validation/research_replication/expanded_recovery.py`）：6 种设计（新增 very_narrow、wide、sparse m=5、dense m=20）× 3 档噪声（3%/10%/15%）× 400 重复 = 7200 次拟合，7200/7200 收敛、528 次边界。dense 与 wide 设计在 15% 噪声下 0 次边界，而 sparse 63 次、narrow 105 次、very_narrow 155 次——样本量（时间点数）比噪声水平更能决定 ψmin/κ 的可识别性。
+- 新增确定性夹具 `r03_synthetic_wide.csv`（21 组 × 12 点）与 `r03_synthetic_large.csv`（30 组 × 8 点）。
+- 验证程序版本 1.0.0 → 1.1.0；方案、验收与结果见 `docs/R03.1-upgrade.md`。
+
+## Unreleased
+
+### Validation program: coverage calibration and a second independent fit
+
+- Added a `coverage` stage to `validation/run_validation.py`. It calibrates the finite-sample reference for the 95% profile-likelihood interval on 3600 simulated datasets and then measures coverage out of sample on 3600 more with independent seeds (6 truth settings × 3 noise levels × 200 replicates, 8 curves × 44 time points each).
+- Three thresholds are compared on the same validation data: the asymptotic `0.5·χ²₁(0.95) = 1.9207` used by the JavaScript implementation, the finite-sample `0.5·F(0.95; 1, n−p)`, and an in-sample moment-scaled threshold reported as a negative control. Asymptotic coverage is `0.9475` (Wilson `[0.942, 0.952]`) and finite-sample coverage is `0.9483` (`[0.943, 0.953]`); both bracket the nominal 0.95. The moment-scaled threshold is *not* recommended: its scale factor still swings between 0.97 and 1.01 across seed sets, so the sampling error it introduces is the same size as the bias it is meant to remove, and in this run it narrowed the interval and pushed coverage down to 0.945.
+- Coverage is now counted with one-sided intervals handled correctly. A profile that is still below the threshold at a parameter bound is open on that side, and the interval is unbounded there rather than empty. Treating such a sample as a miss biases coverage downward and was a reporting error, not a property of the method.
+- The report now shows the same validation seeds at 540 / 1080 / 1800 / 3600 datasets. A 540-dataset study has a standard error near 0.01, so a single point estimate of 0.94 cannot be distinguished from 0.95; the power analysis makes that explicit instead of leaving one under-powered number in the report.
+- `identifiability` now fits the held-out development split (176 observations, 4 curves) independently, with no shared starting values, parameters or recorded JavaScript values. The previous report fitted only the 352 training observations, which tests in-sample fit rather than cross-curve replication.
+
+### External dataset and cross-study validation
+
+- Added `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/`, a normalised BW25113 dataset derived from an independently published study (Aida & Ying, Figshare 31239436, licence unverified): up to twelve curves per medium across five chemically defined media, two of them held out. The provenance tool is `validation/tools/build_external_dataset.py`; the normalised artefact is committed so the validation program needs neither `openpyxl` nor network access.
+- Mediums are admitted by *observed growth* (median 0.5 h → 24 h OD600 rise ≥ 0.3) rather than by replicate count. Several media in the source workbook carry dozens of curves that stay flat for 24 h; fitting those yields a small residual without demonstrating growth.
+- Added a sixth validation stage, `external`, which refits the same latent model per medium, evaluates held-out curves with every training quantity frozen, and refits the development split independently.
+- Result: fitting every curve on its own gives `0.011–0.027` OD macro RMSE in all five media, so the growth law itself is adequate. Pooled fitting fails only in the two media whose replicate curves start growing 2.5–3.5 h apart (`LE_c00115`, `LE_c00113`), where the pooled residual is `6–15x` the per-curve value. Pooling assumes one parameter vector per condition; when replicate onsets split into two batches that assumption does not hold.
+- A lag parameter was implemented and tested as the obvious fix, and **rejected on evidence**: extending the model to `(psiMax, log10 N0, lambda)` leaves the pooled residual essentially unchanged (`0.104 -> 0.104`, `0.168 -> 0.168`). The lag is curve-specific, not condition-specific, so a single condition-level `lambda` conflicts with the data. The remaining fix would be a curve-level random onset, which changes parameter meaning and the replay contract and is out of scope here.
+- `psiMax` ranges from `0.178` to `0.642` across the five media (median of per-curve medians `0.361`). The parameter is a medium-and-strain property, not a strain constant, so the single in-repository estimate must not be read as one.
+- Added a `pooling` diagnostic per medium (onset spread, per-curve versus pooled residual, verdict). It distinguishes "wrong growth law" from "heterogeneous replicates", which are fixed in completely different ways.
+- Added `validation/models/curve_meta.py`: per-curve fits with local standard errors, combined by DerSimonian–Laird random effects, plus the heterogeneity statistics `Q` and `I^2`. Added `validation/parameter_recovery/heterogeneity.py`, a simulation study that compares pooled and random-effects estimates against a known condition mean at three between-curve spreads.
+- Added REML for `tau^2` and a Hartung-Knapp-Sidik-Jonkman interval as a second estimator, reported alongside DerSimonian–Laird. REML is damped and bounded by the observed spread of the curve-level estimates; without that guard it diverges on real data and returns a `tau` far larger than any difference between the curves.
+- Measured improvement at the observed between-curve spread (`tau = 0.08`, condition mean `psiMax = 0.45`, four curves, **5000 replicates**): the pooled estimate is biased by `-0.125` (27.8% of the truth) with RMSE `0.1455`; the random-effects estimate is biased by `-0.0009` with RMSE `0.0397`, a **3.7x reduction in RMSE**. At `tau = 0` the two are equivalent (RMSE ratio `0.99`), so the gain is conditional on real heterogeneity rather than unconditional.
+- Interval reliability is a separate axis. DerSimonian–Laird covers `0.858` at `tau = 0.08` and `0.818` at `tau = 0.16`; REML with HKSJ covers `0.953` and `0.936`. HKSJ is *not* made the default: its width depends on the per-curve standard errors being calibrated, and on the real data a single misfitted curve inflates them (dispersion `q ~ 0.2`), which would make the interval too narrow.
+- Added a curve-count sweep at `tau = 0.08` (800 replicates per level): standard error falls as `1/sqrt(k)`, giving a `16.8%` reduction at six curves, `27.2%` at eight and `38.9%` at twelve relative to four. That separates the design lever from the estimator lever.
+- The external dataset now uses up to twelve curves per medium instead of six (12 / 12 / 7 / 6 / 6; 1,733 observations instead of 1,163). `SW_c00003` standard error on `psiMax` falls from `0.017` to `0.011` and `SI_c00003` from `0.003` to `0.002`.
+
+### Prediction-band coverage: marginal versus conditional, and the exchangeability boundary
+
+Evidence tooling only. No analysis contract, application version or existing scientific result changes; the band radius and every quoted prediction are unchanged.
+
+- `npm run benchmark:coverage` now reports two blocks with explicit `coverageSemantics`. `fixedRadiusScenarios` reproduce the previous six numbers bit for bit and are labelled `conditional_on_one_realised_radius`; the new `calibrationStudy` re-draws the calibration set every replicate and reports `marginal_over_calibration_and_future`. The report moves to `schemaVersion 2.0.0`.
+- Corrected a reporting error rather than a calculation. The old Wilson interval was a valid interval for the conditional coverage of one realised radius, but it was read as the band's coverage. With 20 000 future trajectories its standard error is about `0.0028`, while conditional coverage itself has standard deviation `0.163` under `Beta(4,1)` — a factor of about 58. The marginal standard error must be taken across calibration draws, and is now reported alongside the pooled-pair interval with `standardErrorRatio` making the gap explicit.
+- Verified the `Beta(q, n+1−q)` identity the previous report only asserted. Simulated conditional-coverage standard deviation at four calibration units is `0.1625` against the closed-form `0.1633`; at nineteen units it is `0.0519` against `0.0476`. `P(conditional ≤ 0.7308) = 0.285` under `Beta(4,1)`, so the previously quoted 73.08% is a normal draw, not evidence of under-coverage.
+- Added curve-shape scenarios that are geometric perturbations of the fitted mean curve instead of constant offsets: a time shift pivots nothing and moves the curve along the time axis, and a slope change rescales time about the steepest point. Amplitudes come from a measured per-curve first-order decomposition of 312 real Cond00003 curves (`0.00671` OD offset, `0.460` h time shift, `0.119` relative steepness). Shape variation widens the radius (0.0141 to 0.0479) without breaking coverage under exchangeability; `futureScale` deliberately breaks exchangeability for the sensitivity scenarios.
+- Added `npm run benchmark:marginal` (`scripts/benchmarks/conformal-marginal-coverage.js`) and `data/derived/conformal-marginal-coverage.json`: a repeated-calibration study on 312 real Cond00003 curves. Marginal coverage is `80.23%` / `90.18%` / `95.24%` at `80/90/95%`, all bracketing nominal. This is an implementation check by random splitting within one in-pool population under exchangeability, **not a coverage promise for a new batch**; the curves are DEVELOPMENT_ALREADY_VIEWED, not an untouched holdout.
+- **New limitation.** The bundled twelve curves are exchangeable with themselves but not with the wider condition: the same radius covers `81.27%` of the remaining bundled curves and `21.19%` of the other 300 Cond00003 curves, while the population-sampled control reaches `80.23%`. The band therefore applies to future curves from the same batch. Label adjacency rises monotonically with assay distance (`0.00561` at distance 1 to `0.00733` at 32+), which is consistent with plate-by-plate reading but does not prove it; the source workbook carries no well or plate identifier.
+- Corrected the calibration-unit table. At a 40% calibration split the training-curve requirement is `8 / 21 / 46` for `80 / 90 / 95%`, not `10 / 23 / 48`; the old table also contradicted its own sentence that 8 training curves give 4 calibration units. `requiredTrainingCurves()` now computes this instead of dividing.
+- Added regression tests that assert mathematical identities rather than preferred outcomes: the order-statistic grid, the closed-form `Beta(q, n+1−q)` mean and standard deviation, and that the cluster-robust standard error exceeds the pooled-pair one. 19 library tests and 1 script smoke test.
+- **Superseded claim.** The `6.2.0` entry below says the external test's 72.9% was "consistent with the 73.1% simulation". Both numbers are conditional coverages of one radius each, so their agreement carries no information about simulator accuracy, and neither is evidence of under-coverage. `docs/external-model-test.md` is corrected.
+
+### Prediction-band coverage: the shortfall tracks selection, not sample size
+
+- Added `npm run benchmark:round-transfer` (`scripts/benchmarks/conformal-round-transfer.js`) and `data/derived/conformal-round-transfer.json`. `Cond00007` is the only admitted condition present in more than one round, so it carries the cross-round test on committed data. Within-round coverage is `81.05%`; cross-round coverage is `50.98%`; a calibration pool split evenly across two rounds recovers `75.46%`. The direction is informative: a band from the most homogeneous round (radius `0.0403`) covers `27.8–29.8%` of the others, while a band from the most heterogeneous round (radius `0.1148`) covers `81.4–90.6%`.
+- Added a selection comparison to `npm run benchmark:marginal`. The bundled twelve are a contiguous run of assay numbers; selecting twelve curves by stratification across the deviation ranking instead, with the same `4 + 4` split and the same nominal level, moves coverage of the other 287 curves from `20.7%` to `82.7%` while widening the radius from `0.0111` to `0.0627`. No new data, no engine change, no analysis-version change.
+- Added a band-shape comparison. At the same nominal 80% the simultaneous radius is `0.0677` and the pointwise mean radius is `0.0167` (from `0.0021` at 4.5 h to `0.0574` at 11 h). The four-fold width difference is the cost of the whole-trajectory claim, not of the data; switching claims is a contract change and was not made.
+- Measured a time-weighted simultaneous band: score `max_t |y_t - mean_t| / w_t` with a weight profile built from the fitted mean curve alone (normalised slope and normalised level above baseline, combined geometrically). At the same nominal level the mean band width falls from `0.1353` to `0.0843` (**38% narrower**) with simultaneous coverage unchanged (`80.7%`), and pointwise coverage becomes more uniform (`94.3-99.2%` instead of `88.3-99%`). A constant radius is therefore both too wide early and too narrow around 10.5 h. **Not implemented**: a shaped band is no longer a constant radius, so it changes the schema and the replay contract and would require an analysis-version bump.
+- Recorded the mechanism in one place: the radius reads the heterogeneity of the calibration pool, not the number of curves. Three independent measurements agree — contiguous twelve `20.7%`, stratified twelve `82.7%`, and the round-transfer asymmetry above.
+- A broader one-off analysis over 15 conditions and the Round02–07 workbooks gives the same picture (`80.92%` within-round, `58.87%` cross-round, `80.83%` mixed pool). It is **not** committed: the raw workbooks are gitignored. `docs/prediction-band-coverage.md` records the download commands and the six MD5 values so it can be reproduced.
+
+### Cross-condition transfer: widening the dataset would make the shipped band worse
+
+- Added `validation/datasets/figshare-cross-condition-panel-v1/`, built by the new `npm run data:build:panel` (`scripts/build-cross-condition-panel.js`): **24 defined media × 12 complete curves** from Figshare Round02, 288 curves and 12 672 observations on the same 44-point 0.5–22 h support used everywhere else. Rounds are held fixed so the condition axis varies alone — the axis the single-condition bundled data cannot supply. Conditions are sampled at an even stride across the identifier range rather than as a contiguous block, because a contiguous run of assay numbers is the selection defect the bundled subset already exhibits. Eligibility is decided on *complete* curves: 840 of the 2 640 Round02 series have a gap inside the window and are excluded rather than counted as labels.
+- Added `npm run benchmark:cross-condition` (`scripts/benchmarks/conformal-cross-condition.js`) and `data/derived/conformal-cross-condition.json`. Same-condition calibration reaches `79.95%`; calibrating on one medium and testing another gives **`24.53%`**, and the same band would have to be widened **`4.63×`** to reach nominal. Both radii are essentially equal (`0.0235` vs `0.0237`), so the radius is computed correctly — the population it describes has changed.
+- Pooling eight conditions recovers `75.38%` / `84.65%` / `88.40%` at `80/90/95%`: the right direction, short of nominal at every level. Sweeping the calibration count at a fixed 80% level with the same pool gives `74.98%` (k=4), `75.98%` (k=9) and `74.18%` (k=19) — flat. The gap is a mismatch between the score distribution and the target, not a shortage of calibration units.
+- **This refutes the most intuitive remedy.** Expanding the bundled dataset from one medium to many would fit the shipped mean curve across media and calibrate against between-medium spread, which is the `75.38%` row — *worse* than the `79.95%` a single-medium user gets today. What a dataset should widen is the heterogeneity of the population it claims, not the number of populations it mixes.
+- A single condition carries twelve curves, four of which fit the mean, so at most eight calibration units remain: the per-condition blocks can express the 80% level but not 90% or 95%. The report states this in `levelSupport` instead of silently dropping those levels.
+- Fixed the instrumented coverage run. Under the default test-runner concurrency the full suite took 22 minutes, exhausted the host sandbox capability, and timed out three test files (the slowest instrumented subtest took 936 s). `test:coverage` now pins `--test-concurrency=8`; the full suite completes in 544 317 ms with 651/651 passing and reports line/branch/function coverage of `89.86% / 81.87% / 93.18%`.
+
+### Disclosure, out-of-sample checks and test assurance (A-D)
+
+- **A — text-only disclosure.** The Chinese and English `research.growth.predictionLimitation` strings now state that coverage holds only for future curves from the same batch and drops across rounds and media. The prediction-band panel gained a "Calibration source" line showing calibration-curve count, same-batch status and single-medium status, derived from existing unit ids and observation conditions with no schema change. Verified that i18n strings are absent from golden examples and from every frozen hash, so no example was regenerated. Changelog/README claims were rewritten from "first reached nominal on real data" to "random in-pool splitting under exchangeability, an implementation check, not a coverage promise for a new batch".
+- **B1 — exact target and Monte-Carlo error.** `futureReplicates` default raised from 200 to 2 000. Reports now state the exact finite-sample target k/(n+1) (n=4 → 4/5 = 0.800; n=20 → 19/21 at 90% and 20/21 at 95%) and both pooled and conditional Monte-Carlo relative standard errors. The Wilson interval's z constant is now pinned by exact closed-form regression after mutation testing showed it was unconstrained.
+- **B2 — 192 gap curves.** `gapCurveSensitivity` analyses the 192 Cond00003 curves with 40–43 points: their first-order shape coefficients versus the 312 complete curves, and coverage when scored on available points (complete 81.32%, gap 84.72%; in-pool, same-batch, DEVELOPMENT_ALREADY_VIEWED). All fields outside the new block are byte-identical to the previous report.
+- **B3 — out-of-sample selection.** `npm run benchmark:selection-transfer` freezes the stratified rule on Round01 curves only and tests on pools never used for ranking. Stratified twelve: 82.5% in-pool, 51.0% on Round04 Cond00007, 0% on the Round02 panel; contiguous twelve: 20.6% / 5.3% / 0%. The in-pool gain of the selection heuristic does not transfer across batches.
+- **B4/B5 — round-aware evaluation.** `npm run benchmark:round-aware` reports leave-one-round-out, Mondrian (round-conditional) and weighted (KDE importance ratio) conformal on Cond00007. Mondrian stays near nominal (88.9% / 82.4% / 81.2%); leave-one-round-out and weighted fall short on the largest round. The report states explicitly that two or three rounds cannot estimate a between-round variance component and claims no round random effect.
+- **C — design only.** `docs/coverage-change-design.md` specifies the time-weighted band's schema, replay contract, analysis-version bump and golden-example impact, and the gated proposal for changing the bundled twelve. Neither is implemented; both remain a separate decision.
+- **D — test assurance.** `docs/coverage-report.md` contains the 80-file per-file table, the four production files never loaded by tests with reasons, Top-20 uncovered branches by directory, proposed directory-level floors, a DOM-independent split plan, five mutation tests (5/5 caught after adding the Wilson regression), the new report-only CI coverage job verified on Node 20.19.0, and measured slow-test timings.
+
+### XLSX import: `XLSX_INFLATE_UNAVAILABLE` is reachable again
+
+- `readEntry` caught every error from the inflater and relabelled it `XLSX_CORRUPT`, so `XLSX_INFLATE_UNAVAILABLE` — documented in the 6.2.0 release notes as a stable rejection code and described in this changelog as the failure mode "rather than guessing" — could never reach the user. On a runtime without `DecompressionStream` the user saw "the workbook may be damaged or truncated" instead of "re-export the sheet as CSV", which is the wrong advice for a workbook that is perfectly intact.
+- The catch now rethrows an error that already carries an `XLSX_` code and converts only genuine decompression failures, so damage still reports `XLSX_CORRUPT` with the entry name. Import layer only: no analysis, schema, golden-example or version change, and the replay SHA-256 is unchanged.
+
+## 6.2.1 — 2026-12-02
+
+Application `6.2.1`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.1](./release-notes-6.2.1.md).
+
+### Independent Python validation program
+
+- Added `validation/`, a NumPy/SciPy re-implementation of the scientific core built from the equations rather than from the JavaScript source, with deliberately different optimizers (multi-start L-BFGS-B against the browser's differential evolution plus Nelder–Mead). It covers numerical benchmarks, profile-likelihood checks, simulated parameter recovery and D-optimal experimental design, and compares every result against the JavaScript implementation.
+- Cross-language agreement is tighter than the pass/fail tolerances: analytic versus DOP853 integration `1.5e-12` log10 units; Python trajectory versus the JavaScript CLI trajectory `4.4e-15` log10 units with a growth-rate difference of exactly zero; independent fit versus the recorded JavaScript values `6.5e-7` relative on `psiMax` and `log10 N0`.
+- The program reproduces the profile-endpoint interpolation trap in a second language: the five-point grid reports `psiMax` as `±0.35%` while root refinement gives `±3.7%`, and synthetic coverage moves from `5/24` to `22/24`.
+- Real residuals show lag-1 autocorrelation `0.78` and Durbin–Watson `0.39`, so IID profile intervals are optimistic; the report states this instead of presenting the intervals as coverage guarantees.
+- A separate workflow, `.github/workflows/validate-python.yml`, runs the pytest suite and the four validation stages on changes to `validation/`, `data/` and `src/model/` or `src/analysis/`.
+
+### Repository scope
+
+- The repository contains the application, its versioned data, its documentation and the validation program.
+
+### Versioned examples and replay
+
+- The current example is `data/examples/ecolab-stage6-research-6.2.1.{json,md}`, regenerated with the `precision` preset. The `6.2.0` pair is byte-frozen (`4648e4ce…`, `833a0816…`) and added to the hash-checked historical set alongside `5.0.0`, `6.0.0` and `6.1.0`.
+- Replay now requires application `6.2.1` and analysis `2.2.0` exactly. Packages produced by `6.2.0` are inspect-only under this build and are refused with `UNSUPPORTED_SOFTWARE_VERSION`, consistent with the existing exact-replay rule.
+
+## 6.2.0 — 2026-11-26
+
+Application `6.2.0`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.0](./release-notes-6.2.0.md) and [analysis 2.2.0](./release-notes-analysis-2.2.0.md).
+
+### Import and provenance
+
+- Research Workspace import now accepts Excel workbooks (`.xlsx`) in addition to normalized JSON and CSV. `src/app/research/xlsx-import.js` reads the ZIP container and the first worksheet with no third-party dependency, converts it to CSV text, and hands that text to the existing strict importer, which keeps ownership of headers, units, ranges and censoring. Only the first worksheet is read, formulas use cached values, Excel dates are not converted, and the conversion is recorded as an `XLSX_FIRST_WORKSHEET_ONLY` import warning plus `sourceFormat: "xlsx"`. Decompression uses `DecompressionStream("deflate-raw")` (Chrome/Edge 103+, Safari 16.4+, Firefox 113+, Node 21+) and fails with `XLSX_INFLATE_UNAVAILABLE` rather than guessing.
+- `data/raw/figshare-bw25113-growth-v1/acquisition.json` is now tracked while the three XLSX payloads stay ignored. `npm run audit:data` requires that manifest, so an untracked copy made a fresh clone fail with a missing-file error; the audit message now names the restore and regeneration commands.
+
+### Profile precision (analysis 2.2.0)
+
+- Raised the analysis engine to `2.2.0`. Profile-likelihood endpoints are now solved with a deterministic bracket-and-bisection refinement instead of being read off a five-point grid. The five-point grid had reported `psiMax` as `±0.345%`; the refined IID interval is `[0.407965, 0.438915]`, `±3.66%`. Nine and eleven grid points still report only `±0.730%` and `±0.856%`, so grid density alone cannot substitute for root refinement. The default eight iterations agree with a twenty-iteration run to `1.0e-6` relative. Evidence: `npm run benchmark:precision`, `docs/parameter-precision.md`.
+- Added a random-intercept AR(1) sensitivity interval (`profileErrorModel: "both"`): `phi=0.835`, `lambda=0.122`, ICC `0.109`, mean design effect `15.13`, effective sample size `23.3`. It is anchored at the IID estimate, keeps nuisance reoptimization under IID least squares, and is reported as a sensitivity analysis, not a joint AR(1) refit. It widens and asymmetrically shifts the intervals; it never narrows them.
+- Added a `precision` research preset (standard optimizer budget, 11 profile points, root refinement, AR(1) sensitivity) and wired it through the Research Workspace select, Chinese/English copy, CLI usage, replay options, export metadata and tests. `small` and `standard` keep their previous behaviour; `small` remains the default.
+- Added `src/analysis/residual-dependence.js` with pure AR(1)/random-intercept covariance summaries, profiled-sigma negative log-likelihood and a deterministic threshold-crossing bisection, plus unit tests.
+- The release audit now resolves the recorded preset through `researchWorkflowConfiguration` and compares it with the recorded replay options in both directions. The previous one-directional check could not tell `precision` from `standard`, which share an optimizer budget, so a preset substitution passed. `scripts/tests/release.test.js` "rejects stale preset" covers this.
+- Added an external-data model test (`npm run benchmark:external`): five untreated wells from an independent laboratory (CC0) and 12 new conditions from the public BW25113 study, with 48 held-out curves. The 80% band covered 35/48 = 72.9% (95% CI 59.0-83.4%), consistent with the 73.1% simulation; the workflow refused a band in all five 4-curve folds as expected. Documented in [docs/external-model-test.md](./external-model-test.md).
+- Added a deterministic prediction-band coverage study (`npm run benchmark:coverage`) with a documented report at [docs/prediction-band-coverage.md](./prediction-band-coverage.md). It is evidence tooling only: no analysis contract, version, or existing result changes.
+
+### Versioned examples and replay
+
+- Regenerated the current `6.2.0` example with the `precision` preset and analysis `2.2.0`. The `5.0.0`, `6.0.0` and `6.1.0` examples are byte-frozen and were not touched; the `6.1.0` pair was restored to its released bytes before regeneration.
+- Replay now requires application `6.2.0` and analysis `2.2.0` exactly. Packages produced by `6.1.0` / `2.1.0` are inspect-only under this build, consistent with the existing exact-replay rule; the CLI and browser refuse them with `UNSUPPORTED_SOFTWARE_VERSION` instead of silently recomputing.
+
+## 6.1.0 — 2026-11-26
+
+- Added a shared fit eligibility check: a fit needs at least one more exact, uncensored training observation than its free parameter count. OD least-squares fits also stop when the local prediction Jacobian is rank deficient. These cases return `NOT_IDENTIFIABLE` without estimates, predictions, residuals, or validation metrics.
+- Added per-fit convergence, parameter-boundary, σ lower-bound, and profile-likelihood status. Profile refits that fail convergence are `NOT_ASSESSED`; kill `psiMin` uses the −5 log10/h lower limit and does not report a boundary substitute as a point estimate when its profile remains open.
+- Added import readiness, fit status, parameter-by-parameter boundary reporting, and status-preserving JSON/CSV exports with application version, settings, and random seeds.
+- Marked the transferred parameter set as teaching calibration only and research-fit ineligible.
+- Added Node regression references for informative rows in Foerster et al. (2016) supplementary Tables S1/S2 and an algebraic equivalence check for Regoes evaluation. The table fixture does not refit the article's original CFU observations.
+- Published the current application / analysis versions as `6.1.0` / `2.1.0`; the teaching scientific core and model remain `2.0.0` / `1.0.0`. `schemas/analysis-run.schema.json` accepts analysis `2.1.0` while keeping the `1.0.0` and `2.0.0` manifest contracts valid. The 6.0.0 generated example remains a historical file and is inspect-only under 6.1.0 replay.
+
+## 6.0.0
+
+See [6.0.0 release notes](./release-notes-6.0.0.md).

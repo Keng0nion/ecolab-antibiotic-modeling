@@ -1,0 +1,964 @@
+{
+  "kind": "ecolab.accuracy-deposit-structure",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "node scripts/benchmarks/deposit-structure.js",
+  "purpose": "What the deposit actually is, as a design: rounds, conditions, reliability codes, cross-round bridging, OFAT block and mixture block, and how far apart neighbouring media are. Every B-line claim about 'the conditions' or 'the bridge' is supposed to trace back to this file.",
+  "inputs": {
+    "evaluation": {
+      "file": "BW25113_GrowthDataEvaluation.xlsx",
+      "bytes": 769714,
+      "sha256": "2ae299c04f6a4de7401d3896413030db050b28691764be7940da471f351e03b1",
+      "worksheet": "Sheet1"
+    },
+    "composition": {
+      "file": "BW25113_Medium composition.xlsx",
+      "bytes": 2693064,
+      "sha256": "e3d82236c0f9a65cff55bebf1d5478b15a0972111422c32a3395deb5c5509cdd",
+      "worksheet": "Sheet1",
+      "compoundColumns": 44
+    },
+    "note": "Both files are the Figshare deposit's own XLSX workbooks, read from data/raw/ after npm run data:acquire:figshare. Nothing here is downloaded by this script."
+  },
+  "definitions": {
+    "curve": "One row of BW25113_GrowthDataEvaluation.xlsx, i.e. one fitted growth curve, labelled CurveNNNNN.",
+    "condition": "A distinct Condition ID. One condition is one medium; it may be assayed many times and, rarely, in more than one round.",
+    "reliableCurve": "r_info == 0 and r > 0. r_info == 0 is the workbook's own code for 'highly reliable and used in the study'; a non-positive r is an unusable fit regardless of the code. This is the definition behind the 1,004-condition count.",
+    "reliableCondition": "A condition with at least one reliable curve.",
+    "ofatCondition": "A condition whose 44-vector differs from the modal composition in at most one coordinate. 'At most' includes the modal composition itself, which has zero differing coordinates.",
+    "nearestNeighbourDistance": "Per-dimension RMS of the difference in log10(mM) across the 44 compounds, so the unit is roughly 'a factor of 10^d on a typical compound'. A 0 mM entry is mapped to one decade below the smallest positive concentration in the deposit (log10(1e-6)-1 = -7), so 'absent' and 'present at the detection limit' stay distinct."
+  },
+  "totals": {
+    "curves": 13608,
+    "conditions": 1029,
+    "reliableCurves": 12736,
+    "reliableConditions": 1004,
+    "curvesWithPositiveR": 12997,
+    "conditionsWithNoReliableCurve": 25,
+    "distinctCompositions": 1024
+  },
+  "rounds": [
+    {
+      "round": "R01",
+      "curves": 2628,
+      "reliableCurves": 2550,
+      "conditions": 177,
+      "reliableConditions": 175
+    },
+    {
+      "round": "R02",
+      "curves": 2640,
+      "reliableCurves": 2557,
+      "conditions": 177,
+      "reliableConditions": 175
+    },
+    {
+      "round": "R03",
+      "curves": 960,
+      "reliableCurves": 935,
+      "conditions": 66,
+      "reliableConditions": 65
+    },
+    {
+      "round": "R04",
+      "curves": 2640,
+      "reliableCurves": 2526,
+      "conditions": 177,
+      "reliableConditions": 175
+    },
+    {
+      "round": "R05",
+      "curves": 2640,
+      "reliableCurves": 2394,
+      "conditions": 214,
+      "reliableConditions": 207
+    },
+    {
+      "round": "R06",
+      "curves": 1320,
+      "reliableCurves": 1237,
+      "conditions": 177,
+      "reliableConditions": 177
+    },
+    {
+      "round": "R07",
+      "curves": 780,
+      "reliableCurves": 537,
+      "conditions": 63,
+      "reliableConditions": 52
+    }
+  ],
+  "reliabilityCodes": {
+    "K_info": {
+      "0": 12319,
+      "1": 193,
+      "2": 422,
+      "3": 674
+    },
+    "r_info": {
+      "0": 12871,
+      "1": 262,
+      "2": 475
+    },
+    "legendFromWorkbook": {
+      "K_info": {
+        "0": "Highly reliable and used in the study",
+        "1": "Outlier detected by Python program",
+        "2": "Missing value due to experimental failure",
+        "3": "Incomplete K due to detection at the endpoint of measurement."
+      },
+      "r_info": {
+        "0": "Highly reliable and used in the study",
+        "1": "Outlier detected by Python program",
+        "2": "Missing value due to experimental failure"
+      }
+    },
+    "note": "The legend is transcribed from the workbook's own side block (columns H-J), not from the paper, because the workbook is the thing the numbers come from."
+  },
+  "crossRound": {
+    "conditionsInTwoOrMoreRounds": 21,
+    "conditionsInThreeRounds": 1,
+    "pairwiseOverlap": {
+      "R01-R03": 1,
+      "R01-R04": 5,
+      "R03-R04": 17
+    },
+    "conditions": [
+      {
+        "condition": "Cond00003",
+        "rounds": [
+          "R01",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R01": 528,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00006",
+        "rounds": [
+          "R01",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R01": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00007",
+        "rounds": [
+          "R01",
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R01": 12,
+          "R03": 48,
+          "R04": 528
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00008",
+        "rounds": [
+          "R01",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R01": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00009",
+        "rounds": [
+          "R01",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R01": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00496",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00497",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00498",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00499",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00500",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00501",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00502",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00503",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00504",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00505",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00506",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00507",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00508",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00509",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00510",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      },
+      {
+        "condition": "Cond00511",
+        "rounds": [
+          "R03",
+          "R04"
+        ],
+        "curvesPerRound": {
+          "R03": 12,
+          "R04": 12
+        },
+        "reliable": true
+      }
+    ]
+  },
+  "design": {
+    "compoundCount": 44,
+    "modalComposition": {
+      "conditions": [
+        "Cond00578",
+        "Cond00692"
+      ],
+      "repeats": 2,
+      "vector": {
+        "K2HPO4 (mM)": 61.5,
+        "KH2PO4 (mM)": 0.0385,
+        "Na2HPO4 (mM)": 0,
+        "Glucose (mM)": 20,
+        "(NH4)2SO4 (mM)": 1,
+        "NH4Cl (mM)": 1,
+        "Alanine (mM)": 2,
+        "Arginine/HCl (mM)": 0.2,
+        "Asparagine/H2O (mM)": 2,
+        "AsparticAcid (mM)": 0.2,
+        "Cystine/HCl/H2O (mM)": 0,
+        "GlutamicAcid/HCl (mM)": 2,
+        "Glutamine (mM)": 2,
+        "Glycine (mM)": 0.02,
+        "Histidine/HCl/H2O (mM)": 0.002,
+        "Isoleucine (mM)": 0.002,
+        "Leucine (mM)": 2,
+        "Lysine/HCl (mM)": 0.02,
+        "Methionine (mM)": 0,
+        "Phenylalanine (mM)": 0.02,
+        "Proline (mM)": 2,
+        "Serine (mM)": 2,
+        "Threonine (mM)": 0.02,
+        "Tryptophan (mM)": 0.2,
+        "Tyrosine (mM)": 1,
+        "Valine (mM)": 0.2,
+        "KCl (mM)": 2,
+        "NaCl (mM)": 1,
+        "MgSO4/7H2O (mM)": 10,
+        "MgCl2/6H2O (mM)": 1,
+        "CaCl2/2H2O (mM)": 1,
+        "CaSO4/2H2O (mM)": 0.05,
+        "Na3C6H5O7/2H2O (mM)": 2,
+        "Na2S2O3/5H2O (mM)": 0,
+        "FeSO4/7H2O (mM)": 0.005,
+        "CuSO4/5H2O (mM)": 0.0001,
+        "Na2MoO4/2H2O (mM)": 0.001,
+        "ZuSO4/7H2O (mM)": 0.00001,
+        "Thiamine/HCl (mM)": 0.01,
+        "Pyridoxine (mM)": 0.002,
+        "FolicAcid (mM)": 0,
+        "Riboflavin (mM)": 0.005,
+        "H3BO3 (mM)": 0.8,
+        "AminobenzoicAcid (mM)": 0
+      }
+    },
+    "differingCoordinatesFromModal": {
+      "0": 2,
+      "1": 212,
+      "34": 69,
+      "35": 245,
+      "36": 185,
+      "37": 36,
+      "40": 9,
+      "41": 28,
+      "42": 12,
+      "43": 57,
+      "44": 174
+    },
+    "ofat": {
+      "count": 214,
+      "idRange": [
+        "Cond00576",
+        "Cond00789"
+      ],
+      "families": {
+        "(NH4)2SO4 (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00595",
+            "Cond00596",
+            "Cond00597",
+            "Cond00598",
+            "Cond00599"
+          ]
+        },
+        "(none: the modal composition itself)": {
+          "count": 2,
+          "conditions": [
+            "Cond00578",
+            "Cond00692"
+          ]
+        },
+        "Alanine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00605",
+            "Cond00606",
+            "Cond00607",
+            "Cond00608",
+            "Cond00609"
+          ]
+        },
+        "AminobenzoicAcid (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00785",
+            "Cond00786",
+            "Cond00787",
+            "Cond00788",
+            "Cond00789"
+          ]
+        },
+        "Arginine/HCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00610",
+            "Cond00611",
+            "Cond00612",
+            "Cond00613",
+            "Cond00614"
+          ]
+        },
+        "Asparagine/H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00615",
+            "Cond00616",
+            "Cond00617",
+            "Cond00618",
+            "Cond00619"
+          ]
+        },
+        "AsparticAcid (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00620",
+            "Cond00621",
+            "Cond00622",
+            "Cond00623",
+            "Cond00624"
+          ]
+        },
+        "CaCl2/2H2O (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00723",
+            "Cond00724",
+            "Cond00725",
+            "Cond00726"
+          ]
+        },
+        "CaSO4/2H2O (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00727",
+            "Cond00728",
+            "Cond00729",
+            "Cond00730"
+          ]
+        },
+        "CuSO4/5H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00745",
+            "Cond00746",
+            "Cond00747",
+            "Cond00748",
+            "Cond00749"
+          ]
+        },
+        "Cystine/HCl/H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00625",
+            "Cond00626",
+            "Cond00627",
+            "Cond00628",
+            "Cond00629"
+          ]
+        },
+        "FeSO4/7H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00740",
+            "Cond00741",
+            "Cond00742",
+            "Cond00743",
+            "Cond00744"
+          ]
+        },
+        "FolicAcid (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00770",
+            "Cond00771",
+            "Cond00772",
+            "Cond00773",
+            "Cond00774"
+          ]
+        },
+        "Glucose (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00590",
+            "Cond00591",
+            "Cond00592",
+            "Cond00593",
+            "Cond00594"
+          ]
+        },
+        "GlutamicAcid/HCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00630",
+            "Cond00631",
+            "Cond00632",
+            "Cond00633",
+            "Cond00634"
+          ]
+        },
+        "Glutamine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00635",
+            "Cond00636",
+            "Cond00637",
+            "Cond00638",
+            "Cond00639"
+          ]
+        },
+        "Glycine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00640",
+            "Cond00641",
+            "Cond00642",
+            "Cond00643",
+            "Cond00644"
+          ]
+        },
+        "H3BO3 (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00780",
+            "Cond00781",
+            "Cond00782",
+            "Cond00783",
+            "Cond00784"
+          ]
+        },
+        "Histidine/HCl/H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00645",
+            "Cond00646",
+            "Cond00647",
+            "Cond00648",
+            "Cond00649"
+          ]
+        },
+        "Isoleucine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00650",
+            "Cond00651",
+            "Cond00652",
+            "Cond00653",
+            "Cond00654"
+          ]
+        },
+        "K2HPO4 (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00576",
+            "Cond00577",
+            "Cond00579",
+            "Cond00580"
+          ]
+        },
+        "KCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00703",
+            "Cond00704",
+            "Cond00705",
+            "Cond00706",
+            "Cond00707"
+          ]
+        },
+        "KH2PO4 (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00581",
+            "Cond00582",
+            "Cond00583",
+            "Cond00584"
+          ]
+        },
+        "Leucine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00655",
+            "Cond00656",
+            "Cond00657",
+            "Cond00658",
+            "Cond00659"
+          ]
+        },
+        "Lysine/HCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00660",
+            "Cond00661",
+            "Cond00662",
+            "Cond00663",
+            "Cond00664"
+          ]
+        },
+        "Methionine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00665",
+            "Cond00666",
+            "Cond00667",
+            "Cond00668",
+            "Cond00669"
+          ]
+        },
+        "MgCl2/6H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00718",
+            "Cond00719",
+            "Cond00720",
+            "Cond00721",
+            "Cond00722"
+          ]
+        },
+        "MgSO4/7H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00713",
+            "Cond00714",
+            "Cond00715",
+            "Cond00716",
+            "Cond00717"
+          ]
+        },
+        "Na2HPO4 (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00585",
+            "Cond00586",
+            "Cond00587",
+            "Cond00588",
+            "Cond00589"
+          ]
+        },
+        "Na2MoO4/2H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00750",
+            "Cond00751",
+            "Cond00752",
+            "Cond00753",
+            "Cond00754"
+          ]
+        },
+        "Na2S2O3/5H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00735",
+            "Cond00736",
+            "Cond00737",
+            "Cond00738",
+            "Cond00739"
+          ]
+        },
+        "Na3C6H5O7/2H2O (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00731",
+            "Cond00732",
+            "Cond00733",
+            "Cond00734"
+          ]
+        },
+        "NaCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00708",
+            "Cond00709",
+            "Cond00710",
+            "Cond00711",
+            "Cond00712"
+          ]
+        },
+        "NH4Cl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00600",
+            "Cond00601",
+            "Cond00602",
+            "Cond00603",
+            "Cond00604"
+          ]
+        },
+        "Phenylalanine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00670",
+            "Cond00671",
+            "Cond00672",
+            "Cond00673",
+            "Cond00674"
+          ]
+        },
+        "Proline (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00675",
+            "Cond00676",
+            "Cond00677",
+            "Cond00678",
+            "Cond00679"
+          ]
+        },
+        "Pyridoxine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00765",
+            "Cond00766",
+            "Cond00767",
+            "Cond00768",
+            "Cond00769"
+          ]
+        },
+        "Riboflavin (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00775",
+            "Cond00776",
+            "Cond00777",
+            "Cond00778",
+            "Cond00779"
+          ]
+        },
+        "Serine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00680",
+            "Cond00681",
+            "Cond00682",
+            "Cond00683",
+            "Cond00684"
+          ]
+        },
+        "Thiamine/HCl (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00760",
+            "Cond00761",
+            "Cond00762",
+            "Cond00763",
+            "Cond00764"
+          ]
+        },
+        "Threonine (mM)": {
+          "count": 4,
+          "conditions": [
+            "Cond00685",
+            "Cond00686",
+            "Cond00687",
+            "Cond00688"
+          ]
+        },
+        "Tryptophan (mM)": {
+          "count": 3,
+          "conditions": [
+            "Cond00689",
+            "Cond00690",
+            "Cond00691"
+          ]
+        },
+        "Tyrosine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00693",
+            "Cond00694",
+            "Cond00695",
+            "Cond00696",
+            "Cond00697"
+          ]
+        },
+        "Valine (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00698",
+            "Cond00699",
+            "Cond00700",
+            "Cond00701",
+            "Cond00702"
+          ]
+        },
+        "ZuSO4/7H2O (mM)": {
+          "count": 5,
+          "conditions": [
+            "Cond00755",
+            "Cond00756",
+            "Cond00757",
+            "Cond00758",
+            "Cond00759"
+          ]
+        }
+      },
+      "note": "One family per varied compound, which is what makes this block a dose-response design rather than a random sample."
+    },
+    "mixture": {
+      "count": 815,
+      "idRange": [
+        "Cond00001",
+        "Cond01029"
+      ],
+      "differingCoordinates": {
+        "34": 69,
+        "35": 245,
+        "36": 185,
+        "37": 36,
+        "40": 9,
+        "41": 28,
+        "42": 12,
+        "43": 57,
+        "44": 174
+      }
+    }
+  },
+  "concentrationScale": {
+    "cells": 45276,
+    "zeroCells": 3427,
+    "distinctPositiveValues": 126,
+    "minPositive": 0.000001,
+    "medianPositive": 0.02,
+    "maxPositive": 200,
+    "units": "mM, as declared by the composition workbook's column headers"
+  },
+  "nearestNeighbour": {
+    "convention": "per-dimension RMS log10 distance; see definitions.nearestNeighbourDistance",
+    "min": 0,
+    "q10": 0.03584711687787392,
+    "median": 0.04538197937544267,
+    "q90": 0.37024567306972245,
+    "max": 1.2550877621009018,
+    "exactDuplicates": 10,
+    "below005": 534
+  },
+  "duplicateCompositions": {
+    "groups": 5,
+    "conditions": 10,
+    "pairs": [
+      [
+        "Cond00578",
+        "Cond00692"
+      ],
+      [
+        "Cond00800",
+        "Cond00984"
+      ],
+      [
+        "Cond00803",
+        "Cond00979"
+      ],
+      [
+        "Cond00807",
+        "Cond00992"
+      ],
+      [
+        "Cond00812",
+        "Cond00988"
+      ]
+    ],
+    "note": "These pairs matter for any leave-condition-out split: holding one member out leaves its exact twin in the training set, so the fold is not a real extrapolation. Reported here so B11 does not have to rediscover it."
+  }
+}

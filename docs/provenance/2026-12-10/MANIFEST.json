@@ -1,0 +1,84 @@
+{
+  "fetched_at_utc": "2026-12-10T06:04:08Z",
+  "fetched_by": "ecolab provenance archive (curl, -L, 45s timeout, UA ecolab-provenance/1.0)",
+  "environment": "local macOS arm64; no proxy; unauthenticated public endpoints",
+  "artifacts": [
+    {
+      "file": "figshare-28342064.json",
+      "kind": "figshare-article-api",
+      "url": "https://api.figshare.com/v2/articles/28342064",
+      "http_status": 200,
+      "bytes": 5690,
+      "sha256": "6fe85139425138f70cb10c5a070428f3216ce0cb3386f9a8043fa484992b2632"
+    },
+    {
+      "file": "figshare-28342031.json",
+      "kind": "figshare-article-api",
+      "url": "https://api.figshare.com/v2/articles/28342031",
+      "http_status": 200,
+      "bytes": 135559,
+      "sha256": "88e8fc49f26d5915b97eadb68cbbf3b339cdd0560bbc65dd64c297c64a5a4953"
+    },
+    {
+      "file": "figshare-28746800.json",
+      "kind": "figshare-article-api",
+      "url": "https://api.figshare.com/v2/articles/28746800",
+      "http_status": 200,
+      "bytes": 126421,
+      "sha256": "aaa28b323a25abfcc6251973c00f98d25a5b0475c89964d199e7028dbf42eb80"
+    },
+    {
+      "file": "figshare-28342034.json",
+      "kind": "figshare-article-api",
+      "url": "https://api.figshare.com/v2/articles/28342034",
+      "http_status": 200,
+      "bytes": 80914,
+      "sha256": "05491c13127fafd4f035d6b57d9fa1536b41eba91e6b6e5f383c04b128d9b5b4"
+    },
+    {
+      "file": "datacite-10.6084-m9.figshare.28342064.json",
+      "kind": "datacite-rest",
+      "url": "https://api.datacite.org/dois/10.6084/m9.figshare.28342064",
+      "http_status": 200,
+      "bytes": 5378,
+      "sha256": "7625fecda28a62b7a4c286a7b28885a18ec1b43ac8a5b7b4a21502dd20c3aed2"
+    },
+    {
+      "file": "crossref-10.1038-s41597-025-05356-3.json",
+      "kind": "crossref-rest",
+      "url": "https://api.crossref.org/works/10.1038/s41597-025-05356-3",
+      "http_status": 200,
+      "bytes": 10950,
+      "sha256": "e762bb3a2686a8929a3bb1099c7458d7db0828bb8ffba19e11bad9a81bda7241"
+    },
+    {
+      "file": "nature-s41597-025-05356-3-licence-excerpt.txt",
+      "kind": "publisher-page-licence-excerpt",
+      "url": "https://www.nature.com/articles/s41597-025-05356-3",
+      "http_status": 200,
+      "bytes": 2378,
+      "sha256": "d665b58a13a70c5a9aae81e8b7e85ef6b85d3467f24a35ca3786256a793b7737",
+      "excerpt_of": {
+        "full_page_bytes": 295127,
+        "full_page_sha256": "346c13e7c3bf1b78c996d9683e8ec92130d3dfe1d778e34ba6cc69bec39e2aa9"
+      },
+      "withheld": "The full page HTML was fetched and hashed but deliberately NOT archived. The article is CC BY-NC-ND 4.0: re-publishing the rendered full text inside a public source repository would be a distribution of the licensed material under a licence that forbids adapted material, which is the exact failure mode this round is correcting. Only the licence statement is retained, which is what the claim needs."
+    }
+  ],
+  "failed_attempts": [
+    {
+      "url": "https://figshare.com/articles/dataset/Bacterial_growth_profiles_across_one-thousand_chemical-defined_media/28342064",
+      "http_status": 202,
+      "bytes": 0,
+      "note": "Figshare serves a bot challenge to non-browser clients (202 Accepted, empty body). No page-level snapshot could be archived. The claim 'the page shows no licence field' therefore rests on a manual browser visit and is NOT backed by a file in this directory."
+    }
+  ],
+  "summary": {
+    "figshare_api_license_field": "null on all four articles (value/name/url all null)",
+    "datacite_rights": "CC BY 4.0 (cc-by-4.0, https://creativecommons.org/licenses/by/4.0/legalcode)",
+    "paper_license_crossref": "CC BY-NC-ND 4.0 (tdm and vor)",
+    "paper_license_publisher_page": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International",
+    "conflict": true,
+    "archival_policy": "Raw registry responses (Figshare/DataCite/Crossref) are archived in full: they are factual metadata, small, and needed to make the conflict reproducible. The publisher page is archived as a licence excerpt only, because the article text itself is CC BY-NC-ND 4.0."
+  }
+}

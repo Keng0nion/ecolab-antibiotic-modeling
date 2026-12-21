@@ -1,0 +1,1160 @@
+{
+  "kind": "ecolab.accuracy-bridging-correction",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/bridging_correction.py",
+  "protocol": "docs/bridging-correction-design.md (committed before this script existed)",
+  "inputs": {
+    "workbook": "data/raw/figshare-bw25113-growth-v1/BW25113_GrowthDataEvaluation.xlsx",
+    "workbookBytes": 769714,
+    "structure": "data/derived/accuracy-deposit-structure.json",
+    "curveCount": 13608
+  },
+  "readingConvention": {
+    "tags": {
+      "source": "this file, recomputable from the workbook",
+      "viewed": "DEVELOPMENT_ALREADY_VIEWED",
+      "marginality": "marginal (a condition-level mean, not one fit)",
+      "batch": "cross-batch (the two rounds are different experimental batches)",
+      "pool": "in-pool (the bridges are both the fitting set and the evaluation set)"
+    },
+    "note": "Every number here is in-pool by construction. Section 8 of the protocol explains why transfer to non-bridge conditions cannot be tested with this deposit."
+  },
+  "thresholds": {
+    "amplitudeRelativeDrop": 0.15,
+    "directionFraction": 0.8,
+    "minBridgesForTransfer": 8
+  },
+  "results": {
+    "r:R01-R03": {
+      "endpoint": "r R01->R03",
+      "additive": {
+        "available": false,
+        "reason": "only 1 bridges; leave-one-out needs at least 3"
+      },
+      "multiplicative": {
+        "available": false,
+        "reason": "only 1 bridges; leave-one-out needs at least 3"
+      },
+      "selected": null,
+      "expectedBridgeCount": 1,
+      "observedBridgeCount": 1,
+      "bridgeCountMatchesStructure": true,
+      "sensitivityMedian": {
+        "selectedForm": null,
+        "relativeDrop": null,
+        "directionFraction": null
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 0,
+        "selectedForm": null,
+        "relativeDrop": null,
+        "directionFraction": null
+      },
+      "transferAllowed": false,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "passes": false,
+        "reason": "no form could be fitted"
+      }
+    },
+    "r:R01-R04": {
+      "endpoint": "r R01->R04",
+      "additive": {
+        "available": true,
+        "form": "additive",
+        "bridgeCount": 5,
+        "baselineRmse": 0.1326968971557105,
+        "correctedRmse": 0.13309826886792267,
+        "relativeDrop": -0.0030247256779574903,
+        "predictions": [
+          {
+            "condition": "Cond00003",
+            "source": 1.2129180868028302,
+            "observed": 1.1737963720210145,
+            "predicted": 1.1237132653159259,
+            "residual": 0.05008310670508864
+          },
+          {
+            "condition": "Cond00006",
+            "source": 1.172917175745517,
+            "observed": 1.283146862157437,
+            "predicted": 1.0463745039601786,
+            "residual": 0.23677235819725828
+          },
+          {
+            "condition": "Cond00007",
+            "source": 1.3388520133676114,
+            "observed": 1.1869656979283674,
+            "predicted": 1.277838342045064,
+            "residual": -0.09087264411669671
+          },
+          {
+            "condition": "Cond00008",
+            "source": 1.3250400514188263,
+            "observed": 1.138927711203159,
+            "predicted": 1.2725828862903847,
+            "residual": -0.13365517508722569
+          },
+          {
+            "condition": "Cond00009",
+            "source": 1.345535921880339,
+            "observed": 1.216485605175713,
+            "predicted": 1.2788132508741374,
+            "residual": -0.06232764569842453
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00006",
+          "source": 1.172917175745517,
+          "observed": 1.283146862157437,
+          "predicted": 1.0463745039601786,
+          "residual": 0.23677235819725828
+        }
+      },
+      "multiplicative": {
+        "available": true,
+        "form": "multiplicative",
+        "bridgeCount": 5,
+        "baselineRmse": 0.1326968971557105,
+        "correctedRmse": 0.12851696268256843,
+        "relativeDrop": 0.031499865955699154,
+        "predictions": [
+          {
+            "condition": "Cond00003",
+            "source": 1.2129180868028302,
+            "observed": 1.1737963720210145,
+            "predicted": 1.1353416742027642,
+            "residual": 0.03845469781825028
+          },
+          {
+            "condition": "Cond00006",
+            "source": 1.172917175745517,
+            "observed": 1.283146862157437,
+            "predicted": 1.0608838602720165,
+            "residual": 0.22226300188542036
+          },
+          {
+            "condition": "Cond00007",
+            "source": 1.3388520133676114,
+            "observed": 1.1869656979283674,
+            "predicted": 1.280396731978158,
+            "residual": -0.09343103404979058
+          },
+          {
+            "condition": "Cond00008",
+            "source": 1.3250400514188263,
+            "observed": 1.138927711203159,
+            "predicted": 1.276136041971527,
+            "residual": -0.13720833076836803
+          },
+          {
+            "condition": "Cond00009",
+            "source": 1.345535921880339,
+            "observed": 1.216485605175713,
+            "predicted": 1.2808902520460832,
+            "residual": -0.06440464687037029
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00006",
+          "source": 1.172917175745517,
+          "observed": 1.283146862157437,
+          "predicted": 1.0608838602720165,
+          "residual": 0.22226300188542036
+        }
+      },
+      "selectedForm": "multiplicative",
+      "selectionRule": "lower leave-one-bridge-out RMSE; pre-declared in the design document",
+      "selected": {
+        "baselineRmse": 0.1326968971557105,
+        "correctedRmse": 0.12851696268256843,
+        "relativeDrop": 0.031499865955699154
+      },
+      "direction": {
+        "positive": 1,
+        "negative": 4,
+        "zero": 0,
+        "majorityDirection": "decrease",
+        "majorityCount": 4,
+        "fraction": 0.8,
+        "meanShift": -0.07918820014588665,
+        "sdShift": 0.1190467107504876,
+        "meanRelativeShift": -0.057617636175769496
+      },
+      "expectedBridgeCount": 5,
+      "observedBridgeCount": 5,
+      "bridgeCountMatchesStructure": true,
+      "sensitivityMedian": {
+        "selectedForm": "multiplicative",
+        "relativeDrop": -0.08087554963418754,
+        "directionFraction": 0.6
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 4,
+        "selectedForm": "multiplicative",
+        "relativeDrop": -0.14180736423643198,
+        "directionFraction": 0.75
+      },
+      "transferAllowed": false,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "amplitudeMet": false,
+        "directionMet": true,
+        "passes": false,
+        "outcome": "direction met, amplitude not met: consistent but too small to be useful",
+        "amplitudeThreshold": 0.15,
+        "directionThreshold": 0.8
+      }
+    },
+    "r:R03-R04": {
+      "endpoint": "r R03->R04",
+      "additive": {
+        "available": true,
+        "form": "additive",
+        "bridgeCount": 17,
+        "baselineRmse": 0.07555768115830755,
+        "correctedRmse": 0.0533495232789276,
+        "relativeDrop": 0.2939232324090212,
+        "predictions": [
+          {
+            "condition": "Cond00007",
+            "source": 1.1484408695665114,
+            "observed": 1.1869656979283674,
+            "predicted": 1.2060223383605053,
+            "residual": -0.01905664043213795
+          },
+          {
+            "condition": "Cond00496",
+            "source": 1.0869221447732766,
+            "observed": 1.2100420782984405,
+            "predicted": 1.139216419494564,
+            "residual": 0.07082565880387648
+          },
+          {
+            "condition": "Cond00497",
+            "source": 1.1365363099462276,
+            "observed": 1.1543584977514614,
+            "predicted": 1.1954116937750106,
+            "residual": -0.04105319602354918
+          },
+          {
+            "condition": "Cond00498",
+            "source": 1.152519989603196,
+            "observed": 1.147873696219891,
+            "predicted": 1.2127996535062626,
+            "residual": -0.06492595728637163
+          },
+          {
+            "condition": "Cond00499",
+            "source": 1.114236794444661,
+            "observed": 1.1311159699971982,
+            "predicted": 1.1731711165392373,
+            "residual": -0.042055146542039124
+          },
+          {
+            "condition": "Cond00500",
+            "source": 1.1563128386901953,
+            "observed": 1.2130299443714454,
+            "predicted": 1.2127572901517272,
+            "residual": 0.0002726542197182269
+          },
+          {
+            "condition": "Cond00501",
+            "source": 1.2015363447806628,
+            "observed": 1.373702618040446,
+            "predicted": 1.2507652232685365,
+            "residual": 0.12293739477190946
+          },
+          {
+            "condition": "Cond00502",
+            "source": 1.2819019572930441,
+            "observed": 1.2308917746686363,
+            "predicted": 1.3450793642736796,
+            "residual": -0.11418758960504327
+          },
+          {
+            "condition": "Cond00503",
+            "source": 0.6990822429762592,
+            "observed": 0.7545901030093801,
+            "predicted": 0.7556022722907992,
+            "residual": -0.0010121692814191174
+          },
+          {
+            "condition": "Cond00504",
+            "source": 1.1028529750609775,
+            "observed": 1.153625447022408,
+            "predicted": 1.1596689661299981,
+            "residual": -0.006043519107590045
+          },
+          {
+            "condition": "Cond00505",
+            "source": 1.085639000683174,
+            "observed": 1.148208127047694,
+            "predicted": 1.1417177008520016,
+            "residual": 0.0064904261956924
+          },
+          {
+            "condition": "Cond00506",
+            "source": 1.112102381382619,
+            "observed": 1.1480859047077423,
+            "predicted": 1.1698426817414087,
+            "residual": -0.021756777033666408
+          },
+          {
+            "condition": "Cond00507",
+            "source": 1.0934278943310252,
+            "observed": 1.1389194930489588,
+            "predicted": 1.1505739399777644,
+            "residual": -0.011654446928805573
+          },
+          {
+            "condition": "Cond00508",
+            "source": 1.1301387537139826,
+            "observed": 1.181514091951724,
+            "predicted": 1.186917065640734,
+            "residual": -0.005402973689009993
+          },
+          {
+            "condition": "Cond00509",
+            "source": 1.074598941704418,
+            "observed": 1.1794965662784405,
+            "predicted": 1.1280321107351516,
+            "residual": 0.05146445554328882
+          },
+          {
+            "condition": "Cond00510",
+            "source": 1.125887253654483,
+            "observed": 1.1967484226956515,
+            "predicted": 1.18144770115602,
+            "residual": 0.015300721539631468
+          },
+          {
+            "condition": "Cond00511",
+            "source": 1.1599506204859813,
+            "observed": 1.27274720911857,
+            "predicted": 1.2128901042630547,
+            "residual": 0.05985710485551543
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00501",
+          "source": 1.2015363447806628,
+          "observed": 1.373702618040446,
+          "predicted": 1.2507652232685365,
+          "residual": 0.12293739477190946
+        }
+      },
+      "multiplicative": {
+        "available": true,
+        "form": "multiplicative",
+        "bridgeCount": 17,
+        "baselineRmse": 0.07555768115830755,
+        "correctedRmse": 0.054522108094912376,
+        "relativeDrop": 0.278404164089177,
+        "predictions": [
+          {
+            "condition": "Cond00007",
+            "source": 1.1484408695665114,
+            "observed": 1.1869656979283674,
+            "predicted": 1.209660408813354,
+            "residual": -0.022694710884986646
+          },
+          {
+            "condition": "Cond00496",
+            "source": 1.0869221447732766,
+            "observed": 1.2100420782984405,
+            "predicted": 1.1394461534929823,
+            "residual": 0.07059592480545818
+          },
+          {
+            "condition": "Cond00497",
+            "source": 1.1365363099462276,
+            "observed": 1.1543584977514614,
+            "predicted": 1.1983902130966528,
+            "residual": -0.04403171534519146
+          },
+          {
+            "condition": "Cond00498",
+            "source": 1.152519989603196,
+            "observed": 1.147873696219891,
+            "predicted": 1.2166637204109194,
+            "residual": -0.06879002419102842
+          },
+          {
+            "condition": "Cond00499",
+            "source": 1.114236794444661,
+            "observed": 1.1311159699971982,
+            "predicted": 1.1749141705313304,
+            "residual": -0.04379820053413219
+          },
+          {
+            "condition": "Cond00500",
+            "source": 1.1563128386901953,
+            "observed": 1.2130299443714454,
+            "predicted": 1.2168314931710842,
+            "residual": -0.0038015487996387876
+          },
+          {
+            "condition": "Cond00501",
+            "source": 1.2015363447806628,
+            "observed": 1.373702618040446,
+            "predicted": 1.257344954887899,
+            "residual": 0.11635766315254692
+          },
+          {
+            "condition": "Cond00502",
+            "source": 1.2819019572930441,
+            "observed": 1.2308917746686363,
+            "predicted": 1.3561116109236966,
+            "residual": -0.12521983625506028
+          },
+          {
+            "condition": "Cond00503",
+            "source": 0.6990822429762592,
+            "observed": 0.7545901030093801,
+            "predicted": 0.7343444205139855,
+            "residual": 0.0202456824953946
+          },
+          {
+            "condition": "Cond00504",
+            "source": 1.1028529750609775,
+            "observed": 1.153625447022408,
+            "predicted": 1.16078131968533,
+            "residual": -0.007155872662921947
+          },
+          {
+            "condition": "Cond00505",
+            "source": 1.085639000683174,
+            "observed": 1.148208127047694,
+            "predicted": 1.1418763445150255,
+            "residual": 0.006331782532668528
+          },
+          {
+            "condition": "Cond00506",
+            "source": 1.112102381382619,
+            "observed": 1.1480859047077423,
+            "predicted": 1.171467482341992,
+            "residual": -0.02338157763424964
+          },
+          {
+            "condition": "Cond00507",
+            "source": 1.0934278943310252,
+            "observed": 1.1389194930489588,
+            "predicted": 1.1511641135570678,
+            "residual": -0.012244620508109039
+          },
+          {
+            "condition": "Cond00508",
+            "source": 1.1301387537139826,
+            "observed": 1.181514091951724,
+            "predicted": 1.1895411396418836,
+            "residual": -0.008027047690159606
+          },
+          {
+            "condition": "Cond00509",
+            "source": 1.074598941704418,
+            "observed": 1.1794965662784405,
+            "predicted": 1.1275790994004031,
+            "residual": 0.05191746687803733
+          },
+          {
+            "condition": "Cond00510",
+            "source": 1.125887253654483,
+            "observed": 1.1967484226956515,
+            "predicted": 1.1838362282942023,
+            "residual": 0.012912194401449195
+          },
+          {
+            "condition": "Cond00511",
+            "source": 1.1599506204859813,
+            "observed": 1.27274720911857,
+            "predicted": 1.2171658521673148,
+            "residual": 0.05558135695125532
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00502",
+          "source": 1.2819019572930441,
+          "observed": 1.2308917746686363,
+          "predicted": 1.3561116109236966,
+          "residual": -0.12521983625506028
+        }
+      },
+      "selectedForm": "additive",
+      "selectionRule": "lower leave-one-bridge-out RMSE; pre-declared in the design document",
+      "selected": {
+        "baselineRmse": 0.07555768115830755,
+        "correctedRmse": 0.0533495232789276,
+        "relativeDrop": 0.2939232324090212
+      },
+      "direction": {
+        "positive": 15,
+        "negative": 2,
+        "zero": 0,
+        "majorityDirection": "increase",
+        "majorityCount": 15,
+        "fraction": 0.8823529411764706,
+        "meanShift": 0.05646048994504477,
+        "sdShift": 0.05175663989538042,
+        "meanRelativeShift": 0.052144222519886554
+      },
+      "expectedBridgeCount": 17,
+      "observedBridgeCount": 17,
+      "bridgeCountMatchesStructure": true,
+      "sensitivityMedian": {
+        "selectedForm": "additive",
+        "relativeDrop": 0.1798586013861332,
+        "directionFraction": 0.7647058823529411
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 16,
+        "selectedForm": "additive",
+        "relativeDrop": 0.2885253281394852,
+        "directionFraction": 0.875
+      },
+      "transferAllowed": true,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "amplitudeMet": true,
+        "directionMet": true,
+        "passes": true,
+        "outcome": "both criteria met: H1 holds on this round pair, in-pool",
+        "amplitudeThreshold": 0.15,
+        "directionThreshold": 0.8
+      },
+      "postHocNoiseFloor": {
+        "available": true,
+        "notPreRegistered": "post-hoc diagnostic added after the pre-registered run; it changes no verdict",
+        "bridges": 17,
+        "typicalShiftStandardError": 0.03788801454319242,
+        "perBridge": [
+          {
+            "condition": "Cond00007",
+            "nSource": 48,
+            "nTarget": 516,
+            "sdSource": 0.07128416318411675,
+            "sdTarget": 0.12151018459744606,
+            "shiftStandardError": 0.011596420701306174
+          },
+          {
+            "condition": "Cond00496",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.07279146894580416,
+            "sdTarget": 0.14141861778093814,
+            "shiftStandardError": 0.04591461587043847
+          },
+          {
+            "condition": "Cond00497",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.10144860693676376,
+            "sdTarget": 0.09043057545416222,
+            "shiftStandardError": 0.039231692998540645
+          },
+          {
+            "condition": "Cond00498",
+            "nSource": 11,
+            "nTarget": 12,
+            "sdSource": 0.08043159939500556,
+            "sdTarget": 0.08280863213730065,
+            "shiftStandardError": 0.03405219604183235
+          },
+          {
+            "condition": "Cond00499",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.0754186925606522,
+            "sdTarget": 0.08223870698241724,
+            "shiftStandardError": 0.03221177853117559
+          },
+          {
+            "condition": "Cond00500",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.06556213853206387,
+            "sdTarget": 0.07589300596356188,
+            "shiftStandardError": 0.028951313100736863
+          },
+          {
+            "condition": "Cond00501",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.09491855560507372,
+            "sdTarget": 0.1603178765722675,
+            "shiftStandardError": 0.05378301602023501
+          },
+          {
+            "condition": "Cond00502",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.0808260500831466,
+            "sdTarget": 0.11042245980424129,
+            "shiftStandardError": 0.03950313278849181
+          },
+          {
+            "condition": "Cond00503",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.05766797138643408,
+            "sdTarget": 0.08075766328243054,
+            "shiftStandardError": 0.028646400446747537
+          },
+          {
+            "condition": "Cond00504",
+            "nSource": 12,
+            "nTarget": 11,
+            "sdSource": 0.11340418270356294,
+            "sdTarget": 0.12610928206197392,
+            "shiftStandardError": 0.050174559491923544
+          },
+          {
+            "condition": "Cond00505",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.09133103695105789,
+            "sdTarget": 0.09459516879305614,
+            "shiftStandardError": 0.037957876070654824
+          },
+          {
+            "condition": "Cond00506",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.06768789983942138,
+            "sdTarget": 0.04526903330953406,
+            "shiftStandardError": 0.023506979746186103
+          },
+          {
+            "condition": "Cond00507",
+            "nSource": 11,
+            "nTarget": 12,
+            "sdSource": 0.039100237234316916,
+            "sdTarget": 0.037753753358677054,
+            "shiftStandardError": 0.01605500663927469
+          },
+          {
+            "condition": "Cond00508",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.09541496019729773,
+            "sdTarget": 0.13336180401158004,
+            "shiftStandardError": 0.04733690015787102
+          },
+          {
+            "condition": "Cond00509",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.12789277395608764,
+            "sdTarget": 0.1148478141560149,
+            "shiftStandardError": 0.04962071312012544
+          },
+          {
+            "condition": "Cond00510",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.050996319855986745,
+            "sdTarget": 0.11352933042155793,
+            "shiftStandardError": 0.03592762806998418
+          },
+          {
+            "condition": "Cond00511",
+            "nSource": 12,
+            "nTarget": 12,
+            "sdSource": 0.10789884335849814,
+            "sdTarget": 0.08343507181464785,
+            "shiftStandardError": 0.03937381914294612
+          }
+        ]
+      },
+      "postHocDecomposition": {
+        "available": true,
+        "notPreRegistered": "post-hoc decomposition of numbers already in this file",
+        "observedSdOfShift": 0.05175663989538042,
+        "measurementFloorSd": 0.03788801454319242,
+        "noiseVarianceShare": 0.5358849342162072,
+        "excessSdOfShift": 0.03525972386782012,
+        "standardErrorOfMeanShift": 0.009189193288618848,
+        "tStatisticOfMeanShift": 6.144227047109037,
+        "correctedResidualSd": 0.0533495232789276,
+        "correctedResidualExcessSd": 0.03755888693856192,
+        "reading": "The mean shift can be non-zero and precisely estimated while the per-medium consistency is weak: the t statistic describes the mean, the excess SD describes how far individual media sit from it."
+      }
+    },
+    "K:R01-R03": {
+      "endpoint": "K R01->R03",
+      "additive": {
+        "available": false,
+        "reason": "only 1 bridges; leave-one-out needs at least 3"
+      },
+      "multiplicative": {
+        "available": false,
+        "reason": "only 1 bridges; leave-one-out needs at least 3"
+      },
+      "selected": null,
+      "expectedBridgeCount": 1,
+      "observedBridgeCount": 1,
+      "bridgeCountMatchesStructure": true,
+      "sensitivityMedian": {
+        "selectedForm": null,
+        "relativeDrop": null,
+        "directionFraction": null
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 0,
+        "selectedForm": null,
+        "relativeDrop": null,
+        "directionFraction": null
+      },
+      "transferAllowed": false,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "applies": false,
+        "reason": "K is report-only; it has no pass line"
+      }
+    },
+    "K:R01-R04": {
+      "endpoint": "K R01->R04",
+      "additive": {
+        "available": true,
+        "form": "additive",
+        "bridgeCount": 5,
+        "baselineRmse": 0.007823658067151691,
+        "correctedRmse": 0.007637903555823168,
+        "relativeDrop": 0.02374266739857025,
+        "predictions": [
+          {
+            "condition": "Cond00003",
+            "source": 0.26076666666666665,
+            "observed": 0.2681,
+            "predicted": 0.26504090807266206,
+            "residual": 0.0030590919273379424
+          },
+          {
+            "condition": "Cond00006",
+            "source": 0.2584939393939394,
+            "observed": 0.2573,
+            "predicted": 0.264899998981753,
+            "residual": -0.007599998981753009
+          },
+          {
+            "condition": "Cond00007",
+            "source": 0.2614333333333333,
+            "observed": 0.2634353494623656,
+            "predicted": 0.26704040404040397,
+            "residual": -0.0036050545780383914
+          },
+          {
+            "condition": "Cond00008",
+            "source": 0.25873333333333337,
+            "observed": 0.2744333333333333,
+            "predicted": 0.2609159080726622,
+            "residual": 0.013517425260671123
+          },
+          {
+            "condition": "Cond00009",
+            "source": 0.26237777777777777,
+            "observed": 0.2629666666666667,
+            "predicted": 0.2683381302948843,
+            "residual": -0.00537146362821761
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00008",
+          "source": 0.25873333333333337,
+          "observed": 0.2744333333333333,
+          "predicted": 0.2609159080726622,
+          "residual": 0.013517425260671123
+        }
+      },
+      "multiplicative": {
+        "available": true,
+        "form": "multiplicative",
+        "bridgeCount": 5,
+        "baselineRmse": 0.007823658067151691,
+        "correctedRmse": 0.007651093972841532,
+        "relativeDrop": 0.022056701970998058,
+        "predictions": [
+          {
+            "condition": "Cond00003",
+            "source": 0.26076666666666665,
+            "observed": 0.2681,
+            "predicted": 0.26506694921031587,
+            "residual": 0.003033050789684133
+          },
+          {
+            "condition": "Cond00006",
+            "source": 0.2584939393939394,
+            "observed": 0.2573,
+            "predicted": 0.2648725822282498,
+            "residual": -0.007572582228249802
+          },
+          {
+            "condition": "Cond00007",
+            "source": 0.2614333333333333,
+            "observed": 0.2634353494623656,
+            "predicted": 0.2670821261594639,
+            "residual": -0.0036467766970983417
+          },
+          {
+            "condition": "Cond00008",
+            "source": 0.25873333333333337,
+            "observed": 0.2744333333333333,
+            "predicted": 0.26089412221702746,
+            "residual": 0.01353921111630585
+          },
+          {
+            "condition": "Cond00009",
+            "source": 0.26237777777777777,
+            "observed": 0.2629666666666667,
+            "predicted": 0.2684020671376028,
+            "residual": -0.005435400470936103
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00008",
+          "source": 0.25873333333333337,
+          "observed": 0.2744333333333333,
+          "predicted": 0.26089412221702746,
+          "residual": 0.01353921111630585
+        }
+      },
+      "selectedForm": "additive",
+      "selectionRule": "lower leave-one-bridge-out RMSE; pre-declared in the design document",
+      "selected": {
+        "baselineRmse": 0.007823658067151691,
+        "correctedRmse": 0.007637903555823168,
+        "relativeDrop": 0.02374266739857025
+      },
+      "direction": {
+        "positive": 4,
+        "negative": 1,
+        "zero": 0,
+        "majorityDirection": "increase",
+        "majorityCount": 4,
+        "fraction": 0.8,
+        "meanShift": 0.004886059791463016,
+        "sdShift": 0.006831548622563202,
+        "meanRelativeShift": 0.018817177687278773
+      },
+      "expectedBridgeCount": 5,
+      "observedBridgeCount": 5,
+      "bridgeCountMatchesStructure": true,
+      "sensitivityMedian": {
+        "selectedForm": "additive",
+        "relativeDrop": -0.10470626489047154,
+        "directionFraction": 0.6
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 4,
+        "selectedForm": "additive",
+        "relativeDrop": -0.018619046208516253,
+        "directionFraction": 0.75
+      },
+      "transferAllowed": false,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "applies": false,
+        "reason": "K is report-only; it has no pass line"
+      }
+    },
+    "K:R03-R04": {
+      "endpoint": "K R03->R04",
+      "additive": {
+        "available": true,
+        "form": "additive",
+        "bridgeCount": 16,
+        "baselineRmse": 0.027132735023198316,
+        "correctedRmse": 0.022005098309415955,
+        "relativeDrop": 0.18898340729005994,
+        "predictions": [
+          {
+            "condition": "Cond00007",
+            "source": 0.25769027777777775,
+            "observed": 0.2634353494623656,
+            "predicted": 0.276105968013468,
+            "residual": -0.012670618551102408
+          },
+          {
+            "condition": "Cond00496",
+            "source": 0.25382222222222217,
+            "observed": 0.3054636363636364,
+            "predicted": 0.269178156294124,
+            "residual": 0.03628548006951238
+          },
+          {
+            "condition": "Cond00497",
+            "source": 0.25026666666666664,
+            "observed": 0.26165555555555553,
+            "predicted": 0.26830610242207015,
+            "residual": -0.006650546866514617
+          },
+          {
+            "condition": "Cond00498",
+            "source": 0.25679696969696963,
+            "observed": 0.2675242424242424,
+            "predicted": 0.2748805131964809,
+            "residual": -0.0073562707722384935
+          },
+          {
+            "condition": "Cond00499",
+            "source": 0.24968333333333334,
+            "observed": 0.26632222222222224,
+            "predicted": 0.26737276908873686,
+            "residual": -0.0010505468665146234
+          },
+          {
+            "condition": "Cond00500",
+            "source": 0.24062777777777777,
+            "observed": 0.2456,
+            "predicted": 0.25909499131095903,
+            "residual": -0.01349499131095902
+          },
+          {
+            "condition": "Cond00501",
+            "source": 0.24379444444444445,
+            "observed": 0.2401,
+            "predicted": 0.2628394357554035,
+            "residual": -0.02273943575540352
+          },
+          {
+            "condition": "Cond00502",
+            "source": 0.18751666666666666,
+            "observed": 0.2109,
+            "predicted": 0.20475647279244052,
+            "residual": 0.006143527207559479
+          },
+          {
+            "condition": "Cond00504",
+            "source": 0.2511555555555555,
+            "observed": 0.29015555555555556,
+            "predicted": 0.2673542505702183,
+            "residual": 0.02280130498533728
+          },
+          {
+            "condition": "Cond00505",
+            "source": 0.26482222222222224,
+            "observed": 0.27101666666666663,
+            "predicted": 0.28320795427392204,
+            "residual": -0.012191287607255408
+          },
+          {
+            "condition": "Cond00506",
+            "source": 0.24907222222222217,
+            "observed": 0.2628222222222222,
+            "predicted": 0.26695425057021827,
+            "residual": -0.004132028347996086
+          },
+          {
+            "condition": "Cond00507",
+            "source": 0.25034999999999996,
+            "observed": 0.27590555555555557,
+            "predicted": 0.267444991310959,
+            "residual": 0.008460564244596569
+          },
+          {
+            "condition": "Cond00508",
+            "source": 0.2578777777777778,
+            "observed": 0.26579444444444444,
+            "predicted": 0.2761486950146628,
+            "residual": -0.010354250570218382
+          },
+          {
+            "condition": "Cond00509",
+            "source": 0.26403333333333334,
+            "observed": 0.25873888888888885,
+            "predicted": 0.2831849913109591,
+            "residual": -0.024446102422070237
+          },
+          {
+            "condition": "Cond00510",
+            "source": 0.2607388888888889,
+            "observed": 0.26076666666666665,
+            "predicted": 0.27953573205169985,
+            "residual": -0.0187690653850332
+          },
+          {
+            "condition": "Cond00511",
+            "source": 0.25357222222222225,
+            "observed": 0.32760000000000006,
+            "predicted": 0.26743573205169985,
+            "residual": 0.06016426794830021
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00511",
+          "source": 0.25357222222222225,
+          "observed": 0.32760000000000006,
+          "predicted": 0.26743573205169985,
+          "residual": 0.06016426794830021
+        }
+      },
+      "multiplicative": {
+        "available": true,
+        "form": "multiplicative",
+        "bridgeCount": 16,
+        "baselineRmse": 0.027132735023198316,
+        "correctedRmse": 0.022195011575079547,
+        "relativeDrop": 0.18198399254247857,
+        "predictions": [
+          {
+            "condition": "Cond00007",
+            "source": 0.25769027777777775,
+            "observed": 0.2634353494623656,
+            "predicted": 0.2770382769789956,
+            "residual": -0.013602927516630003
+          },
+          {
+            "condition": "Cond00496",
+            "source": 0.25382222222222217,
+            "observed": 0.3054636363636364,
+            "predicted": 0.2698142933581719,
+            "residual": 0.03564934300546446
+          },
+          {
+            "condition": "Cond00497",
+            "source": 0.25026666666666664,
+            "observed": 0.26165555555555553,
+            "predicted": 0.2686699952966072,
+            "residual": -0.007014439741051648
+          },
+          {
+            "condition": "Cond00498",
+            "source": 0.25679696969696963,
+            "observed": 0.2675242424242424,
+            "predicted": 0.27574442274294636,
+            "residual": -0.008220180318703973
+          },
+          {
+            "condition": "Cond00499",
+            "source": 0.24968333333333334,
+            "observed": 0.26632222222222224,
+            "predicted": 0.26769199690093226,
+            "residual": -0.001369774678710023
+          },
+          {
+            "condition": "Cond00500",
+            "source": 0.24062777777777777,
+            "observed": 0.2456,
+            "predicted": 0.2587208472029938,
+            "residual": -0.013120847202993807
+          },
+          {
+            "condition": "Cond00501",
+            "source": 0.24379444444444445,
+            "observed": 0.2401,
+            "predicted": 0.26270775912872146,
+            "residual": -0.022607759128721455
+          },
+          {
+            "condition": "Cond00502",
+            "source": 0.18751666666666666,
+            "observed": 0.2109,
+            "predicted": 0.200315681103656,
+            "residual": 0.010584318896344008
+          },
+          {
+            "condition": "Cond00504",
+            "source": 0.2511555555555555,
+            "observed": 0.29015555555555556,
+            "predicted": 0.26778620449213303,
+            "residual": 0.022369351063422527
+          },
+          {
+            "condition": "Cond00505",
+            "source": 0.26482222222222224,
+            "observed": 0.27101666666666663,
+            "predicted": 0.28468634679926935,
+            "residual": -0.013669680132602724
+          },
+          {
+            "condition": "Cond00506",
+            "source": 0.24907222222222217,
+            "observed": 0.2628222222222222,
+            "predicted": 0.26722668641234143,
+            "residual": -0.0044044641901192505
+          },
+          {
+            "condition": "Cond00507",
+            "source": 0.25034999999999996,
+            "observed": 0.27590555555555557,
+            "predicted": 0.2678152649086877,
+            "residual": 0.008090290646867893
+          },
+          {
+            "condition": "Cond00508",
+            "source": 0.2578777777777778,
+            "observed": 0.26579444444444444,
+            "predicted": 0.2770953606073716,
+            "residual": -0.011300916162927166
+          },
+          {
+            "condition": "Cond00509",
+            "source": 0.26403333333333334,
+            "observed": 0.25873888888888885,
+            "predicted": 0.28460297965675874,
+            "residual": -0.025864090767869885
+          },
+          {
+            "condition": "Cond00510",
+            "source": 0.2607388888888889,
+            "observed": 0.26076666666666665,
+            "predicted": 0.2807014691406557,
+            "residual": -0.019934802473989044
+          },
+          {
+            "condition": "Cond00511",
+            "source": 0.25357222222222225,
+            "observed": 0.32760000000000006,
+            "predicted": 0.26805272694617277,
+            "residual": 0.05954727305382729
+          }
+        ],
+        "largestResidual": {
+          "condition": "Cond00511",
+          "source": 0.25357222222222225,
+          "observed": 0.32760000000000006,
+          "predicted": 0.26805272694617277,
+          "residual": 0.05954727305382729
+        }
+      },
+      "selectedForm": "additive",
+      "selectionRule": "lower leave-one-bridge-out RMSE; pre-declared in the design document",
+      "selected": {
+        "baselineRmse": 0.027132735023198316,
+        "correctedRmse": 0.022005098309415955,
+        "relativeDrop": 0.18898340729005994
+      },
+      "direction": {
+        "positive": 14,
+        "negative": 2,
+        "zero": 0,
+        "majorityDirection": "increase",
+        "majorityCount": 14,
+        "fraction": 0.875,
+        "meanShift": 0.01762377657624634,
+        "sdShift": 0.021306344821006247,
+        "meanRelativeShift": 0.07178313590619924
+      },
+      "expectedBridgeCount": 17,
+      "observedBridgeCount": 16,
+      "bridgeCountMatchesStructure": false,
+      "sensitivityMedian": {
+        "selectedForm": "additive",
+        "relativeDrop": 0.23612794304456394,
+        "directionFraction": 0.9375
+      },
+      "sensitivityWithoutCond00007": {
+        "bridgeCount": 15,
+        "selectedForm": "additive",
+        "relativeDrop": 0.19328516186670625,
+        "directionFraction": 0.8666666666666667
+      },
+      "transferAllowed": true,
+      "transferRule": "at least 8 bridges are required before an offset may be applied to other round pairs; pre-declared",
+      "verdict": {
+        "applies": false,
+        "reason": "K is report-only; it has no pass line"
+      }
+    }
+  }
+}

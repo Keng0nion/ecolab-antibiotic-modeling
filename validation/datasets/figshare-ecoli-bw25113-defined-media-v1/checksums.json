@@ -1,0 +1,24 @@
+{
+ "schemaVersion": "1.0.0",
+ "datasetId": "figshare-ecoli-bw25113-defined-media-v1",
+ "datasetVersion": "1.0.0",
+ "generatedDeterministically": true,
+ "source": {
+  "title": "Ten thousand growth curves of different bacteria grown in hundreds of different media",
+  "authors": [
+   "Honoka Aida",
+   "Bei-Wen Ying"
+  ],
+  "doi": "10.6084/m9.figshare.31239436",
+  "url": "https://doi.org/10.6084/m9.figshare.31239436",
+  "files": [
+   "Curves_I.xlsx",
+   "Curves_II.xlsx",
+   "Curves_III.xlsx",
+   "Info_I.xlsx",
+   "Info_II.xlsx",
+   "Info_III.xlsx"
+  ]
+ },
+ "normalizedDataSha256": "7d12a09fc06bfd86d170fcecb480c5af8f2ca6c3c833295d3a07d1e4bfbbb6e6"
+}

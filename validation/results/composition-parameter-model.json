@@ -1,0 +1,214 @@
+{
+  "kind": "ecolab.composition-parameter-model",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/composition_parameter_model.py",
+  "protocol": "docs/composition-model-design.md (committed before this script existed)",
+  "data": {
+    "conditionsWithReliableR": 1004,
+    "conditionsUsed": 1004,
+    "conditionsMissingComposition": [],
+    "compounds": 44,
+    "duplicateGroups": 5,
+    "download": "none; both workbooks are already in data/raw/"
+  },
+  "zeroHandling": {
+    "zeroMapsTo": -7.0,
+    "reason": "one decade below the smallest observed concentration (1e-6 mM), matching B8",
+    "caveat": "The paper states some compounds' minimum is non-zero because of transfer from the inoculum stock, so part of the non-zero minimum is carry-over rather than design."
+  },
+  "models": {
+    "mean": "training mean",
+    "ridge": {
+      "alphas": [
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0
+      ],
+      "selectedOn": "inner 5-fold over the training set only"
+    },
+    "gbdt": {
+      "rounds": 150,
+      "depth": 3,
+      "learningRate": 0.1,
+      "thresholdsPerFeature": 8,
+      "tuning": "none; fixed by the protocol",
+      "omittedFor": [
+        "cAlt_columnKept"
+      ]
+    }
+  },
+  "results": {
+    "r": {
+      "endpoint": "r",
+      "conditions": 1004,
+      "betweenConditionSd": 0.27764127803752675,
+      "schemes": {
+        "a_leaveConditionOut": {
+          "scheme": "leave-condition-out",
+          "foldCount": 5,
+          "testPoints": 1004,
+          "rmse": {
+            "mean": 0.27755777173904483,
+            "ridge": 0.10996490962608453,
+            "gbdt": 0.17092954157054502
+          },
+          "medianAlpha": 100.0
+        },
+        "b_leaveRoundOut": {
+          "scheme": "leave-round-out",
+          "foldCount": 7,
+          "testPoints": 1004,
+          "rmse": {
+            "mean": 0.32474341867410633,
+            "ridge": 0.46213724611611096,
+            "gbdt": 0.2729807183617164
+          },
+          "medianAlpha": 100.0
+        },
+        "c_leaveComponentOut": {
+          "scheme": "leave-component-out (column dropped)",
+          "foldCount": 44,
+          "testPoints": 205,
+          "rmse": {
+            "mean": 0.32057860651351094,
+            "ridge": 0.15565254492522299,
+            "gbdt": 0.1553806026447254
+          },
+          "medianAlpha": 100.0
+        },
+        "cAlt_columnKept": {
+          "scheme": "leave-component-out (column kept)",
+          "foldCount": 44,
+          "testPoints": 205,
+          "rmse": {
+            "mean": 0.32057860651351094,
+            "ridge": 0.153038986630817
+          },
+          "medianAlpha": 100.0
+        }
+      },
+      "distanceToTraining": {
+        "a": {
+          "median": 0.04538197937544267,
+          "q90": 0.40688503749120275,
+          "max": 0.7991603408198518
+        },
+        "b": {
+          "median": 0.16703597133723685,
+          "q90": 2.359050477651775,
+          "max": 4.690099021702444
+        }
+      },
+      "verdict": {
+        "passRatio": 0.5,
+        "ratioB": 0.9832137364128527,
+        "ratioC": 0.5596451786384722,
+        "passes": false,
+        "clearlyBetterThreshold": 0.25,
+        "aVsBRidge": 0.7620514023696413,
+        "aVsCRidge": 0.2935232142917242
+      }
+    },
+    "K": {
+      "endpoint": "K",
+      "conditions": 978,
+      "betweenConditionSd": 0.44113806932813243,
+      "schemes": {
+        "a_leaveConditionOut": {
+          "scheme": "leave-condition-out",
+          "foldCount": 5,
+          "testPoints": 978,
+          "rmse": {
+            "mean": 0.44094713524771456,
+            "ridge": 0.11203905851190873,
+            "gbdt": 0.15699917828014684
+          },
+          "medianAlpha": 10.0
+        },
+        "b_leaveRoundOut": {
+          "scheme": "leave-round-out",
+          "foldCount": 7,
+          "testPoints": 978,
+          "rmse": {
+            "mean": 0.5302268232499366,
+            "ridge": 0.2506897546261502,
+            "gbdt": 0.4817761741164063
+          },
+          "medianAlpha": 10.0
+        },
+        "c_leaveComponentOut": {
+          "scheme": "leave-component-out (column dropped)",
+          "foldCount": 43,
+          "testPoints": 194,
+          "rmse": {
+            "mean": 0.6794306853174195,
+            "ridge": 0.21455834858852219,
+            "gbdt": 0.2263378020351766
+          },
+          "medianAlpha": 10.0
+        },
+        "cAlt_columnKept": {
+          "scheme": "leave-component-out (column kept)",
+          "foldCount": 43,
+          "testPoints": 194,
+          "rmse": {
+            "mean": 0.6794306853174195,
+            "ridge": 0.21824947059506175
+          },
+          "medianAlpha": 10.0
+        }
+      },
+      "distanceToTraining": {
+        "a": {
+          "median": 0.04538197937544264,
+          "q90": 0.37024567306972245,
+          "max": 1.2550877621009018
+        },
+        "b": {
+          "median": 0.16703597133723685,
+          "q90": 2.273365267298149,
+          "max": 4.690099021702444
+        }
+      }
+    }
+  },
+  "coverage": {
+    "m9": {
+      "available": true,
+      "referenceM9mM": {
+        "Na2HPO4": 33.7,
+        "KH2PO4": 22.0,
+        "NaCl": 8.56,
+        "NH4Cl": 18.7,
+        "MgSO4": 2.0,
+        "CaCl2": 0.1,
+        "Glucose": 20.0
+      },
+      "matchedCompounds": [
+        "CaCl2",
+        "Glucose",
+        "KH2PO4",
+        "MgSO4",
+        "NH4Cl",
+        "Na2HPO4",
+        "NaCl"
+      ],
+      "unmatchedCompounds": [],
+      "closestCondition": {
+        "condition": "Cond00972",
+        "distance": 2.7968929225864065
+      },
+      "note": "Distance is the same per-dimension RMS log10 metric as B8. A value near 0 means the deposit contains an M9-like medium; a value above about 0.5 means any M9 prediction would be pure extrapolation."
+    }
+  },
+  "readingConvention": {
+    "source": "this file, recomputable from the two workbooks",
+    "viewed": "DEVELOPMENT_ALREADY_VIEWED",
+    "marginality": "marginal (condition-level means)",
+    "batch": "cross-batch for scheme b, same-batch for a and c",
+    "pool": "out-of-sample in every scheme (grouped folds, no condition in both sides)"
+  },
+  "applied": false
+}

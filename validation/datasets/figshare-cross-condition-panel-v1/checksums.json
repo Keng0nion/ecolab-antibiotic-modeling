@@ -1,0 +1,43 @@
+{
+  "datasetId": "figshare-cross-condition-panel-v1",
+  "source": {
+    "title": "Bacterial growth profiles across one-thousand chemical-defined media",
+    "authors": [
+      "Honoka Aida",
+      "Bei-Wen Ying"
+    ],
+    "datasetDoi": "10.6084/m9.figshare.28342064.v1",
+    "articleDoi": "10.1038/s41597-025-05356-3",
+    "url": "https://figshare.com/articles/dataset/Bacterial_growth_profiles_across_one-thousand_chemical-defined_media/28342064",
+    "publishedDate": "2025-05-23T01:20:20Z",
+    "license": "CC-BY-4.0"
+  },
+  "files": {
+    "figshare-cross-condition-panel-v1.json": {
+      "bytes": 3602328,
+      "md5": "ec8abef05b7ba9b9510b582b7484ff24",
+      "sha256": "48fa9f75c713d1a1463b7dfe28a6d866b45bc1274f232ca18aaf0aa389286fe1"
+    },
+    "figshare-cross-condition-panel-v1.csv": {
+      "bytes": 588897,
+      "md5": "a36f5f8cfed48cd89faac29e724478fb",
+      "sha256": "6262f79e685f0f93beea3d55dd98a1082d9562bd6d8de03a29924de27051158e"
+    }
+  },
+  "verification": {
+    "sourceFiles": {
+      "Round02": {
+        "name": "BW25113_Growth_Round02.xlsx",
+        "bytes": 1048361,
+        "md5": "b65f35616a06f3059e666995572ec350",
+        "sha256": "ea786d6bd4dda4edb34ba66abeb08c265c69139e596711966c344f5fb5be33a3"
+      },
+      "evaluation": {
+        "name": "BW25113_GrowthDataEvaluation.xlsx",
+        "bytes": 769714,
+        "md5": "6df4248797486cb5ecbafd598fb7d28e",
+        "sha256": "2ae299c04f6a4de7401d3896413030db050b28691764be7940da471f351e03b1"
+      }
+    }
+  }
+}

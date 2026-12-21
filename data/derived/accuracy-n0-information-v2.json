@@ -1,0 +1,479 @@
+{
+  "kind": "ecolab.accuracy-n0-information-v2",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/n0_information_v2.py",
+  "protocol": "docs/sigma-audit-design.md (committed before this script existed)",
+  "inputs": {
+    "sigmaReadNoiseUpperBound": 0.0012891400208704697,
+    "sigmaReadNoiseSource": "data/derived/accuracy-sigma-audit.json summary.readNoiseUpperBound; the lower bound is 0 by censoring, which makes the information infinite, so only the upper bound is usable",
+    "sigmaMismatch": 0.012535961158765931,
+    "sigmaMismatchSource": "data/derived/accuracy-sigma-audit.json, Cond00007 pooled per-curve RMSE (the same sqrt(sum SSE / sum n) definition B10 used)",
+    "curveCounts": [
+      1,
+      4,
+      12,
+      504
+    ],
+    "sigmaLog10N0": [
+      0.3,
+      0.1,
+      0.05
+    ],
+    "selectionRule": "sorted(independentUnitId)[:n]; no randomness"
+  },
+  "informationModel": {
+    "formula": "I_n = n * J^T J / sigma^2, equivalent to fitting the n-curve mean with sigma/sqrt(n)",
+    "prior": "1/sigma(log10N0)^2 added to the log10N0 diagonal; not scaled by n",
+    "assumption": "the n curves are exchangeable and share the same parameters; the measured between-curve SD contradicts this, so the n-axis is a design calculation, not a forecast"
+  },
+  "reconciliation": {
+    "asRegistered": {
+      "sigma": 0.002475,
+      "psiStandardErrorWithFreeN0": 0.019142185202246906,
+      "scenarios": {
+        "0.05": {
+          "sigmaLog10N0": 0.05,
+          "psiStandardError": 0.0097744983737238,
+          "reductionFraction": 0.48937395232303615,
+          "equivalentFreeCurves": 3.8352534574368606
+        },
+        "0.1": {
+          "sigmaLog10N0": 0.1,
+          "psiStandardError": 0.014571953575327437,
+          "reductionFraction": 0.23875182371462045,
+          "equivalentFreeCurves": 1.7256291545990075
+        },
+        "0.3": {
+          "sigmaLog10N0": 0.3,
+          "psiStandardError": 0.018409383956382915,
+          "reductionFraction": 0.038282005848421896,
+          "equivalentFreeCurves": 1.0811962135457036
+        },
+        "pinned": {
+          "sigmaLog10N0": 0.0,
+          "psiStandardError": 0.0019875247090679776,
+          "reductionFraction": 0.896170437801705,
+          "equivalentFreeCurves": 92.75940504041316
+        }
+      },
+      "target": {
+        "0.3": 0.038,
+        "0.1": 0.239,
+        "0.05": 0.489
+      }
+    },
+    "requested": {
+      "sigma": 0.014,
+      "psiStandardErrorWithFreeN0": 0.10827902740665514,
+      "scenarios": {
+        "0.05": {
+          "sigmaLog10N0": 0.05,
+          "psiStandardError": 0.015737622554419906,
+          "reductionFraction": 0.8546567795135863,
+          "equivalentFreeCurves": 47.33805850356298
+        },
+        "0.1": {
+          "sigmaLog10N0": 0.1,
+          "psiStandardError": 0.024428468982577792,
+          "reductionFraction": 0.7743933468220611,
+          "equivalentFreeCurves": 19.646997693603787
+        },
+        "0.3": {
+          "sigmaLog10N0": 0.3,
+          "psiStandardError": 0.057642080416724945,
+          "reductionFraction": 0.4676523995709432,
+          "equivalentFreeCurves": 3.5286566195370987
+        },
+        "pinned": {
+          "sigmaLog10N0": 0.0,
+          "psiStandardError": 0.011242563943308333,
+          "reductionFraction": 0.8961704384258504,
+          "equivalentFreeCurves": 92.75940615561305
+        }
+      },
+      "target": {
+        "0.3": 0.468,
+        "0.1": 0.774,
+        "0.05": 0.855
+      }
+    },
+    "matches": {
+      "0.3": true,
+      "0.1": true,
+      "0.05": true
+    },
+    "originalMatches": {
+      "0.3": true,
+      "0.1": true,
+      "0.05": true
+    }
+  },
+  "arms": {
+    "readNoise": {
+      "1": {
+        "curveCount": 1,
+        "points": 43,
+        "sigmaPerCurve": 0.0012891400208704697,
+        "sigmaOfMean": 0.0012891400208704697,
+        "psiMax": 1.2022516353041088,
+        "log10InitialFraction": -5.377479301744058,
+        "psiStandardErrorWithFreeN0": 0.011493114065290402,
+        "log10N0StandardErrorWithFreeN0": 0.05172470441695792,
+        "psiLog10N0Correlation": -0.9957328185167088,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.00802424062237574,
+            "reductionFraction": 0.3018218929359432,
+            "equivalentFreeCurves": 2.051481227243935
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.010219986096192705,
+            "reductionFraction": 0.11077310830339593,
+            "equivalentFreeCurves": 1.2646630329133939
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.01132743549714764,
+            "reductionFraction": 0.014415463659506966,
+            "equivalentFreeCurves": 1.02946654626716
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.001060619195382627,
+            "reductionFraction": 0.9077169869404035,
+            "equivalentFreeCurves": 117.42389127339399
+          }
+        }
+      },
+      "4": {
+        "curveCount": 4,
+        "points": 43,
+        "sigmaPerCurve": 0.0012891400208704697,
+        "sigmaOfMean": 0.0006445700104352348,
+        "psiMax": 1.0655852540596755,
+        "log10InitialFraction": -4.872941307809841,
+        "psiStandardErrorWithFreeN0": 0.004920463044131629,
+        "log10N0StandardErrorWithFreeN0": 0.02265600399662318,
+        "psiLog10N0Correlation": -0.9948249410423977,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.004486575273816835,
+            "reductionFraction": 0.08818027214578272,
+            "equivalentFreeCurves": 1.2027684610895373
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.004800114454351716,
+            "reductionFraction": 0.024458793552660785,
+            "equivalentFreeCurves": 1.0507726565134305
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.004906635845409107,
+            "reductionFraction": 0.002810141768875396,
+            "equivalentFreeCurves": 1.0056440633064918
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.0004999378988272254,
+            "reductionFraction": 0.8983961683395886,
+            "equivalentFreeCurves": 96.86788721795651
+          }
+        }
+      },
+      "12": {
+        "curveCount": 12,
+        "points": 43,
+        "sigmaPerCurve": 0.0012891400208704697,
+        "sigmaOfMean": 0.00037214266903634277,
+        "psiMax": 1.009911168127223,
+        "log10InitialFraction": -4.6505940264727945,
+        "psiStandardErrorWithFreeN0": 0.002704748301340312,
+        "log10N0StandardErrorWithFreeN0": 0.012546048829307413,
+        "psiLog10N0Correlation": -0.9943351723165006,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.002624354664463846,
+            "reductionFraction": 0.029723149040015162,
+            "equivalentFreeCurves": 1.0622057791133748
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.0026839481331336974,
+            "reductionFraction": 0.007690241711699075,
+            "equivalentFreeCurves": 1.0155597397245506
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.002702412894475754,
+            "reductionFraction": 0.0008634470214476941,
+            "equivalentFreeCurves": 1.001729133242894
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.00028748778952067226,
+            "reductionFraction": 0.8937099657745564,
+            "equivalentFreeCurves": 88.51459900095753
+          }
+        }
+      },
+      "504": {
+        "curveCount": 504,
+        "points": 44,
+        "sigmaPerCurve": 0.0012891400208704697,
+        "sigmaOfMean": 5.7422860496141735e-05,
+        "psiMax": 1.0750496758961041,
+        "log10InitialFraction": -4.786800567290991,
+        "psiStandardErrorWithFreeN0": 0.00044733049470403074,
+        "log10N0StandardErrorWithFreeN0": 0.002009281771356663,
+        "psiLog10N0Correlation": -0.9946536039633338,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.00044697358658412565,
+            "reductionFraction": 0.0007978622609693398,
+            "equivalentFreeCurves": 1.0015976363081551
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.00044724118637255316,
+            "reductionFraction": 0.00019964731341792774,
+            "equivalentFreeCurves": 1.0003994142358241
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.00044732056887599164,
+            "reductionFraction": 2.2189026137486856e-05,
+            "equivalentFreeCurves": 1.0000443795293774
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 4.619530098556203e-05,
+            "reductionFraction": 0.8967311606687435,
+            "equivalentFreeCurves": 93.76945853849496
+          }
+        }
+      }
+    },
+    "mismatch": {
+      "1": {
+        "curveCount": 1,
+        "points": 43,
+        "sigmaPerCurve": 0.012535961158765931,
+        "sigmaOfMean": 0.012535961158765931,
+        "psiMax": 1.2022516353041088,
+        "log10InitialFraction": -5.377479301744058,
+        "psiStandardErrorWithFreeN0": 0.11176228274913556,
+        "log10N0StandardErrorWithFreeN0": 0.502985614457786,
+        "psiLog10N0Correlation": -0.9957328185167089,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.015084914874946908,
+            "reductionFraction": 0.8650267827044399,
+            "equivalentFreeCurves": 54.89146221750419
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.02402653691266194,
+            "reductionFraction": 0.7850210614739097,
+            "equivalentFreeCurves": 21.637554342454933
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.057930868092720966,
+            "reductionFraction": 0.481659942265549,
+            "equivalentFreeCurves": 3.7219493133295893
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.010313759976476244,
+            "reductionFraction": 0.9077169889270535,
+            "equivalentFreeCurves": 117.42389632915001
+          }
+        }
+      },
+      "4": {
+        "curveCount": 4,
+        "points": 43,
+        "sigmaPerCurve": 0.012535961158765931,
+        "sigmaOfMean": 0.0062679805793829655,
+        "psiMax": 1.0655852540596755,
+        "log10InitialFraction": -4.872941307809841,
+        "psiStandardErrorWithFreeN0": 0.04784797043437071,
+        "log10N0StandardErrorWithFreeN0": 0.22031337288149966,
+        "psiLog10N0Correlation": -0.9948249410423972,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.011602594651599315,
+            "reductionFraction": 0.7575112476815776,
+            "equivalentFreeCurves": 17.006572785009546
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.0202656951178151,
+            "reductionFraction": 0.5764565365293401,
+            "equivalentFreeCurves": 5.574475776985677
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.03867283038942872,
+            "reductionFraction": 0.19175609668808857,
+            "equivalentFreeCurves": 1.5307882685831642
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.0048615366841133646,
+            "reductionFraction": 0.8983961777275057,
+            "equivalentFreeCurves": 96.86790511861642
+          }
+        }
+      },
+      "12": {
+        "curveCount": 12,
+        "points": 43,
+        "sigmaPerCurve": 0.012535961158765931,
+        "sigmaOfMean": 0.0036188202747821016,
+        "psiMax": 1.009911168127223,
+        "log10InitialFraction": -4.6505940264727945,
+        "psiStandardErrorWithFreeN0": 0.026301735343646916,
+        "log10N0StandardErrorWithFreeN0": 0.1220013173696772,
+        "psiLog10N0Correlation": -0.9943351723164998,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.010304126665830414,
+            "reductionFraction": 0.608233961326079,
+            "equivalentFreeCurves": 6.5154802018724665
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.016812899424019444,
+            "reductionFraction": 0.3607684358332449,
+            "equivalentFreeCurves": 2.4472795259218416
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.024386850310214443,
+            "reductionFraction": 0.07280451302598201,
+            "equivalentFreeCurves": 1.1632080038681778
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.0027956115809179356,
+            "reductionFraction": 0.8937099950101504,
+            "equivalentFreeCurves": 88.51464769372474
+          }
+        }
+      },
+      "504": {
+        "curveCount": 504,
+        "points": 44,
+        "sigmaPerCurve": 0.012535961158765931,
+        "sigmaOfMean": 0.0005583960913096162,
+        "psiMax": 1.0750496758961041,
+        "log10InitialFraction": -4.786800567290991,
+        "psiStandardErrorWithFreeN0": 0.004349967897944262,
+        "log10N0StandardErrorWithFreeN0": 0.019538822653056453,
+        "psiLog10N0Correlation": -0.9946536039633345,
+        "scenarios": {
+          "0.05": {
+            "sigmaLog10N0": 0.05,
+            "psiStandardError": 0.004054899224828022,
+            "reductionFraction": 0.06783237946553244,
+            "equivalentFreeCurves": 1.1508321164248843
+          },
+          "0.1": {
+            "sigmaLog10N0": 0.1,
+            "psiStandardError": 0.0042701077127489575,
+            "reductionFraction": 0.018358798747238003,
+            "equivalentFreeCurves": 1.037754065755581
+          },
+          "0.3": {
+            "sigmaLog10N0": 0.3,
+            "psiStandardError": 0.004340869390243611,
+            "reductionFraction": 0.0020916264014158026,
+            "equivalentFreeCurves": 1.0041964142044142
+          },
+          "pinned": {
+            "sigmaLog10N0": 0.0,
+            "psiStandardError": 0.00044921102932369346,
+            "reductionFraction": 0.8967323346142428,
+            "equivalentFreeCurves": 93.77159049062362
+          }
+        }
+      }
+    }
+  },
+  "reductionByCurveCount": {
+    "readNoise": {
+      "1": {
+        "0.3": 0.014415463659506966,
+        "0.1": 0.11077310830339593,
+        "0.05": 0.3018218929359432
+      },
+      "4": {
+        "0.3": 0.002810141768875396,
+        "0.1": 0.024458793552660785,
+        "0.05": 0.08818027214578272
+      },
+      "12": {
+        "0.3": 0.0008634470214476941,
+        "0.1": 0.007690241711699075,
+        "0.05": 0.029723149040015162
+      },
+      "504": {
+        "0.3": 2.2189026137486856e-05,
+        "0.1": 0.00019964731341792774,
+        "0.05": 0.0007978622609693398
+      }
+    },
+    "mismatch": {
+      "1": {
+        "0.3": 0.481659942265549,
+        "0.1": 0.7850210614739097,
+        "0.05": 0.8650267827044399
+      },
+      "4": {
+        "0.3": 0.19175609668808857,
+        "0.1": 0.5764565365293401,
+        "0.05": 0.7575112476815776
+      },
+      "12": {
+        "0.3": 0.07280451302598201,
+        "0.1": 0.3607684358332449,
+        "0.05": 0.608233961326079
+      },
+      "504": {
+        "0.3": 0.0020916264014158026,
+        "0.1": 0.018358798747238003,
+        "0.05": 0.06783237946553244
+      }
+    }
+  },
+  "equivalentFreeCurvesAtOneCurve": {
+    "readNoise": {
+      "0.3": 1.02946654626716,
+      "0.1": 1.2646630329133939,
+      "0.05": 2.051481227243935
+    },
+    "mismatch": {
+      "0.3": 3.7219493133295893,
+      "0.1": 21.637554342454933,
+      "0.05": 54.89146221750419
+    }
+  },
+  "reading": {
+    "whatChanged": "the sigma, and the factor n that was missing",
+    "whyReductionMoves": "SE(psi) with a free N0 is proportional to sigma; the prior term is not. So a larger sigma makes the data look weaker and the prior look stronger, and the reduction fraction rises. Changing sigma from 0.002475 to 0.014 moves it from single digits to 47-86%.",
+    "whyCurveCountMoves": "the prior does not scale with n, so its relative weight falls as 1/n. An external N0 is worth most when you have one curve and almost nothing when you have 504.",
+    "whatItCannotSay": "whether Aida can actually supply an N0 at the assumed precision, and whether the curves are exchangeable. Both are inputs here, not results."
+  },
+  "applied": false,
+  "appliedNote": "Research report only. src/ untouched, no version bump, nothing enters the engine."
+}

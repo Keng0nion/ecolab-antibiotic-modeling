@@ -1,0 +1,67 @@
+name: Validate scientific core (Python)
+
+# Independent Python re-implementation checks. This workflow is separate from
+# the Pages deployment: it does not build or publish the web application and it
+# cannot change the deployed site.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "validation/**"
+      - "data/registry/**"
+      - "data/datasets/**"
+      - "data/examples/**"
+      - "src/model/**"
+      - "src/analysis/**"
+      - ".github/workflows/validate-python.yml"
+  pull_request:
+    paths:
+      - "validation/**"
+      - "data/registry/**"
+      - "data/datasets/**"
+      - "data/examples/**"
+      - "src/model/**"
+      - "src/analysis/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r validation/requirements.txt
+
+      - name: Run validation test suite
+        run: python -m pytest validation/tests -q
+
+      - name: Run full validation report
+        # The committed results use the full grids: 200 replicates per coverage
+        # cell (3600 datasets per split) and 5000 replicates per heterogeneity
+        # level. CI only needs to prove the pipeline runs, so both are reduced.
+        env:
+          ECOLAB_COVERAGE_REPLICATES: "20"
+          ECOLAB_HETEROGENEITY_REPLICATES: "40"
+          ECOLAB_HETEROGENEITY_SWEEP: "20"
+          ECOLAB_VALIDATION_WORKERS: "2"
+          # The replicate and batch stages fit one model per curve. On a 2-core
+          # runner the full 504 + 564 fits take over an hour, so CI runs a
+          # reduced slice to prove the pipeline, while the committed results
+          # come from the full local run.
+          ECOLAB_REPLICATES_MAX_CURVES: "80"
+          ECOLAB_BATCH_MAX_CURVES: "40"
+        run: python validation/run_validation.py all --out validation/results

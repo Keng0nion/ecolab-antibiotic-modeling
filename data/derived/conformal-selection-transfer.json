@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ecolab.conformal-selection-transfer",
+  "generatedFrom": {
+    "study": "conformal-selection-transfer",
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  },
+  "rootSeed": 20261212,
+  "datasets": {
+    "training": {
+      "path": "validation/datasets/figshare-cond00003-replicates-v1/figshare-cond00003-replicates-v1.json",
+      "sha256": "1f0c8158f64aabf937ac5b1a204ed86a8add51c779a7129ec6aa1e08fa19c7ea"
+    },
+    "round04": {
+      "path": "validation/datasets/figshare-cond00007-cross-round-v1/figshare-cond00007-cross-round-v1.json",
+      "sha256": "2f785634ec112a901d1f6dc1df615585291e102dc4eb6b259f83f2df245da2dc"
+    },
+    "round02": {
+      "path": "validation/datasets/figshare-cross-condition-panel-v1/figshare-cross-condition-panel-v1.json",
+      "sha256": "48fa9f75c713d1a1463b7dfe28a6d866b45bc1274f232ca18aaf0aa389286fe1"
+    }
+  },
+  "settings": {
+    "level": 0.8,
+    "fitUnits": 4,
+    "calibrationUnits": 4,
+    "selectedCount": 12,
+    "replicates": 1000
+  },
+  "selectionRule": {
+    "frozen": "Rank training curves by maximum absolute deviation from the training pooled mean; take evenly spaced quantiles. Test pools never enter the ranking.",
+    "stratifiedLabels": [
+      "Curve02586|Round01",
+      "Curve00638|Round01",
+      "Curve00639|Round01",
+      "Curve00961|Round01",
+      "Curve00698|Round01",
+      "Curve02224|Round01",
+      "Curve00262|Round01",
+      "Curve01381|Round01",
+      "Curve00259|Round01",
+      "Curve02401|Round01",
+      "Curve00154|Round01",
+      "Curve02402|Round01"
+    ],
+    "contiguousLabels": [
+      "Curve00025|Round01",
+      "Curve00026|Round01",
+      "Curve00027|Round01",
+      "Curve00028|Round01",
+      "Curve00029|Round01",
+      "Curve00030|Round01",
+      "Curve00031|Round01",
+      "Curve00032|Round01",
+      "Curve00033|Round01",
+      "Curve00034|Round01",
+      "Curve00035|Round01",
+      "Curve00036|Round01"
+    ],
+    "stratifiedDeviationRange": [
+      0.008858974358974647,
+      0.09311858974358997
+    ],
+    "contiguousDeviationRange": [
+      0.012282051282051176,
+      0.025881410256410053
+    ]
+  },
+  "arms": {
+    "contiguous": {
+      "level": 0.8,
+      "selectedCount": 12,
+      "radius": {
+        "mean": 0.011122749999999978,
+        "standardDeviation": 0.001756724514122384
+      },
+      "pools": {
+        "inPoolRemaining": {
+          "scope": "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 288,
+          "coverage": 0.20555555555555555,
+          "standardError": 0.002329289288631481,
+          "interval95": {
+            "lower": 0.20099023244026315,
+            "upper": 0.2101208786708484
+          },
+          "pooledPairInterval95": {
+            "lower": 0.20408361713729425,
+            "upper": 0.2070353487038273
+          },
+          "conditionalStandardDeviation": 0.07365859481508828
+        },
+        "round04Cond00007": {
+          "scope": "out_of_pool_cross_round_cross_medium_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 312,
+          "coverage": 0.05274038461538461,
+          "standardError": 0.0008511078360014899,
+          "interval95": {
+            "lower": 0.05107224390986196,
+            "upper": 0.054408525320907446
+          },
+          "pooledPairInterval95": {
+            "lower": 0.05196158637391177,
+            "upper": 0.05353019637122078
+          },
+          "conditionalStandardDeviation": 0.02691439296181764
+        },
+        "round02Panel": {
+          "scope": "out_of_pool_cross_round_cross_medium_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 288,
+          "coverage": 0,
+          "standardError": 0,
+          "interval95": {
+            "lower": 0,
+            "upper": 0
+          },
+          "pooledPairInterval95": {
+            "lower": 0,
+            "upper": 0.00001333822077245933
+          },
+          "conditionalStandardDeviation": 0
+        }
+      }
+    },
+    "stratified": {
+      "level": 0.8,
+      "selectedCount": 12,
+      "radius": {
+        "mean": 0.06338300000000005,
+        "standardDeviation": 0.02794682380809957
+      },
+      "pools": {
+        "inPoolRemaining": {
+          "scope": "in_pool_random_split_same_batch_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 288,
+          "coverage": 0.8246805555555555,
+          "standardError": 0.0045692249525467205,
+          "interval95": {
+            "lower": 0.8157250392113036,
+            "upper": 0.8336360718998101
+          },
+          "pooledPairInterval95": {
+            "lower": 0.8232875231444664,
+            "upper": 0.8260649266447836
+          },
+          "conditionalStandardDeviation": 0.14449157991722417
+        },
+        "round04Cond00007": {
+          "scope": "out_of_pool_cross_round_cross_medium_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 312,
+          "coverage": 0.5099294871794872,
+          "standardError": 0.009485105762492651,
+          "interval95": {
+            "lower": 0.4913390214954479,
+            "upper": 0.5285199528635257
+          },
+          "pooledPairInterval95": {
+            "lower": 0.5081752725102826,
+            "upper": 0.5116834573407014
+          },
+          "conditionalStandardDeviation": 0.29994538057064873
+        },
+        "round02Panel": {
+          "scope": "out_of_pool_cross_round_cross_medium_DEVELOPMENT_ALREADY_VIEWED",
+          "curveCount": 288,
+          "coverage": 0,
+          "standardError": 0,
+          "interval95": {
+            "lower": 0,
+            "upper": 0
+          },
+          "pooledPairInterval95": {
+            "lower": 0,
+            "upper": 0.00001333822077245933
+          },
+          "conditionalStandardDeviation": 0
+        }
+      }
+    }
+  },
+  "interpretation": [
+    "The same twelve-curve selection rule is applied to both arms; only which curves are selected differs.",
+    "inPoolRemaining is the population the rule was allowed to see. The other two pools were never used for ranking, so they are the out-of-sample test of the heuristic itself.",
+    "All pools are DEVELOPMENT_ALREADY_VIEWED curves; none is an untouched holdout or external validation."
+  ]
+}

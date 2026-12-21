@@ -1,0 +1,118 @@
+name: Real-dataset admission (weekly)
+
+# The seven admission subtests in src/tests/real-dataset.test.js skip
+# themselves when the three original Figshare workbooks are missing, and they
+# are missing from every clone: .gitignore excludes data/raw/* and tracks only
+# acquisition.json. So the public suite is green while the one test that pushes
+# real bytes through the import pipeline never runs, and the summary line reads
+# "1 skipped" — which looks exactly as green as "1 passed".
+#
+# This workflow is where that test actually runs. It is deliberately not
+# attached to push or pull_request:
+#
+#   - a third-party download must never decide whether main is green, and
+#   - the payload's availability is not the repository's to guarantee.
+#
+# Both triggers are therefore non-blocking by construction: a schedule and a
+# manual dispatch. Nothing here can fail a pull request, and no branch
+# protection rule can be satisfied or broken by it.
+#
+# What it proves, in order:
+#   1. the download matches the committed manifest by byte count, MD5 and
+#      SHA-256 (data:acquire:figshare verifies all three and refuses on
+#      mismatch, so a silent upstream replacement fails here, not later);
+#   2. audit:data accepts the payload, which is the check `npm run check`
+#      cannot complete without it;
+#   3. the whole suite passes with the payload present;
+#   4. the admission test ran instead of skipping — asserted explicitly,
+#      because that is the one thing this job exists to establish.
+#
+# Concurrency is pinned to 2 here while package.json keeps 8 for local runs.
+# That is not a preference: docs/coverage-report.md records five of fourteen
+# CI runs at 8 losing files to the 600 s budget on a 4-core runner, and five
+# consecutive runs at 2 finishing clean. A weekly job that goes red because of
+# its own scheduler teaches people to ignore it.
+
+on:
+  schedule:
+    # Mondays, 03:17 UTC. Off the hour on purpose.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real-dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.19.0
+
+      - name: Record runner capacity
+        run: |
+          echo "nproc=$(nproc)"
+          echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
+          echo "node=$(node -v)"
+          echo "uname=$(uname -sm)"
+
+      - name: Acquire the three workbooks and verify byte count, MD5 and SHA-256
+        run: npm run data:acquire:figshare
+
+      - name: Show what arrived
+        run: |
+          ls -l data/raw/figshare-bw25113-growth-v1/
+          echo "tracked in git:"
+          git ls-files data/raw
+
+      - name: Syntax and version checks
+        run: |
+          npm run check:syntax
+          npm run check:version
+
+      - name: Audit the payload and the derived artifacts
+        run: npm run audit:data
+
+      - name: Full suite with the payload present
+        run: node --test --test-timeout=600000 --test-concurrency=2 2>&1 | tee suite.log
+        shell: bash
+
+      - name: The admission test must run, not skip
+        run: |
+          set -o pipefail
+          node --test --test-reporter=spec --test-reporter-destination=real-dataset.txt \
+            src/tests/real-dataset.test.js
+          summary() { grep -E "^ℹ $1 " real-dataset.txt | tail -1 | awk '{print $3}'; }
+          passed=$(summary pass); skipped=$(summary skipped); failed=$(summary fail)
+          line="ADMISSION pass=${passed:-} skipped=${skipped:-} fail=${failed:-} run_id=${GITHUB_RUN_ID}"
+          echo "$line"
+          echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          if [ "${skipped:-1}" != "0" ]; then
+            echo "::error::The admission test skipped. The payload is missing or incomplete, so this job proved nothing."
+            exit 1
+          fi
+          if [ "${failed:-1}" != "0" ]; then
+            echo "::error::The admission test failed. See the log above."
+            exit 1
+          fi
+          if [ "${passed:-0}" -lt 7 ]; then
+            echo "::error::Expected at least 7 passing admission subtests, saw ${passed:-0}."
+            exit 1
+          fi
+        shell: bash
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: real-dataset-run
+          path: |
+            suite.log
+            real-dataset.txt
+          if-no-files-found: warn

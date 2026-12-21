@@ -1,0 +1,393 @@
+{
+  "source": {
+    "citation": "Foerster et al. (2016), BMC Microbiology, supplementary Additional file 1, Tables S1 and S2.",
+    "doi": "10.1186/s12866-016-0838-9",
+    "supplementUrl": "https://static-content.springer.com/esm/art%3A10.1186/s12866-016-0838-9/MediaObjects/12866_2016_838_MOESM1_ESM.pdf",
+    "retrievedOn": "2026-11-26",
+    "reportedStandardErrorType": "model-based standard errors"
+  },
+  "inclusionRule": "Include a row only when each of the four published model-based standard errors is finite, positive, and smaller than the absolute corresponding estimate. This is a conservative fixture-selection rule for numerically informative table entries, not a reanalysis of the paper's likelihood or a proof of formal identifiability.",
+  "interpretationLimit": "These published estimates are used only as provenance-backed regression references for units, equation behavior, and numeric table inclusion. The project does not refit the original observations, recover the paper's likelihood, or claim independent biological validation from these summary tables.",
+  "rows": [
+    {
+      "table": "S1",
+      "row": 1,
+      "file": "22_3_2015_WT_AZ.txt",
+      "antibiotic": "azithromycin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 2.43,
+        "psiMax": 0.67,
+        "psiMin": -2.25,
+        "zMIC": 0.0267
+      },
+      "publishedSe": {
+        "kappa": 0.81,
+        "psiMax": 0.08,
+        "psiMin": 0.17,
+        "zMIC": 0.005
+      }
+    },
+    {
+      "table": "S1",
+      "row": 2,
+      "file": "23_3_2015_WT_AZ.txt",
+      "antibiotic": "azithromycin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 2.64,
+        "psiMax": 0.6,
+        "psiMin": -2.07,
+        "zMIC": 0.0238
+      },
+      "publishedSe": {
+        "kappa": 0.6,
+        "psiMax": 0.06,
+        "psiMin": 0.11,
+        "zMIC": 0.0033
+      }
+    },
+    {
+      "table": "S1",
+      "row": 4,
+      "file": "22_3_2015_WT_CX.txt",
+      "antibiotic": "cefixime",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.42,
+        "psiMax": 0.75,
+        "psiMin": -0.87,
+        "zMIC": 0.0004
+      },
+      "publishedSe": {
+        "kappa": 0.66,
+        "psiMax": 0.17,
+        "psiMin": 0.1,
+        "zMIC": 0.0001
+      }
+    },
+    {
+      "table": "S1",
+      "row": 6,
+      "file": "22_3_2015_WT_CT.txt",
+      "antibiotic": "ceftriaxone",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.58,
+        "psiMax": 0.8,
+        "psiMin": -0.46,
+        "zMIC": 0.0004
+      },
+      "publishedSe": {
+        "kappa": 0.69,
+        "psiMax": 0.08,
+        "psiMin": 0.09,
+        "zMIC": 0.0001
+      }
+    },
+    {
+      "table": "S1",
+      "row": 7,
+      "file": "19_3_2015_WT_Chlor.txt",
+      "antibiotic": "chloramphenicol",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.54,
+        "psiMax": 0.85,
+        "psiMin": -0.12,
+        "zMIC": 0.3767
+      },
+      "publishedSe": {
+        "kappa": 0.28,
+        "psiMax": 0.03,
+        "psiMin": 0.04,
+        "zMIC": 0.1099
+      }
+    },
+    {
+      "table": "S1",
+      "row": 8,
+      "file": "22_3_2015_WT_Chlor.txt",
+      "antibiotic": "chloramphenicol",
+      "strain": "DG666",
+      "published": {
+        "kappa": 2.04,
+        "psiMax": 0.61,
+        "psiMin": -0.1,
+        "zMIC": 0.5762
+      },
+      "publishedSe": {
+        "kappa": 0.43,
+        "psiMax": 0.02,
+        "psiMin": 0.03,
+        "zMIC": 0.1461
+      }
+    },
+    {
+      "table": "S1",
+      "row": 10,
+      "file": "22_3_2015_WT_Gen.txt",
+      "antibiotic": "gentamicin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.17,
+        "psiMax": 0.96,
+        "psiMin": -7.96,
+        "zMIC": 0.2117
+      },
+      "publishedSe": {
+        "kappa": 0.28,
+        "psiMax": 0.19,
+        "psiMin": 1.6,
+        "zMIC": 0.0474
+      }
+    },
+    {
+      "table": "S1",
+      "row": 11,
+      "file": "19_3_2015_WT_Pen.txt",
+      "antibiotic": "penicillin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.19,
+        "psiMax": 0.77,
+        "psiMin": -2.06,
+        "zMIC": 0.0053
+      },
+      "publishedSe": {
+        "kappa": 0.29,
+        "psiMax": 0.15,
+        "psiMin": 0.18,
+        "zMIC": 0.0013
+      }
+    },
+    {
+      "table": "S1",
+      "row": 12,
+      "file": "22_3_2015_WT_Pen.txt",
+      "antibiotic": "penicillin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.01,
+        "psiMax": 1.05,
+        "psiMin": -1.15,
+        "zMIC": 0.0029
+      },
+      "publishedSe": {
+        "kappa": 0.19,
+        "psiMax": 0.11,
+        "psiMin": 0.09,
+        "zMIC": 0.0005
+      }
+    },
+    {
+      "table": "S1",
+      "row": 13,
+      "file": "19_3_2015_WT_Spec.txt",
+      "antibiotic": "spectinomycin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 2.41,
+        "psiMax": 0.76,
+        "psiMin": -10.3,
+        "zMIC": 5.6452
+      },
+      "publishedSe": {
+        "kappa": 0.11,
+        "psiMax": 0.04,
+        "psiMin": 0.22,
+        "zMIC": 0.2181
+      }
+    },
+    {
+      "table": "S1",
+      "row": 14,
+      "file": "22_3_2015_WT_Spec.txt",
+      "antibiotic": "spectinomycin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.61,
+        "psiMax": 0.71,
+        "psiMin": -8.94,
+        "zMIC": 4.6836
+      },
+      "publishedSe": {
+        "kappa": 0.33,
+        "psiMax": 0.22,
+        "psiMin": 0.96,
+        "zMIC": 1.2304
+      }
+    },
+    {
+      "table": "S1",
+      "row": 15,
+      "file": "19_3_2015_WT_Tet.txt",
+      "antibiotic": "tetracycline",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.14,
+        "psiMax": 0.72,
+        "psiMin": -0.25,
+        "zMIC": 0.3259
+      },
+      "publishedSe": {
+        "kappa": 0.19,
+        "psiMax": 0.03,
+        "psiMin": 0.05,
+        "zMIC": 0.086
+      }
+    },
+    {
+      "table": "S1",
+      "row": 16,
+      "file": "22_3_2015_WT_Tet.txt",
+      "antibiotic": "tetracycline",
+      "strain": "DG666",
+      "published": {
+        "kappa": 0.9,
+        "psiMax": 0.83,
+        "psiMin": -0.13,
+        "zMIC": 0.7067
+      },
+      "publishedSe": {
+        "kappa": 0.17,
+        "psiMax": 0.04,
+        "psiMin": 0.07,
+        "zMIC": 0.3721
+      }
+    },
+    {
+      "table": "S1",
+      "row": 17,
+      "file": "19_3_2015_WT_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.04,
+        "psiMax": 0.98,
+        "psiMin": -7.34,
+        "zMIC": 0.0017
+      },
+      "publishedSe": {
+        "kappa": 0.21,
+        "psiMax": 0.25,
+        "psiMin": 0.7,
+        "zMIC": 0.0005
+      }
+    },
+    {
+      "table": "S1",
+      "row": 18,
+      "file": "22_3_2015_WT_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "DG666",
+      "published": {
+        "kappa": 1.19,
+        "psiMax": 0.43,
+        "psiMin": -10.4,
+        "zMIC": 0.0018
+      },
+      "publishedSe": {
+        "kappa": 0.29,
+        "psiMax": 0.29,
+        "psiMin": 1.27,
+        "zMIC": 0.0009
+      }
+    },
+    {
+      "table": "S2",
+      "row": 19,
+      "file": "22_5_2015_WHOG_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "WHOG",
+      "published": {
+        "kappa": 0.69,
+        "psiMax": 0.86,
+        "psiMin": -2.22,
+        "zMIC": 0.0327
+      },
+      "publishedSe": {
+        "kappa": 0.14,
+        "psiMax": 0.12,
+        "psiMin": 0.35,
+        "zMIC": 0.0094
+      }
+    },
+    {
+      "table": "S2",
+      "row": 20,
+      "file": "22_5_2015_WHOK_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "WHOK",
+      "published": {
+        "kappa": 1.47,
+        "psiMax": 0.75,
+        "psiMin": -0.74,
+        "zMIC": 18.3111
+      },
+      "publishedSe": {
+        "kappa": 0.29,
+        "psiMax": 0.03,
+        "psiMin": 0.18,
+        "zMIC": 3.9561
+      }
+    },
+    {
+      "table": "S2",
+      "row": 21,
+      "file": "22_5_2015_WHOL_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "WHOL",
+      "published": {
+        "kappa": 1.56,
+        "psiMax": 0.89,
+        "psiMin": -1.02,
+        "zMIC": 6.351
+      },
+      "publishedSe": {
+        "kappa": 0.27,
+        "psiMax": 0.06,
+        "psiMin": 0.1,
+        "zMIC": 0.7475
+      }
+    },
+    {
+      "table": "S2",
+      "row": 22,
+      "file": "22_5_2015_WHOM_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "WHOM",
+      "published": {
+        "kappa": 3.49,
+        "psiMax": 0.62,
+        "psiMin": -1.18,
+        "zMIC": 0.2122
+      },
+      "publishedSe": {
+        "kappa": 0.77,
+        "psiMax": 0.05,
+        "psiMin": 0.04,
+        "zMIC": 0.0142
+      }
+    },
+    {
+      "table": "S2",
+      "row": 23,
+      "file": "22_5_2015_WHON_CIP.txt",
+      "antibiotic": "ciprofloxacin",
+      "strain": "WHON",
+      "published": {
+        "kappa": 1.58,
+        "psiMax": 0.81,
+        "psiMin": -0.6,
+        "zMIC": 1.7405
+      },
+      "publishedSe": {
+        "kappa": 0.24,
+        "psiMax": 0.04,
+        "psiMin": 0.04,
+        "zMIC": 0.1912
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "kind": "ecolab.accuracy-od-range",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "validation/accuracy/od_range_check.py",
+  "thresholds": [
+    0.6,
+    1.0
+  ],
+  "perDataset": {
+    "figshare-cond00003-replicates-v1": {
+      "observations": 21792,
+      "min": 0.08,
+      "max": 0.481,
+      "median": 0.241,
+      "p99": 0.361,
+      "shareAtOrAbove": {
+        "0.6": 0.0,
+        "1.0": 0.0
+      },
+      "pointsAtOrAbove": {
+        "0.6": 0,
+        "1.0": 0
+      }
+    },
+    "figshare-cond00007-cross-round-v1": {
+      "observations": 24384,
+      "min": 0.077,
+      "max": 0.606,
+      "median": 0.235,
+      "p99": 0.382,
+      "shareAtOrAbove": {
+        "0.6": 4.101049868766404e-05,
+        "1.0": 0.0
+      },
+      "pointsAtOrAbove": {
+        "0.6": 1,
+        "1.0": 0
+      }
+    },
+    "figshare-cross-condition-panel-v1": {
+      "observations": 12672,
+      "min": 0.079,
+      "max": 0.398,
+      "median": 0.103,
+      "p99": 0.234,
+      "shareAtOrAbove": {
+        "0.6": 0.0,
+        "1.0": 0.0
+      },
+      "pointsAtOrAbove": {
+        "0.6": 0,
+        "1.0": 0
+      }
+    },
+    "figshare-ecoli-bw25113-defined-media-v1": {
+      "observations": 1733,
+      "min": 0.081,
+      "max": 1.312,
+      "median": 0.58,
+      "p99": 1.302,
+      "shareAtOrAbove": {
+        "0.6": 0.48066935949221,
+        "1.0": 0.04904789382573572
+      },
+      "pointsAtOrAbove": {
+        "0.6": 833,
+        "1.0": 85
+      }
+    }
+  },
+  "pooled": {
+    "observations": 60581,
+    "min": 0.077,
+    "max": 1.312,
+    "median": 0.188,
+    "p99": 0.696,
+    "shareAtOrAbove": {
+      "0.6": 0.013766692527360064,
+      "1.0": 0.001403080173651805
+    }
+  },
+  "decision": {
+    "linearOdRegimeEndsAround": 0.6,
+    "datasetsReachingNonlinearRegime": [
+      "figshare-ecoli-bw25113-defined-media-v1"
+    ],
+    "datasetsTouchingBoundaryOnly": [
+      "figshare-cond00007-cross-round-v1"
+    ],
+    "datasetsEntirelyLinear": [
+      "figshare-cond00003-replicates-v1",
+      "figshare-cross-condition-panel-v1"
+    ],
+    "stopB4": false,
+    "reason": "one dataset reaches 0.6 and beyond, so B4 does not stop, but the evidence for a nonlinear observation model rests on that dataset alone"
+  },
+  "role": "DEVELOPMENT_ALREADY_VIEWED"
+}

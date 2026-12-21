@@ -1,0 +1,1207 @@
+{
+  "kind": "ecolab.validation.external",
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "datasetId": "figshare-ecoli-bw25113-defined-media-v1",
+    "title": "Untreated Escherichia coli BW25113 OD600 growth in five chemically defined media",
+    "source": {
+      "title": "Ten thousand growth curves of different bacteria grown in hundreds of different media",
+      "authors": [
+        "Honoka Aida",
+        "Bei-Wen Ying"
+      ],
+      "doi": "10.6084/m9.figshare.31239436",
+      "url": "https://doi.org/10.6084/m9.figshare.31239436",
+      "files": [
+        "Curves_I.xlsx",
+        "Curves_II.xlsx",
+        "Curves_III.xlsx",
+        "Info_I.xlsx",
+        "Info_II.xlsx",
+        "Info_III.xlsx"
+      ]
+    },
+    "license": "CC-BY-4.0",
+    "conditions": {
+      "organism": "Escherichia coli",
+      "strain": "BW25113",
+      "temperatureC": 37,
+      "plateFormat": "96-well plate",
+      "workingVolumeUl": 200,
+      "samplingIntervalMinutes": 30,
+      "treatment": "untreated",
+      "antibioticExposure": false,
+      "rawOdBlankCorrection": "none; source OD600 values are unblanked"
+    },
+    "timeWindowHours": [
+      0.5,
+      24.0
+    ],
+    "media": [
+      "SW_c00003",
+      "SI_c00003",
+      "LE_c00187",
+      "LE_c00115",
+      "LE_c00113"
+    ],
+    "observationCount": 1733,
+    "curveCount": 43
+  },
+  "media": [
+    {
+      "mediumId": "SW_c00003",
+      "observationCount": 560,
+      "independentUnitCount": 12,
+      "trainingObservations": 468,
+      "developmentObservations": 92,
+      "onsetHours": 5.0,
+      "perCurve": {
+        "curveCount": 12,
+        "perCurveMacroRmse": 0.020280295827083766,
+        "perCurveRmse": [
+          0.018250690408448168,
+          0.016126252812569807,
+          0.01725827597615462,
+          0.017805485696094518,
+          0.02255586980471672,
+          0.021290036997280864,
+          0.02236898090535045,
+          0.022883692640077922,
+          0.02151016854998418,
+          0.020780959411536258,
+          0.02076247900818895,
+          0.021770657714602723
+        ],
+        "perCurvePsiMax": [
+          0.6420665353728924,
+          0.6622590323300953,
+          0.6633321196651802,
+          0.674619800609265,
+          0.6259793889020318,
+          0.6446913394159303,
+          0.6676913743841377,
+          0.6506817864451377,
+          0.6716963509453742,
+          0.6740219709703928,
+          0.6453251802677111,
+          0.6680207486784658
+        ],
+        "onsetHoursPerCurve": [
+          5.0,
+          5.0,
+          4.5,
+          4.5,
+          5.0,
+          4.5,
+          4.5,
+          4.5,
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "onsetSpreadHours": 0.5
+      },
+      "pooling": {
+        "valid": true,
+        "onsetSpreadHours": 0.5,
+        "toleranceHours": 1.0,
+        "verdict": "pooled_ok",
+        "perCurveMacroRmse": 0.020280295827083766,
+        "pooledMacroRmse": 0.023758752621098146,
+        "pooledOverPerCurve": 1.1715190361951722
+      },
+      "randomEffects": {
+        "heterogeneous": false,
+        "perCurveMacroRmse": 0.020280295827083766,
+        "parameters": {
+          "psiMaxLog10PerHour": {
+            "estimate": 0.6572153382104181,
+            "standardError": 0.010706269693050652,
+            "fixedEffectEstimate": 0.6572153382104181,
+            "betweenCurveStandardDeviation": 0.0,
+            "iSquared": 0.0,
+            "q": 1.86053637594697
+          },
+          "initialStates.pooled.log10PopulationDensity": {
+            "estimate": 4.4299946535227495,
+            "standardError": 0.07579259838816936,
+            "fixedEffectEstimate": 4.4299946535227495,
+            "betweenCurveStandardDeviation": 0.0,
+            "iSquared": 0.0,
+            "q": 1.0588649622070787
+          }
+        }
+      },
+      "trainingFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.6577460955062767,
+          "initialStates.pooled.log10PopulationDensity": 4.429505204540516
+        },
+        "nuisance": {
+          "baselineOd": 0.10010290555502133,
+          "scaleOd": 0.7733508713710593
+        },
+        "macroRmse": 0.023758752621098146,
+        "pooledRmse": 0.02395900082019582
+      },
+      "developmentFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.6447759565555886,
+          "initialStates.pooled.log10PopulationDensity": 4.508434692298938
+        },
+        "relativeDifferenceVsTraining": {
+          "psiMaxLog10PerHour": 0.019719066428976365,
+          "initialStates.pooled.log10PopulationDensity": 0.017819030368790196
+        }
+      },
+      "heldOut": {
+        "frozenTrainingParametersRmse": 0.02539027659731895,
+        "developmentRefitRmse": 0.02425956800403761
+      },
+      "profileLikelihood": {
+        "psiMaxLog10PerHour": {
+          "range": {
+            "lower": 0.6312561322906363,
+            "upper": 0.6857909994433057
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "range": {
+            "lower": 4.230585871177623,
+            "upper": 4.617490908887896
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        }
+      }
+    },
+    {
+      "mediumId": "SI_c00003",
+      "observationCount": 542,
+      "independentUnitCount": 12,
+      "trainingObservations": 448,
+      "developmentObservations": 94,
+      "onsetHours": 3.75,
+      "perCurve": {
+        "curveCount": 12,
+        "perCurveMacroRmse": 0.020961896381215955,
+        "perCurveRmse": [
+          0.019693386109792654,
+          0.02183432355109895,
+          0.02145517027877772,
+          0.021028615068127404,
+          0.021833038457729093,
+          0.019959012285381487,
+          0.02301827020641081,
+          0.022530232872323648,
+          0.01913276244786027,
+          0.020311266426739315,
+          0.02039149369663631,
+          0.02035518517371379
+        ],
+        "perCurvePsiMax": [
+          0.1790411595915304,
+          0.17962613688804166,
+          0.17726799462119158,
+          0.1835952513686839,
+          0.1719044355437178,
+          0.17703004600809602,
+          0.1774857440151837,
+          0.17286507327955541,
+          0.18838519167395165,
+          0.18904662898181943,
+          0.18214585262139543,
+          0.18786399371718654
+        ],
+        "onsetHoursPerCurve": [
+          3.5,
+          3.5,
+          3.5,
+          3.5,
+          3.5,
+          3.5,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ],
+        "onsetSpreadHours": 0.5
+      },
+      "pooling": {
+        "valid": true,
+        "onsetSpreadHours": 0.5,
+        "toleranceHours": 1.0,
+        "verdict": "pooled_ok",
+        "perCurveMacroRmse": 0.020961896381215955,
+        "pooledMacroRmse": 0.03266380127568795,
+        "pooledOverPerCurve": 1.5582464812180887
+      },
+      "randomEffects": {
+        "heterogeneous": false,
+        "perCurveMacroRmse": 0.020961896381215955,
+        "parameters": {
+          "psiMaxLog10PerHour": {
+            "estimate": 0.1783634334220514,
+            "standardError": 0.0023335320680018656,
+            "fixedEffectEstimate": 0.1783634334220514,
+            "betweenCurveStandardDeviation": 0.0,
+            "iSquared": 0.0,
+            "q": 3.7165803857468926
+          },
+          "initialStates.pooled.log10PopulationDensity": {
+            "estimate": 7.794054070361675,
+            "standardError": 0.014515193921236713,
+            "fixedEffectEstimate": 7.794054070361675,
+            "betweenCurveStandardDeviation": 0.0,
+            "iSquared": 0.0,
+            "q": 5.791955679706019
+          }
+        }
+      },
+      "trainingFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.17486706313002542,
+          "initialStates.pooled.log10PopulationDensity": 7.79484617654188
+        },
+        "nuisance": {
+          "baselineOd": 0.0,
+          "scaleOd": 0.6662060177962134
+        },
+        "macroRmse": 0.03266380127568795,
+        "pooledRmse": 0.03310463788545363
+      },
+      "developmentFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.17283255885649906,
+          "initialStates.pooled.log10PopulationDensity": 7.808958087016536
+        },
+        "relativeDifferenceVsTraining": {
+          "psiMaxLog10PerHour": 0.011634576787130976,
+          "initialStates.pooled.log10PopulationDensity": 0.0018104155175151981
+        }
+      },
+      "heldOut": {
+        "frozenTrainingParametersRmse": 0.025489701873150795,
+        "developmentRefitRmse": 0.023709733991379343
+      },
+      "profileLikelihood": {
+        "psiMaxLog10PerHour": {
+          "range": {
+            "lower": 0.16766398086487402,
+            "upper": 0.1840045469457313
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "range": {
+            "lower": 7.726944456914152,
+            "upper": 7.836648718124972
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        }
+      }
+    },
+    {
+      "mediumId": "LE_c00187",
+      "observationCount": 198,
+      "independentUnitCount": 7,
+      "trainingObservations": 148,
+      "developmentObservations": 50,
+      "onsetHours": 5.0,
+      "perCurve": {
+        "curveCount": 7,
+        "perCurveMacroRmse": 0.027484038811199044,
+        "perCurveRmse": [
+          0.014218041701602875,
+          0.02801677646260516,
+          0.02648736471048661,
+          0.026569817307841744,
+          0.03306962952971908,
+          0.03214817065126144,
+          0.031878471314876415
+        ],
+        "perCurvePsiMax": [
+          0.5094782050119349,
+          0.43700051727261224,
+          0.4522656144173641,
+          0.44969070253490057,
+          0.4251505675052089,
+          0.43027006330058554,
+          0.4204566231701115
+        ],
+        "onsetHoursPerCurve": [
+          5.0,
+          5.0,
+          4.5,
+          5.0,
+          5.0,
+          4.5,
+          4.5
+        ],
+        "onsetSpreadHours": 0.5
+      },
+      "pooling": {
+        "valid": true,
+        "onsetSpreadHours": 0.5,
+        "toleranceHours": 1.0,
+        "verdict": "pooled_ok",
+        "perCurveMacroRmse": 0.027484038811199044,
+        "pooledMacroRmse": 0.032981109783674675,
+        "pooledOverPerCurve": 1.2000095768397663
+      },
+      "randomEffects": {
+        "heterogeneous": true,
+        "perCurveMacroRmse": 0.027484038811199044,
+        "parameters": {
+          "psiMaxLog10PerHour": {
+            "estimate": 0.4497251538682684,
+            "standardError": 0.01637238105884076,
+            "fixedEffectEstimate": 0.4684406538822526,
+            "betweenCurveStandardDeviation": 0.03628459865605713,
+            "iSquared": 0.7315955811202531,
+            "q": 22.354326449029806
+          },
+          "initialStates.pooled.log10PopulationDensity": {
+            "estimate": 5.7911756238805365,
+            "standardError": 0.10903587278056572,
+            "fixedEffectEstimate": 5.674917927015353,
+            "betweenCurveStandardDeviation": 0.23460538486682442,
+            "iSquared": 0.6902441748419299,
+            "q": 19.370095774431903
+          }
+        }
+      },
+      "trainingFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.4295806521358683,
+          "initialStates.pooled.log10PopulationDensity": 5.9269753367049995
+        },
+        "nuisance": {
+          "baselineOd": 0.06303354257788496,
+          "scaleOd": 1.2268287781653755
+        },
+        "macroRmse": 0.032981109783674675,
+        "pooledRmse": 0.032563137717408
+      },
+      "developmentFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.45097412304408235,
+          "initialStates.pooled.log10PopulationDensity": 5.7774208196333845
+        },
+        "relativeDifferenceVsTraining": {
+          "psiMaxLog10PerHour": 0.04980082506473703,
+          "initialStates.pooled.log10PopulationDensity": 0.025232856318035114
+        }
+      },
+      "heldOut": {
+        "frozenTrainingParametersRmse": 0.027257214325253413,
+        "developmentRefitRmse": 0.02659181835816032
+      },
+      "profileLikelihood": {
+        "psiMaxLog10PerHour": {
+          "range": {
+            "lower": 0.41007668321220453,
+            "upper": 0.4502894951312296
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "range": {
+            "lower": 5.779306496108138,
+            "upper": 6.066446396047696
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        }
+      }
+    },
+    {
+      "mediumId": "LE_c00115",
+      "observationCount": 211,
+      "independentUnitCount": 6,
+      "trainingObservations": 154,
+      "developmentObservations": 57,
+      "onsetHours": 9.75,
+      "perCurve": {
+        "curveCount": 6,
+        "perCurveMacroRmse": 0.014680233723083419,
+        "perCurveRmse": [
+          0.016373996564211495,
+          0.0024747537022963397,
+          0.0037647255028012026,
+          0.007875255250769308,
+          0.04000086093343263,
+          0.017591810384989533
+        ],
+        "perCurvePsiMax": [
+          0.5263593022364925,
+          0.5595200582557536,
+          0.5563911318100396,
+          0.4349542565133899,
+          0.42115341164960324,
+          0.4114527888810775
+        ],
+        "onsetHoursPerCurve": [
+          8.5,
+          8.5,
+          8.5,
+          11.0,
+          11.0,
+          11.0
+        ],
+        "onsetSpreadHours": 2.5
+      },
+      "pooling": {
+        "valid": false,
+        "onsetSpreadHours": 2.5,
+        "toleranceHours": 1.0,
+        "verdict": "batch_effect",
+        "perCurveMacroRmse": 0.014680233723083419,
+        "pooledMacroRmse": 0.10957662651479455,
+        "pooledOverPerCurve": 7.464229015815643
+      },
+      "randomEffects": {
+        "heterogeneous": true,
+        "perCurveMacroRmse": 0.014680233723083419,
+        "parameters": {
+          "psiMaxLog10PerHour": {
+            "estimate": 0.49144055222478933,
+            "standardError": 0.023421367921041106,
+            "fixedEffectEstimate": 0.542391699493159,
+            "betweenCurveStandardDeviation": 0.05326787734900518,
+            "iSquared": 0.9657617394505398,
+            "q": 146.03545623402982
+          },
+          "initialStates.pooled.log10PopulationDensity": {
+            "estimate": 3.0130108869396053,
+            "standardError": 0.0367671748175846,
+            "fixedEffectEstimate": 3.0130108869396053,
+            "betweenCurveStandardDeviation": 0.0,
+            "iSquared": 0.0,
+            "q": 2.4983394991168577
+          }
+        }
+      },
+      "trainingFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.3141622720099695,
+          "initialStates.pooled.log10PopulationDensity": 5.03235894829755
+        },
+        "nuisance": {
+          "baselineOd": 0.08930988203081353,
+          "scaleOd": 0.6324224621786976
+        },
+        "macroRmse": 0.10957662651479455,
+        "pooledRmse": 0.11700994290989367
+      },
+      "developmentFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.5390922246989799,
+          "initialStates.pooled.log10PopulationDensity": 3.2077264945129316
+        },
+        "relativeDifferenceVsTraining": {
+          "psiMaxLog10PerHour": 0.7159674242547894,
+          "initialStates.pooled.log10PopulationDensity": 0.36257994958843165
+        }
+      },
+      "heldOut": {
+        "frozenTrainingParametersRmse": 0.22529548797766227,
+        "developmentRefitRmse": 0.012236975884454772
+      },
+      "profileLikelihood": {
+        "psiMaxLog10PerHour": {
+          "range": {
+            "lower": 0.22727566340964672,
+            "upper": 0.44150956465863905
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "range": {
+            "lower": 3.4547329791105312,
+            "upper": 5.816007491667653
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        }
+      }
+    },
+    {
+      "mediumId": "LE_c00113",
+      "observationCount": 222,
+      "independentUnitCount": 6,
+      "trainingObservations": 144,
+      "developmentObservations": 78,
+      "onsetHours": 10.5,
+      "perCurve": {
+        "curveCount": 6,
+        "perCurveMacroRmse": 0.010564254062602233,
+        "perCurveRmse": [
+          0.015642057200934492,
+          0.007279455848640109,
+          0.003975669241568428,
+          0.012158386495449902,
+          0.009501958708609122,
+          0.014827996880411344
+        ],
+        "perCurvePsiMax": [
+          0.5251940652634437,
+          0.4903537778167976,
+          0.5228307799805574,
+          0.38093567463928246,
+          0.347241199425329,
+          0.393521681834229
+        ],
+        "onsetHoursPerCurve": [
+          9.0,
+          9.0,
+          9.0,
+          12.0,
+          12.5,
+          12.0
+        ],
+        "onsetSpreadHours": 3.5
+      },
+      "pooling": {
+        "valid": false,
+        "onsetSpreadHours": 3.5,
+        "toleranceHours": 1.0,
+        "verdict": "batch_effect",
+        "perCurveMacroRmse": 0.010564254062602233,
+        "pooledMacroRmse": 0.15002532143271827,
+        "pooledOverPerCurve": 14.201222399962178
+      },
+      "randomEffects": {
+        "heterogeneous": true,
+        "perCurveMacroRmse": 0.010564254062602233,
+        "parameters": {
+          "psiMaxLog10PerHour": {
+            "estimate": 0.443258697247066,
+            "standardError": 0.03598494993639747,
+            "fixedEffectEstimate": 0.4581528421580728,
+            "betweenCurveStandardDeviation": 0.08697604183011304,
+            "iSquared": 0.9805241187645501,
+            "q": 256.7277926761558
+          },
+          "initialStates.pooled.log10PopulationDensity": {
+            "estimate": 3.204073820804947,
+            "standardError": 0.10618709831675792,
+            "fixedEffectEstimate": 3.1499529188050124,
+            "betweenCurveStandardDeviation": 0.19467415433346225,
+            "iSquared": 0.6144415910149175,
+            "q": 12.96820373639796
+          }
+        }
+      },
+      "trainingFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.1834304694595779,
+          "initialStates.pooled.log10PopulationDensity": 6.617287936413409
+        },
+        "nuisance": {
+          "baselineOd": 0.06881578049737133,
+          "scaleOd": 0.6675126093698249
+        },
+        "macroRmse": 0.15002532143271827,
+        "pooledRmse": 0.14589046161761446
+      },
+      "developmentFit": {
+        "parameters": {
+          "psiMaxLog10PerHour": 0.4452361251468323,
+          "initialStates.pooled.log10PopulationDensity": 3.745423544072582
+        },
+        "relativeDifferenceVsTraining": {
+          "psiMaxLog10PerHour": 1.4272746314098481,
+          "initialStates.pooled.log10PopulationDensity": 0.4339941710164401
+        }
+      },
+      "heldOut": {
+        "frozenTrainingParametersRmse": 0.1893358610579161,
+        "developmentRefitRmse": 0.17590187743750832
+      },
+      "profileLikelihood": {
+        "psiMaxLog10PerHour": {
+          "range": {
+            "lower": 0.1085888603740894,
+            "upper": 0.31688921792902786
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        },
+        "initialStates.pooled.log10PopulationDensity": {
+          "range": {
+            "lower": 5.147198034828617,
+            "upper": 7.446034036558308
+          },
+          "status": "identified",
+          "openLower": false,
+          "openUpper": false
+        }
+      }
+    }
+  ],
+  "summary": {
+    "psiMaxAcrossMedia": {
+      "minimum": 0.17486706313002542,
+      "median": 0.3141622720099695,
+      "maximum": 0.6577460955062767,
+      "spreadRelative": 1.537036988199932
+    },
+    "psiMaxPerCurveMedianAcrossMedia": {
+      "minimum": 0.17933364823978604,
+      "median": 0.44193772982551327,
+      "maximum": 0.6627955759976378,
+      "spreadRelative": 1.0939593864247192,
+      "byMedium": {
+        "SW_c00003": 0.6627955759976378,
+        "SI_c00003": 0.17933364823978604,
+        "LE_c00187": 0.43700051727261224,
+        "LE_c00115": 0.4806567793749412,
+        "LE_c00113": 0.44193772982551327
+      }
+    },
+    "trainingMacroRmseAcrossMedia": {
+      "minimum": 0.023758752621098146,
+      "median": 0.032981109783674675,
+      "maximum": 0.15002532143271827
+    },
+    "heldOutMacroRmseAcrossMedia": {
+      "minimum": 0.02539027659731895,
+      "median": 0.027257214325253413,
+      "maximum": 0.22529548797766227
+    },
+    "developmentRefitRelativeDifferencePsiMax": {
+      "median": 0.04980082506473703,
+      "maximum": 1.4272746314098481
+    },
+    "fitQuality": {
+      "goodFitThresholdOd": 0.05,
+      "goodFitMedia": [
+        "SW_c00003",
+        "SI_c00003",
+        "LE_c00187"
+      ],
+      "poorFitMedia": [
+        "LE_c00115",
+        "LE_c00113"
+      ]
+    },
+    "onsetHoursVsResidual": [
+      {
+        "mediumId": "SI_c00003",
+        "onsetHours": 3.75,
+        "trainingMacroRmse": 0.03266380127568795
+      },
+      {
+        "mediumId": "SW_c00003",
+        "onsetHours": 5.0,
+        "trainingMacroRmse": 0.023758752621098146
+      },
+      {
+        "mediumId": "LE_c00187",
+        "onsetHours": 5.0,
+        "trainingMacroRmse": 0.032981109783674675
+      },
+      {
+        "mediumId": "LE_c00115",
+        "onsetHours": 9.75,
+        "trainingMacroRmse": 0.10957662651479455
+      },
+      {
+        "mediumId": "LE_c00113",
+        "onsetHours": 10.5,
+        "trainingMacroRmse": 0.15002532143271827
+      }
+    ],
+    "pooling": {
+      "toleranceHours": 1.0,
+      "validMedia": [
+        "SW_c00003",
+        "SI_c00003",
+        "LE_c00187"
+      ],
+      "invalidMedia": [
+        "LE_c00115",
+        "LE_c00113"
+      ],
+      "perCurveMacroRmseRange": {
+        "minimum": 0.010564254062602233,
+        "maximum": 0.027484038811199044
+      },
+      "pooledOverPerCurveRange": {
+        "minimum": 1.1715190361951722,
+        "maximum": 14.201222399962178
+      }
+    }
+  },
+  "interpretation": "Each medium is fitted separately because psiMax is a property of the medium and the strain together, not a strain constant. Fitting every curve on its own shows the growth law is adequate everywhere (per-curve macro RMSE is small for all five media); the large pooled residuals appear only where replicate curves start growing at different times, which breaks the shared-parameter assumption. That is a replicate heterogeneity problem, not a missing lag term in the growth law.",
+  "heterogeneityStudy": {
+    "kind": "ecolab.validation.heterogeneity",
+    "schemaVersion": "1.0.0",
+    "design": {
+      "conditionPsi": 0.45,
+      "conditionLog10N0": 4.6,
+      "noiseOd": 0.004,
+      "curvesPerCondition": 4,
+      "replicates": 5000,
+      "heterogeneityLevels": [
+        0.0,
+        0.08,
+        0.16
+      ],
+      "curveCountSweep": [
+        6,
+        8,
+        12
+      ],
+      "curveSweepReplicates": 800,
+      "baseSeed": 20261202
+    },
+    "levels": [
+      {
+        "betweenCurveSd": 0.0,
+        "curves": 4,
+        "replicates": 5000,
+        "pooled": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.45017156580871925,
+            "bias": 0.00017156580871924287,
+            "relativeBias": 0.0003812573527094286,
+            "rmse": 0.00671403319536722,
+            "standardDeviation": 0.006712512084567788
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 4.598221421842712,
+            "bias": -0.001778578157287214,
+            "relativeBias": -0.00038664742549722047,
+            "rmse": 0.06661969797698658,
+            "standardDeviation": 0.06660261256049425
+          },
+          "macroRmse": 0.003934273577611362
+        },
+        "meta": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.44996283356516986,
+            "bias": -3.716643483014925e-05,
+            "relativeBias": -8.259207740033167e-05,
+            "rmse": 0.00677900437962658,
+            "standardDeviation": 0.006779580486832047
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 4.600233567492052,
+            "bias": 0.00023356749205216687,
+            "relativeBias": 5.077554175047106e-05,
+            "rmse": 0.06725336867945646,
+            "standardDeviation": 0.0672596893995592
+          },
+          "macroRmse": 0.0037919078200513868,
+          "psiIntervalCoverage": 0.9466
+        },
+        "dl": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.44990849908055863,
+            "bias": -9.15009194413785e-05,
+            "relativeBias": -0.00020333537653639667,
+            "rmse": 0.006782675343721964,
+            "standardDeviation": 0.0067827364317637915
+          },
+          "psiIntervalCoverage": 0.9542,
+          "psiMeanStandardError": 0.0073401011909865815
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.44996283356516986,
+            "bias": -3.716643483014925e-05,
+            "relativeBias": -8.259207740033167e-05,
+            "rmse": 0.00677900437962658,
+            "standardDeviation": 0.006779580486832047
+          },
+          "psiIntervalCoverage": 0.9466,
+          "psiMeanStandardError": 0.006038106203351555
+        },
+        "rmseRatioPooledOverMeta": 0.9904158220557251,
+        "rmseRatioDlOverReml": 1.0005415196524163
+      },
+      {
+        "betweenCurveSd": 0.08,
+        "curves": 4,
+        "replicates": 5000,
+        "pooled": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.3247738829495697,
+            "bias": -0.1252261170504303,
+            "relativeBias": -0.2782802601120673,
+            "rmse": 0.14546775331017342,
+            "standardDeviation": 0.07402960852367813
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 5.818242754066144,
+            "bias": 1.2182427540661447,
+            "relativeBias": 0.26483538131872714,
+            "rmse": 1.3691337854671266,
+            "standardDeviation": 0.6248920008092727
+          },
+          "macroRmse": 0.027086914721767795
+        },
+        "meta": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.4490933501406971,
+            "bias": -0.0009066498593028882,
+            "relativeBias": -0.0020147774651175293,
+            "rmse": 0.03971484782327913,
+            "standardDeviation": 0.03970846856974058
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 4.601608485914393,
+            "bias": 0.0016084859143932206,
+            "relativeBias": 0.00034967085095504797,
+            "rmse": 0.07799041190703429,
+            "standardDeviation": 0.07798162186798827
+          },
+          "macroRmse": 0.0037883891551426046,
+          "psiIntervalCoverage": 0.9526
+        },
+        "dl": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.44892566854306987,
+            "bias": -0.0010743314569301443,
+            "relativeBias": -0.002387403237622543,
+            "rmse": 0.039674385966825904,
+            "standardDeviation": 0.03966380411958453
+          },
+          "psiIntervalCoverage": 0.8578,
+          "psiMeanStandardError": 0.03622219491459584
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.4490933501406971,
+            "bias": -0.0009066498593028882,
+            "relativeBias": -0.0020147774651175293,
+            "rmse": 0.03971484782327913,
+            "standardDeviation": 0.03970846856974058
+          },
+          "psiIntervalCoverage": 0.9526,
+          "psiMeanStandardError": 0.03762957440061658
+        },
+        "rmseRatioPooledOverMeta": 3.6628052550388093,
+        "rmseRatioDlOverReml": 0.9989811906964048
+      },
+      {
+        "betweenCurveSd": 0.16,
+        "curves": 4,
+        "replicates": 5000,
+        "pooled": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.2551108162339898,
+            "bias": -0.19488918376601022,
+            "relativeBias": -0.43308707503557825,
+            "rmse": 0.21937650236372883,
+            "standardDeviation": 0.10072876995864131
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 6.597185079145414,
+            "bias": 1.9971850791454147,
+            "relativeBias": 0.434170669379438,
+            "rmse": 2.146626471999629,
+            "standardDeviation": 0.7870075260743807
+          },
+          "macroRmse": 0.04896830330429657
+        },
+        "meta": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.4588510718514159,
+            "bias": 0.00885107185141587,
+            "relativeBias": 0.019669048558701933,
+            "rmse": 0.0750545709833125,
+            "standardDeviation": 0.07453830118965026
+          },
+          "log10N0": {
+            "count": 5000,
+            "mean": 4.601856489933668,
+            "bias": 0.0018564899336679375,
+            "relativeBias": 0.00040358476818868206,
+            "rmse": 0.1128706354965459,
+            "standardDeviation": 0.11286665397200399
+          },
+          "macroRmse": 0.0037840554316038435,
+          "psiIntervalCoverage": 0.9362
+        },
+        "dl": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.45947963517991464,
+            "bias": 0.009479635179914625,
+            "relativeBias": 0.021065855955365833,
+            "rmse": 0.07481628420719096,
+            "standardDeviation": 0.07422071572246773
+          },
+          "psiIntervalCoverage": 0.8176,
+          "psiMeanStandardError": 0.05906295752598837
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 5000,
+            "mean": 0.4588510718514159,
+            "bias": 0.00885107185141587,
+            "relativeBias": 0.019669048558701933,
+            "rmse": 0.0750545709833125,
+            "standardDeviation": 0.07453830118965026
+          },
+          "psiIntervalCoverage": 0.9362,
+          "psiMeanStandardError": 0.06666629483812897
+        },
+        "rmseRatioPooledOverMeta": 2.922893296032624,
+        "rmseRatioDlOverReml": 0.9968251530453152
+      }
+    ],
+    "curveSweep": [
+      {
+        "betweenCurveSd": 0.08,
+        "curves": 6,
+        "replicates": 800,
+        "pooled": {
+          "psi": {
+            "count": 800,
+            "mean": 0.31621341741525444,
+            "bias": -0.13378658258474557,
+            "relativeBias": -0.2973035168549902,
+            "rmse": 0.14718612732746436,
+            "standardDeviation": 0.061397218348861825
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 5.904088538667465,
+            "bias": 1.3040885386674654,
+            "relativeBias": 0.28349750840597077,
+            "rmse": 1.4026370940205464,
+            "standardDeviation": 0.5167956540293136
+          },
+          "macroRmse": 0.02822947207348746
+        },
+        "meta": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4489565770454273,
+            "bias": -0.0010434229545727147,
+            "relativeBias": -0.002318717676828255,
+            "rmse": 0.03350458967806293,
+            "standardDeviation": 0.03350928809328662
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 4.608787972621412,
+            "bias": 0.00878797262141262,
+            "relativeBias": 0.0019104288307418742,
+            "rmse": 0.06202838841280541,
+            "standardDeviation": 0.061441120354231306
+          },
+          "macroRmse": 0.0037850342167721727,
+          "psiIntervalCoverage": 0.94625
+        },
+        "dl": {
+          "psi": {
+            "count": 800,
+            "mean": 0.44878577966238575,
+            "bias": -0.001214220337614258,
+            "relativeBias": -0.002698267416920573,
+            "rmse": 0.03347321906739116,
+            "standardDeviation": 0.033472115885952544
+          },
+          "psiIntervalCoverage": 0.8675,
+          "psiMeanStandardError": 0.0298653439969795
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4489565770454273,
+            "bias": -0.0010434229545727147,
+            "relativeBias": -0.002318717676828255,
+            "rmse": 0.03350458967806293,
+            "standardDeviation": 0.03350928809328662
+          },
+          "psiIntervalCoverage": 0.94625,
+          "psiMeanStandardError": 0.031289998284892456
+        },
+        "rmseRatioPooledOverMeta": 4.393013874867246,
+        "rmseRatioDlOverReml": 0.9990636921396979,
+        "standardErrorReductionVsFourCurves": 0.168473234595506
+      },
+      {
+        "betweenCurveSd": 0.08,
+        "curves": 8,
+        "replicates": 800,
+        "pooled": {
+          "psi": {
+            "count": 800,
+            "mean": 0.30947427916692477,
+            "bias": -0.14052572083307524,
+            "relativeBias": -0.3122793796290561,
+            "rmse": 0.1493848760012055,
+            "standardDeviation": 0.050710723067539515
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 5.966192452004546,
+            "bias": 1.3661924520045465,
+            "relativeBias": 0.2969983591314232,
+            "rmse": 1.4296844389860575,
+            "standardDeviation": 0.4215897906783169
+          },
+          "macroRmse": 0.02903890869520416
+        },
+        "meta": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4494617715334671,
+            "bias": -0.0005382284665328974,
+            "relativeBias": -0.001196063258961994,
+            "rmse": 0.02908649418190065,
+            "standardDeviation": 0.02909970695888398
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 4.601781659914783,
+            "bias": 0.0017816599147835177,
+            "relativeBias": 0.0003873173727790256,
+            "rmse": 0.0541896186225184,
+            "standardDeviation": 0.05419420374035273
+          },
+          "macroRmse": 0.003783946157940375,
+          "psiIntervalCoverage": 0.94
+        },
+        "dl": {
+          "psi": {
+            "count": 800,
+            "mean": 0.44928406708412866,
+            "bias": -0.0007159329158713534,
+            "relativeBias": -0.0015909620352696744,
+            "rmse": 0.02908073719249856,
+            "standardDeviation": 0.029090110155432728
+          },
+          "psiIntervalCoverage": 0.89,
+          "psiMeanStandardError": 0.026293932794653103
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4494617715334671,
+            "bias": -0.0005382284665328974,
+            "relativeBias": -0.001196063258961994,
+            "rmse": 0.02908649418190065,
+            "standardDeviation": 0.02909970695888398
+          },
+          "psiIntervalCoverage": 0.94,
+          "psiMeanStandardError": 0.027393504277356442
+        },
+        "rmseRatioPooledOverMeta": 5.135884547205475,
+        "rmseRatioDlOverReml": 0.9998020734514759,
+        "standardErrorReductionVsFourCurves": 0.27202194779785804
+      },
+      {
+        "betweenCurveSd": 0.08,
+        "curves": 12,
+        "replicates": 800,
+        "pooled": {
+          "psi": {
+            "count": 800,
+            "mean": 0.30545627121589214,
+            "bias": -0.14454372878410787,
+            "relativeBias": -0.3212082861869064,
+            "rmse": 0.15070166208880076,
+            "standardDeviation": 0.04266587508342156
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 6.014813483739909,
+            "bias": 1.4148134837399091,
+            "relativeBias": 0.3075681486391107,
+            "rmse": 1.460771664182913,
+            "standardDeviation": 0.3637609980290169
+          },
+          "macroRmse": 0.02977659242124897
+        },
+        "meta": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4505295576567814,
+            "bias": 0.0005295576567813653,
+            "relativeBias": 0.0011767947928474785,
+            "rmse": 0.023113515144993758,
+            "standardDeviation": 0.023121903664758078
+          },
+          "log10N0": {
+            "count": 800,
+            "mean": 4.603156047789468,
+            "bias": 0.003156047789468097,
+            "relativeBias": 0.0006860973455365429,
+            "rmse": 0.04456118493318202,
+            "standardDeviation": 0.044477087687497
+          },
+          "macroRmse": 0.0037867981655187745,
+          "psiIntervalCoverage": 0.9575
+        },
+        "dl": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4503582190133723,
+            "bias": 0.0003582190133722962,
+            "relativeBias": 0.000796042251938436,
+            "rmse": 0.023081862669225902,
+            "standardDeviation": 0.023093520775245787
+          },
+          "psiIntervalCoverage": 0.91875,
+          "psiMeanStandardError": 0.022087000275744523
+        },
+        "remlHksj": {
+          "psi": {
+            "count": 800,
+            "mean": 0.4505295576567814,
+            "bias": 0.0005295576567813653,
+            "relativeBias": 0.0011767947928474785,
+            "rmse": 0.023113515144993758,
+            "standardDeviation": 0.023121903664758078
+          },
+          "psiIntervalCoverage": 0.9575,
+          "psiMeanStandardError": 0.022999007317592343
+        },
+        "rmseRatioPooledOverMeta": 6.520066772337819,
+        "rmseRatioDlOverReml": 0.9986305641712524,
+        "standardErrorReductionVsFourCurves": 0.3888050108476515
+      }
+    ],
+    "interpretation": "The condition mean is the target. A pooled fit is efficient when tau is zero and biased when it is not; random effects stay close to unbiased at the cost of a wider interval. The tau = 0 control is what makes that a conditional statement rather than a slogan. The curve-count sweep separates estimator gains from design gains: standard error falls as 1/sqrt(k), so precision beyond the estimator limit has to come from more replicates."
+  }
+}

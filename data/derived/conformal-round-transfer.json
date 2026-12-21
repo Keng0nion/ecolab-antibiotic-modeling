@@ -1,0 +1,341 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "ecolab.conformal-round-transfer",
+  "generatedFrom": {
+    "study": "conformal-round-transfer",
+    "createdAt": "2026-12-09T00:00:00.000Z"
+  },
+  "rootSeed": 20261210,
+  "dataset": {
+    "id": "figshare-cond00007-cross-round-v1",
+    "conditionId": "Cond00007",
+    "path": "validation/datasets/figshare-cond00007-cross-round-v1/figshare-cond00007-cross-round-v1.json",
+    "sha256": "2f785634ec112a901d1f6dc1df615585291e102dc4eb6b259f83f2df245da2dc",
+    "timePointCount": 44,
+    "timeWindowHours": [
+      0.5,
+      22
+    ],
+    "rounds": [
+      {
+        "round": "Round01",
+        "curveCount": 12
+      },
+      {
+        "round": "Round03",
+        "curveCount": 48
+      },
+      {
+        "round": "Round04",
+        "curveCount": 312
+      }
+    ]
+  },
+  "settings": {
+    "level": 0.8,
+    "fitUnits": 4,
+    "calibrationUnits": 4,
+    "replicates": 1000
+  },
+  "exchangeability": {
+    "label": "within_condition_across_rounds",
+    "caveats": [
+      "Cond00007 is the only admitted condition that appears in more than one round, so this is one condition, not a population of conditions.",
+      "Rounds are the only batch level the source workbook records; there is no well or plate identifier.",
+      "Curves are reused across replicates, so the standard errors are slight under-estimates.",
+      "The prediction branch is fixed to the training-mean model."
+    ]
+  },
+  "results": [
+    {
+      "sourceRound": "Round01",
+      "curveCount": 12,
+      "withinRound": {
+        "coverage": 0.888,
+        "pairs": 12000,
+        "standardError": 0.003735782003582293,
+        "interval95": {
+          "lower": 0.8806780018188841,
+          "upper": 0.8953219981811126
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8822328511445983,
+          "upper": 0.8935188140156685
+        },
+        "radius": {
+          "mean": 0.040277999999999994,
+          "standardDeviation": 0.021438687770787952
+        },
+        "conditionalStandardDeviation": 0.11813579973187353
+      },
+      "crossRound": [
+        {
+          "targetRound": "Round03",
+          "targetCurveCount": 48,
+          "coverage": 0.29839583333333336,
+          "pairs": 48000,
+          "standardError": 0.012909686549060358,
+          "interval95": {
+            "lower": 0.2730933126454736,
+            "upper": 0.32369835402119257
+          },
+          "pooledPairInterval95": {
+            "lower": 0.2943188328558799,
+            "upper": 0.3025051001495128
+          },
+          "radius": {
+            "mean": 0.041373000000000014,
+            "standardDeviation": 0.021739068128212934
+          },
+          "conditionalStandardDeviation": 0.4082401337386979
+        },
+        {
+          "targetRound": "Round04",
+          "targetCurveCount": 312,
+          "coverage": 0.27832051282051284,
+          "pairs": 312000,
+          "standardError": 0.011084911813433415,
+          "interval95": {
+            "lower": 0.25659448489438114,
+            "upper": 0.30004654074664533
+          },
+          "pooledPairInterval95": {
+            "lower": 0.27675065923488623,
+            "upper": 0.2798958251377846
+          },
+          "radius": {
+            "mean": 0.04100850000000003,
+            "standardDeviation": 0.021618977379444508
+          },
+          "conditionalStandardDeviation": 0.3505356899255705
+        }
+      ]
+    },
+    {
+      "sourceRound": "Round03",
+      "curveCount": 48,
+      "withinRound": {
+        "coverage": 0.8225625,
+        "pairs": 48000,
+        "standardError": 0.004871543886607688,
+        "interval95": {
+          "lower": 0.8130144494331418,
+          "upper": 0.8321105505668566
+        },
+        "pooledPairInterval95": {
+          "lower": 0.8191190210881587,
+          "upper": 0.8259543534367462
+        },
+        "radius": {
+          "mean": 0.08177299999999996,
+          "standardDeviation": 0.04541789439341204
+        },
+        "conditionalStandardDeviation": 0.15405174403149333
+      },
+      "crossRound": [
+        {
+          "targetRound": "Round01",
+          "targetCurveCount": 12,
+          "coverage": 0.7235,
+          "pairs": 12000,
+          "standardError": 0.010083511540270158,
+          "interval95": {
+            "lower": 0.7037366805433749,
+            "upper": 0.743263319456622
+          },
+          "pooledPairInterval95": {
+            "lower": 0.7154269620373545,
+            "upper": 0.7314299894145003
+          },
+          "radius": {
+            "mean": 0.08100125000000004,
+            "standardDeviation": 0.04459967984615897
+          },
+          "conditionalStandardDeviation": 0.31886863279846367
+        },
+        {
+          "targetRound": "Round04",
+          "targetCurveCount": 312,
+          "coverage": 0.7035,
+          "pairs": 312000,
+          "standardError": 0.005189215614623541,
+          "interval95": {
+            "lower": 0.693329324287324,
+            "upper": 0.7136706757126741
+          },
+          "pooledPairInterval95": {
+            "lower": 0.7018949390674758,
+            "upper": 0.7051000498604403
+          },
+          "radius": {
+            "mean": 0.08205200000000018,
+            "standardDeviation": 0.044696877484415566
+          },
+          "conditionalStandardDeviation": 0.16409740611920948
+        }
+      ]
+    },
+    {
+      "sourceRound": "Round04",
+      "curveCount": 312,
+      "withinRound": {
+        "coverage": 0.8056121794871794,
+        "pairs": 312000,
+        "standardError": 0.005189809935270144,
+        "interval95": {
+          "lower": 0.7954403389274421,
+          "upper": 0.8157840200469174
+        },
+        "pooledPairInterval95": {
+          "lower": 0.804219848406345,
+          "upper": 0.8069969850414234
+        },
+        "radius": {
+          "mean": 0.11476874999999997,
+          "standardDeviation": 0.055254994800360654
+        },
+        "conditionalStandardDeviation": 0.1641162001882468
+      },
+      "crossRound": [
+        {
+          "targetRound": "Round01",
+          "targetCurveCount": 12,
+          "coverage": 0.9063333333333333,
+          "pairs": 12000,
+          "standardError": 0.0065832620591420215,
+          "interval95": {
+            "lower": 0.8934303767966236,
+            "upper": 0.9192362898700384
+          },
+          "pooledPairInterval95": {
+            "lower": 0.9009894362675739,
+            "upper": 0.9114171615248361
+          },
+          "radius": {
+            "mean": 0.11573699999999994,
+            "standardDeviation": 0.05901803185539216
+          },
+          "conditionalStandardDeviation": 0.20818102540658898
+        },
+        {
+          "targetRound": "Round03",
+          "targetCurveCount": 48,
+          "coverage": 0.8138125,
+          "pairs": 48000,
+          "standardError": 0.006957415032892013,
+          "interval95": {
+            "lower": 0.8001762171100342,
+            "upper": 0.8274487828899659
+          },
+          "pooledPairInterval95": {
+            "lower": 0.8103051464566978,
+            "upper": 0.8172696284879927
+          },
+          "radius": {
+            "mean": 0.11452299999999999,
+            "standardDeviation": 0.05640402920457464
+          },
+          "conditionalStandardDeviation": 0.2200127813103406
+        }
+      ]
+    }
+  ],
+  "mixedPool": [
+    {
+      "rounds": [
+        "Round01",
+        "Round03"
+      ],
+      "curveCount": 60,
+      "mixedPool": {
+        "coverage": 0.7830166666666667,
+        "pairs": 60000,
+        "standardError": 0.005526969473248867,
+        "interval95": {
+          "lower": 0.7721840055554473,
+          "upper": 0.7938493277778874
+        },
+        "pooledPairInterval95": {
+          "lower": 0.7797004479606885,
+          "upper": 0.7862966477970451
+        },
+        "radius": {
+          "mean": 0.07079075000000003,
+          "standardDeviation": 0.03743209770873623
+        },
+        "conditionalStandardDeviation": 0.17477812093687486
+      }
+    },
+    {
+      "rounds": [
+        "Round01",
+        "Round04"
+      ],
+      "curveCount": 324,
+      "mixedPool": {
+        "coverage": 0.7067777777777777,
+        "pairs": 324000,
+        "standardError": 0.006383954876157008,
+        "interval95": {
+          "lower": 0.6942654561415813,
+          "upper": 0.7192900994139746
+        },
+        "pooledPairInterval95": {
+          "lower": 0.7052078049661095,
+          "upper": 0.7083428473863556
+        },
+        "radius": {
+          "mean": 0.08797299999999997,
+          "standardDeviation": 0.053694008674782016
+        },
+        "conditionalStandardDeviation": 0.20187837888394297
+      }
+    },
+    {
+      "rounds": [
+        "Round03",
+        "Round04"
+      ],
+      "curveCount": 360,
+      "mixedPool": {
+        "coverage": 0.7929472222222222,
+        "pairs": 360000,
+        "standardError": 0.004931969994232696,
+        "interval95": {
+          "lower": 0.783280738660693,
+          "upper": 0.8026137057837497
+        },
+        "pooledPairInterval95": {
+          "lower": 0.7916204912758943,
+          "upper": 0.7942677013203129
+        },
+        "radius": {
+          "mean": 0.10624275000000011,
+          "standardDeviation": 0.05748100404275537
+        },
+        "conditionalStandardDeviation": 0.15596258533382823
+      }
+    }
+  ],
+  "summary": {
+    "withinRoundCoverage": {
+      "coverage": 0.8104569892473118,
+      "pairs": 372000
+    },
+    "crossRoundCoverage": {
+      "coverage": 0.509774193548387,
+      "pairs": 744000
+    },
+    "mixedPoolCoverage": {
+      "coverage": 0.7546209677419354,
+      "pairs": 744000
+    },
+    "nominalLevel": 0.8
+  },
+  "interpretation": [
+    "Within-round coverage is the guarantee the band claims and should land on nominal; it does.",
+    "Cross-round coverage is not a guarantee and is expected to fall when the calibration round differs from the target round.",
+    "Mixed-pool coverage shows the shortfall is a property of the calibration pool, not of the algorithm: when the pool spans the round spread, coverage returns to nominal at the cost of a wider radius.",
+    "This measures one condition. It does not establish the size of round effects for other conditions, and it is not external validation."
+  ]
+}

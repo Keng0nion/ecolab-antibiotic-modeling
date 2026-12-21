@@ -1,0 +1,379 @@
+{
+  "kind": "ecolab.validation.coverage",
+  "schemaVersion": "1.0.0",
+  "design": {
+    "truths": [
+      {
+        "psiMaxLog10PerHour": 0.25,
+        "log10PopulationDensity": 5.3
+      },
+      {
+        "psiMaxLog10PerHour": 0.3,
+        "log10PopulationDensity": 5.2
+      },
+      {
+        "psiMaxLog10PerHour": 0.43,
+        "log10PopulationDensity": 4.62
+      },
+      {
+        "psiMaxLog10PerHour": 0.5,
+        "log10PopulationDensity": 4.4
+      },
+      {
+        "psiMaxLog10PerHour": 0.6,
+        "log10PopulationDensity": 3.8
+      },
+      {
+        "psiMaxLog10PerHour": 0.7,
+        "log10PopulationDensity": 3.55
+      }
+    ],
+    "noiseLevels": [
+      0.004,
+      0.008,
+      0.012
+    ],
+    "replicatesPerCell": 200,
+    "cells": 18,
+    "datasetsPerSplit": 3600,
+    "unitCount": 8,
+    "observationCount": 352,
+    "calibrationSeed": 90261202,
+    "validationSeed": 20261202,
+    "profilePointCount": 5
+  },
+  "thresholds": {
+    "asymptotic": 1.920729410347062,
+    "finiteSample": 1.9341983299041432,
+    "bartlett": 1.8728532270239928,
+    "asymptoticLikelihoodRatio": 3.841458820694124,
+    "finiteSampleLikelihoodRatio": 3.8683966598082864,
+    "bartlettLikelihoodRatio": 3.7457064540479856,
+    "bartlettScale": 0.9750739572866652,
+    "quantileDiagnosticLikelihoodRatio": 3.6530218312866496,
+    "empiricalLikelihoodRatioQuantiles": {
+      "psiMaxLog10PerHour": {
+        "p50": 0.4341892576569535,
+        "p90": 2.6841974691589257,
+        "p95": 3.645295512502457,
+        "mean": 0.9734781207731434
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "p50": 0.44318023910227566,
+        "p90": 2.6561564643644484,
+        "p95": 3.65619052870729,
+        "mean": 0.9766697938001889
+      }
+    }
+  },
+  "nominalCoverage": 0.95,
+  "overall": {
+    "asymptotic": {
+      "covered": 6822,
+      "assessed": 7200,
+      "coverage": 0.9475,
+      "wilsonLower": 0.9421055120962906,
+      "wilsonUpper": 0.9524172278662454,
+      "attainsNominal": true
+    },
+    "finiteSample": {
+      "covered": 6828,
+      "assessed": 7200,
+      "coverage": 0.9483333333333334,
+      "wilsonLower": 0.9429771312480699,
+      "wilsonUpper": 0.9532113866287353,
+      "attainsNominal": true
+    },
+    "bartlett": {
+      "covered": 6802,
+      "assessed": 7200,
+      "coverage": 0.9447222222222222,
+      "wilsonLower": 0.9392026712091983,
+      "wilsonUpper": 0.9497674757057739,
+      "attainsNominal": false
+    }
+  },
+  "powerAnalysis": [
+    {
+      "replicatesPerCell": 30,
+      "datasets": 540,
+      "intervals": 1080,
+      "covered": 1016,
+      "coverage": 0.9407407407407408,
+      "wilsonLower": 0.9250355544344626,
+      "wilsonUpper": 0.9533216926077865,
+      "attainsNominal": true
+    },
+    {
+      "replicatesPerCell": 60,
+      "datasets": 1080,
+      "intervals": 2160,
+      "covered": 2038,
+      "coverage": 0.9435185185185185,
+      "wilsonLower": 0.9329726671830039,
+      "wilsonUpper": 0.9524896166592842,
+      "attainsNominal": true
+    },
+    {
+      "replicatesPerCell": 100,
+      "datasets": 1800,
+      "intervals": 3600,
+      "covered": 3415,
+      "coverage": 0.9486111111111111,
+      "wilsonLower": 0.9409085930880662,
+      "wilsonUpper": 0.9553572490438936,
+      "attainsNominal": true
+    },
+    {
+      "replicatesPerCell": 200,
+      "datasets": 3600,
+      "intervals": 7200,
+      "covered": 6822,
+      "coverage": 0.9475,
+      "wilsonLower": 0.9421055120962906,
+      "wilsonUpper": 0.9524172278662454,
+      "attainsNominal": true
+    }
+  ],
+  "parameters": {
+    "asymptotic": {
+      "psiMaxLog10PerHour": {
+        "assessed": 3600,
+        "covered": 3408,
+        "coverage": 0.9466666666666667,
+        "wilsonLower": 0.9388390504732295,
+        "wilsonUpper": 0.9535420480705422,
+        "medianWidth": 0.03315991370122706,
+        "openLowerCount": 0,
+        "openUpperCount": 0,
+        "unassessed": 0
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "assessed": 3600,
+        "covered": 3414,
+        "coverage": 0.9483333333333334,
+        "wilsonLower": 0.9406127733988257,
+        "wilsonUpper": 0.9550981053633931,
+        "medianWidth": 0.3631826742929998,
+        "openLowerCount": 60,
+        "openUpperCount": 0,
+        "unassessed": 0
+      }
+    },
+    "finiteSample": {
+      "psiMaxLog10PerHour": {
+        "assessed": 3600,
+        "covered": 3410,
+        "coverage": 0.9472222222222222,
+        "wilsonLower": 0.9394300666184777,
+        "wilsonUpper": 0.9540609586647762,
+        "medianWidth": 0.03327674923377846,
+        "openLowerCount": 0,
+        "openUpperCount": 0,
+        "unassessed": 0
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "assessed": 3600,
+        "covered": 3418,
+        "coverage": 0.9494444444444444,
+        "wilsonLower": 0.9417964023591565,
+        "wilsonUpper": 0.9561343298820266,
+        "medianWidth": 0.36446292556069304,
+        "openLowerCount": 60,
+        "openUpperCount": 0,
+        "unassessed": 0
+      }
+    },
+    "bartlett": {
+      "psiMaxLog10PerHour": {
+        "assessed": 3600,
+        "covered": 3400,
+        "coverage": 0.9444444444444444,
+        "wilsonLower": 0.9364771587086009,
+        "wilsonUpper": 0.9514642328772416,
+        "medianWidth": 0.032741573565443244,
+        "openLowerCount": 0,
+        "openUpperCount": 0,
+        "unassessed": 0
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "assessed": 3600,
+        "covered": 3402,
+        "coverage": 0.945,
+        "wilsonLower": 0.9370673119532246,
+        "wilsonUpper": 0.9519840063721002,
+        "medianWidth": 0.35870559756409737,
+        "openLowerCount": 59,
+        "openUpperCount": 0,
+        "unassessed": 0
+      }
+    }
+  },
+  "breakdown": {
+    "asymptotic": {
+      "byNoise": {
+        "0.004": {
+          "psiMaxLog10PerHour": 0.9433333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.9475
+        },
+        "0.008": {
+          "psiMaxLog10PerHour": 0.9533333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.9558333333333333
+        },
+        "0.012": {
+          "psiMaxLog10PerHour": 0.9433333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.9416666666666667
+        }
+      },
+      "byTruth": {
+        "psi=0.25": {
+          "psiMaxLog10PerHour": 0.9416666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9466666666666667
+        },
+        "psi=0.3": {
+          "psiMaxLog10PerHour": 0.9316666666666666,
+          "initialStates.pooled.log10PopulationDensity": 0.9366666666666666
+        },
+        "psi=0.43": {
+          "psiMaxLog10PerHour": 0.9566666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9566666666666667
+        },
+        "psi=0.5": {
+          "psiMaxLog10PerHour": 0.9383333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.94
+        },
+        "psi=0.6": {
+          "psiMaxLog10PerHour": 0.9616666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.96
+        },
+        "psi=0.7": {
+          "psiMaxLog10PerHour": 0.95,
+          "initialStates.pooled.log10PopulationDensity": 0.95
+        }
+      }
+    },
+    "finiteSample": {
+      "byNoise": {
+        "0.004": {
+          "psiMaxLog10PerHour": 0.9441666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9483333333333334
+        },
+        "0.008": {
+          "psiMaxLog10PerHour": 0.9533333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.9575
+        },
+        "0.012": {
+          "psiMaxLog10PerHour": 0.9441666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9425
+        }
+      },
+      "byTruth": {
+        "psi=0.25": {
+          "psiMaxLog10PerHour": 0.9416666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.95
+        },
+        "psi=0.3": {
+          "psiMaxLog10PerHour": 0.9316666666666666,
+          "initialStates.pooled.log10PopulationDensity": 0.9383333333333334
+        },
+        "psi=0.43": {
+          "psiMaxLog10PerHour": 0.9566666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9583333333333334
+        },
+        "psi=0.5": {
+          "psiMaxLog10PerHour": 0.9416666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.94
+        },
+        "psi=0.6": {
+          "psiMaxLog10PerHour": 0.9616666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.96
+        },
+        "psi=0.7": {
+          "psiMaxLog10PerHour": 0.95,
+          "initialStates.pooled.log10PopulationDensity": 0.95
+        }
+      }
+    },
+    "bartlett": {
+      "byNoise": {
+        "0.004": {
+          "psiMaxLog10PerHour": 0.9416666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9425
+        },
+        "0.008": {
+          "psiMaxLog10PerHour": 0.9525,
+          "initialStates.pooled.log10PopulationDensity": 0.9533333333333334
+        },
+        "0.012": {
+          "psiMaxLog10PerHour": 0.9391666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9391666666666667
+        }
+      },
+      "byTruth": {
+        "psi=0.25": {
+          "psiMaxLog10PerHour": 0.9366666666666666,
+          "initialStates.pooled.log10PopulationDensity": 0.9416666666666667
+        },
+        "psi=0.3": {
+          "psiMaxLog10PerHour": 0.9316666666666666,
+          "initialStates.pooled.log10PopulationDensity": 0.9316666666666666
+        },
+        "psi=0.43": {
+          "psiMaxLog10PerHour": 0.955,
+          "initialStates.pooled.log10PopulationDensity": 0.9516666666666667
+        },
+        "psi=0.5": {
+          "psiMaxLog10PerHour": 0.9383333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.94
+        },
+        "psi=0.6": {
+          "psiMaxLog10PerHour": 0.9583333333333334,
+          "initialStates.pooled.log10PopulationDensity": 0.9566666666666667
+        },
+        "psi=0.7": {
+          "psiMaxLog10PerHour": 0.9466666666666667,
+          "initialStates.pooled.log10PopulationDensity": 0.9483333333333334
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "asymptotic": {
+      "psiMaxLog10PerHour": {
+        "meanBias": 0.00023083532338951908,
+        "meanHalfWidthOverEmpiricalSd": 0.9869765684336679,
+        "excessKurtosis": -0.05666962568409106
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "meanBias": -0.0018801171331889065,
+        "meanHalfWidthOverEmpiricalSd": 0.991241057426239,
+        "excessKurtosis": -0.060057269045848294
+      }
+    },
+    "finiteSample": {
+      "psiMaxLog10PerHour": {
+        "meanBias": 0.00023083532338951908,
+        "meanHalfWidthOverEmpiricalSd": 0.9904359275415366,
+        "excessKurtosis": -0.05666962568409106
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "meanBias": -0.0018801171331889065,
+        "meanHalfWidthOverEmpiricalSd": 0.9947365718968028,
+        "excessKurtosis": -0.060057269045848294
+      }
+    },
+    "bartlett": {
+      "psiMaxLog10PerHour": {
+        "meanBias": 0.00023083532338951908,
+        "meanHalfWidthOverEmpiricalSd": 0.9745810752187511,
+        "excessKurtosis": -0.05666962568409106
+      },
+      "initialStates.pooled.log10PopulationDensity": {
+        "meanBias": -0.0018801171331889065,
+        "meanHalfWidthOverEmpiricalSd": 0.9787545132396718,
+        "excessKurtosis": -0.060057269045848294
+      }
+    }
+  },
+  "interpretation": "Coverage is measured on validation seeds that play no part in the calibration, so the calibrated number is out-of-sample. The asymptotic threshold is the project default and is what the JavaScript implementation uses; the calibrated threshold exists to quantify the finite-sample gap, not to replace the cross-language contract."
+}

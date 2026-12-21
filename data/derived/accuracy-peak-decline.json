@@ -1,0 +1,466 @@
+{
+  "kind": "ecolab.accuracy-peak-decline",
+  "schemaVersion": "1.0.0",
+  "generatedBy": "python3 validation/accuracy/peak_decline.py",
+  "protocol": "docs/w1-w3-design.md section 4 (committed before this script existed)",
+  "thresholds": {
+    "drop": 0.005,
+    "sensitivity": 0.002,
+    "rule": "a curve declines if peak - final exceeds the threshold"
+  },
+  "groups": {
+    "cond00003": {
+      "overall": {
+        "curves": 504,
+        "declineFraction": 0.9841269841269841,
+        "declineFractionSensitivity": 0.9920634920634921,
+        "medianDrop": 0.016000000000000014,
+        "maxDrop": 0.135,
+        "medianRate": 0.0020000000000000018,
+        "medianPeakTimeHours": 13.5,
+        "medianPeakOd": 0.343
+      },
+      "byPeakBand": {
+        "low": {
+          "curves": 168,
+          "peakOdRange": [
+            0.303,
+            0.34
+          ],
+          "declineFraction": 0.9880952380952381
+        },
+        "mid": {
+          "curves": 168,
+          "peakOdRange": [
+            0.34,
+            0.345
+          ],
+          "declineFraction": 0.9821428571428571
+        },
+        "high": {
+          "curves": 168,
+          "peakOdRange": [
+            0.345,
+            0.481
+          ],
+          "declineFraction": 0.9821428571428571
+        }
+      }
+    },
+    "cond00007": {
+      "overall": {
+        "curves": 564,
+        "declineFraction": 0.9929078014184397,
+        "declineFractionSensitivity": 0.9946808510638298,
+        "medianDrop": 0.02300000000000002,
+        "maxDrop": 0.27199999999999996,
+        "medianRate": 0.0028750000000000026,
+        "medianPeakTimeHours": 13.5,
+        "medianPeakOd": 0.341
+      },
+      "byPeakBand": {
+        "low": {
+          "curves": 188,
+          "peakOdRange": [
+            0.312,
+            0.336
+          ],
+          "declineFraction": 0.9946808510638298
+        },
+        "mid": {
+          "curves": 188,
+          "peakOdRange": [
+            0.336,
+            0.349
+          ],
+          "declineFraction": 0.9946808510638298
+        },
+        "high": {
+          "curves": 188,
+          "peakOdRange": [
+            0.35,
+            0.606
+          ],
+          "declineFraction": 0.9893617021276596
+        }
+      },
+      "byRound": {
+        "Round01": {
+          "curves": 12,
+          "declineFraction": 0.8333333333333334,
+          "declineFractionSensitivity": 0.9166666666666666,
+          "medianDrop": 0.015000000000000013,
+          "maxDrop": 0.03699999999999998,
+          "medianRate": 0.0020000000000000018,
+          "medianPeakTimeHours": 14.0,
+          "medianPeakOd": 0.342
+        },
+        "Round03": {
+          "curves": 48,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999965,
+          "maxDrop": 0.10899999999999999,
+          "medianRate": 0.0028749999999999956,
+          "medianPeakTimeHours": 14.0,
+          "medianPeakOd": 0.338
+        },
+        "Round04": {
+          "curves": 504,
+          "declineFraction": 0.996031746031746,
+          "declineFractionSensitivity": 0.996031746031746,
+          "medianDrop": 0.02300000000000002,
+          "maxDrop": 0.27199999999999996,
+          "medianRate": 0.002933333333333336,
+          "medianPeakTimeHours": 13.5,
+          "medianPeakOd": 0.341
+        }
+      }
+    },
+    "panel": {
+      "overall": {
+        "curves": 288,
+        "declineFraction": 0.8680555555555556,
+        "declineFractionSensitivity": 0.875,
+        "medianDrop": 0.02100000000000002,
+        "maxDrop": 0.21600000000000003,
+        "medianRate": 0.0031428571428571417,
+        "medianPeakTimeHours": 15.0,
+        "medianPeakOd": 0.207
+      },
+      "byPeakBand": {
+        "low": {
+          "curves": 96,
+          "peakOdRange": [
+            0.081,
+            0.204
+          ],
+          "declineFraction": 0.7604166666666666
+        },
+        "mid": {
+          "curves": 96,
+          "peakOdRange": [
+            0.204,
+            0.211
+          ],
+          "declineFraction": 0.9895833333333334
+        },
+        "high": {
+          "curves": 96,
+          "peakOdRange": [
+            0.211,
+            0.398
+          ],
+          "declineFraction": 0.8541666666666666
+        }
+      },
+      "byCondition": {
+        "Cond00178": {
+          "curves": 12,
+          "declineFraction": 0.0,
+          "declineFractionSensitivity": 0.0,
+          "medianDrop": 0.0,
+          "maxDrop": 0.0010000000000000009,
+          "medianRate": 0.0,
+          "medianPeakTimeHours": 3.5,
+          "medianPeakOd": 0.083
+        },
+        "Cond00184": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.03900000000000001,
+          "medianRate": 0.0036666666666666653,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.206
+        },
+        "Cond00189": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.021999999999999992,
+          "maxDrop": 0.07,
+          "medianRate": 0.002588235294117646,
+          "medianPeakTimeHours": 13.5,
+          "medianPeakOd": 0.21
+        },
+        "Cond00194": {
+          "curves": 12,
+          "declineFraction": 0.0,
+          "declineFractionSensitivity": 0.0,
+          "medianDrop": 0.0,
+          "maxDrop": 0.0,
+          "medianRate": null,
+          "medianPeakTimeHours": 22.0,
+          "medianPeakOd": 0.263
+        },
+        "Cond00199": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.024999999999999994,
+          "maxDrop": 0.04999999999999999,
+          "medianRate": 0.0034285714285714314,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.206
+        },
+        "Cond00204": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.023999999999999994,
+          "maxDrop": 0.05299999999999999,
+          "medianRate": 0.0034285714285714275,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.209
+        },
+        "Cond00209": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.02400000000000002,
+          "maxDrop": 0.037000000000000005,
+          "medianRate": 0.0034285714285714275,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.21
+        },
+        "Cond00222": {
+          "curves": 12,
+          "declineFraction": 0.0,
+          "declineFractionSensitivity": 0.0,
+          "medianDrop": 0.0,
+          "maxDrop": 0.0,
+          "medianRate": null,
+          "medianPeakTimeHours": 22.0,
+          "medianPeakOd": 0.146
+        },
+        "Cond00227": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.01899999999999999,
+          "maxDrop": 0.01999999999999999,
+          "medianRate": 0.0029230769230769215,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.209
+        },
+        "Cond00232": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.009000000000000008,
+          "maxDrop": 0.01100000000000001,
+          "medianRate": 0.0016363636363636378,
+          "medianPeakTimeHours": 16.5,
+          "medianPeakOd": 0.196
+        },
+        "Cond00237": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.015000000000000013,
+          "maxDrop": 0.025999999999999995,
+          "medianRate": 0.0021428571428571447,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.206
+        },
+        "Cond00242": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.01899999999999999,
+          "maxDrop": 0.035,
+          "medianRate": 0.002666666666666669,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.205
+        },
+        "Cond00247": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.03,
+          "medianRate": 0.0033846153846153835,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.205
+        },
+        "Cond00260": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.024999999999999994,
+          "maxDrop": 0.028999999999999998,
+          "medianRate": 0.0031999999999999993,
+          "medianPeakTimeHours": 14.5,
+          "medianPeakOd": 0.214
+        },
+        "Cond00265": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.025000000000000022,
+          "maxDrop": 0.038000000000000006,
+          "medianRate": 0.0031250000000000028,
+          "medianPeakTimeHours": 14.0,
+          "medianPeakOd": 0.209
+        },
+        "Cond00270": {
+          "curves": 12,
+          "declineFraction": 0.8333333333333334,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.008000000000000007,
+          "maxDrop": 0.013999999999999985,
+          "medianRate": 0.0011428571428571438,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.215
+        },
+        "Cond00275": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.02300000000000002,
+          "maxDrop": 0.035,
+          "medianRate": 0.0032857142857142846,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.21
+        },
+        "Cond00280": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.031,
+          "medianRate": 0.0032857142857142846,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.211
+        },
+        "Cond00301": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.026999999999999996,
+          "medianRate": 0.0032857142857142846,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.207
+        },
+        "Cond00306": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.047000000000000014,
+          "medianRate": 0.0032857142857142846,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.207
+        },
+        "Cond00311": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.02100000000000002,
+          "maxDrop": 0.026999999999999996,
+          "medianRate": 0.0032307692307692337,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.203
+        },
+        "Cond00332": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.02099999999999999,
+          "maxDrop": 0.21600000000000003,
+          "medianRate": 0.0029999999999999988,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.209
+        },
+        "Cond00337": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.025999999999999995,
+          "maxDrop": 0.10200000000000001,
+          "medianRate": 0.0038571428571428567,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.214
+        },
+        "Cond00342": {
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.029000000000000026,
+          "medianRate": 0.0032857142857142846,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.205
+        }
+      },
+      "highestDeclineConditions": [
+        {
+          "condition": "Cond00184",
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.022999999999999993,
+          "maxDrop": 0.03900000000000001,
+          "medianRate": 0.0036666666666666653,
+          "medianPeakTimeHours": 15.5,
+          "medianPeakOd": 0.206
+        },
+        {
+          "condition": "Cond00189",
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.021999999999999992,
+          "maxDrop": 0.07,
+          "medianRate": 0.002588235294117646,
+          "medianPeakTimeHours": 13.5,
+          "medianPeakOd": 0.21
+        },
+        {
+          "condition": "Cond00199",
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.024999999999999994,
+          "maxDrop": 0.04999999999999999,
+          "medianRate": 0.0034285714285714314,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.206
+        },
+        {
+          "condition": "Cond00204",
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.023999999999999994,
+          "maxDrop": 0.05299999999999999,
+          "medianRate": 0.0034285714285714275,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.209
+        },
+        {
+          "condition": "Cond00209",
+          "curves": 12,
+          "declineFraction": 1.0,
+          "declineFractionSensitivity": 1.0,
+          "medianDrop": 0.02400000000000002,
+          "maxDrop": 0.037000000000000005,
+          "medianRate": 0.0034285714285714275,
+          "medianPeakTimeHours": 15.0,
+          "medianPeakOd": 0.21
+        }
+      ]
+    }
+  },
+  "verdict": "widespread",
+  "verdictRule": {
+    "widespread": "every dataset >= 40% and the mean >= 50%",
+    "confined": "overall below that, but one round or one condition >= 80%",
+    "cannot_tell": "neither"
+  },
+  "caveat": "The deposit has no well or plate field, so a plate-reader artefact cannot be tested. Round is not a substitute for well.",
+  "applied": false
+}

@@ -1,0 +1,286 @@
+{
+  "kind": "ecolab.validation.replicates",
+  "schemaVersion": "1.0.0",
+  "dataset": {
+    "id": "figshare-cond00003-replicates-v1",
+    "conditionId": "Cond00003",
+    "source": {
+      "title": "Bacterial growth profiles across one-thousand chemical-defined media",
+      "authors": [
+        "Honoka Aida",
+        "Bei-Wen Ying"
+      ],
+      "datasetDoi": "10.6084/m9.figshare.28342064.v1",
+      "articleDoi": "10.1038/s41597-025-05356-3",
+      "url": "https://figshare.com/articles/dataset/Bacterial_growth_profiles_across_one-thousand_chemical-defined_media/28342064",
+      "publishedDate": "2025-05-23T01:20:20Z",
+      "license": "CC-BY-4.0"
+    },
+    "selection": {
+      "timeWindowHours": [
+        0.5,
+        22.0
+      ],
+      "minimumObservationCount": 40,
+      "curveCount": 504,
+      "observationCount": 21792
+    },
+    "verification": {
+      "sourceFiles": {
+        "round01": {
+          "name": "BW25113_Growth_Round01.xlsx",
+          "bytes": 1004441,
+          "md5": "c24e2d5b0b54c79a55b11d8868e73ad8",
+          "sha256": "d81c738fdf7885195203de9b8b28bc221cf81992dffe1288c42b81aa6876d921"
+        },
+        "evaluation": {
+          "name": "BW25113_GrowthDataEvaluation.xlsx",
+          "bytes": 769714,
+          "md5": "6df4248797486cb5ecbafd598fb7d28e",
+          "sha256": "2ae299c04f6a4de7401d3896413030db050b28691764be7940da471f351e03b1"
+        }
+      },
+      "canonicalCrossCheck": {
+        "points": 528,
+        "maximumAbsoluteDifference": 0.0,
+        "dataset": "figshare-bw25113-growth-v1"
+      }
+    }
+  },
+  "curveCount": 504,
+  "observationCount": 21792,
+  "perCurve": {
+    "psi": {
+      "mean": 0.42958142769508667,
+      "standardDeviation": 0.04467328375434164,
+      "minimum": 0.3383975723975048,
+      "maximum": 0.6883389620985986
+    },
+    "log10N0": {
+      "mean": 4.6091173178589,
+      "standardDeviation": 0.37664985928036915,
+      "minimum": 3.0,
+      "maximum": 5.633500526304492
+    },
+    "rmse": {
+      "minimum": 0.004975573373466893,
+      "median": 0.007665429185613108,
+      "maximum": 0.03293910202030029
+    }
+  },
+  "pooled": {
+    "psi": 0.42087663390970614,
+    "log10N0": 4.700771646463799,
+    "macroRmse": 0.012180965325853374,
+    "observationCount": 21792,
+    "curveCount": 504,
+    "note": "Pooling treats 504 curves as independent replicates. That ignores the between-curve spread and understates the standard error; it is reported only as a contrast to the random-effects estimate."
+  },
+  "filters": {
+    "all": {
+      "curveCount": 504,
+      "psi": {
+        "mean": 0.42958142769508667,
+        "standardDeviation": 0.04467328375434164,
+        "minimum": 0.3383975723975048,
+        "maximum": 0.6883389620985986,
+        "quantiles": {
+          "0.05": 0.38462187221868105,
+          "0.25": 0.41122372782026206,
+          "0.5": 0.4224701206798259,
+          "0.75": 0.43557717319529987,
+          "0.95": 0.49982918588144926
+        }
+      },
+      "log10N0": {
+        "mean": 4.6091173178589,
+        "standardDeviation": 0.37664985928036915,
+        "minimum": 3.0,
+        "maximum": 5.633500526304492
+      },
+      "randomEffects": {
+        "estimate": 0.42953439290132345,
+        "standardError": 0.001380736260620339,
+        "betweenCurveVariance": 0.0009592267566107996,
+        "betweenCurveStandardDeviation": 0.030971386094438842,
+        "iSquared": 0.9986097354104827,
+        "q": 361801.6338707384,
+        "method": "dersimonian_laird",
+        "remlHksj": {
+          "estimate": 0.42955866570671764,
+          "standardError": 0.001987565497849855,
+          "betweenCurveVariance": 0.0019957022813959246,
+          "variancesCalibrated": true
+        }
+      }
+    },
+    "rmse<0.015": {
+      "curveCount": 495,
+      "psi": {
+        "mean": 0.42614835358133535,
+        "standardDeviation": 0.03486197224461435,
+        "minimum": 0.3383975723975048,
+        "maximum": 0.6435583841523779,
+        "quantiles": {
+          "0.05": 0.3853896184220101,
+          "0.25": 0.4110472397638173,
+          "0.5": 0.4222901601154164,
+          "0.75": 0.4352146678211465,
+          "0.95": 0.4737202994685805
+        }
+      },
+      "log10N0": {
+        "mean": 4.633790990608838,
+        "standardDeviation": 0.3178490231876174,
+        "minimum": 3.0,
+        "maximum": 5.633500526304492
+      },
+      "randomEffects": {
+        "estimate": 0.4261401093871394,
+        "standardError": 0.0013215424196177969,
+        "betweenCurveVariance": 0.0008630741205509535,
+        "betweenCurveStandardDeviation": 0.029378123162498885,
+        "iSquared": 0.9984791105939462,
+        "q": 324809.942152044,
+        "method": "dersimonian_laird",
+        "remlHksj": {
+          "estimate": 0.42614249418888167,
+          "standardError": 0.0015664331019599356,
+          "betweenCurveVariance": 0.001215357108784261,
+          "variancesCalibrated": true
+        }
+      }
+    },
+    "rmse<0.012": {
+      "curveCount": 490,
+      "psi": {
+        "mean": 0.42580845247943105,
+        "standardDeviation": 0.03396475722929316,
+        "minimum": 0.3383975723975048,
+        "maximum": 0.6435583841523779,
+        "quantiles": {
+          "0.05": 0.3859170445508685,
+          "0.25": 0.41113150322715597,
+          "0.5": 0.4221755010956708,
+          "0.75": 0.43511517932917654,
+          "0.95": 0.47075956543803404
+        }
+      },
+      "log10N0": {
+        "mean": 4.636237650564859,
+        "standardDeviation": 0.3093914629677532,
+        "minimum": 3.0,
+        "maximum": 5.633500526304492
+      },
+      "randomEffects": {
+        "estimate": 0.4258009479341646,
+        "standardError": 0.0013105048530526202,
+        "betweenCurveVariance": 0.0008401303119258273,
+        "betweenCurveStandardDeviation": 0.028985001499496725,
+        "iSquared": 0.9984479084936024,
+        "q": 315058.7436271575,
+        "method": "dersimonian_laird",
+        "remlHksj": {
+          "estimate": 0.42580298312083237,
+          "standardError": 0.0015339116540084288,
+          "betweenCurveVariance": 0.0011536047336448219,
+          "variancesCalibrated": true
+        }
+      }
+    },
+    "rmse<0.012,n0>3.1": {
+      "curveCount": 486,
+      "psi": {
+        "mean": 0.4242347096037108,
+        "standardDeviation": 0.02927599587859965,
+        "minimum": 0.3383975723975048,
+        "maximum": 0.625810174542613,
+        "quantiles": {
+          "0.05": 0.38586875322975867,
+          "0.25": 0.41102816418042454,
+          "0.5": 0.4219650401915539,
+          "0.75": 0.4346169782364226,
+          "0.95": 0.46754549022221287
+        }
+      },
+      "log10N0": {
+        "mean": 4.649704627112717,
+        "standardDeviation": 0.2724889084471587,
+        "minimum": 3.281732761701222,
+        "maximum": 5.633500526304492
+      },
+      "randomEffects": {
+        "estimate": 0.42422885600581156,
+        "standardError": 0.0011978477778039685,
+        "betweenCurveVariance": 0.0006959370261557243,
+        "betweenCurveStandardDeviation": 0.026380618380844,
+        "iSquared": 0.9981351956916074,
+        "q": 260080.90919632965,
+        "method": "dersimonian_laird",
+        "remlHksj": {
+          "estimate": 0.42422995398409447,
+          "standardError": 0.0013276269990905312,
+          "betweenCurveVariance": 0.0008570839346837837,
+          "variancesCalibrated": true
+        }
+      }
+    },
+    "psi_0.30_0.60": {
+      "curveCount": 490,
+      "psi": {
+        "mean": 0.42371028559353185,
+        "standardDeviation": 0.028020584351977962,
+        "minimum": 0.3383975723975048,
+        "maximum": 0.5731929382197486,
+        "quantiles": {
+          "0.05": 0.3840301222816199,
+          "0.25": 0.4108573176790756,
+          "0.5": 0.42188233655476304,
+          "0.75": 0.4346169782364226,
+          "0.95": 0.46722826254286304
+        }
+      },
+      "log10N0": {
+        "mean": 4.653404981948363,
+        "standardDeviation": 0.27295090362431007,
+        "minimum": 3.3832372362937257,
+        "maximum": 5.633500526304492
+      },
+      "randomEffects": {
+        "estimate": 0.4237050125682962,
+        "standardError": 0.0011514829489018385,
+        "betweenCurveVariance": 0.000648273182433523,
+        "betweenCurveStandardDeviation": 0.02546120936706509,
+        "iSquared": 0.9979858991615251,
+        "q": 242788.24111422233,
+        "method": "dersimonian_laird",
+        "remlHksj": {
+          "estimate": 0.42370592996248985,
+          "standardError": 0.0012654251023972575,
+          "betweenCurveVariance": 0.0007851531474263122,
+          "variancesCalibrated": true
+        }
+      }
+    }
+  },
+  "headlineFilter": "psi_0.30_0.60",
+  "comparison": {
+    "canonical": {
+      "curveCount": 8,
+      "observationCount": 352,
+      "psi": 0.4230543246492815,
+      "log10N0": 4.619695314171623,
+      "macroRmse": 0.00810148848523574
+    },
+    "replicates": {
+      "curveCount": 504,
+      "psi": 0.4237050125682962,
+      "standardError": 0.0011514829489018385
+    },
+    "psiRelativeDifference": 0.001538071782043857,
+    "standardErrorRatioVsPooled": null,
+    "standardErrorReductionVsCanonical": null,
+    "psiRelativeDifferenceVsPooled": 0.006720208324030717
+  },
+  "interpretation": "The random-effects standard error is the precision of the condition mean. A single future curve carries the between-curve standard deviation, which is an order of magnitude larger. Do not use the former as a prediction interval."
+}
