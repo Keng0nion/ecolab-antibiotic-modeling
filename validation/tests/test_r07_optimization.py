@@ -109,6 +109,28 @@ def test_tobit_optional_path_on_synthetic_censored_rows():
     res = analyze(rows, "adaptive-eb", censoring="tobit")
     assert res["status"] == "GRID_CONSISTENT"
     assert res["stage_one_censoring"] == "tobit"
+    assert "Tobit censored normal likelihood" in res["limitations"]
+    assert "Independent uncensored linear" not in res["limitations"]
+    ols_res = analyze([r for r in rows if r["censoring"] == "none"], "OLS")
+    assert "Independent uncensored linear" in ols_res["limitations"]
+
+
+def test_exact_fit_has_a_separate_status_and_serialises():
+    from validation.models.two_stage_regoes import predict_params
+    c = np.r_[0.0, np.geomspace(0.03, 30.0, 20)]
+    truth = np.array([0.4, -1.2, 1.4, 1.0])
+    t = np.linspace(0.0, 1.0, 6)
+    rows = []
+    for g, conc in enumerate(c):
+        for tk in t:
+            rows.append(dict(group=str(g), concentration_mg_l=repr(float(conc)),
+                             time_h=repr(float(tk)),
+                             log10_cfu_ml=repr(float(2.0 + float(predict_params(np.array([conc]), truth)[0]) * tk)),
+                             censoring="none"))
+    res = analyze(rows, "OLS")
+    assert res["status"] in ("EXACT_FIT", "GRID_CONSISTENT")
+    assert res["status"] != "NOT_ASSESSED"
+    json.dumps(res, allow_nan=False)
 
 
 # --------------------------------------------------------------------------- #

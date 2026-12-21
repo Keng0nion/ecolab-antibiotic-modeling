@@ -9,7 +9,7 @@ slopes by weighted nonlinear least squares.
 Methods (``METHODS``):
 
 * ``OLS``          -- equal weights;
-* ``WLS``          -- raw inverse-variance weights ``1/sqrt(v_i)``;
+* ``WLS``          -- inverse standard-deviation weights ``1/sqrt(v_i)`` (squared weights are inverse variances);
 * ``fixed``        -- 50/50 shrinkage of ``v_i`` toward its mean;
 * ``adaptive``     -- moment-based adaptive shrinkage;
 * ``adaptive-eb``  -- design-aware, outlier-robust empirical-Bayes moderation.
@@ -944,7 +944,7 @@ def _robust_factors(c, y, w, z, sse):
     * ``q_hk = sum_i e_i^2 / (1 - h_ii) / sum_i e_i^2``.  This is the leverage-corrected
       *modified* Hartung-Knapp factor of Rover, Knapp & Friede (2015): multiplying the
       model covariance by ``q_hk`` gives ``q_mHK (J'J)^-1`` with
-      ``q_mHK = sum_i w_i r_i^2 / (1 - h_ii) / (n - 4)``.  The original HK estimator of
+      ``q_mHK = sum_i e_i^2 / (1 - h_ii) / (n - 4)`` and ``e_i = w_i r_i``.  The original HK estimator of
       Knapp & Hartung (2003) uses ``sum_i w_i r_i^2 / (n - 4)`` without the leverage
       correction; with fixed weights it equals the model-based F interval (verified
       against metafor 5.2.1 ``test="knha"`` in research-audit/check_metafor_dl.R).
@@ -1153,7 +1153,8 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
     # kept for AIC/BIC comparisons across methods.  k counts the 4 mean parameters and the
     # profiled scale (p + 1).
     v = 1.0 / (w * w)
-    ll = -0.5 * (n * (np.log(2 * np.pi * sse / n) + 1.0) + float(np.sum(np.log(v))))
+    sse_ll = max(float(sse), 1e-300)
+    ll = -0.5 * (n * (np.log(2 * np.pi * sse_ll / n) + 1.0) + float(np.sum(np.log(v))))
     k = p + 1
     aic = float(-2 * ll + 2 * k)
     bic = float(-2 * ll + k * np.log(n))
@@ -1444,13 +1445,13 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
         groups = stage_one(rows, censoring='tobit', on_unbounded=on_unbounded)
     else:
         raise ValueError("censoring must be 'ols' or 'tobit'")
-    result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart)
+    result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart, censoring=censoring)
     if censoring == 'tobit':
         result['stage_one_censoring'] = 'tobit'
     return result
 
 
-def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3):
+def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols'):
     """Stage-two analysis on a prepared stage-one table (the body of ``analyze``).
 
     ``groups`` is the list returned by ``stage_one`` or any table with the same keys
@@ -1498,7 +1499,10 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3):
         sse_base, r = new
         restarts += 1
 
-    status = 'GRID_CONSISTENT' if not seeds and not failures and sse_base > 1e-25 else 'NOT_ASSESSED'
+    if not seeds and not failures:
+        status = 'GRID_CONSISTENT' if sse_base > 1e-25 else 'EXACT_FIT'
+    else:
+        status = 'NOT_ASSESSED'
 
     # diagnostics and inference
     kkt = _kkt_violation(c, y, w, r.x)
@@ -1574,7 +1578,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3):
                   familywise_thresholds=familywise_thresholds,
                   stage_one_diagnostics=_stage_one_summary(groups),
                   inference=inference, diagnostics=diag, heterogeneity=het,
-                  limitations=('Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. familywise_profile_intervals give Scheffe and Bonferroni intervals for simultaneous coverage of the four parameters. Independent uncensored linear log10 trajectories required; stage_one_diagnostics reports autocorrelation, curvature and repeated-minimum flags without changing the fit.'))
+                  limitations=('Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. familywise_profile_intervals give Scheffe and Bonferroni intervals for simultaneous coverage of the four parameters. ' + ('Stage one uses a Tobit censored normal likelihood; all-censored groups raise an actionable error unless on_unbounded=drop;' if censoring == 'tobit' else 'Independent uncensored linear log10 trajectories required;') + ' stage_one_diagnostics reports autocorrelation, curvature and repeated-minimum flags without changing the fit.'))
     if method == 'adaptive-eb':
         result['prior_df'] = prior_df
         result['prior_variance'] = prior_variance

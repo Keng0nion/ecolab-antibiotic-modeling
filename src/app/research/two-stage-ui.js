@@ -62,7 +62,7 @@ const EN_MAP = {
   '正在计算…': 'Computing…',
   '请选择不超过480 KiB的 CSV': 'Please select a CSV no larger than 480 KiB',
   '计算失败': 'Computation failed',
-  'R03 本地服务已连接': 'R03 local service connected',
+  'EcoLab 6.2.1 本地服务已连接': 'EcoLab 6.2.1 local service connected',
   '静态网页无法运行 Python。请在项目根目录执行 npm run build:web，再执行 python -m validation.local_research_server，打开 http://127.0.0.1:4173/。': 'The static page cannot run Python. From the project root, run npm run build:web, then python -m validation.local_research_server, and open http://127.0.0.1:4173/.'
 };
 const EN_SUBSTRINGS = {
@@ -109,4 +109,4 @@ function reset(){clear();$('status').textContent='';}
 $('file').addEventListener('change',()=>{const f=$('file').files[0];$('file-name').textContent=f?f.name:(EN?'No file selected':'未选择文件');reset();});$('method').addEventListener('change',reset);
 $('form').addEventListener('submit',async e=>{e.preventDefault();if(!ready||busy)return;clear();busy=true;$('run').disabled=true;$('file').disabled=true;$('method').disabled=true;$('status').textContent=t('正在计算…');try{const f=$('file').files[0];if(!f||f.size>480*1024)throw Error(t('请选择不超过480 KiB的 CSV'));const res=await fetch('./api/two-stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({csv:await f.text(),method:$('method').value})});const r=await res.json();if(!res.ok)throw Error(r.error??t('计算失败'));display(r);result=r;$('save').disabled=false;$('status').textContent=EN?`Completed: ${r.status}; profile intervals are conditional approximations (F reference), robust intervals use mHK (legacy HKSJ key) sensitivity, simultaneous intervals use Scheffé correction, and none is a global certificate.`:`计算结束：${r.status}；轮廓区间为条件近似（F 参考），稳健区间为 mHK（原 HKSJ 键）灵敏度，同时区间为 Scheffé 校正，非全局证书。`;}catch(e){clear();$('status').textContent=String(e.message);}finally{busy=false;$('run').disabled=!ready;$('file').disabled=false;$('method').disabled=false;}});
 $('save').addEventListener('click',()=>{if(!result)return;const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ecolab-two-stage.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-try{const res=await fetch('./api/two-stage/health');const h=await res.json();ready=res.ok&&h.version==='R03'&&h.local===true;}catch{}$('health').textContent=ready?t('R03 本地服务已连接'):t('静态网页无法运行 Python。请在项目根目录执行 npm run build:web，再执行 python -m validation.local_research_server，打开 http://127.0.0.1:4173/。');$('run').disabled=!ready;
+try{const res=await fetch('./api/two-stage/health');const h=await res.json();ready=res.ok&&h.version==='6.2.1'&&h.local===true;}catch{}$('health').textContent=ready?t('EcoLab 6.2.1 本地服务已连接'):t('静态网页无法运行 Python。请在项目根目录执行 npm run build:web，再执行 python -m validation.local_research_server，打开 http://127.0.0.1:4173/。');$('run').disabled=!ready;

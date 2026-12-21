@@ -90,6 +90,8 @@ def profile_od_layer(
         raise ValueError("fractions must lie in [0, 1].")
     if np.any(~np.isfinite(x)) or np.any(~np.isfinite(y)):
         raise ValueError("fractions and observed_od must be finite.")
+    if np.any(y < 0.0):
+        raise ValueError("observed_od must be non-negative.")
 
     count = x.size
     mean_x = float(x.mean())
@@ -111,10 +113,9 @@ def profile_od_layer(
         scale_zero_baseline = max(minimum_scale_od, sum_xy / sum_x2)
         candidates.append((0.0, scale_zero_baseline, "baselineOd_lower_bound"))
     else:
-        candidates.append((max(0.0, mean_y), minimum_scale_od, "scaleOd_lower_limit"))
+        candidates.append((0.0, minimum_scale_od, "baselineOd_lower_bound"))
 
-    if mean_y >= 0.0:
-        candidates.append((mean_y, minimum_scale_od, "scaleOd_lower_limit"))
+    candidates.append((max(0.0, mean_y - minimum_scale_od * mean_x), minimum_scale_od, "scaleOd_lower_limit"))
 
     def sse(baseline: float, scale: float) -> float:
         residual = y - (baseline + scale * x)

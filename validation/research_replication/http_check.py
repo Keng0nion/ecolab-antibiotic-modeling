@@ -16,7 +16,7 @@ def post(payload, origin=BASE):
     except HTTPError as e:
         return e.code, json.load(e)
 with urlopen(BASE+"/api/two-stage/health") as r:
-    assert json.load(r) == {"version":"R03", "local":True}
+    assert json.load(r) == {"version":"6.2.1", "local":True}
 for path in ["/", "/two-stage.html"]:
     with urlopen(BASE+path) as r:
         assert r.status == 200

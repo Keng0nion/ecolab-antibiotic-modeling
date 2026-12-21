@@ -48,11 +48,16 @@ def test_negative_baseline_is_projected_to_zero():
     """If the unconstrained intercept is negative, the constraint must bind."""
 
     fractions = np.linspace(0.0, 1.0, 50)
-    observed = 0.20 * fractions - 0.05  # intercept genuinely negative
+    observed = 0.20 * fractions ** 2  # non-negative, concave; linear intercept is negative
     layer = profile_od_layer(fractions, observed)
     assert layer.baseline_od == 0.0
     assert layer.active_constraint == "baselineOd_lower_bound"
     assert layer.scale_od > 0.0
+
+
+def test_negative_observed_od_is_rejected():
+    with pytest.raises(ValueError, match="non-negative"):
+        profile_od_layer(np.array([0.1, 0.2]), np.array([0.1, -0.2]))
 
 
 def test_constant_response_collapses_scale():
