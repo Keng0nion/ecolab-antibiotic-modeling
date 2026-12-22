@@ -231,7 +231,9 @@ def od_layer_crosscheck(seed: int = 20261202) -> dict:
         baseline_true = float(rng.uniform(0.0, 0.12))
         scale_true = float(rng.uniform(0.05, 0.4))
         noise = rng.normal(0.0, 0.003, size=count)
-        observed = baseline_true + scale_true * fractions + noise
+        # OD600 observations are physically non-negative; the observation layer
+        # rejects negative values, so clamp the synthetic noise at zero.
+        observed = np.maximum(0.0, baseline_true + scale_true * fractions + noise)
         analytic = profile_od_layer(fractions, observed)
         scipy_layer = profile_od_layer_scipy(fractions, observed)
         records.append(
