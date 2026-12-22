@@ -1,5 +1,11 @@
 # Changelog
 
+## 审稿修订（2026-12-22，应用 6.2.1 / 验证程序 1.5.0）
+
+- **测试**：Python 最终批次 229 项（修订前 227 项，新增 2 项回归测试：`test_negative_observed_od_is_rejected` 与 `test_exact_fit_has_a_separate_status_and_serialises`）；Node 988 项。`SOURCE-README.md` 与 R07 文档中的 217 项为 R07 当时口径，已过期；pytest 版本以最终环境 8.4.2 为准。
+- **修复**：Tobit 模式下 `limitations` 文本按删失分支生成；SSE 为零的精确拟合单独标为 `EXACT_FIT` 并可序列化；两阶段页面健康检查改为 `EcoLab 6.2.1 local service connected` 并同步服务端与 `http_check.py`；Python OD 观测层与 JS 统一为拒绝负观测值，并将 `scaleOd_lower_limit` 分支基线改为 `max(0, mean_y − minimum_scale_od·mean_x)`；新增 `validation/paper_number_check.py`。
+- **文档**：`SOURCE-README.md` 测试计数与 pytest 版本更新；`docs/R03-local-research.md` 方法数更新为五种并记录专项测试 35 项。
+
 ## R07（验证程序 1.5.0，2026-12-21）
 
 ### 强度优化与交付整理（应用版本保持 6.2.1）
@@ -10,7 +16,7 @@
 - **可选 Tobit 一阶段**：新增 `tobit_slope`、`stage_one(..., censoring='tobit')`、`analyze(..., censoring='tobit')` 与 CLI `--censoring`；默认 `ols` 路径逐字节不变。246 组与 R `censReg` 斜率最大绝对差 1.25e-7、SE 最大相对差 1.26e-7；3 个无有限 MLE 组（19_3 Gen 2.5、19_3 Spec 50、22_3 CIP 0.15625）默认可操作报错、`on_unbounded='drop'` 可剔除（并更正 R06 报告对 3 个 unbounded 组的误识别）；lod 模拟（20 重复）adaptive-eb F 覆盖 0.213（R06 朴素截断 m=8–40 有效格；R06 原表 0.373 含 m=5 仅 2.08% 有效的 1.000 假象，勘误见 `docs/R07-optimization.md`）→0.84–0.90，m=5 有效率 2.08%→100%（平均丢弃 8.6 组；m=8–40 原本即 100%），但仍低于 0.95，不宣称达标。
 - **wild bootstrap 评估**：原型（m∈{12,40}、tau/contam、B=19、10 重复、320 数据集）逐参数校准联合覆盖 0.74–0.83→0.48–0.64，max 统计量校准 2 改善/1 持平/1 变差，成本 1.22–1.36×（单起点热启动）；无稳定改善，不落地代码。
 - **PDfunction 额外数据**：核对 Figure4 等；`22_3_2015_WT_CX1.txt` 与 v1 `19_3_2015_WT_CX.txt` 逐字节相同；`22_3_2015_WT_CX2.txt` 是唯一未收录 Figure4 独立重复（96 行/12 浓度，拟合落到 ψmin 下界），不并入 v1、不改校验和；GPL-3.0 数据与 MIT 代码分开标注与分发。
-- **测试**：新增 `validation/tests/test_r07_optimization.py`（9 项）；Python 217 项、Node 988 项全绿；`check:version`、`audit:data`、`check:syntax`、`build:web` 通过。详见 `docs/R07-optimization.md`。
+- **测试**：新增 `validation/tests/test_r07_optimization.py`（9 项，R07 当时口径）；Python 217 项、Node 988 项全绿；`check:version`、`audit:data`、`check:syntax`、`build:web` 通过。后续审稿修订新增 2 项，最终批次 229 项，见文首“审稿修订”。详见 `docs/R07-optimization.md`。
 
 ## R06（验证程序 1.4.0，2026-12-20）
 

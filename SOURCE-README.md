@@ -30,7 +30,7 @@
 | `validation/research_replication/r07_tobit.py`、`r07_tobit_lod.py` | D3 246 组 R censReg 对照；D4 全删失报错/标记；D5 lod 模拟（20 重复） |
 | `validation/research_replication/r07_wild_bootstrap.py` | E wild bootstrap 原型评估（m∈{12,40}、tau/contam、B=19、10 重复） |
 | `validation/research_replication/r07_pd_extra_check.py` | F PDfunction 额外数据哈希核对与 CX2 一致性检查 |
-| `validation/tests/test_r07_optimization.py` | 9 项 R07 测试 |
+| `validation/tests/test_r07_optimization.py` | 10 项 R07 测试（9 项 R07 + 1 项审稿回归） |
 | `src/app/research/two-stage-ui.js`、`scripts/static/two-stage.html` | 参数盒限制提示行 |
 | `docs/R07-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`docs/R03-local-research.md` | R07 文档、71 份文档索引、变更记录、验证范围声明与 B3 措辞修正 |
 | `validation/__init__.py` | `__version__` 1.4.0 → 1.5.0 |
@@ -44,10 +44,10 @@ npm test                      # 988 项（单核约 7 分钟；建议保留完�
 npm run check:version && npm run audit:data && npm run check:syntax
 npm run build:web
 
-# Python 3.13（numpy 2.5.5 / scipy 1.18.1 / pytest 9.2.0 / pandas 3.1.2）
+# Python 3.13（numpy 2.5.5 / scipy 1.18.1 / pytest 8.4.2 / pandas 3.1.2）
 python -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements.txt pandas matplotlib
-pytest validation/tests -q    # 217 项（208 + 9 项 R07 测试）
+pytest validation/tests -q    # 229 项（修订前 227 + 2 项审稿回归测试；R07 文档旧口径 217 已过期）
 ```
 
 ## 复现 R03.1–R07 研究输出

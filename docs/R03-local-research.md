@@ -1,8 +1,8 @@
 # R03 本地两阶段研究界面
 
-在项目根目录执行 `python -m pip install -r validation/requirements.txt`、`npm run build:web`、`python -m validation.local_research_server`。打开 http://127.0.0.1:4173/，点击两阶段 Regoes 研究。下载合成示例，选择 CSV 和四种方法之一，运行，查看第一阶段斜率、方差、权重、收缩系数、四参数、边界和轮廓网格；导出 JSON。更改输入会清除旧结果。Ctrl+C 关闭服务。
+在项目根目录执行 `python -m pip install -r validation/requirements.txt`、`npm run build:web`、`python -m validation.local_research_server`。打开 http://127.0.0.1:4173/，点击两阶段 Regoes 研究。下载合成示例，选择 CSV 和五种方法之一，运行，查看第一阶段斜率、方差、权重、收缩系数、四参数、边界和轮廓网格；导出 JSON。更改输入会清除旧结果。Ctrl+C 关闭服务。
 
-仅绑定 127.0.0.1；不上传外网、不保存输入。服务限制请求 512 KiB、CSV 2000 行，一次只执行一组分析。公开静态网页只提供界面说明，不具备 Python 计算服务。只允许未删失独立 log10 CFU 线性时间序列。网格一致性不等于全局最优或完整置信区间。F 参考为近似，不能用于现有删失似然模型。浏览器交互与 HTTP 接口按本手册独立验收。
+仅绑定 127.0.0.1；不上传外网、不保存输入。服务限制请求 512 KiB、CSV 2000 行，一次只执行一组分析。公开静态网页只提供界面说明，不具备 Python 计算服务。只允许未删失独立 log10 CFU 线性时间序列。网格一致性不等于全局最优或完整置信区间。F 参考为近似，不能用于现有删失似然模型。浏览器交互与 HTTP 接口按本手册独立验收。专项 Python 测试共 35 项（`test_coverage.py` 15、`test_profile_likelihood.py` 10、`test_two_stage_regoes.py` 10）。
 
 ## R03.1 增补（验证程序 1.1.0）
 

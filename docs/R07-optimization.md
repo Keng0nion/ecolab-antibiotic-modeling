@@ -249,7 +249,7 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 
 ### D6 新增测试
 
-`validation/tests/test_r07_optimization.py` 新增 9 项（C1/C2、D1–D5、A4）：无约束键不出现、Foerster 2 触发/21 不触发、默认路径无 Tobit 键且 `censoring='ols'` 与默认结果相等、合成删失数据 Tobit 路径、R censReg 1e-6 子集、全删失报错/丢弃、Tobit lod 单 trial 可运行、归档布局。
+`validation/tests/test_r07_optimization.py` 新增 9 项（C1/C2、D1–D5、A4；审稿修订后该文件共 10 项）：无约束键不出现、Foerster 2 触发/21 不触发、默认路径无 Tobit 键且 `censoring='ols'` 与默认结果相等、合成删失数据 Tobit 路径、R censReg 1e-6 子集、全删失报错/丢弃、Tobit lod 单 trial 可运行、归档布局。
 
 ---
 
@@ -299,7 +299,7 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 
 
 
-- Python：`python -m pytest validation/tests -q` → **217 passed**（55.5 s；R06 208 + 新增 9；日志 `logs/python-tests-r07.log`）。
+- Python：`python -m pytest validation/tests -q` → **217 passed**（55.5 s；R06 208 + 新增 9；日志 `logs/python-tests-r07.log`）。注：该计数为 R07 当时口径；审稿修订后最终批次为 229 项（修订前 227 + 新增 2 项回归测试），见 `docs/changelog.md` 文首。
 - Node：`node --test` → **988 通过 / 0 失败**（单核约 7 分钟；日志 `logs/node-tests-r07.log`；首次与宽度模拟并发运行时 release 测试因 CPU 争用超时，单独重跑全绿）。
 - `npm run check:version`、`npm run audit:data`、`npm run check:syntax`、`npm run build:web` 全部通过（日志 `logs/checks-build-r07.log`）。
 - 默认 CLI 五方法输出与 R06 `cli/*.json` 逐字节相同（`cmp` 全 IDENTICAL；日志 `logs/cli-byte-identical-r07.log`）。
@@ -311,7 +311,7 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 ## 十、复现命令
 
 ```bash
-# 环境（Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 9.2.0；Node 22.23.4）
+# 环境（Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2；Node 22.23.4）
 python -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements.txt pandas matplotlib
 
