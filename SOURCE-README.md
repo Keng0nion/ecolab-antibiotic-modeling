@@ -29,8 +29,11 @@
 | `validation/research_replication/r07_box_relaxation.py` | C3 放宽参数盒实验（240 压力题、960 覆盖数据集、23 真实文件），不改默认盒 |
 | `validation/research_replication/r07_tobit.py`、`r07_tobit_lod.py` | D3 246 组 R censReg 对照；D4 全删失报错/标记；D5 lod 模拟（20 重复） |
 | `validation/research_replication/r07_wild_bootstrap.py` | E wild bootstrap 原型评估（m∈{12,40}、tau/contam、B=19、10 重复） |
+| `validation/research_replication/r07_wild_hc2_diagnostic.py` | HC2 Rademacher/Mammen 探索诊断；保留无稳定改善的结果 |
 | `validation/research_replication/r07_pd_extra_check.py` | F PDfunction 额外数据哈希核对与 CX2 一致性检查 |
-| `validation/tests/test_r07_optimization.py` | 10 项 R07 测试（9 项 R07 + 1 项审稿回归） |
+| `validation/research_replication/run_r07.sh`、`README.md` | R07 统一入口和每阶段命令、默认值、环境、证据路径说明 |
+| `validation/paper_number_check.py` | 从底层证据复算稿件数值；缺文件或数值不一致时失败 |
+| `validation/tests/test_paper_number_check.py` | 覆盖成功路径、缺失证据及篡改预期值的失败路径 |
 | `src/app/research/two-stage-ui.js`、`scripts/static/two-stage.html` | 参数盒限制提示行 |
 | `docs/R07-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`docs/R03-local-research.md` | R07 文档、71 份文档索引、变更记录、验证范围声明与 B3 措辞修正 |
 | `validation/__init__.py` | `__version__` 1.4.0 → 1.5.0 |
@@ -38,17 +41,19 @@
 ## 如何构建与测试（macOS / Linux）
 
 ```bash
-# Node 22.23.4 / npm 10.9.9
+# Node 20.19.0 / npm 10.8.2
 npm ci
-npm test                      # 988 项（单核约 7 分钟；建议保留完整日志）
+npm test                      # Node 20.19.0: 979 passed, 0 failed, 2 skipped (unavailable source workbooks)
 npm run check:version && npm run audit:data && npm run check:syntax
 npm run build:web
 
-# Python 3.13（numpy 2.5.5 / scipy 1.18.1 / pytest 8.4.2 / pandas 3.1.2）
-python -m venv .venv && . .venv/bin/activate
-pip install -r validation/requirements.txt pandas matplotlib
-pytest validation/tests -q    # 229 项（修订前 227 + 2 项审稿回归测试；R07 文档旧口径 217 已过期）
+# Python 3.12.7 / NumPy 1.26.4 / SciPy 1.13.1 / pandas 2.2.2 / pytest 7.4.4
+python3.12 -m venv .venv && . .venv/bin/activate
+pip install -r validation/requirements.txt
+pytest validation/tests -q    # 233 passed
 ```
+
+Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
 
 ## 复现 R03.1–R07 研究输出
 
@@ -68,3 +73,7 @@ python validation/research_replication/r07_pd_extra_check.py --pd <PDfunction-Re
 ```
 
 种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）。各脚本按单元写 checkpoint，可断点续跑。
+
+## 科学论文
+
+作者为 Kengo Kubota。英文论文 PDF、Typst 源码及所需图像保存在 `paper/`。使用 Typst 0.15.1，从该目录运行 `typst compile --diagnostic-format short main.typ main.pdf`。投稿仍需补充单位、通信邮箱、作者声明、目标期刊及归档 DOI 等作者输入；完整数值证据、执行日志和验收台账随检查材料单独归档。

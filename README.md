@@ -35,6 +35,12 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 - GitHub Pages: https://keng0nion.github.io/ecolab-antibiotic-modeling/
 - 每次推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会运行 `npm run build:public`，验证公开仓库材料并自动发布 `dist/web/`。
 
+## 科学论文
+
+- 作者：Kengo Kubota。
+- [英文论文 PDF](./paper/main.pdf) 与 [Typst 源码](./paper/main.typ) 已随仓库提供。
+- 构建说明见 [`paper/README.md`](./paper/README.md)。
+
 ## 版本契约
 
 - 应用：`6.2.1`
@@ -48,7 +54,7 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 
 ## 命令
 
-需要 Node.js 20.19 或更新版本；没有第三方运行时依赖。
+应用需要 Node.js 20.19 或更新版本；没有第三方运行时依赖。数值工件的逐字节复现已在 Node.js 20.19.0 验证；其他主版本可能产生浮点尾数差异，因此精确复现请使用此版本。
 
 ```bash
 npm start

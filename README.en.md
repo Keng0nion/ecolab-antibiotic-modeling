@@ -35,6 +35,12 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 - GitHub Pages: https://keng0nion.github.io/ecolab-antibiotic-modeling/
 - On every push to `main`, `.github/workflows/deploy-pages.yml` runs `npm run build:public`, validates the public repository materials, and automatically publishes `dist/web/`.
 
+## Scientific manuscript
+
+- Author: Kengo Kubota.
+- The [English manuscript PDF](./paper/main.pdf) and its [Typst source](./paper/main.typ) are included in this repository.
+- Build instructions are in [`paper/README.md`](./paper/README.md).
+
 ## Version contract
 
 - App: `6.2.1`
@@ -48,7 +54,7 @@ In the actual `small` example, training cross-validation selected the mean-per-t
 
 ## Commands
 
-Requires Node.js 20.19 or newer; there are no third-party runtime dependencies.
+The app requires Node.js 20.19 or newer and has no third-party runtime dependencies. Byte-for-byte reproduction of numerical artifacts was verified on Node.js 20.19.0; other major versions may differ in floating-point tails, so use that version for exact reproduction.
 
 ```bash
 npm start

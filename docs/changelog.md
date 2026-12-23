@@ -1,5 +1,12 @@
 # Changelog
 
+## 仓库同步与稿件更新（2026-12-23）
+
+- 将本地已完成的 R07 验证提交移植到 GitHub 最新 `main`，保留远端 CI、依赖声明和 OD 观测层修正。
+- 添加作者为 Kengo Kubota 的英文论文 PDF、Typst 源码和图像；三种语言的 README 均链接到论文。
+- 合并后使用 Node.js 20.19.0 运行 JavaScript 全套：979 passed，0 failed，2 skipped（公开仓库未包含原始 Figshare 工作簿）；Python 全套：233 passed。
+- Node.js 26.4.0 的单独诊断有三个浮点数值工件字节一致性检查失败。对应检查在 Node.js 20.19.0 下通过；见检查归档中的 runtime compatibility 日志。
+
 ## 审稿修订（2026-12-22，应用 6.2.1 / 验证程序 1.5.0）
 
 - **测试**：Python 最终批次 229 项（修订前 227 项，新增 2 项回归测试：`test_negative_observed_od_is_rejected` 与 `test_exact_fit_has_a_separate_status_and_serialises`）；Node 988 项。`SOURCE-README.md` 与 R07 文档中的 217 项为 R07 当时口径，已过期；pytest 版本以最终环境 8.4.2 为准。
