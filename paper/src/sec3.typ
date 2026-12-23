@@ -1,0 +1,25 @@
+= Software architecture and implementation
+
+== Overall architecture
+
+EcoLab 6.2.1 uses a local-first three-layer structure (Figure 1): browser pages for learning, simulation and growth modelling; a loopback HTTP service that validates requests and forwards two-stage analyses to Python; and distinct JavaScript and Python components. The JavaScript application supplies the teaching interface, population-dynamics and optical-density functions, and the single-step censored Kill Workflow. The Python engine supplies two-stage Regoes estimation and research validation. The two-stage page requires the loopback service; static pages do not. Numerical comparisons between the languages apply to the population model and its call paths, not to the Python-only two-stage module.
+
+#figure(image("../figures/fig1-architecture.png", width: 100%), caption: [Figure 1. Overall architecture of EcoLab 6.2.1. Left: browser interface; middle: static build and same-origin local service; right: JavaScript and Python engines with numerical cross-checks.])
+
+== Computational engine
+
+The JavaScript application contains analytic population dynamics, the OD observation layer and a single-step censored Kill Workflow. That workflow fits a complete trajectory with left-censoring in one likelihood step and includes profile diagnostics. The Python program (1.5.0) contains the two-stage analysis: stage-one regression, optional Tobit stage one, five variance-weighting methods, multi-start bounded fitting, profile intervals, modified Hartung-Knapp and simultaneous intervals, diagnostics and a command-line interface. Profile roots are refined with Brent's method to a tolerance of $10^(-6)$ on the log-parameter scale; one fit takes about 0.046 s in the recorded environment. `python -m validation.models.two_stage_regoes <csv> --method <method> --out <json>` runs the two-stage engine, and `--censoring tobit` switches stage one to the censored likelihood.
+
+== Modelling and analysis modules
+
+The software has four modules. *Learning and sandbox*: regimen simulation, growth and kill plots, parameter explanation. *Research workspace*: import, quality control, fitting, cross-validation, sensitivity, condition matching and replay in a research bundle with fingerprint, versions, seed and results. *Two-stage Regoes page*: Chinese and English, file selection, five methods (OLS-F, WLS-F, fixed-shrinkage WLS-F, adaptive-shrinkage WLS-F and robust empirical-Bayes shrinkage WLS-F, `adaptive-eb`), run status, result table and JSON export; for `adaptive-eb` it shows prior $d_0$, prior variance $s_0^2$, whether robust empirical Bayes was triggered, and per-group prior degrees of freedom and outlier probability. The file picker shows an English prompt on the English page; changing input or method clears old results; repeated submission is disabled during a run. *Validation and audit scripts*: eight-stage scripts, research scripts and R cross-checks under `research-audit/`.
+
+== Research workflow
+
+The workflow has six steps (Figure 2). Input is a five-column CSV (`group`, `concentration_mg_l`, `time_h`, `log10_cfu_ml`, `censoring`); each group is one independent trajectory at constant concentration. The web page accepts uncensored rows; the Python engine and CLI also support left-censored rows through Tobit stage one. Input validation rejects missing columns, non-numeric values, negative time or concentration, repeated time points, multiple concentrations per group, censoring on the uncensored path, fewer than five groups or concentrations, and fewer than three time points per group. The software reports invalid input rather than silently repairing it; Table A1 summarises refusal contracts. The loopback service on 127.0.0.1:4173 (`GET /api/two-stage/health`, `POST /api/two-stage`) validates host, origin and request size, and returns explicit JSON errors for invalid requests.
+
+#figure(image("../figures/fig2-workflow.png", width: 100%), caption: [Figure 2. Two-stage Regoes workflow: five-column trajectories pass through stage-one regression, weighting and shrinkage, stage-two bounded nonlinear least squares, intervals and diagnostics, and are exported as JSON.])
+
+== Reproducibility and auditability
+
+Reproducibility follows published guidance [24, 25] through version checks, fixed simulation seeds, SHA-256 input records and offline replay. The browser stochastic utilities use the versioned `xoshiro128**` generator with deterministic SplitMix32 seed expansion [16]. Seeds include 20261219 for the primary coverage study, 20261226 for production-aligned and detection-limit simulations, 20261202 for parameter recovery and 20261211 for the interval pilot. The Foerster source files are retained byte for byte with their source and licence note. The bundled evidence records commands, environment versions, execution times and results; a numerical checker recomputes manuscript claims from those files. No preregistration was filed. The JavaScript and Python implementations are not treated as independent replications where they do not implement the same component.

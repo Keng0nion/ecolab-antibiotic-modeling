@@ -35,6 +35,12 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 - GitHub Pages: https://keng0nion.github.io/ecolab-antibiotic-modeling/
 - `main` へのプッシュのたびに、`.github/workflows/deploy-pages.yml` が `npm run build:public` を実行し、公開リポジトリの材料を検証して `dist/web/` を自動公開します。
 
+## 科学論文
+
+- 著者：Kengo Kubota。
+- [英語論文 PDF](./paper/main.pdf) と [Typst ソース](./paper/main.typ) をこのリポジトリに含めています。
+- ビルド手順は [`paper/README.md`](./paper/README.md) を参照してください。
+
 ## バージョン契約
 
 - アプリ：`6.2.1`
@@ -48,7 +54,7 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 
 ## コマンド
 
-Node.js 20.19 以降が必要。サードパーティの実行時依存はありません。
+アプリには Node.js 20.19 以降が必要で、サードパーティの実行時依存はありません。数値成果物のバイト単位の再現は Node.js 20.19.0 で検証済みです。ほかのメジャーバージョンでは浮動小数点の末尾が異なることがあるため、完全一致が必要な場合はこのバージョンを使用してください。
 
 ```bash
 npm start
