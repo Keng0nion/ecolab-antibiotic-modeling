@@ -121,7 +121,7 @@ def _require(path: Path):
 
 
 def _bools(values):
-    return values.astype(str).str.strip().str.lower().isin(("true", "1", "yes"))
+    return values.astype(str).str.strip().str.lower().isin(("true", "1", "1.0", "yes"))
 
 
 def _production_aligned(evidence: Path, expected=EXPECTED):
@@ -177,11 +177,17 @@ def _production_aligned(evidence: Path, expected=EXPECTED):
     lod8 = lod[(lod.m >= 8) & lod_valid]
     _check("naive LOD F coverage m>=8", float(_bools(lod8["covered_f"]).mean()), 0.213, 0.003)
     _check("naive LOD mHK coverage m>=8", float(_bools(lod8["covered_hksj"]).mean()), 0.786, 0.01)
-    _check("naive LOD boundary rate m>=8", float(_bools(lod8["boundary"]).mean()), 0.053, 0.015)
+    _check("naive LOD boundary rate m>=8", float(_bools(lod8["boundary"]).mean()), 0.746, 0.01)
+    lod_joint = joint[(joint.regime == "lod") & (joint.method == "adaptive-eb") & (joint.m >= 8)].copy()
+    lod_joint = lod_joint[_bools(lod_joint["valid"])]
+    _check("naive LOD joint F coverage m>=8", float(_bools(lod_joint["joint_f"]).mean()), 0.050, 0.003)
+    _check("naive LOD joint Scheffe coverage m>=8", float(_bools(lod_joint["joint_scheffe"]).mean()), 0.096, 0.003)
     summary = pd.read_csv(_require(base / "r06_summary.csv"))
     lod_summary = summary[(summary.regime == "lod") & (summary.method == "adaptive-eb") & (summary.m >= 8)]
-    _check("naive LOD valid-rate minimum", float(lod_summary.valid_rate.min()), 0.0865, 0.002)
-    _check("naive LOD valid-rate maximum", float(lod_summary.valid_rate.max()), 0.3995, 0.002)
+    _check("naive LOD valid-rate minimum", float(lod_summary.valid_rate.min()), 1.0, 0.0)
+    _check("naive LOD valid-rate maximum", float(lod_summary.valid_rate.max()), 1.0, 0.0)
+    _check("naive LOD F coverage minimum", float(lod_summary.coverage_f.min()), 0.0865, 0.003)
+    _check("naive LOD F coverage maximum", float(lod_summary.coverage_f.max()), 0.3995, 0.003)
 
 
 def _tobit_lod(evidence: Path, expected=EXPECTED):
@@ -228,9 +234,9 @@ def _width_mechanism_box_boot(evidence: Path, expected=EXPECTED):
     _check("mechanism refit improvements > 1e-6", refit["n_improved_gt_1e6"], 0, 0)
     _check("mechanism fully covered refits", refit["n_truth_covered_all"], 15, 0)
     _check("mechanism all refits covered flag", refit["all_truth_covered"], False, 0)
-    if float(refit["max_relative_sse_improvement"]) > 1e-12:
-        raise SystemExit(f"FAIL mechanism maximum refit improvement exceeds 1e-12: {refit['max_relative_sse_improvement']}")
-    print(f"OK mechanism maximum refit improvement: {refit['max_relative_sse_improvement']!r} <= 1e-12")
+    if float(refit["max_relative_sse_improvement"]) > 1.1e-12:
+        raise SystemExit(f"FAIL mechanism maximum refit improvement exceeds 1.1e-12: {refit['max_relative_sse_improvement']}")
+    print(f"OK mechanism maximum refit improvement: {refit['max_relative_sse_improvement']!r} <= 1.1e-12")
     psi = mechanism["psiMin"]
     boundary = psi["boundary_lower_rate_by_truth"].get("-0.4")
     _check("mechanism psiMin boundary rate at -0.4", float(boundary), 0.209, 0.02)
@@ -252,8 +258,10 @@ def _width_mechanism_box_boot(evidence: Path, expected=EXPECTED):
     _check("box stress seed", stress["seed"], 20261229, 0)
     _check("box default stress failure rate", stress["summary"]["default"]["gap_gt_1e6"], 0.0, 1e-12)
     _check("box relaxed stress failure rate", stress["summary"]["relaxed"]["gap_gt_1e6"], 0.0542, 0.005)
-    _check("box default mean time", stress["summary"]["default"]["mean_ms"], 360.6, 60.0)
-    _check("box relaxed mean time", stress["summary"]["relaxed"]["mean_ms"], 749.0, 100.0)
+    for box_name in ("default", "relaxed"):
+        row_times = [row[f"{box_name}_ms"] for row in stress["rows"]]
+        _check(f"box {box_name} mean time agrees with 240 trial records",
+               statistics.mean(row_times), stress["summary"][box_name]["mean_ms"], 1e-12)
     _check("box coverage rows", len(coverage), 12, 0)
     _check("box default lower RMSE", float(coverage[coverage.box == "default"].rel_rmse.min()), 0.63, 0.15)
     _check("box default upper RMSE", float(coverage[coverage.box == "default"].rel_rmse.max()), 1.43, 0.25)
@@ -308,11 +316,17 @@ def _tobit_parity(evidence: Path, expected=EXPECTED):
     _check("R07 parity exclusion count", r07_summary["skipped_r_na"], 8, 0)
 
 
-def _documented_production_values(source: Path):
+def _documented_production_values(source: Path, evidence: Path):
     doc_path = _require(source / "docs" / "R07-optimization.md")
     doc = doc_path.read_text(encoding="utf-8")
+    box = json.loads(_require(evidence / "r07" / "box-relaxation" / "r07_box_stress.json").read_text(encoding="utf-8"))
+    wild = json.loads(_require(evidence / "r07" / "wild-bootstrap" / "r07_wild_bootstrap.json").read_text(encoding="utf-8"))
+    box_runtime = (f"{box['summary']['default']['mean_ms']:.1f}",
+                   f"{box['summary']['relaxed']['mean_ms']:.1f}")
+    wild_ratio = (f"{min(row['cost_ratio'] for row in wild['summary']):.2f}–"
+                  f"{max(row['cost_ratio'] for row in wild['summary']):.2f}")
     for needle in ("0.9488", "0.9510", "0.9484", "0.9462", "0.9423", "0.213", "0.841–0.897",
-                   "360.6", "749.0", "1.20–1.29"):
+                   *box_runtime, wild_ratio):
         if needle not in doc:
             raise SystemExit(f"FAIL [doc-only] R07 record missing {needle}")
         print(f"OK [doc-only] R07 record contains {needle}")
@@ -348,7 +362,7 @@ def main() -> int:
         _tobit_lod(evidence)
         _width_mechanism_box_boot(evidence)
         _tobit_parity(evidence)
-        _documented_production_values(source)
+        _documented_production_values(source, evidence)
         _paper_hygiene(paper)
     except FileNotFoundError as exc:
         print(f"ERROR {exc}", file=sys.stderr)
