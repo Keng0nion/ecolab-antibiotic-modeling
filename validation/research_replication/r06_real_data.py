@@ -37,11 +37,9 @@ if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 import numpy as np
-from scipy.optimize import minimize
-from scipy.stats import norm
 
 from validation.models.two_stage_regoes import (
-    NAMES, _analyze_groups, _stage_one_summary, _variance_trend, predict, stage_one,
+    NAMES, _analyze_groups, _stage_one_summary, _variance_trend, predict, stage_one, tobit_slope,
 )
 
 LOD = 100.0
@@ -91,55 +89,6 @@ def paper_stage_rows(obs, file: str):
     return {dose: sorted(pts) for dose, pts in by.items()}
 
 
-def ols_slope(t, y):
-    t = np.asarray(t, float); y = np.asarray(y, float)
-    tc = t - t.mean(); sxx = tc @ tc
-    b = float(tc @ y / sxx)
-    s2 = float(np.sum((y - y.mean() - b * tc) ** 2) / (len(t) - 2))
-    return b, float(np.sqrt(s2 / sxx))
-
-
-def tobit_slope(t, y, cens):
-    """Left-censored normal regression slope (Tobit MLE) with observed-information SE."""
-    t = np.asarray(t, float); y = np.asarray(y, float); cens = np.asarray(cens, bool)
-    n = len(t)
-    if not cens.any():
-        b, se = ols_slope(t, y)
-        return dict(slope=b, se=se, status="ols", censored=0, n=n)
-    if np.all(cens[t > 0]):
-        return dict(slope=None, se=None, status="unbounded", censored=int(cens.sum()), n=n)
-    unc = ~cens
-
-    def nll(p):
-        a, b, ls = p
-        s = math.exp(ls); mu = a + b * t
-        return -(np.sum(norm.logpdf((y[unc] - mu[unc]) / s) - ls) + np.sum(norm.logcdf((LOG_LOD - mu[cens]) / s)))
-
-    A = np.column_stack([np.ones_like(t), t])
-    coef = np.linalg.lstsq(A, np.where(cens, LOG_LOD, y), rcond=None)[0]
-    best = None
-    for b0 in (coef[1], -0.5, -2.0):
-        res = minimize(nll, [coef[0], b0, math.log(0.4)], method="L-BFGS-B",
-                       bounds=[(-20, 20), (-20, 20), (math.log(1e-3), math.log(10))],
-                       options=dict(maxiter=4000, ftol=1e-15, gtol=1e-10))
-        if best is None or res.fun < best.fun:
-            best = res
-    x0 = best.x; eps = 1e-4; h = np.zeros((3, 3))
-    for i in range(3):
-        for j in range(3):
-            ei = np.zeros(3); ej = np.zeros(3); ei[i] = eps; ej[j] = eps
-            h[i, j] = (nll(x0 + ei + ej) - nll(x0 + ei - ej) - nll(x0 - ei + ej) + nll(x0 - ei - ej)) / (4 * eps * eps)
-    try:
-        cov = np.linalg.inv(h)
-    except np.linalg.LinAlgError:
-        cov = np.linalg.pinv(h)
-    vb = float(cov[1, 1])
-    if not np.isfinite(vb) or vb <= 0:
-        vb = 1e-2
-    return dict(slope=float(x0[1]), se=float(math.sqrt(vb)), status="tobit" if best.success else "tobit_maxiter",
-                censored=int(cens.sum()), n=n)
-
-
 def python_stage1(obs, files):
     out = {}
     for f in files:
@@ -148,8 +97,11 @@ def python_stage1(obs, files):
         for dose, pts in sorted(doses.items()):
             t = [p[0] for p in pts]; y = [p[1] for p in pts]; cens = [p[2] for p in pts]
             r = tobit_slope(t, y, cens)
+            r["censored"] = r["n_censored"]
             if r["slope"] is not None:
-                r = dict(r, slope=r["slope"] / LN10, se=r["se"] / LN10)
+                r["slope"] /= LN10
+            if r["se"] is not None:
+                r["se"] /= LN10
             tab.append(dict(dose=dose, **r))
         out[f] = tab
     return out
@@ -246,20 +198,29 @@ def main():
                        py_slope=row["slope"], py_se=row["se"], r_method=r["method"], r_slope=r["slope"], r_se=r["se"])
             if row["status"] == "unbounded":
                 n_unbounded += 1
-                rec["comparable"] = False
-                if r["method"] == "censReg" and (not np.isfinite(r["slope"])):
-                    n_r_na += 1
-            elif np.isfinite(r["slope"]) and np.isfinite(r["se"]):
+                rec["comparable_new"] = False
+                rec["reason"] = "python_unbounded"
+            elif not np.isfinite(r["se"]):
+                n_r_na += 1
+                rec["comparable_new"] = False
+                rec["reason"] = "r_se_na"
+            elif np.isfinite(r["slope"]):
                 # Python stage-one rows are stored in log10 units (engine contract); the R
-                # censReg table is ln-based, so convert back before comparing.
+                # censReg table is ln-based. Compare the actual reported values after the
+                # single unit conversion, and retain both columns for auditability.
                 n_cmp += 1
-                rec["comparable"] = True
-                rec["slope_abs_diff"] = abs(row["slope"] * LN10 - r["slope"])
-                rec["se_rel_diff"] = abs(row["se"] * LN10 - r["se"]) / r["se"]
+                rec["comparable_new"] = True
+                rec["reason"] = ""
+                rec["py_slope_ln"] = row["slope"] * LN10
+                rec["py_se_ln"] = row["se"] * LN10
+                rec["slope_abs_diff"] = abs(rec["py_slope_ln"] - r["slope"])
+                rec["se_rel_diff"] = abs(rec["py_se_ln"] - r["se"]) / r["se"]
                 max_slope_abs = max(max_slope_abs, rec["slope_abs_diff"])
                 max_se_rel = max(max_se_rel, rec["se_rel_diff"])
             else:
-                rec["comparable"] = False
+                rec["comparable_new"] = False
+                rec["reason"] = "r_slope_na"
+            rec["comparable"] = rec["comparable_new"]
             parity_rows.append(rec)
 
     # 2. stage-two fits

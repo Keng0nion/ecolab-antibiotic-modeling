@@ -15,6 +15,7 @@ from validation.models.two_stage_regoes import (
     _heterogeneity, _restricted_fit, _sobol_starts, _variance_trend, analyze, fit_two_stage,
     model_jac, predict, profile_f_statistics, stage_one, weights,
 )
+from validation.research_replication.r06_validation import profile_f_critical_value
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 FOERSTER = DATASETS / "foerster-2016-timekill-v1"
@@ -148,6 +149,18 @@ def test_familywise_intervals_nested_and_hit_thresholds():
         assert bonf["type"] == "profile_F_bonferroni" and sche["type"] == "profile_F_scheffe"
         assert abs(bonf["delta_nll_low"] - thr_b) < 5e-3 and abs(bonf["delta_nll_high"] - thr_b) < 5e-3
         assert abs(sche["delta_nll_low"] - thr_s) < 5e-3 and abs(sche["delta_nll_high"] - thr_s) < 5e-3
+
+
+def test_r06_profile_f_uses_group_level_df_for_every_time_grid():
+    # The 21 concentration groups determine residual df=17; changing time points m
+    # must not turn m=5 into the invalid F(1,1) threshold that gave false full coverage.
+    fcrit_m5 = profile_f_critical_value(5)
+    fcrit_m40 = profile_f_critical_value(40)
+    expected = f_dist.ppf(0.95, 1, 17)
+    assert fcrit_m5 == pytest.approx(4.451321772468133, abs=1e-12)
+    assert fcrit_m5 == pytest.approx(fcrit_m40, rel=0, abs=1e-14)
+    assert fcrit_m5 == pytest.approx(expected, rel=1e-14)
+    assert (5.0 <= fcrit_m5) is False
 
 
 def test_robust_interval_exposes_mhk_alias():

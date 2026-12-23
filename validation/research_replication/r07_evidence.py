@@ -5,7 +5,7 @@ Subcommands
 -----------
 ``width``
     Re-runs the production-aligned R06 simulation design with a reduced number of
-    replicates (default 10 per cell, same seed 20261226 so the first replicates match
+    replicates (default 5 per cell, same seed 20261226 so the first replicates match
     R06) and computes *actual profile intervals* for all five methods, recording
     log-width, fraction of the parameter-box width, and whether an interval endpoint
     touches the box bound.  Outputs r07_width_summary.csv, r07_width_per_parameter.csv
@@ -17,7 +17,7 @@ Subcommands
     are optimizer failures or flat-likelihood/boundary optima.
 
 Usage:
-    python validation/research_replication/r07_evidence.py width --replicates 10 \
+    python validation/research_replication/r07_evidence.py width --replicates 5 \
         --workers 8 --out <dir>
     python validation/research_replication/r07_evidence.py mechanism \
         --trials <r06_trials.csv.gz> --out <dir>
@@ -42,7 +42,7 @@ import pandas as pd
 
 from validation.models.two_stage_regoes import (
     H, L, NAMES, SIGN, _Profile, _adaptive_eb_full, _covariance, _fit_full,
-    _profile_intervals, fit_two_stage, predict, profile_f_statistics, stage_one, weights,
+    _profile_intervals, analyze, fit_two_stage, predict, profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import (
     M_LIST, REGIMES, SEED, TRUTHS, X, simulate,
@@ -179,9 +179,19 @@ def run_width(out: Path, replicates: int, workers: int):
                          touch_bound_rate=float(val.touch_bound.mean()) if len(val) else np.nan,
                          any_bound_touch_rate=float(joint.touch_bound.mean()) if len(joint) else np.nan))
     pd.DataFrame(summ).to_csv(out / "r07_width_summary.csv", index=False)
+    checkpoints = {}
+    adaptive = d[(d.method == "adaptive-eb") & d.valid & (d.parameter != "__all__") & (d.regime != "lod")]
+    for m in (5, 40):
+        cell = adaptive[adaptive.m == m]
+        checkpoints[str(m)] = dict(
+            n=int(len(cell)),
+            mean_log_width=round(float(cell.log_width.mean()), 2),
+            mean_box_fraction=round(float(cell.box_fraction.mean()), 3),
+            touch_bound_rate=round(float(cell.touch_bound.mean()), 3),
+        )
     payload = dict(kind="ecolab.research.r07_width", schemaVersion="1.0.0", seed=SEED,
                    replicates=replicates, truths=TRUTHS.tolist(), mList=list(M_LIST),
-                   regimes=list(REGIMES), methods=list(METHODS),
+                   regimes=list(REGIMES), methods=list(METHODS), checkpoints=checkpoints,
                    note=("Same simulate()/seed as r06_validation.py; first `replicates` replicates per cell. "
                          "Widths are actual profile-interval endpoints (production _Profile/_profile_intervals) "
                          "in log parameter scale; box_fraction = log-width / log-box-span; touch_bound means "
@@ -266,6 +276,9 @@ def run_mechanism(trials_path: Path, out: Path):
         design_sc7_m40_high_est_covered_f=float(sc7[(sc7.m == 40) & (sc7.estimate > 3.0)].covered_f.mean())
         if len(sc7[(sc7.m == 40) & (sc7.estimate > 3.0)]) else None,
     )
+    design_case_rows, _, _, _ = simulate(6, 40, "design", 28)
+    design_case = analyze(design_case_rows, "adaptive-eb")
+    res["kappa"]["design_sc7_m40_profile_interval"] = design_case["profile_intervals"]["kappa"]
 
     # --- refit checks on representative datasets ---
     checks = []
@@ -294,6 +307,7 @@ def run_mechanism(trials_path: Path, out: Path):
         all_truth_covered=bool(all(all(ch["truth_covered"]) for ch in uniq)),
         n_truth_covered_all=int(sum(all(ch["truth_covered"]) for ch in uniq)),
     )
+    res["refit_seed"] = 20261240
     (out / "r07_mechanism.json").write_text(json.dumps(res, indent=2, default=float))
     print(json.dumps(res["refit_summary"], indent=2), flush=True)
 
@@ -302,7 +316,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("width")
-    w.add_argument("--replicates", type=int, default=10)
+    w.add_argument("--replicates", type=int, default=5)
     w.add_argument("--workers", type=int, default=8)
     w.add_argument("--out", type=Path, required=True)
     m = sub.add_parser("mechanism")

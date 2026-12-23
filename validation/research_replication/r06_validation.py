@@ -269,7 +269,7 @@ def merge(out: Path, replicates: int):
     # number of time points m.  R06 originally used int(mm) - 4 here, which made m=5 use
     # F(1, 1) = 161.45 instead of F(1, 17) = 4.45 and inflated coverage; corrected in R07.
     df_resid = len(X) - 4
-    d["fcrit"] = float(f_dist.ppf(0.95, 1, df_resid))
+    d["fcrit"] = d["m"].map(profile_f_critical_value)
     d["fcrit_bonf"] = float(f_dist.ppf(1.0 - 0.05 / 4, 1, df_resid))
     d["fcrit_scheffe"] = float(4.0 * f_dist.ppf(0.95, 4, df_resid))
     d["covered_f"] = d.valid & (d.F <= d.fcrit)
@@ -352,6 +352,11 @@ def merge(out: Path, replicates: int):
     (out / "r06_summary.json").write_text(json.dumps(payload, indent=2))
     print("merged", len(d), "rows;", summary[summary.method == "adaptive-eb"][
         ["regime", "m", "coverage_f", "coverage_hksj", "joint_f", "joint_scheffe", "rel_rmse"]].round(4).to_string(index=False), flush=True)
+
+
+def profile_f_critical_value(_m: int):
+    """95% F threshold from the group-level residual df, independent of time points m."""
+    return float(f_dist.ppf(0.95, 1, len(X) - 4))
 
 
 def e2e(out: Path, n: int):

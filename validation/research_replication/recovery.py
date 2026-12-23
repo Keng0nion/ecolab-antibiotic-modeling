@@ -4,7 +4,7 @@ import numpy as np
 import scipy
 from scipy.optimize import least_squares
 from scipy.special import expit
-from run_validation import predict
+from validation.research_replication.run_validation import predict
 P=pathlib.Path(__file__).parent
 TRUE=np.array([.4,-1.2,1.4,1.]); LO=np.array([.001,-20,.1,.001]); HI=np.array([5,-.001,8,100.]); SIGN=np.array([1,-1,1,1]); L=np.log([LO[0],-HI[1],LO[2],LO[3]]); H=np.log([HI[0],-LO[1],HI[2],HI[3]])
 N=300; SEED=20261202
