@@ -290,8 +290,8 @@ def _width_mechanism_box_boot(evidence: Path, expected=EXPECTED):
     _check("wild-bootstrap standard joint max", float(wild_summary.std_joint.max()), 0.825, 0.03)
     _check("wild-bootstrap calibrated joint min", float(wild_summary.cal_joint.min()), 0.475, 0.03)
     _check("wild-bootstrap calibrated joint max", float(wild_summary.cal_joint.max()), 0.638, 0.03)
-    _check("wild-bootstrap cost ratio min", float(wild_summary.cost_ratio.min()), 1.22, 0.15)
-    _check("wild-bootstrap cost ratio max", float(wild_summary.cost_ratio.max()), 1.36, 0.15)
+    _check("wild-bootstrap cost ratio min", float(wild_summary.cost_ratio.min()), 1.156, 0.003)
+    _check("wild-bootstrap cost ratio max", float(wild_summary.cost_ratio.max()), 1.204, 0.003)
 
 
 def _tobit_parity(evidence: Path, expected=EXPECTED):
