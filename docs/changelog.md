@@ -1,5 +1,18 @@
 # Changelog
 
+## R08（验证程序 1.6.0，2026-12-25）
+
+### 验证程序与复现基础设施强度优化（应用版本保持 6.2.1；JS 应用/科学核心零改动）
+
+- **数值/统计脚本修正**：`r05_validation.py` 的 `fcrit` 由 `F(1, m−4)` 改为 `F(1, n_groups−4)=F(1,17)`，DL 分母改为回归式 `Σ a_i(1−h_ii)`，`fit is None` 分支按 4 参数写行；`r07_wild_hc2_diagnostic.py` 的 Mammen 乘子由 `r=√2`（方差 0.25）改为 `r=√5`（方差 1），抽出 `two_point_multiplier` 并新增 `--out`；`r07_evidence.py` 新增正确键 `n_improved_gt_1e-6`（保留旧键兼容）、边界/scenario 常量替代硬编码、`profile_intervals` 状态保护、`fit_failed` 分支补 `__all__` 行；`r07_box_relaxation.py` 用 `_box` context manager 保存/恢复模块全局 `L/H`；`r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` 修正单位 docstring；清理 8 个验证脚本的未使用导入。
+- **API 边界**：`tobit_slope` 增加输入校验（`n≥3`、至少 2 个不同时间点、有限 `t/y/lod`、`censored` 长度与 0/1 标志）；非法输入抛明确 `ValueError`，合法输入与默认 `stage_one` 路径数值不变。
+- **测试强度**：新增 `validation/tests/test_r08_optimization.py` 20 项（只新增，不改既有测试），覆盖 `tobit_slope` 边界/OLS/显式 lod/整数标志、exact fit 严格 `EXACT_FIT`、触界端点、`fit_f_dist_robustly` 边界、`stage_one` 非法输入、`model_jac` 在 `c=0` 的有限差分一致性、R05 `fcrit`/DL 分母、Mammen 矩、box patch 恢复、`simulate_lod` 与 R06 lod 截断一致性、`r07_evidence` 常量/键/失败分支、`paper_number_check` mHK 独立参考、lock 文件与 launcher 种子元数据。Python 基线 233 → **253 passed**。
+- **可复现基础设施**：新增 `validation/requirements-lock.txt`（Python 3.12.7 基线：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）；`run_r07.sh` 的 box-relaxation config 记录 `simulation_seed=20261226` 与 `stress_seed=20261229`，补 `real-r06` 与 `wild-hc2-diagnostic` 步骤；`paper_number_check.py` 的 mHK 检查改为独立数值参考，新增 `box_constrained` 触发清单与归档布局检查，兼容新旧 refit 键。
+- **构建/代码质量**：`package.json` 的 `check:syntax` 改为 `scripts/check-syntax.js`，覆盖 `bin/`、`src/`、`scripts/` 全部 225 个 JS 文件（原手工列表 65 个，漏掉 `two-stage-ui.js` 等）。
+- **文档准确性**：新增 `docs/R08-optimization.md`；`docs/INDEX.md` 补 `analysis-plan.md`、`deviations.md` 并修正计数（76 份顶层文档含索引）；`docs/R05-optimization.md` 文首加 R08 勘误；`docs/R07-optimization.md` 补当前基线注记、环境说明、matplotlib 可选依赖与 Foerster 数据集 README 勘误说明（不改 v1 文件与校验和）；`validation/README.md` 更新测试计数、Python 版本、`results/` 历史快照说明与 lock 文件说明；`SOURCE-README.md` 更新到 R08。
+- **版本**：`validation/__init__.py` `__version__` 1.5.0 → 1.6.0；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
+- **验证**：Node 20.19.0 `npm test` 全绿（979 passed + 2 skipped；重负载下 `release.test.js` 单独重跑 27 passed）；Python `pytest validation -q` 253 passed；`paper_number_check.py --root <R07 报告证据包>` 通过；CLI 五方法 JSON 与改动前逐字节相同。详见 `docs/R08-optimization.md`。
+
 ## 仓库同步与稿件更新（2026-12-23）
 
 - 将本地已完成的 R07 验证提交移植到 GitHub 最新 `main`，保留远端 CI、依赖声明和 OD 观测层修正。

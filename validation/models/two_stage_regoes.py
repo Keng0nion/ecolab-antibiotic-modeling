@@ -213,12 +213,40 @@ def tobit_slope(t, y, censored, lod=None):
     """
     t = np.asarray(t, float)
     y = np.asarray(y, float)
-    cens = np.asarray(censored, bool)
+    if t.ndim != 1 or y.ndim != 1:
+        raise ValueError('t and y must be one-dimensional')
+    if len(t) != len(y):
+        raise ValueError('t and y must have the same length')
     n = len(t)
+    if n < 3:
+        raise ValueError('tobit_slope requires at least 3 observations')
+    if not np.isfinite(t).all() or not np.isfinite(y).all():
+        raise ValueError('t and y must be finite')
+    if len(set(t.tolist())) < 2:
+        raise ValueError('tobit_slope requires at least 2 distinct time points')
+    raw_cens = np.asarray(censored)
+    if raw_cens.ndim != 1 or len(raw_cens) != n:
+        raise ValueError('censored must have the same length as t')
+    if raw_cens.dtype == bool:
+        cens = raw_cens.copy()
+    else:
+        try:
+            numeric = raw_cens.astype(float)
+        except (TypeError, ValueError):
+            raise ValueError('censored must contain boolean or 0/1 values') from None
+        if not np.isin(numeric, [0.0, 1.0]).all():
+            raise ValueError('censored must contain boolean or 0/1 values')
+        cens = numeric.astype(bool)
     if lod is None:
         lod = np.where(cens, y, 0.0)
     else:
-        lod = np.broadcast_to(np.asarray(lod, float), (n,)).copy()
+        lod_arr = np.asarray(lod, float)
+        if not np.isfinite(lod_arr).all():
+            raise ValueError('lod must be finite')
+        try:
+            lod = np.broadcast_to(lod_arr, (n,)).copy()
+        except ValueError:
+            raise ValueError('lod must be a scalar or have the same length as t') from None
     if not cens.any():
         tc = t - t.mean()
         sxx = tc @ tc

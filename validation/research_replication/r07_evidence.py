@@ -42,7 +42,7 @@ import pandas as pd
 
 from validation.models.two_stage_regoes import (
     H, L, NAMES, SIGN, _Profile, _adaptive_eb_full, _covariance, _fit_full,
-    _profile_intervals, analyze, fit_two_stage, predict, profile_f_statistics, stage_one, weights,
+    _profile_intervals, analyze, fit_two_stage, profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import (
     M_LIST, REGIMES, SEED, TRUTHS, X, simulate,
@@ -51,6 +51,9 @@ from validation.research_replication.r06_validation import (
 METHODS = ("OLS", "WLS", "adaptive", "adaptive-eb", "eb-r04")
 BOUNDS = {name: (float(min(a, b)), float(max(a, b)))
           for name, a, b in zip(NAMES, np.exp(L) * SIGN, np.exp(H) * SIGN)}
+_PSI_MIN_LOWER = float(np.exp(H[1]) * SIGN[1])
+_SCENARIO_INDEX = next(i for i, truth in enumerate(TRUTHS)
+                       if np.allclose(truth, [0.20, -0.40, 0.50, 2.0]))
 
 
 def _weights_for(groups, method):
@@ -92,9 +95,9 @@ def width_trial(task):
             continue
         fit = fit_two_stage(c, y, w)
         if fit is None:
-            for j, name in enumerate(NAMES):
+            for pname in (*NAMES, "__all__"):
                 out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep,
-                                method=method, parameter=name, valid=False, reason="fit_failed",
+                                method=method, parameter=pname, valid=False, reason="fit_failed",
                                 coverage_f=np.nan, log_width=np.nan, box_fraction=np.nan,
                                 touch_bound=np.nan, covered=np.nan))
             continue
@@ -224,6 +227,18 @@ def _refit_check(scenario_idx, m, regime, rep, n_random=200, seed=20261240):
                 truth_covered=[bool(x <= fcrit) for x in F])
 
 
+def _summarize_refits(uniq):
+    improved = int(sum(ch["relative_sse_improvement"] > 1e-6 for ch in uniq))
+    return dict(
+        n_checked=len(uniq),
+        max_relative_sse_improvement=float(max(ch["relative_sse_improvement"] for ch in uniq)),
+        n_improved_gt_1e6=improved,
+        all_truth_covered=bool(all(all(ch["truth_covered"]) for ch in uniq)),
+        n_truth_covered_all=int(sum(all(ch["truth_covered"]) for ch in uniq)),
+        **{"n_improved_gt_1e-6": improved},
+    )
+
+
 def run_mechanism(trials_path: Path, out: Path):
     out.mkdir(parents=True, exist_ok=True)
     d = pd.read_csv(trials_path, low_memory=False)
@@ -238,7 +253,7 @@ def run_mechanism(trials_path: Path, out: Path):
     # --- psiMin ---
     pm = ae[ae.parameter == "psiMin"].copy()
     pm["rel"] = (pm.estimate - pm.truth) / pm.truth.abs()
-    pm["at_lower"] = np.isclose(pm.estimate, -20.0, atol=1e-6)
+    pm["at_lower"] = np.isclose(pm.estimate, _PSI_MIN_LOWER, atol=1e-6)
     res["psiMin"] = dict(
         by_truth_m=pm.pivot_table(index="truth", columns="m", values="rel",
                                   aggfunc=lambda x: float(np.sqrt(np.mean(x ** 2)))).round(6).to_dict(),
@@ -276,23 +291,26 @@ def run_mechanism(trials_path: Path, out: Path):
         design_sc7_m40_high_est_covered_f=float(sc7[(sc7.m == 40) & (sc7.estimate > 3.0)].covered_f.mean())
         if len(sc7[(sc7.m == 40) & (sc7.estimate > 3.0)]) else None,
     )
-    design_case_rows, _, _, _ = simulate(6, 40, "design", 28)
+    design_case_rows, _, _, _ = simulate(_SCENARIO_INDEX, 40, "design", 28)
     design_case = analyze(design_case_rows, "adaptive-eb")
-    res["kappa"]["design_sc7_m40_profile_interval"] = design_case["profile_intervals"]["kappa"]
+    if design_case.get("status") == "GRID_CONSISTENT":
+        res["kappa"]["design_sc7_m40_profile_interval"] = design_case["profile_intervals"]["kappa"]
+    else:
+        res["kappa"]["design_sc7_m40_profile_interval"] = {"status": design_case.get("status")}
 
     # --- refit checks on representative datasets ---
     checks = []
     # kappa design m=40 scenario 7 (index 6), replicate 28 and 8
     for rep in (28, 8):
-        checks.append(_refit_check(6, 40, "design", rep))
+        checks.append(_refit_check(_SCENARIO_INDEX, 40, "design", rep))
     # psiMin boundary hits: find deterministic boundary cases from the trials
     pm12 = pm[(pm.regime == "design") & (pm.m == 12) & (pm.truth == -0.4) & (pm.at_lower)]
     for rep in sorted(pm12.replicate.unique())[:3]:
-        checks.append(_refit_check(6, 12, "design", int(rep)))
+        checks.append(_refit_check(_SCENARIO_INDEX, 12, "design", int(rep)))
     # sample of boundary hits across regimes/m for truth -0.4
     sample = pm[(pm.truth == -0.4) & pm.at_lower].sort_values(["regime", "m", "replicate"]).head(12)
     for _, row in sample.iterrows():
-        checks.append(_refit_check(6, int(row.m), row.regime, int(row.replicate), n_random=100))
+        checks.append(_refit_check(_SCENARIO_INDEX, int(row.m), row.regime, int(row.replicate), n_random=100))
     # deduplicate by (m, regime, replicate)
     seen = set(); uniq = []
     for ch in checks:
@@ -300,13 +318,7 @@ def run_mechanism(trials_path: Path, out: Path):
         if key not in seen:
             seen.add(key); uniq.append(ch)
     res["refit_checks"] = uniq
-    res["refit_summary"] = dict(
-        n_checked=len(uniq),
-        max_relative_sse_improvement=float(max(ch["relative_sse_improvement"] for ch in uniq)),
-        n_improved_gt_1e6=int(sum(ch["relative_sse_improvement"] > 1e-6 for ch in uniq)),
-        all_truth_covered=bool(all(all(ch["truth_covered"]) for ch in uniq)),
-        n_truth_covered_all=int(sum(all(ch["truth_covered"]) for ch in uniq)),
-    )
+    res["refit_summary"] = _summarize_refits(uniq)
     res["refit_seed"] = 20261240
     (out / "r07_mechanism.json").write_text(json.dumps(res, indent=2, default=float))
     print(json.dumps(res["refit_summary"], indent=2), flush=True)
