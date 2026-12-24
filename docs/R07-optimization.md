@@ -211,6 +211,8 @@ R06 `results/r06_per_parameter.csv` 与 `r06_trials.csv.gz` 的再分析（`r07_
 - `19_3_2015_WT_CIP.txt` 0.078125 与 0.15625 mg/L 在 t=1 有未删失观测，是**有限 MLE**（斜率 −5.882/−7.269，与 R 斜率一致），但 σ 落到下界 1e-4、观测信息奇异，R `censReg` 返回 `NA` SE（这 8 个 R `se=NA` 行被跳过，不计入 246 的 SE 比较）。
 R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以实际运行结果为准并保留此更正。
 
+> **R08 注记（2026-12-25）**：`validation/datasets/foerster-2016-timekill-v1/README.md` 仍保留 R06 时期的旧表述（把 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5 列为无有限 MLE）。该文件被 `checksums.json` 哈希，为遵守“Foerster v1 内容与校验和不变”的约束，R08 不修改 v1 目录；以本节与 `docs/R08-optimization.md` 的更正为准。另：`checksums.json` 的 `"files": 2056` 实为 CSV 观测行数（`build_foerster_dataset.py` 写入 `len(rows)`），且 `published-parameter-mapping.json`、`LICENSE-NOTE.md` 不在 `sha256` 映射中；同样为保持 v1 校验和不变而未改动，记录为已知元数据问题。
+
 ### D4 全删失浓度（无有限 MLE）
 
 - `tobit_slope` 对 t>最小时间的观测全部删失（或全部删失）的组返回 `status='unbounded'`、`slope=None`、`se=None`，**不会静默拟合**。
@@ -281,8 +283,8 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 
 
 
-- Python：`python -m pytest validation/tests -q` → **217 passed**（55.5 s；R06 208 + 新增 9；日志 `logs/python-tests-r07.log`）。注：该计数为 R07 当时口径；审稿修订后最终批次为 229 项（修订前 227 + 新增 2 项回归测试），见 `docs/changelog.md` 文首。
-- Node：`node --test` → **988 通过 / 0 失败**（单核约 7 分钟；日志 `logs/node-tests-r07.log`；首次与宽度模拟并发运行时 release 测试因 CPU 争用超时，单独重跑全绿）。
+- Python：`python -m pytest validation/tests -q` → **217 passed**（55.5 s；R06 208 + 新增 9；日志 `logs/python-tests-r07.log`）。注：该计数为 R07 当时口径；审稿修订后最终批次为 229 项（修订前 227 + 新增 2 项回归测试），见 `docs/changelog.md` 文首；当前公开仓库基线（R08 前）为 **233 passed**，R08 新增 20 项后为 **253 passed**。
+- Node：`node --test` → **988 通过 / 0 失败**（单核约 7 分钟；日志 `logs/node-tests-r07.log`；首次与宽度模拟并发运行时 release 测试因 CPU 争用超时，单独重跑全绿）。注：当前公开仓库基线（Node 20.19.0）为 **979 passed + 2 skipped**（公开仓库未包含原始 Figshare 工作簿）；重负载下 `scripts/tests/release.test.js` 可能因 600 s 超时失败，单独重跑通过。
 - `npm run check:version`、`npm run audit:data`、`npm run check:syntax`、`npm run build:web` 全部通过（日志 `logs/checks-build-r07.log`）。
 - 默认 CLI 五方法输出与 R06 `cli/*.json` 逐字节相同（`cmp` 全 IDENTICAL；日志 `logs/cli-byte-identical-r07.log`）。
 - MANIFEST：`shasum -a 256 -c MANIFEST.sha256` 全部 OK。
@@ -293,9 +295,10 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 ## 十、复现命令
 
 ```bash
-# 环境（Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2；Node 22.23.4）
+# 环境（R07 证据包生成环境：Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2；Node 22.23.4）
+# 当前仓库基线验证环境（R08）：Python 3.12.7；numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4（validation/requirements-lock.txt）
 python -m venv .venv && . .venv/bin/activate
-pip install -r validation/requirements.txt pandas matplotlib
+pip install -r validation/requirements.txt pandas matplotlib  # matplotlib 仅 paper_tables.py 需要，为可选依赖
 
 # A4 归档检查
 ls validation/research_replication/archive/   # v1-v4 + README；v5 在上一级
