@@ -27,6 +27,7 @@ import math
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -46,38 +47,40 @@ STRESS_X = np.r_[0, np.geomspace(.03, 30, 20)]
 NOISES = (0.01, 0.03, 0.08)
 
 
-def _patch(relaxed: bool):
+@contextmanager
+def _box(relaxed: bool):
     import validation.models.two_stage_regoes as ts
+    old_L, old_H = ts.L, ts.H
     ts.L = L_RELAX if relaxed else np.log([.001, .001, .1, .0001])
     ts.H = H_RELAX if relaxed else np.log([5, 20, 8, 100])
-    return ts
+    try:
+        yield ts
+    finally:
+        ts.L, ts.H = old_L, old_H
 
 
 def stress_one(seed: int):
-    z_true, noise, y = None, None, None
     rng = np.random.default_rng(seed)
     import validation.models.two_stage_regoes as ts
     L0, H0 = np.log([.001, .001, .1, .0001]), np.log([5, 20, 8, 100])
     z_true = rng.uniform(L0 + 0.05 * (H0 - L0), H0 - 0.05 * (H0 - L0))
     noise = float(rng.choice(NOISES))
     # truth curve is box-independent
-    ts.L, ts.H = L0, H0
     y = ts.predict(STRESS_X, z_true) + rng.normal(0.0, noise, len(STRESS_X))
     w = np.ones(len(STRESS_X))
     out = dict(seed=seed, noise=noise)
     for tag, relaxed in (("default", False), ("relaxed", True)):
-        ts.L = L_RELAX if relaxed else L0
-        ts.H = H_RELAX if relaxed else H0
-        mid = (ts.L + ts.H) / 2
-        alg = ts._algebraic_starts(STRESS_X, y, w)
-        ref = ts._fit_full(STRESS_X, y, w, [mid, *ts._sobol_starts(47, seed + 555), *alg])
-        sse_ref = ref[0]
-        t0 = time.perf_counter()
-        fit = ts._fit_full(STRESS_X, y, w, ts._full_starts(seed, 16, STRESS_X, y, w))
-        dt = time.perf_counter() - t0
-        out[f"{tag}_gap"] = float((fit[0] - sse_ref) / max(sse_ref, 1e-300))
-        out[f"{tag}_ms"] = float(dt * 1000)
-        out[f"{tag}_boundary"] = int(np.any(np.minimum(fit[1].x - ts.L, ts.H - fit[1].x) < 1e-5))
+        with _box(relaxed) as ts:
+            mid = (ts.L + ts.H) / 2
+            alg = ts._algebraic_starts(STRESS_X, y, w)
+            ref = ts._fit_full(STRESS_X, y, w, [mid, *ts._sobol_starts(47, seed + 555), *alg])
+            sse_ref = ref[0]
+            t0 = time.perf_counter()
+            fit = ts._fit_full(STRESS_X, y, w, ts._full_starts(seed, 16, STRESS_X, y, w))
+            dt = time.perf_counter() - t0
+            out[f"{tag}_gap"] = float((fit[0] - sse_ref) / max(sse_ref, 1e-300))
+            out[f"{tag}_ms"] = float(dt * 1000)
+            out[f"{tag}_boundary"] = int(np.any(np.minimum(fit[1].x - ts.L, ts.H - fit[1].x) < 1e-5))
     return out
 
 
@@ -86,37 +89,37 @@ def _coverage_trial(task):
     rows, truth, z_true, meta = simulate(scenario, m, regime, rep)
     out = []
     for tag, relaxed in (("default", False), ("relaxed", True)):
-        ts = _patch(relaxed)
-        groups = ts.stage_one(rows)
-        c = np.array([g["concentration"] for g in groups])
-        y = np.array([g["slope"] for g in groups])
-        n = len(y)
-        try:
-            w, lam, d0, s0, extras = ts._adaptive_eb_full(groups, robust=True)
-        except ValueError as exc:
+        with _box(relaxed) as ts:
+            groups = ts.stage_one(rows)
+            c = np.array([g["concentration"] for g in groups])
+            y = np.array([g["slope"] for g in groups])
+            n = len(y)
+            try:
+                w, lam, d0, s0, extras = ts._adaptive_eb_full(groups, robust=True)
+            except ValueError as exc:
+                out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
+                                valid=False, reason="zero_variance", coverage_f=np.nan, coverage_mhk=np.nan,
+                                joint_f=np.nan, boundary=np.nan, rel_rmse=np.nan))
+                continue
+            fit = ts.fit_two_stage(c, y, w)
+            if fit is None:
+                out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
+                                valid=False, reason="fit_failed", coverage_f=np.nan, coverage_mhk=np.nan,
+                                joint_f=np.nan, boundary=np.nan, rel_rmse=np.nan))
+                continue
+            F, ok = ts.profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
+            hk = ts._hksj_factor(c, y, w, fit["z"], fit["sse"])
+            from scipy.stats import f as f_dist
+            fcrit = float(f_dist.ppf(0.95, 1, n - 4))
+            est = np.exp(fit["z"]) * ts.SIGN
+            cov_f = ok & (F <= fcrit)
+            cov_mhk = ok & (F <= max(1.0, hk if np.isfinite(hk) else 1.0) * fcrit)
+            boundary = bool(np.any(np.minimum(fit["z"] - ts.L, ts.H - fit["z"]) < 1e-5))
             out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
-                            valid=False, reason="zero_variance", coverage_f=np.nan, coverage_mhk=np.nan,
-                            joint_f=np.nan, boundary=np.nan, rel_rmse=np.nan))
-            continue
-        fit = ts.fit_two_stage(c, y, w)
-        if fit is None:
-            out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
-                            valid=False, reason="fit_failed", coverage_f=np.nan, coverage_mhk=np.nan,
-                            joint_f=np.nan, boundary=np.nan, rel_rmse=np.nan))
-            continue
-        F, ok = ts.profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
-        hk = ts._hksj_factor(c, y, w, fit["z"], fit["sse"])
-        from scipy.stats import f as f_dist
-        fcrit = float(f_dist.ppf(0.95, 1, n - 4))
-        est = np.exp(fit["z"]) * ts.SIGN
-        cov_f = ok & (F <= fcrit)
-        cov_mhk = ok & (F <= max(1.0, hk if np.isfinite(hk) else 1.0) * fcrit)
-        boundary = bool(np.any(np.minimum(fit["z"] - ts.L, ts.H - fit["z"]) < 1e-5))
-        out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
-                        valid=bool(ok.all()), reason="", coverage_f=float(cov_f.mean()),
-                        coverage_mhk=float(cov_mhk.mean()), joint_f=float(cov_f.all()),
-                        boundary=float(boundary),
-                        rel_rmse=float(np.sqrt(np.mean(((est - truth) / np.abs(truth)) ** 2)))))
+                            valid=bool(ok.all()), reason="", coverage_f=float(cov_f.mean()),
+                            coverage_mhk=float(cov_mhk.mean()), joint_f=float(cov_f.all()),
+                            boundary=float(boundary),
+                            rel_rmse=float(np.sqrt(np.mean(((est - truth) / np.abs(truth)) ** 2)))))
     return out
 
 
@@ -127,27 +130,27 @@ def real_data(dataset: Path, drc_csv: Path):
     drc = {r["file"]: r for r in csv.DictReader(drc_csv.open()) if r["ok"] == "TRUE"}
     from validation.research_replication.r06_real_data import groups_from_table
     for tag, relaxed in (("default", False), ("relaxed", True)):
-        ts = _patch(relaxed)
-        for fn in files:
-            tab = [dict(dose=float(r["dose"]), slope=float(r["slope"]),
-                        se=(float(r["se"]) if r["se"] not in ("NA", "") else float("nan")),
-                        n=int(r["n"])) for r in slopes if r["file"] == fn and r["slope"] not in ("NA", "")]
-            for method in ("OLS", "adaptive-eb"):
-                groups = groups_from_table(tab, require_se=(method != "OLS"))
-                res = ts._analyze_groups(groups, method)
-                rec = dict(box=tag, file=fn, method=method, status=res.get("status"))
-                if res.get("status") == "GRID_CONSISTENT":
-                    p = res["parameters"]
-                    rec.update({k: float(p[k]) for k in ts.NAMES})
-                    rec["boundary"] = [k for k, v in res["boundary"].items() if v]
-                    rec["box_constrained"] = res.get("box_constrained", {})
-                    if fn in drc:
-                        ref = {k: float(drc[fn][k]) for k in ts.NAMES}
-                        # engine rates are log10-based; drc-parameters-r.csv is natural-log based
-                        p_ln = {"psiMax": p["psiMax"] * math.log(10.0), "psiMin": p["psiMin"] * math.log(10.0),
-                                "kappa": p["kappa"], "zMIC": p["zMIC"]}
-                        rec["max_rel_vs_drc"] = float(max(abs(p_ln[k] - ref[k]) / abs(ref[k]) for k in ts.NAMES))
-                rows_out.append(rec)
+        with _box(relaxed) as ts:
+            for fn in files:
+                tab = [dict(dose=float(r["dose"]), slope=float(r["slope"]),
+                            se=(float(r["se"]) if r["se"] not in ("NA", "") else float("nan")),
+                            n=int(r["n"])) for r in slopes if r["file"] == fn and r["slope"] not in ("NA", "")]
+                for method in ("OLS", "adaptive-eb"):
+                    groups = groups_from_table(tab, require_se=(method != "OLS"))
+                    res = ts._analyze_groups(groups, method)
+                    rec = dict(box=tag, file=fn, method=method, status=res.get("status"))
+                    if res.get("status") == "GRID_CONSISTENT":
+                        p = res["parameters"]
+                        rec.update({k: float(p[k]) for k in ts.NAMES})
+                        rec["boundary"] = [k for k, v in res["boundary"].items() if v]
+                        rec["box_constrained"] = res.get("box_constrained", {})
+                        if fn in drc:
+                            ref = {k: float(drc[fn][k]) for k in ts.NAMES}
+                            # engine rates are log10-based; drc-parameters-r.csv is natural-log based
+                            p_ln = {"psiMax": p["psiMax"] * math.log(10.0), "psiMin": p["psiMin"] * math.log(10.0),
+                                    "kappa": p["kappa"], "zMIC": p["zMIC"]}
+                            rec["max_rel_vs_drc"] = float(max(abs(p_ln[k] - ref[k]) / abs(ref[k]) for k in ts.NAMES))
+                    rows_out.append(rec)
     return rows_out
 
 

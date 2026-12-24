@@ -51,16 +51,19 @@ validation/
 ├── external_validation/    独立研究的第二份 BW25113 数据：跨培养基拟合与留出评估
 ├── experimental_design/    剖面 Fisher 信息与 D-最优采样时刻
 ├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）
-├── tests/                  pytest 套件（96 项）
-├── results/                最近一次运行的 JSON 与 Markdown 报告
-├── requirements.txt
+├── tests/                  pytest 套件（当前 253 项：基线 233 + R08 新增 20）
+├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.6.0）
+├── requirements.txt        兼容版本范围（CI 使用）
+├── requirements-lock.txt   基线环境精确版本（Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
 ```
 
 ## 快速开始
 
 ```bash
+# 兼容范围（CI 使用）或精确锁定基线环境（Python 3.12.7）
 python -m pip install -r validation/requirements.txt
+python -m pip install -r validation/requirements-lock.txt
 
 # 全部阶段（覆盖率阶段约 4–6 分钟，其余合计不到 1 分钟）
 python validation/run_validation.py all
@@ -307,7 +310,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 | 项 | JavaScript | 本程序 |
 | --- | --- | --- |
-| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.10+ |
+| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.12（基线环境 3.12.7；`requirements.txt` 兼容 3.10+，CI 用 3.12） |
 | 优化器 | 自研有界 DE → Nelder–Mead | SciPy L-BFGS-B 多起点 |
 | 线性代数 | 手写对称特征分解 | NumPy `eigh` / `slogdet` |
 | 约束最小二乘 | 候选枚举 | 解析活动集 + `lsq_linear` 对照 |
@@ -320,6 +323,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 - 所有随机性来自显式种子：恢复实验用 `base_seed + 1000·crc32(scenario) + replicate`，不用进程级随机化哈希。
 - 结果 JSON 记录 Python / NumPy / SciPy 版本与仓库提交号。
+- 基线验证环境为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，精确版本见 `validation/requirements-lock.txt`；R07 报告证据包在 Python 3.13 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 环境生成（见 `docs/R07-optimization.md` §十），两套环境分别记录，不混用。
 - 同一软件栈上重跑得到逐位相同的数值；跨 SciPy 版本末位可能变化，`results/summary.md` 中的比对阈值按 `1e-3` 相对差设计，留出余量。
 
 ## 局限（必读）

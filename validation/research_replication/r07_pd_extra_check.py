@@ -26,7 +26,7 @@ if str(_ROOT) not in sys.path:
 import numpy as np
 
 from validation.models.two_stage_regoes import NAMES, _analyze_groups, tobit_slope
-from validation.research_replication.r06_real_data import LN10, groups_from_table
+from validation.research_replication.r06_real_data import groups_from_table
 
 LOD = 100.0
 

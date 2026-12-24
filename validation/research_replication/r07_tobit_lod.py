@@ -29,12 +29,11 @@ import pandas as pd
 from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, fit_two_stage,
+    H, L, SIGN, _adaptive_eb_full, _hksj_factor, fit_two_stage,
     profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import (
-    AR1_RHO, CONTAM_SHIFT, LOD_LOG10, M_LIST, OUTLIER_FACTOR, REGIMES, REGIME_SD, SEED,
-    TAU_SLOPE_SD, TREND_SD, TRUTHS, X, _TREND_Z, predict,
+    LOD_LOG10, M_LIST, REGIMES, SEED, TRUTHS, X, predict,
 )
 
 METHODS = ("OLS", "WLS", "adaptive", "adaptive-eb", "eb-r04")
@@ -107,8 +106,7 @@ def trial(task):
         est = np.exp(fit["z"]) * SIGN
         cov_f = ok & (F <= fcrit)
         cov_mhk = ok & (F <= max(1.0, hk if np.isfinite(hk) else 1.0) * fcrit)
-        boundary = bool(np.any(np.minimum(fit["z"] - np.log([.001, .001, .1, .0001]),
-                                          np.log([5, 20, 8, 100]) - fit["z"]) < 1e-5))
+        boundary = bool(np.any(np.minimum(fit["z"] - L, H - fit["z"]) < 1e-5))
         out.append(dict(scenario=scenario + 1, m=m, replicate=i, method=method,
                         valid=bool(ok.all()), reason="", dropped_groups=dropped, n_groups=n,
                         coverage_f=float(cov_f.mean()), coverage_mhk=float(cov_mhk.mean()),

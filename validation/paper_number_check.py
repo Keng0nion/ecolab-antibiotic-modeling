@@ -23,7 +23,9 @@ if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
 from validation.models.profile import finite_sample_threshold
-from validation.models import two_stage_regoes as tsr
+
+_MHK_REFERENCE = {1.0: 2.442015665390634, 1.5: 3.4785453814993392,
+                  2.0: 4.4218827115345345, 3.0: 6.086995087710494}
 
 
 def _check(name, got, want, tol=1e-9):
@@ -31,6 +33,11 @@ def _check(name, got, want, tol=1e-9):
     print(f"{'OK ' if ok else 'FAIL'} {name}: got {got!r}, want {want!r}")
     if not ok:
         raise SystemExit(1)
+
+
+def _mhk_threshold(q, n=21):
+    f17 = f_dist.ppf(0.95, 1, n - 4)
+    return 0.5 * n * math.log1p(max(1.0, q) * f17 / (n - 4))
 
 
 def _thresholds():
@@ -43,13 +50,8 @@ def _thresholds():
     _check("2*c_F(352,4)", 2 * c_od, 3.8911951449962054, 1e-12)
     _check("0.5*chi2_1(0.95)", 0.5 * chi2.ppf(0.95, 1), 1.920729410347062, 1e-12)
     # mHK factor sits inside the logarithm (code: 0.5*n*log1p(mult*F/(n-4))).
-    f17 = f_dist.ppf(0.95, 1, 17)
-    for q in (1.0, 1.5, 2.0, 3.0):
-        code = 0.5 * n * math.log1p(max(1.0, q) * f17 / (n - 4))
-        paper_formula = 0.5 * n * math.log1p(max(1.0, q) * f17 / (n - 4))
-        _check(f"mHK(q={q})", code, paper_formula, 0.0)
-        if q == 2.0:
-            _check("mHK(q=2) numeric", code, 4.421882711534529, 1e-12)
+    for q, want in _MHK_REFERENCE.items():
+        _check(f"mHK(q={q})", _mhk_threshold(q), want, 1e-12)
 
 
 def _bound_counts(evidence: Path):
@@ -231,7 +233,10 @@ def _width_mechanism_box_boot(evidence: Path, expected=EXPECTED):
     mechanism = json.loads(_require(evidence / "r07" / "mechanism" / "r07_mechanism.json").read_text(encoding="utf-8"))
     refit = mechanism["refit_summary"]
     _check("mechanism representative refits", refit["n_checked"], 17, 0)
-    _check("mechanism refit improvements > 1e-6", refit["n_improved_gt_1e6"], 0, 0)
+    improved = refit.get("n_improved_gt_1e-6", refit.get("n_improved_gt_1e6"))
+    if improved is None:
+        raise SystemExit("FAIL mechanism refit summary has no improved-count key")
+    _check("mechanism refit improvements > 1e-6", improved, 0, 0)
     _check("mechanism fully covered refits", refit["n_truth_covered_all"], 15, 0)
     _check("mechanism all refits covered flag", refit["all_truth_covered"], False, 0)
     if float(refit["max_relative_sse_improvement"]) > 1.1e-12:
@@ -316,6 +321,29 @@ def _tobit_parity(evidence: Path, expected=EXPECTED):
     _check("R07 parity exclusion count", r07_summary["skipped_r_na"], 8, 0)
 
 
+def _box_constrained(evidence: Path):
+    path = _require(evidence / "r07" / "box-relaxation" / "r07_box_real.csv")
+    with path.open(newline="") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["box"] == "default" and r["method"] == "OLS"]
+    triggered = {r["file"]: json.loads(r["box_constrained"]) for r in rows if json.loads(r["box_constrained"])}
+    expected = {"19_3_2015_WT_CX.txt": {"zMIC": "lower"},
+                "19_3_2015_WT_Gen.txt": {"psiMin": "lower"}}
+    if triggered != expected:
+        raise SystemExit(f"FAIL box_constrained default OLS: got {triggered!r}, want {expected!r}")
+    print("OK  box_constrained default OLS: 2 files (CX zMIC lower, Gen psiMin lower)")
+
+
+def _archive_layout(source: Path):
+    base = source / "validation" / "research_replication"
+    for name in ("expanded_coverage.py", "expanded_coverage_v2.py",
+                 "expanded_coverage_v3.py", "expanded_coverage_v4.py"):
+        if not (base / "archive" / name).is_file():
+            raise SystemExit(f"FAIL archive layout missing archive/{name}")
+    if not (base / "expanded_coverage_v5.py").is_file() or not (base / "archive" / "README.md").is_file():
+        raise SystemExit("FAIL archive layout missing v5 or archive/README.md")
+    print("OK  archive layout: v1-v4 under archive/, v5 at top level")
+
+
 def _documented_production_values(source: Path, evidence: Path):
     doc_path = _require(source / "docs" / "R07-optimization.md")
     doc = doc_path.read_text(encoding="utf-8")
@@ -362,6 +390,8 @@ def main() -> int:
         _tobit_lod(evidence)
         _width_mechanism_box_boot(evidence)
         _tobit_parity(evidence)
+        _box_constrained(evidence)
+        _archive_layout(source)
         _documented_production_values(source, evidence)
         _paper_hygiene(paper)
     except FileNotFoundError as exc:

@@ -32,7 +32,7 @@ import pandas as pd
 from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    L, H, NAMES, SIGN, _adaptive_eb_full, _fit_full, _restricted_fit,
+    _adaptive_eb_full, _fit_full, _restricted_fit,
     fit_two_stage, predict, profile_f_statistics, stage_one,
 )
 from validation.research_replication.r06_validation import SEED, TRUTHS, simulate
