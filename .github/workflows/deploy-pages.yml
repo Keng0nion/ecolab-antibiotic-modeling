@@ -18,6 +18,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -33,6 +34,19 @@ jobs:
       - name: Build and validate public static site
         run: npm run build:public
 
+      - name: Verify clean builds are reproducible
+        run: npm run check:reproducible -- --out dist/reproducible-build.json
+
+      - name: Upload release provenance
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-provenance
+          path: |
+            dist/release-manifest.sha256
+            dist/release-provenance.json
+            dist/reproducible-build.json
+          if-no-files-found: error
+
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -43,6 +57,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
     steps:
       - name: Deploy to GitHub Pages

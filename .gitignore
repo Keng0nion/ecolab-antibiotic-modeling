@@ -36,6 +36,9 @@ data/raw/figshare-bw25113-growth-v1/*
 *.log
 npm-debug.log*
 
+# Local R07 evidence output (run_r07.sh defaults to ./evidence/r07)
+evidence/
+
 # Python validation program (validation/): caches only.
 # Generated reports under validation/results/ are tracked on purpose.
 __pycache__/
