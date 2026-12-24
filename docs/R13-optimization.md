@@ -204,7 +204,7 @@ bash -n validation/research_replication/run_r07.sh
 
 ## 十一、交付物
 
-- 源码树（分支 `r13-repro`，基于 main @ `1221907`）：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
+- 源码树（分支 `r13-repro`，本地提交，未 push；基于 main @ `1221907`）：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R13-立项.md`、`R13-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMS2MYQ8N94WVYZA4EWJQ72.md`。
 - 基准日志：`~/.capy/work/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、子代理报告）。
