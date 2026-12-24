@@ -51,12 +51,14 @@ validation/
 ├── external_validation/    独立研究的第二份 BW25113 数据：跨培养基拟合与留出评估
 ├── experimental_design/    剖面 Fisher 信息与 D-最优采样时刻
 ├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）
-├── tests/                  pytest 套件（当前 253 项：基线 233 + R08 新增 20）
-├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.6.0）
+├── tests/                  pytest 套件（当前 261 项：R08 后 253 + R09 新增 8）
+├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.7.0）
 ├── requirements.txt        兼容版本范围（CI 使用）
 ├── requirements-lock.txt   基线环境精确版本（Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
 ```
+
+两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。
 
 ## 快速开始
 

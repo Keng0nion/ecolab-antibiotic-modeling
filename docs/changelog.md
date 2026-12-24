@@ -1,5 +1,16 @@
 # Changelog
 
+## R09（验证程序 1.7.0，2026-12-25）
+
+### 统计覆盖率提升：Tobit 一阶段可选 HC3 profile 区间校准（应用版本保持 6.2.1；默认路径/论文数值不变）
+
+- **可选 HC3 profile 区间**：`validation/models/two_stage_regoes.py` 的 `analyze(..., hc3_intervals=True)` / `_analyze_groups(..., hc3_intervals=True)` 新增 `hc3_profile_intervals` 与 `hc3_thresholds`：逐参数 `q_j = max(1, HC3 factor)`（非有限因子用 `1e9`），阈值 `0.5·n·log1p(q_j·F(1,n−4;0.95)/(n−4))`，端点用现有 `_Profile` 缓存 + `_find_endpoint`；默认 `hc3_intervals=False` 不新增键、输出逐字节不变；CLI 新增可选 `--hc3-intervals`。
+- **覆盖率证据**：Tobit LOD 基线 800 数据集（seed 20261226，20 重复，adaptive-eb）F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 0.8609）→ 可选 HC3 0.9812/0.9688/0.9453/0.9500/0.9500（总体 0.9591）；联合 F 0.6312 → 联合 HC3 0.8600；独立块 IDs 100–199（R07 报告证据）F 0.9113/0.8981/0.8538/0.8203/0.8244 → HC3 0.9847/0.9719/0.9562/0.9400/0.9219。宽度代价：HC3 宽度因子中位数 3.70/2.48/2.20/1.83/1.60（m=5..40），均值受极端 q 影响大；HC3 仅 opt-in，不替换默认 F 区间。
+- **复现能力**：`validation/research_replication/r07_tobit_lod.py` 恢复 `--replicate-start`、`--methods`、`--include-hc3`；默认 20 重复输出字段/JSON 与 R07 基线一致；`--include-hc3` 输出 HC3/HC3+mHK/Bonferroni/Scheffé 覆盖、联合覆盖、宽度因子与逐参数 `covered_*`/`F_*`/`hc3_q_*`。
+- **测试**：新增 `validation/tests/test_r09_optimization.py` 8 项（只新增，不改既有测试）；Python 基线 253 → **261 passed**。
+- **文档/版本**：新增 `docs/R09-optimization.md`；`docs/INDEX.md` 加 R09（77 份顶层文档，编号 1–75 修正重复 24/缺 25）、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` `1.6.0 → 1.7.0`；应用 6.2.1 与发布哈希不变。
+- **验证**：Node 20.19.0 `npm test` 979 passed + 2 skipped；Python `pytest validation -q` 261 passed；`paper_number_check.py --root <R07 报告证据包>` 通过；CLI 五方法 JSON 与改动前逐字节相同。详见 `docs/R09-optimization.md`。
+
 ## R08（验证程序 1.6.0，2026-12-25）
 
 ### 验证程序与复现基础设施强度优化（应用版本保持 6.2.1；JS 应用/科学核心零改动）
