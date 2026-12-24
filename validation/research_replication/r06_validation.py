@@ -54,7 +54,6 @@ for _p in (str(_ROOT), str(_HERE)):
 import numpy as np
 import pandas as pd
 from scipy.stats import f as f_dist
-from scipy.stats import spearmanr
 
 from validation.models.two_stage_regoes import (
     L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor,

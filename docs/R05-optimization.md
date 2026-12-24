@@ -1,5 +1,7 @@
 # R05：全代码复审与两阶段引擎强度优化（不新增功能）
 
+> **R08 勘误（2026-12-25）**：本文件 §五 的覆盖率表由 `validation/research_replication/r05_validation.py` 的 `merge()` 计算，当时误用 `F(1, m−4)`（m 为时间点数）作为阈值自由度，而非 `F(1, n_groups−4)=F(1,17)`；m=5 时用了 `F(1,1)=161.45`（正确 `F(1,17)=4.4513`）。同时 `tau2_dl` 分母为截距式 `Σa−Σa²/Σa`，与生产 `_heterogeneity` 的回归式 `Σ a_i(1−h_ii)` 不一致。R08 已修正脚本（`_fcrit()`、`_dl_denominator()`），但未重跑 8,000 数据集；本文件历史表保留不改写，覆盖率结论请以 R06/R07 修正后的结果为准（`docs/R07-optimization.md` §B1、§D5）。DL τ² 的现行口径见 `docs/R06-optimization.md` 与 `validation/models/two_stage_regoes.py` 的 `_heterogeneity`。
+
 日期：2026-12-20　·　验证程序 `1.2.0 → 1.3.0`　·　应用版本保持 `6.2.1`
 范围：`validation/models/two_stage_regoes.py`（核心引擎）、`validation/tests/test_r05_optimization.py`、
 `validation/research_replication/r05_validation.py`、`r05_optimizer_stress.py`、

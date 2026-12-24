@@ -2,8 +2,8 @@
 
 Compares the engine's ``tobit_slope`` (used by ``stage_one(..., censoring='tobit')``)
 against the reference R ``censReg`` / ``lm`` table ``stage1-slopes-r.csv`` on all 246
-concentration groups with a finite R slope and SE, in natural-log units (the engine
-works in log10; slopes and SEs are multiplied by ln 10 for the comparison).
+concentration groups with a finite R slope and SE, in log10 CFU/mL per hour units
+(both the engine input and the R table are log10-based; no ln 10 conversion is applied).
 
 Also verifies the three all-censored groups with no finite MLE are flagged
 ``unbounded`` by Python and that ``stage_one(..., censoring='tobit')`` raises an
@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -25,8 +24,6 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
-
-import numpy as np
 
 from validation.models.two_stage_regoes import analyze, stage_one, tobit_slope
 from validation.research_replication.r06_real_data import LN10, load_observations, paper_stage_rows

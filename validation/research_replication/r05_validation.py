@@ -47,7 +47,7 @@ from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
     L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, _restricted_fit_weights,
-    fit_two_stage, predict, profile_f_statistics, stage_one, weights,
+    fit_two_stage, model_jac, predict, profile_f_statistics, stage_one, weights,
 )
 
 SEED = 20261226
@@ -68,6 +68,24 @@ METHODS = ("OLS", "WLS", "adaptive", "adaptive-eb", "eb-r04")
 OUTLIER_FACTOR = 20.0
 TAU_SLOPE_SD = 0.04
 X = np.r_[0, np.geomspace(.03, 30, 20)]
+
+
+def _fcrit():
+    """Finite-sample F(1, n_groups - 4) threshold; n_groups = len(X) = 21."""
+    return float(f_dist.ppf(0.95, 1, len(X) - 4))
+
+
+def _dl_denominator(c, y, w, z):
+    """Regression-form DerSimonian-Laird denominator sum_i a_i (1 - h_ii)."""
+    a = w * w
+    J = w[:, None] * model_jac(c, z)
+    A = J.T @ J
+    try:
+        Ainv = np.linalg.inv(A)
+    except np.linalg.LinAlgError:
+        Ainv = np.linalg.pinv(A)
+    h = np.einsum('ij,jk,ik->i', J, Ainv, J)
+    return float(np.sum(a * (1.0 - h)))
 
 
 def simulate(scenario: int, m: int, regime: str, i: int):
@@ -107,7 +125,6 @@ def trial(task):
     y = np.array([g['slope'] for g in groups])
     n = len(y)
     df = n - 4
-    fcrit = float(f_dist.ppf(0.95, 1, df))
     out = []
     for method in METHODS:
         if method == 'adaptive-eb':
@@ -125,9 +142,10 @@ def trial(task):
         starts = [(L + H) / 2, *np.random.default_rng(np.random.SeedSequence([SEED, scenario, m, REGIMES.index(regime), i, METHODS.index(method)])).uniform(L, H, (4, 4))]
         fit = fit_two_stage(c, y, w, starts=starts)
         if fit is None:
-            out.append(dict(scenario=scenario + 1, truth=None, m=m, regime=regime, replicate=i, method=method,
-                            parameter=None, estimate=np.nan, valid=False, F=np.inf, hc3=np.nan, hksj=np.nan, boundary=True,
-                            robust_eb=robust_eb, prior_df=prior_df, tau2_dl=np.nan, i2=np.nan))
+            for j in range(4):
+                out.append(dict(scenario=scenario + 1, truth=float(truth[j]), m=m, regime=regime, replicate=i, method=method,
+                                parameter=NAMES[j], estimate=np.nan, valid=False, F=np.inf, hc3=np.nan, hksj=np.nan, boundary=True,
+                                robust_eb=robust_eb, prior_df=prior_df, tau2_dl=np.nan, i2=np.nan))
             continue
         z_best, sse = fit['z'], fit['sse']
         F, ok = profile_f_statistics(c, y, w, z_best, sse, z_true)
@@ -138,8 +156,7 @@ def trial(task):
         # heterogeneity diagnostics (cheap versions)
         qstat = float(sse)
         i2 = max(0.0, (qstat - df) / qstat) if qstat > 0 else 0.0
-        a = w * w
-        denom = float(np.sum(a) - np.sum(a * a) / np.sum(a))
+        denom = _dl_denominator(c, y, w, z_best)
         tau2_dl = max(0.0, (qstat - df) / denom) if denom > 0 else 0.0
         for j in range(4):
             out.append(dict(scenario=scenario + 1, truth=float(truth[j]), m=m, regime=regime, replicate=i, method=method,
@@ -199,7 +216,7 @@ def merge(out: Path, replicates: int):
                     raise SystemExit(f"missing cell {p}")
                 frames.append(pd.read_csv(p))
     d = pd.concat(frames, ignore_index=True)
-    d["fcrit"] = [float(f_dist.ppf(0.95, 1, int(mm) - 4)) for mm in d.m]
+    d["fcrit"] = _fcrit()
     d["covered_f"] = d.valid & (d.F <= d.fcrit)
     d["covered_hc3"] = d.valid & (d.F <= np.maximum(1.0, d.hc3) * d.fcrit)
     d["covered_hksj"] = d.valid & (d.F <= np.maximum(1.0, d.hksj) * d.fcrit)

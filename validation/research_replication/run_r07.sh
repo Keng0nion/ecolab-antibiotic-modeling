@@ -46,6 +46,9 @@ cfg = {
     "numpy": numpy.__version__, "scipy": scipy.__version__, "pandas": pandas.__version__,
     "started": started, "ended": ended, "exit_code": int(rc), "input_sha256": hashes,
 }
+extra = os.environ.get("EXTRA_CONFIG_JSON", "")
+if extra:
+    cfg.update(json.loads(extra))
 if Path(config_path).parent.name == "production-aligned":
     cfg["run_scope"] = "full"
 Path(config_path).write_text(json.dumps(cfg, indent=2) + "\n")
@@ -80,9 +83,13 @@ run_logged mechanism r07_mechanism.json 20261226 60 "$OUT/production-aligned/r06
   "$PYTHON" validation/research_replication/r07_evidence.py mechanism --trials "$OUT/production-aligned/r06_trials.csv.gz" --out "$OUT/mechanism"
 run_logged tobit-lod r07_tobit_lod.json 20261226 20 validation/research_replication/r07_tobit_lod.py validation/research_replication/r06_validation.py validation/models/two_stage_regoes.py -- \
   "$PYTHON" validation/research_replication/r07_tobit_lod.py --replicates 20 --workers "$WORKERS" --out "$OUT/tobit-lod"
-run_logged box-relaxation r07_box_relaxation.json 20261226 20 validation/research_replication/r07_box_relaxation.py validation/datasets/foerster-2016-timekill-v1/stage1-slopes-r.csv validation/datasets/foerster-2016-timekill-v1/drc-parameters-r.csv -- \
+EXTRA_CONFIG_JSON='{"simulation_seed": 20261226, "stress_seed": 20261229}' run_logged box-relaxation r07_box_relaxation.json 20261226 20 validation/research_replication/r07_box_relaxation.py validation/datasets/foerster-2016-timekill-v1/stage1-slopes-r.csv validation/datasets/foerster-2016-timekill-v1/drc-parameters-r.csv -- \
   "$PYTHON" validation/research_replication/r07_box_relaxation.py --stress-problems 240 --replicates 20 --workers "$WORKERS" --out "$OUT/box-relaxation"
 run_logged wild-bootstrap r07_wild_bootstrap.json 20261226 10 validation/research_replication/r07_wild_bootstrap.py validation/models/two_stage_regoes.py -- \
   "$PYTHON" validation/research_replication/r07_wild_bootstrap.py --replicates 10 --B 19 --workers "$WORKERS" --out "$OUT/wild-bootstrap"
 run_logged tobit-parity r07_tobit.json 0 0 validation/research_replication/r07_tobit.py validation/datasets/foerster-2016-timekill-v1/foerster-2016-timekill-v1.csv validation/datasets/foerster-2016-timekill-v1/stage1-slopes-r.csv -- \
   "$PYTHON" validation/research_replication/r07_tobit.py --out "$OUT/tobit-parity"
+run_logged real-r06 r06_real_data.json 20261226 0 validation/research_replication/r06_real_data.py validation/datasets/foerster-2016-timekill-v1/stage1-slopes-r.csv validation/datasets/foerster-2016-timekill-v1/drc-parameters-r.csv -- \
+  "$PYTHON" validation/research_replication/r06_real_data.py --r-slopes validation/datasets/foerster-2016-timekill-v1/stage1-slopes-r.csv --r-drc validation/datasets/foerster-2016-timekill-v1/drc-parameters-r.csv --out "$OUT/real-r06"
+run_logged wild-hc2-diagnostic r07_wild_hc2_diagnostic.json 20261226 10 validation/research_replication/r07_wild_hc2_diagnostic.py validation/models/two_stage_regoes.py -- \
+  "$PYTHON" validation/research_replication/r07_wild_hc2_diagnostic.py --out "$OUT/wild-hc2-diagnostic"
