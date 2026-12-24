@@ -6,8 +6,15 @@ production stage_one(..., censoring='tobit', on_unbounded='drop'), the five prod
 weighting methods, production fit_two_stage / profile_f_statistics / HC3 / mHK.
 Compared with R06's naive LOD substitution (clamped observations treated as uncensored).
 
+The default output is the R07 baseline (profile-F and mHK coverage).  ``--include-hc3``
+adds the optional HC3 / HC3+mHK / Bonferroni / Scheffe coverage diagnostics (the R09
+calibration study); ``--replicate-start`` and ``--methods`` allow disjoint replicate
+blocks and single-method runs without changing the default.
+
 Usage:
     python validation/research_replication/r07_tobit_lod.py --replicates 20 --workers 8 --out <dir>
+    python validation/research_replication/r07_tobit_lod.py --replicates 100 --replicate-start 100 \
+        --include-hc3 --workers 8 --out <dir>
 """
 from __future__ import annotations
 
@@ -29,7 +36,7 @@ import pandas as pd
 from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    H, L, SIGN, _adaptive_eb_full, _hksj_factor, fit_two_stage,
+    H, L, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, fit_two_stage,
     profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import (
@@ -62,8 +69,34 @@ def simulate_lod(scenario: int, m: int, i: int):
     return rows, truth, z_true
 
 
-def trial(task):
-    scenario, m, i = task
+def _empty_coverage_fields(include_hc3=False):
+    fields = {key: np.nan for key in ("coverage_f", "coverage_mhk", "joint_f")}
+    if include_hc3:
+        fields.update({key: np.nan for key in (
+            "coverage_hc3", "coverage_hc3_mhk", "coverage_bonferroni", "coverage_scheffe",
+            "joint_mhk", "joint_hc3", "joint_hc3_mhk", "joint_bonferroni", "joint_scheffe",
+            "mean_hc3_width_factor", "mean_hc3_mhk_width_factor",
+            "bonferroni_width_factor", "scheffe_width_factor",
+        )})
+        fields.update({f"covered_{kind}_{name}": np.nan
+                       for kind in ("f", "hc3", "hc3_mhk") for name in NAMES})
+        fields.update({f"F_{name}": np.nan for name in NAMES})
+        fields.update({f"hc3_q_{name}": np.nan for name in NAMES})
+    return fields
+
+
+def _invalid_row(scenario, m, i, method, reason, dropped, n, include_hc3):
+    row = dict(scenario=scenario + 1, m=m, replicate=i, method=method, valid=False,
+               reason=reason, dropped_groups=dropped, n_groups=n,
+               **_empty_coverage_fields(include_hc3), boundary=np.nan, rel_rmse=np.nan)
+    return row
+
+
+def trial(task, include_hc3=False):
+    scenario, m, i = task[:3]
+    methods = task[3] if len(task) > 3 else METHODS
+    if len(task) > 4:
+        include_hc3 = bool(task[4])
     rows, truth, z_true = simulate_lod(scenario, m, i)
     n_groups_total = len({r["group"] for r in rows})
     groups = stage_one(rows, censoring="tobit", on_unbounded="drop")
@@ -73,14 +106,13 @@ def trial(task):
     n = len(y)
     out = []
     if n <= 4:
-        for method in METHODS:
-            out.append(dict(scenario=scenario + 1, m=m, replicate=i, method=method, valid=False,
-                            reason="too_few_groups", dropped_groups=dropped, n_groups=n,
-                            coverage_f=np.nan, coverage_mhk=np.nan, joint_f=np.nan, boundary=np.nan,
-                            rel_rmse=np.nan))
+        for method in methods:
+            out.append(_invalid_row(scenario, m, i, method, "too_few_groups", dropped, n, include_hc3))
         return out
     fcrit = float(f_dist.ppf(0.95, 1, n - 4))
-    for method in METHODS:
+    fcrit_bonferroni = float(f_dist.ppf(1.0 - 0.05 / 4.0, 1, n - 4))
+    fcrit_scheffe = float(4.0 * f_dist.ppf(0.95, 4, n - 4))
+    for method in methods:
         try:
             if method == "eb-r04":
                 w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
@@ -89,17 +121,11 @@ def trial(task):
             else:
                 w, lam = weights(groups, method)
         except ValueError as exc:
-            out.append(dict(scenario=scenario + 1, m=m, replicate=i, method=method, valid=False,
-                            reason="zero_variance", dropped_groups=dropped, n_groups=n,
-                            coverage_f=np.nan, coverage_mhk=np.nan, joint_f=np.nan, boundary=np.nan,
-                            rel_rmse=np.nan))
+            out.append(_invalid_row(scenario, m, i, method, "zero_variance", dropped, n, include_hc3))
             continue
         fit = fit_two_stage(c, y, w)
         if fit is None:
-            out.append(dict(scenario=scenario + 1, m=m, replicate=i, method=method, valid=False,
-                            reason="fit_failed", dropped_groups=dropped, n_groups=n,
-                            coverage_f=np.nan, coverage_mhk=np.nan, joint_f=np.nan, boundary=np.nan,
-                            rel_rmse=np.nan))
+            out.append(_invalid_row(scenario, m, i, method, "fit_failed", dropped, n, include_hc3))
             continue
         F, ok = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
         hk = _hksj_factor(c, y, w, fit["z"], fit["sse"])
@@ -107,23 +133,97 @@ def trial(task):
         cov_f = ok & (F <= fcrit)
         cov_mhk = ok & (F <= max(1.0, hk if np.isfinite(hk) else 1.0) * fcrit)
         boundary = bool(np.any(np.minimum(fit["z"] - L, H - fit["z"]) < 1e-5))
-        out.append(dict(scenario=scenario + 1, m=m, replicate=i, method=method,
-                        valid=bool(ok.all()), reason="", dropped_groups=dropped, n_groups=n,
-                        coverage_f=float(cov_f.mean()), coverage_mhk=float(cov_mhk.mean()),
-                        joint_f=float(cov_f.all()), boundary=float(boundary),
-                        rel_rmse=float(np.sqrt(np.mean(((est - truth) / np.abs(truth)) ** 2)))))
+        rec = dict(scenario=scenario + 1, m=m, replicate=i, method=method,
+                   valid=bool(ok.all()), reason="", dropped_groups=dropped, n_groups=n,
+                   coverage_f=float(cov_f.mean()), coverage_mhk=float(cov_mhk.mean()),
+                   joint_f=float(cov_f.all()), boundary=float(boundary),
+                   rel_rmse=float(np.sqrt(np.mean(((est - truth) / np.abs(truth)) ** 2))))
+        if include_hc3:
+            q_hc3_raw = _hc3_factors(c, y, w, fit["z"], fit["sse"])
+            q_hc3 = np.where(np.isfinite(q_hc3_raw), np.maximum(1.0, q_hc3_raw), 1e9)
+            mhk_mult = max(1.0, hk if np.isfinite(hk) else 1.0)
+            cov_hc3 = ok & (F <= q_hc3 * fcrit)
+            cov_hc3_mhk = ok & (F <= np.maximum(q_hc3, mhk_mult) * fcrit)
+            cov_bonferroni = ok & (F <= fcrit_bonferroni)
+            cov_scheffe = ok & (F <= fcrit_scheffe)
+            rec.update(dict(
+                coverage_hc3=float(cov_hc3.mean()), coverage_hc3_mhk=float(cov_hc3_mhk.mean()),
+                coverage_bonferroni=float(cov_bonferroni.mean()), coverage_scheffe=float(cov_scheffe.mean()),
+                joint_mhk=float(cov_mhk.all()), joint_hc3=float(cov_hc3.all()),
+                joint_hc3_mhk=float(cov_hc3_mhk.all()), joint_bonferroni=float(cov_bonferroni.all()),
+                joint_scheffe=float(cov_scheffe.all()),
+                mean_hc3_width_factor=float(np.sqrt(q_hc3).mean()),
+                mean_hc3_mhk_width_factor=float(np.sqrt(np.maximum(q_hc3, mhk_mult)).mean()),
+                bonferroni_width_factor=float(np.sqrt(fcrit_bonferroni / fcrit)),
+                scheffe_width_factor=float(np.sqrt(fcrit_scheffe / fcrit)),
+                **{f"covered_f_{name}": bool(cov_f[j]) for j, name in enumerate(NAMES)},
+                **{f"covered_hc3_{name}": bool(cov_hc3[j]) for j, name in enumerate(NAMES)},
+                **{f"covered_hc3_mhk_{name}": bool(cov_hc3_mhk[j]) for j, name in enumerate(NAMES)},
+                **{f"F_{name}": float(F[j]) for j, name in enumerate(NAMES)},
+                **{f"hc3_q_{name}": float(q_hc3_raw[j]) for j, name in enumerate(NAMES)},
+            ))
+        out.append(rec)
     return out
+
+
+def _tasks(replicates, replicate_start=0, methods=METHODS, include_hc3=False):
+    return [(s, m, i, tuple(methods), bool(include_hc3))
+            for s in range(len(TRUTHS)) for m in M_LIST
+            for i in range(replicate_start, replicate_start + replicates)]
+
+
+def _summary_rows(d, include_hc3):
+    summary = []
+    for (m, method), grp in d.groupby(["m", "method"], sort=True):
+        val = grp[grp.valid]
+        row = dict(m=int(m), method=method, n_total=int(len(grp)), n_valid=int(len(val)),
+                   valid_rate=float(len(val) / len(grp)),
+                   coverage_f=float(val.coverage_f.mean()) if len(val) else None,
+                   coverage_mhk=float(val.coverage_mhk.mean()) if len(val) else None)
+        if include_hc3:
+            row.update(dict(
+                coverage_hc3=float(val.coverage_hc3.mean()) if len(val) else None,
+                coverage_hc3_mhk=float(val.coverage_hc3_mhk.mean()) if len(val) else None,
+                coverage_bonferroni=float(val.coverage_bonferroni.mean()) if len(val) else None,
+                coverage_scheffe=float(val.coverage_scheffe.mean()) if len(val) else None,
+            ))
+        row.update(dict(
+            joint_f=float(val.joint_f.mean()) if len(val) else None,
+        ))
+        if include_hc3:
+            row.update(dict(
+                joint_mhk=float(val.joint_mhk.mean()) if len(val) else None,
+                joint_hc3=float(val.joint_hc3.mean()) if len(val) else None,
+                joint_hc3_mhk=float(val.joint_hc3_mhk.mean()) if len(val) else None,
+                joint_bonferroni=float(val.joint_bonferroni.mean()) if len(val) else None,
+                joint_scheffe=float(val.joint_scheffe.mean()) if len(val) else None,
+                mean_hc3_width_factor=float(val.mean_hc3_width_factor.mean()) if len(val) else None,
+                mean_hc3_mhk_width_factor=float(val.mean_hc3_mhk_width_factor.mean()) if len(val) else None,
+                bonferroni_width_factor=float(val.bonferroni_width_factor.mean()) if len(val) else None,
+                scheffe_width_factor=float(val.scheffe_width_factor.mean()) if len(val) else None,
+            ))
+        row.update(dict(
+            boundary_rate=float(grp.boundary.mean()) if len(grp) else None,
+            rel_rmse=float(val.rel_rmse.mean()) if len(val) else None,
+            mean_dropped_groups=float(grp.dropped_groups.mean()),
+        ))
+        summary.append(row)
+    return summary
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--replicates", type=int, default=20)
+    ap.add_argument("--replicate-start", type=int, default=0)
+    ap.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
+    ap.add_argument("--include-hc3", action="store_true",
+                    help="add HC3 / HC3+mHK / Bonferroni / Scheffe coverage diagnostics")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    tasks = [(s, m, i) for s in range(len(TRUTHS)) for m in M_LIST for i in range(a.replicates)]
+    tasks = _tasks(a.replicates, a.replicate_start, tuple(a.methods), a.include_hc3)
     rows = []
     if a.workers <= 1:
         for task in tasks:
@@ -136,26 +236,21 @@ def main():
                     print(f"lod progress {k}/{len(tasks)} in {time.time()-t0:.0f}s", flush=True)
     d = pd.DataFrame(rows)
     d.to_csv(a.out / "r07_tobit_lod_trials.csv.gz", index=False, compression="gzip")
-    summary = []
-    for (m, method), grp in d.groupby(["m", "method"], sort=True):
-        val = grp[grp.valid]
-        summary.append(dict(m=int(m), method=method, n_total=int(len(grp)), n_valid=int(len(val)),
-                            valid_rate=float(len(val) / len(grp)),
-                            coverage_f=float(val.coverage_f.mean()) if len(val) else None,
-                            coverage_mhk=float(val.coverage_mhk.mean()) if len(val) else None,
-                            joint_f=float(val.joint_f.mean()) if len(val) else None,
-                            boundary_rate=float(grp.boundary.mean()) if len(grp) else None,
-                            rel_rmse=float(val.rel_rmse.mean()) if len(val) else None,
-                            mean_dropped_groups=float(grp.dropped_groups.mean())))
+    summary = _summary_rows(d, a.include_hc3)
     pd.DataFrame(summary).to_csv(a.out / "r07_tobit_lod_summary.csv", index=False)
+    note = ("Same simulate() seed scheme as r06_validation.py lod regime, but censored rows "
+            "are marked censoring='left' (raw <= LOD 2.0 log10) and stage_one uses the "
+            "optional Tobit likelihood; groups with no finite MLE are dropped via "
+            "on_unbounded='drop'.")
+    if a.include_hc3:
+        note += (" The output evaluates existing profile-F, mHK, HC3, Bonferroni and Scheffe "
+                 "thresholds; this is a simulation diagnostic.")
     payload = dict(kind="ecolab.research.r07_tobit_lod", schemaVersion="1.0.0", seed=SEED,
                    replicates=a.replicates, mList=list(M_LIST), truths=TRUTHS.tolist(),
-                   methods=list(METHODS),
-                   note=("Same simulate() seed scheme as r06_validation.py lod regime, but censored rows "
-                         "are marked censoring='left' (raw <= LOD 2.0 log10) and stage_one uses the "
-                         "optional Tobit likelihood; groups with no finite MLE are dropped via "
-                         "on_unbounded='drop'."),
-                   summary=summary, elapsed_seconds=round(time.time() - t0, 1))
+                   methods=list(a.methods), note=note, summary=summary,
+                   elapsed_seconds=round(time.time() - t0, 1))
+    if a.replicate_start != 0:
+        payload["replicate_start"] = a.replicate_start
     (a.out / "r07_tobit_lod.json").write_text(json.dumps(payload, indent=2))
     print(pd.DataFrame(summary).to_string(index=False), flush=True)
     print("elapsed", payload["elapsed_seconds"], "s", flush=True)
