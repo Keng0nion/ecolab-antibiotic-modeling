@@ -1,5 +1,18 @@
 # Changelog
 
+## R10（验证程序 1.8.0，2026-12-25）
+
+### 算法与数值稳健性（应用版本保持 6.2.1；JS 应用/科学核心零改动）
+
+- **端点求根稳健性**：`_Profile.eval` 在热启动失败后从 `z_best`/盒中点重试并记录 `retries`/`retry_successes`；`_fit_success` 接受 `optimality ≤ 1e-6`；`_find_endpoint` 失败点按 0.5 倍步长重试、仍失败返回最后一个可信 `inside` 点并记录 `fit_failed=True`（不再返回 `inf`），加入失败停滞上限（8 次失败循环 / 200 次迭代 / 最小步长）修复无限逼近；非单调 profile 用自适应子网格细化定位第一交点；`brentq` 失败回退方向正确的 `_bisect_crossing`；兼容最小 fake profile。
+- **Raue 2009 诊断（opt-in）**：`analyze(..., diagnostics=True)` 与 CLI `--diagnostics` 新增 `profile_diagnostics`、`identifiability`、`convergence_diagnostics`；逐参数分类 `identified`/`practical_non_identifiable`/`structural_non_identifiable`/`boundary_constrained`/`fit_failed`/`exact_fit`/`not_assessed`，含开侧、单调性、网格形状、不对称度、评估/重试/失败计数、多起点聚类与 KKT 残差；默认 `diagnostics=False` 不写新键，既有键值不变。
+- **数值稳定性守卫**：`_trigamma_inverse` 大 x 渐近；`_pooled_scale` 过滤非有限/非正方差；`fit_f_dist` 退化回退；`_winsorized_moments` 小 `df2` 钳制；`_safe_scale_and_fstat` 防溢出；`fit_f_dist_robustly` 非有限矩估计回退；`_heterogeneity` 极端权重/溢出守卫；`_fit_weights` 极端权重尺度归一化；`_is_exact_fit` 尺度不变精确拟合判定；`weights()` 极端方差归一化；`profile.py` 的 `latent_fractions_at` 饱和极限替代 NaN；`_algebraic_starts` 提升不变量（同值只算一次）。
+- **真实缺陷修复**：权重整体尺度 `w=1e-6`（均匀方差 `1e12`）不再在 `nfev=1` 误停；均匀方差 `1e300` 不再误判 `EXACT_FIT`；`adaptive` 在均匀方差 `1e300` 不再产生 NaN 权重；`fit_f_dist_robustly` 在 `var=geomspace(1e-300,1e300,10)` 不再抛 `ValueError`/静默 NaN。
+- **测试强度**：新增 `validation/tests/test_r10_optimization.py` 29 项（只新增，不改既有测试），覆盖端点失败/非单调/重试、Raue 分类、诊断 opt-in 与严格 JSON、数值守卫、权重尺度不变性与极端方差。Python 基线 261（R09 后）→ **290 passed**。
+- **文档**：新增 `docs/R10-optimization.md`；`docs/INDEX.md` 加 R10 并重排编号（78 份顶层文档含索引）；`docs/limitations.md` 补诊断有限盒/F 阈值/边界参数/OD 命名差异与数值守卫边界；`SOURCE-README.md`、`validation/README.md` 同步。
+- **版本**：`validation/__init__.py` `__version__` 1.6.0 → 1.8.0（R09 为 1.7.0；R09 已合并，R10 rebase 到新 main）；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
+- **验证**：Node 20.19.0 `npm test` 全绿（979 passed + 2 skipped）；Python `pytest validation -q` 290 passed；`paper_number_check.py --root <R07 报告证据包>` 通过；CLI 五方法 JSON 与改动前逐字节相同；`r10_bench.py --compare` 对 r02/Foerster 各五方法指纹全部 `exact=True`。详见 `docs/R10-optimization.md`。
+
 ## R09（验证程序 1.7.0，2026-12-25）
 
 ### 统计覆盖率提升：Tobit 一阶段可选 HC3 profile 区间校准（应用版本保持 6.2.1；默认路径/论文数值不变）
