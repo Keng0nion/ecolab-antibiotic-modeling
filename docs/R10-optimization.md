@@ -228,7 +228,7 @@ done
 
 ## 九、交付物
 
-- 源码树（分支 `r10-optimization`，本地提交，不 push）：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/tests/test_r10_optimization.py`、`validation/__init__.py`、`docs/R10-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`。
+- 源码树（分支 `r10-optimization`，本地提交 `3b66f97`（rebase 到 R09 后），不 push）：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/tests/test_r10_optimization.py`、`validation/__init__.py`、`docs/R10-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R10-立项.md`、`R10-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMNYNWXVE5DSRNFWZRT907V.md`。
 - 基准与探针产物：`~/.capy/work/r10/B/`（`before_r10.json`、`after_r10.json`、`B.md`）、`~/.capy/work/r10/C.md`、`~/.capy/work/r10/A/`。
