@@ -65,19 +65,47 @@ export const TRACKED_DIRECTORIES = Object.freeze([
 /** Production roots that must be present in the report. */
 const PRODUCTION_ROOTS = Object.freeze(["src", "scripts"]);
 
+const VALUE_OPTIONS = new Set([
+  "lcov", "baseline", "tests-report", "allow-loss", "reason", "jitter", "margin", "expected-tests",
+]);
+const FLAG_OPTIONS = new Set(["report-only", "update", "update-tests", "allow-lower-tests"]);
+
+let parsedArguments = null;
+
+function parseArguments(argv) {
+  const values = new Map();
+  const flags = new Set();
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (!argument.startsWith("--")) throw new Error(`unexpected argument: ${argument}`);
+    const equals = argument.indexOf("=");
+    const name = equals === -1 ? argument.slice(2) : argument.slice(2, equals);
+    if (FLAG_OPTIONS.has(name)) {
+      if (equals !== -1) throw new Error(`--${name} does not take a value`);
+      flags.add(name);
+      continue;
+    }
+    if (!VALUE_OPTIONS.has(name)) throw new Error(`unknown option: --${name}`);
+    let value;
+    if (equals !== -1) {
+      value = argument.slice(equals + 1);
+    } else {
+      value = argv[index + 1];
+      if (value === undefined || value.startsWith("--")) throw new Error(`--${name} needs a value`);
+      index += 1;
+    }
+    if (value === "") throw new Error(`--${name} needs a non-empty value`);
+    values.set(name, value);
+  }
+  return { values, flags };
+}
+
 function optionValue(name) {
-  // Accept both `--name value` and `--name=value`. The allow-loss form is
-  // written with `=` in the docs, and a silently unparsed option would turn an
-  // accepted loss into a refused one, or the reverse.
-  const prefix = `--${name}=`;
-  const inline = process.argv.find((argument) => argument.startsWith(prefix));
-  if (inline !== undefined) return inline.slice(prefix.length);
-  const index = process.argv.indexOf(`--${name}`);
-  return index === -1 ? null : process.argv[index + 1] ?? null;
+  return parsedArguments.values.get(name) ?? null;
 }
 
 function hasFlag(name) {
-  return process.argv.includes(`--${name}`);
+  return parsedArguments.flags.has(name);
 }
 
 /**
@@ -99,6 +127,14 @@ export function parseLcov(text) {
   for (const rawLine of text.split("\n")) {
     const line = rawLine.trim();
     if (line === "") continue;
+    if (line === "end_of_record") {
+      if (current !== null && duplicateOf !== null) {
+        for (const key of totals) current[key] = Math.max(current[key], duplicateOf[key]);
+      }
+      current = null;
+      duplicateOf = null;
+      continue;
+    }
     if (line.startsWith("SF:")) {
       const name = line.slice(3);
       duplicateOf = files.get(name) ?? null;
@@ -107,7 +143,10 @@ export function parseLcov(text) {
       continue;
     }
     if (current === null) continue;
-    const [tag, value] = [line.slice(0, line.indexOf(":")), line.slice(line.indexOf(":") + 1)];
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    const tag = line.slice(0, colon);
+    const value = line.slice(colon + 1);
     switch (tag) {
       case "LF": current.linesFound = Number(value); break;
       case "LH": current.linesHit = Number(value); break;
@@ -115,13 +154,6 @@ export function parseLcov(text) {
       case "BRH": current.branchesHit = Number(value); break;
       case "FNF": current.functionsFound = Number(value); break;
       case "FNH": current.functionsHit = Number(value); break;
-      case "end_of_record":
-        if (duplicateOf !== null) {
-          for (const key of totals) current[key] = Math.max(current[key], duplicateOf[key]);
-        }
-        current = null;
-        duplicateOf = null;
-        break;
       default: break;
     }
   }
@@ -130,7 +162,7 @@ export function parseLcov(text) {
 
 /** Directory a file belongs to, using the longest matching tracked prefix. */
 export function directoryOf(file) {
-  const normalized = file.replaceAll("\\", "/");
+  const normalized = normalize(file);
   let best = null;
   for (const directory of TRACKED_DIRECTORIES) {
     if (normalized === directory || normalized.startsWith(`${directory}/`)) {
@@ -251,7 +283,9 @@ export function parseTestSummary(text) {
 }
 
 function normalize(file) {
-  return path.isAbsolute(file) ? path.relative(projectRoot, file).replaceAll("\\", "/") : file.replaceAll("\\", "/");
+  const normalized = file.replaceAll("\\", "/");
+  if (path.isAbsolute(normalized)) return path.relative(projectRoot, normalized).replaceAll("\\", "/");
+  return normalized.replace(/^\.\//u, "");
 }
 
 async function loadBaseline(explicitPath = null) {
@@ -307,27 +341,64 @@ function lostHitContributors(currentByFile, directory, baselineFiles) {
 }
 
 async function main() {
+  try {
+    parsedArguments = parseArguments(process.argv.slice(2));
+  } catch (error) {
+    console.error(`coverage-gate: ${error.message}`);
+    process.exitCode = 2;
+    return;
+  }
   const lcovPath = optionValue("lcov") ?? path.join(projectRoot, "coverage.lcov");
   const baselinePath = optionValue("baseline");
   const reportOnly = hasFlag("report-only");
   const update = hasFlag("update");
   const updateTests = hasFlag("update-tests");
+  const allowLowerTests = hasFlag("allow-lower-tests");
   const allowLossRaw = optionValue("allow-loss");
   const reason = optionValue("reason");
   const testsReportPath = optionValue("tests-report");
-  const runSummary = testsReportPath && existsSync(testsReportPath)
+  if (testsReportPath !== null && !existsSync(testsReportPath)) {
+    console.error(`coverage-gate: tests report not found: ${testsReportPath}`);
+    process.exitCode = 2;
+    return;
+  }
+  const runSummary = testsReportPath !== null
     ? parseTestSummary(await readFile(testsReportPath, "utf8"))
     : null;
+  if (testsReportPath !== null && (runSummary === null || runSummary.tests === null)) {
+    console.error(`coverage-gate: could not parse a test summary from ${testsReportPath}; expected the runner's spec or TAP output.`);
+    process.exitCode = 2;
+    return;
+  }
+
+  // Baseline-writing operations must be explicit and must not ride along with
+  // each other or with report-only mode. Checked before any branch returns so
+  // --allow-loss --update-tests cannot slip past the guard.
+  if (allowLossRaw !== null && (update || updateTests)) {
+    console.error("coverage-gate: --allow-loss rewrites the baseline itself; do not combine it with --update or --update-tests.");
+    process.exitCode = 2;
+    return;
+  }
+  if (update && updateTests) {
+    console.error("coverage-gate: --update and --update-tests must be separate commits; run one at a time.");
+    process.exitCode = 2;
+    return;
+  }
+  if (reportOnly && (update || updateTests || allowLossRaw !== null)) {
+    console.error("coverage-gate: --report-only cannot be combined with --update, --update-tests or --allow-loss; those rewrite the baseline.");
+    process.exitCode = 2;
+    return;
+  }
+  if (allowLowerTests && !updateTests) {
+    console.error("coverage-gate: --allow-lower-tests only applies with --update-tests.");
+    process.exitCode = 2;
+    return;
+  }
 
   // Raising the expected test count is deliberately its own operation and its
   // own commit. Rewriting it through --update would silently move every floor
   // at the same time, which is exactly the change nobody would review.
   if (updateTests) {
-    if (update) {
-      console.error("coverage-gate: --update and --update-tests must be separate commits; run one at a time.");
-      process.exitCode = 2;
-      return;
-    }
     const baseline = await loadBaseline(baselinePath);
     if (baseline === null) {
       console.error("coverage-gate: no baseline committed; nothing to raise.");
@@ -347,6 +418,21 @@ async function main() {
       return;
     }
     const previous = baseline.expectedTests ?? null;
+    if (previous !== null && runSummary.tests < previous && !allowLowerTests) {
+      console.error(`coverage-gate: refusing to lower expectedTests from ${previous} to ${runSummary.tests}; pass --allow-lower-tests --reason "<why tests were removed>" to confirm an intentional removal.`);
+      process.exitCode = 2;
+      return;
+    }
+    if (previous !== null && runSummary.tests < previous && allowLowerTests) {
+      if (reason === null || reason.trim() === "") {
+        console.error("coverage-gate: --allow-lower-tests needs --reason \"<why tests were removed>\".");
+        process.exitCode = 2;
+        return;
+      }
+      const allowances = Array.isArray(baseline.testCountAllowances) ? baseline.testCountAllowances : [];
+      allowances.push({ from: previous, to: runSummary.tests, reason: reason.trim(), nodeVersion: process.version });
+      baseline.testCountAllowances = allowances;
+    }
     baseline.expectedTests = runSummary.tests;
     const target = baselinePath ?? BASELINE_PATH;
     await writeFile(target, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
@@ -365,16 +451,18 @@ async function main() {
   const loaded = new Set([...files.keys()].map(normalize));
   const unloaded = production.filter((file) => !loaded.has(file));
 
-  // Checked before the --update branch, which would otherwise rewrite the
-  // baseline and exit 0 while the user believed they had declared a bounded
-  // loss. Order matters: this guard has to run first.
-  if (allowLossRaw !== null && (update || updateTests)) {
-    console.error("coverage-gate: --allow-loss rewrites the baseline itself; do not combine it with --update or --update-tests.");
-    process.exitCode = 2;
-    return;
-  }
-
   if (update) {
+    const baseline = await loadBaseline(baselinePath);
+    if (runSummary !== null && ((runSummary.cancelled ?? 0) > 0 || (runSummary.fail ?? 0) > 0)) {
+      console.error(`coverage-gate: refusing to record coverage from an incomplete run (fail=${runSummary.fail}, cancelled=${runSummary.cancelled}).`);
+      process.exitCode = 2;
+      return;
+    }
+    if (runSummary !== null && baseline?.expectedTests > 0 && runSummary.tests < baseline.expectedTests) {
+      console.error(`coverage-gate: refusing to record coverage from a run with ${runSummary.tests} tests, below the baseline's ${baseline.expectedTests}.`);
+      process.exitCode = 2;
+      return;
+    }
     const perFile = {};
     for (const record of files.values()) {
       const name = normalize(record.file);
@@ -394,17 +482,18 @@ async function main() {
       schemaVersion: "1.1.0",
       generatedBy: "scripts/coverage-gate.js --update",
       nodeVersion: process.version,
-      expectedTests: runSummary?.tests ?? null,
+      expectedTests: baseline?.expectedTests ?? runSummary?.tests ?? null,
       note: "Branch hits are the enforced metric (per directory and per file); percentages and branchesFound are recorded for reading only. "
         + "Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. "
         + "overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: "
         + "bin/ and scripts/ outside benchmarks are excluded on purpose.",
-      jitter: Number(optionValue("jitter") ?? 0.2),
-      margin: Number(optionValue("margin") ?? 0.5),
+      jitter: Number(optionValue("jitter") ?? baseline?.jitter ?? 0.2),
+      margin: Number(optionValue("margin") ?? baseline?.margin ?? 0.5),
       overall,
       directories,
       files: perFile,
       unloadedFiles: unloaded,
+      ...(Array.isArray(baseline?.lossAllowances) && baseline.lossAllowances.length > 0 ? { lossAllowances: baseline.lossAllowances } : {}),
     };
     const target = baselinePath ?? BASELINE_PATH;
     await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
@@ -441,6 +530,11 @@ async function main() {
       process.exitCode = 2;
       return;
     }
+    if (runSummary !== null && baseline.expectedTests > 0 && runSummary.tests < baseline.expectedTests) {
+      console.error(`coverage-gate: refusing to re-record hits from an incomplete run (tests=${runSummary.tests}, expected=${baseline.expectedTests}).`);
+      process.exitCode = 2;
+      return;
+    }
     const currentByFile = new Map([...files.values()].map((record) => [normalize(record.file), record]));
     const losses = [];
     for (const [file, previous] of Object.entries(baseline.files ?? {})) {
@@ -448,11 +542,32 @@ async function main() {
       const current = currentByFile.get(file)?.branchesHit ?? 0;
       if (current < previous.branchesHit) losses.push({ file, previousBranchesHit: previous.branchesHit, branchesHit: current, lost: previous.branchesHit - current });
     }
-    const totalLost = losses.reduce((sum, entry) => sum + entry.lost, 0);
+    // Directory totals include test files, which are not in baseline.files.
+    // Counting both and taking the larger bound keeps a test-file loss from
+    // slipping past the declared ceiling.
+    const directoryLosses = [];
+    for (const [directory, previous] of Object.entries(baseline.directories ?? {})) {
+      if (typeof previous?.branchesHit !== "number") continue;
+      const current = directories[directory]?.branchesHit ?? 0;
+      if (current < previous.branchesHit) {
+        directoryLosses.push({ directory, previousBranchesHit: previous.branchesHit, branchesHit: current, lost: previous.branchesHit - current });
+      }
+    }
+    const fileLost = losses.reduce((sum, entry) => sum + entry.lost, 0);
+    const directoryLost = directoryLosses.reduce((sum, entry) => sum + entry.lost, 0);
+    const totalLost = Math.max(fileLost, directoryLost);
+    if (totalLost === 0) {
+      console.error("coverage-gate: no branch hits were lost; --allow-loss is only for a declared loss (use --update to re-record a changed baseline).");
+      process.exitCode = 2;
+      return;
+    }
     if (totalLost > allowLoss) {
       console.error(`coverage-gate: ${totalLost} branch hit(s) were lost but --allow-loss is ${allowLoss}. Declared loss cannot exceed the ceiling.`);
       for (const entry of losses.sort((left, right) => right.lost - left.lost).slice(0, 10)) {
         console.error(`coverage-gate:   ${entry.file}: ${entry.previousBranchesHit} -> ${entry.branchesHit} (-${entry.lost})`);
+      }
+      for (const entry of directoryLosses.sort((left, right) => right.lost - left.lost).slice(0, 10)) {
+        console.error(`coverage-gate:   ${entry.directory}: ${entry.previousBranchesHit} -> ${entry.branchesHit} (-${entry.lost})`);
       }
       process.exitCode = 1;
       return;
@@ -477,6 +592,7 @@ async function main() {
       nodeVersion: process.version,
       tests: runSummary?.tests ?? null,
       files: losses.sort((left, right) => right.lost - left.lost),
+      directories: directoryLosses.sort((left, right) => right.lost - left.lost),
     });
     const document = {
       ...baseline,
@@ -484,11 +600,13 @@ async function main() {
       schemaVersion: "1.1.0",
       generatedBy: "scripts/coverage-gate.js --allow-loss",
       nodeVersion: process.version,
-      expectedTests: runSummary?.tests ?? baseline.expectedTests ?? null,
+      expectedTests: baseline.expectedTests ?? null,
       overall,
       directories,
       files: perFile,
-      unloadedFiles: unloaded,
+      // Never grow the allow-list here: a new unloaded file must stay a
+      // failure until a reviewed --update records it. Shrinking is safe.
+      unloadedFiles: (baseline.unloadedFiles ?? []).filter((file) => unloaded.includes(file)),
       lossAllowances: allowances,
     };
     const target = baselinePath ?? BASELINE_PATH;
@@ -517,9 +635,18 @@ async function main() {
   }
   const jitter = Number(optionValue("jitter") ?? baseline.jitter ?? 0);
   const margin = Number(optionValue("margin") ?? baseline.margin ?? 0.5);
-  const failures = [];
-
   const expectedTests = Number(optionValue("expected-tests") ?? baseline.expectedTests ?? 0);
+  if (!Number.isFinite(jitter) || jitter < 0 || !Number.isFinite(margin) || margin < 0) {
+    console.error("coverage-gate: --jitter and --margin must be non-negative numbers.");
+    process.exitCode = 2;
+    return;
+  }
+  if (!Number.isInteger(expectedTests) || expectedTests < 0) {
+    console.error(`coverage-gate: expectedTests must be a non-negative whole number, got "${optionValue("expected-tests") ?? baseline.expectedTests}".`);
+    process.exitCode = 2;
+    return;
+  }
+  const failures = [];
 
   // The test-count check is one-sided on its own: it can see a suite that
   // shrank, never one that grew. A suite that grew is not a failure — new tests
@@ -532,6 +659,16 @@ async function main() {
       message: `the suite ran ${runSummary.tests} tests but the baseline records ${expectedTests}. `
         + `Raise it with --update-tests; until then a loss of up to ${runSummary.tests - expectedTests} test(s) is invisible.`,
     });
+  }
+  const allowedUnloaded = new Set(baseline.unloadedFiles ?? []);
+  for (const file of allowedUnloaded) {
+    if (!unloaded.includes(file)) {
+      warnings.push({
+        rule: "stale-unloaded-allowlist",
+        file,
+        message: `${file} is listed in the baseline unloaded allow-list but is now loaded; remove it with --update.`,
+      });
+    }
   }
 
   // Cancelled and timed-out work is an infrastructure failure, not a coverage
@@ -663,18 +800,19 @@ async function main() {
     });
   }
 
-  for (const record of files.values()) {
-    const name = normalize(record.file);
-    if (!production.includes(name)) continue;
-    if (record.linesFound > 0 && record.linesHit === 0) {
-      failures.push({ rule: "zero-coverage-file", directory: directoryOf(name) ?? "all", file: name, message: `${name} is loaded but reports 0% line coverage` });
+  if (!skipFloors) {
+    for (const record of files.values()) {
+      const name = normalize(record.file);
+      if (!production.includes(name)) continue;
+      if (record.linesFound > 0 && record.linesHit === 0) {
+        failures.push({ rule: "zero-coverage-file", directory: directoryOf(name) ?? "all", file: name, message: `${name} is loaded but reports 0% line coverage` });
+      }
     }
-  }
 
-  const allowedUnloaded = new Set(baseline.unloadedFiles ?? []);
-  for (const file of unloaded) {
-    if (!allowedUnloaded.has(file)) {
-      failures.push({ rule: "new-unloaded-file", directory: directoryOf(file) ?? "all", file, message: `${file} is not loaded by any test and is not in the baseline allow-list` });
+    for (const file of unloaded) {
+      if (!allowedUnloaded.has(file)) {
+        failures.push({ rule: "new-unloaded-file", directory: directoryOf(file) ?? "all", file, message: `${file} is not loaded by any test and is not in the baseline allow-list` });
+      }
     }
   }
 

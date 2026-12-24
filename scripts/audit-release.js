@@ -1,5 +1,5 @@
 import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, extname, relative, resolve } from "node:path";
+import { dirname, extname, isAbsolute, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalJson } from "../src/analysis/fingerprint.js";
 import { RNG_ALGORITHM } from "../src/analysis/random.js";
@@ -23,10 +23,39 @@ import {
 const rootUrl = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(rootUrl);
 const args = process.argv.slice(2);
-assertKnownOptions(args, ["--core-dir", "--web-dir", "--manifest-out"]);
+assertKnownOptions(args, ["--core-dir", "--web-dir", "--manifest-out", "--provenance-out"]);
+
+function optionalFileOption(argumentsList, name, basePath) {
+  const prefix = `${name}=`;
+  for (let index = 0; index < argumentsList.length; index += 1) {
+    const argument = argumentsList[index];
+    if (argument.startsWith(prefix)) return resolve(basePath, argument.slice(prefix.length));
+    if (argument === name) {
+      const value = argumentsList[index + 1];
+      if (!value || value.startsWith("--")) throw new Error(`${name} requires a path.`);
+      return resolve(basePath, value);
+    }
+  }
+  return null;
+}
+
+function assertOutsideReleaseTrees(label, target, coreDirectory, webDirectory) {
+  for (const [name, root] of [["core", coreDirectory], ["web", webDirectory]]) {
+    const relation = relative(root, target);
+    if (relation === "" || (!relation.startsWith(`..${sep}`) && relation !== ".." && !isAbsolute(relation))) {
+      throw new Error(`${label} must not be written inside the ${name} release tree: ${target}`);
+    }
+  }
+}
+
 const corePath = resolveDirectoryOption(args, "--core-dir", "dist/core", rootPath);
 const webPath = resolveDirectoryOption(args, "--web-dir", "dist/web", rootPath);
 const manifestPath = resolveFileOption(args, "--manifest-out", "dist/release-manifest.sha256", rootPath);
+const provenancePath = optionalFileOption(args, "--provenance-out", rootPath)
+  ?? resolve(dirname(manifestPath), "release-provenance.json");
+assertOutsideReleaseTrees("--manifest-out", manifestPath, corePath, webPath);
+assertOutsideReleaseTrees("--provenance-out", provenancePath, corePath, webPath);
+if (provenancePath === manifestPath) throw new Error("--provenance-out must differ from --manifest-out.");
 const budgets = Object.freeze({
   webTotalBytes: 10 * 1024 * 1024,
   webMaximumFileBytes: 5 * 1024 * 1024,
@@ -340,6 +369,27 @@ const webBudget = assertBudget("dist/web", webInventory, budgets.webTotalBytes, 
 const manifest = `${inventory.map(({ sha256, path }) => `${sha256}  ${path}`).join("\n")}\n`;
 await mkdir(dirname(manifestPath), { recursive: true });
 await writeFile(manifestPath, manifest);
+const aggregateSha256 = (files) => {
+  const sorted = [...files].sort((left, right) => left.path.localeCompare(right.path, "en"));
+  return sha256(`${sorted.map(({ sha256: digest, path }) => `${digest}  ${path}`).join("\n")}\n`);
+};
+const provenance = {
+  kind: "ecolab.release-provenance",
+  schemaVersion: "1.0.0",
+  applicationVersion: packageJson.version,
+  nodeVersion: process.version,
+  platform: process.platform,
+  arch: process.arch,
+  manifestPath: slashPath(relative(rootPath, manifestPath)),
+  manifestSha256: sha256(manifest),
+  core: { files: coreInventory.length, bytes: coreBudget.total, aggregateSha256: aggregateSha256(coreInventory) },
+  web: { files: webInventory.length, bytes: webBudget.total, aggregateSha256: aggregateSha256(webInventory) },
+  total: { files: inventory.length, bytes: coreBudget.total + webBudget.total },
+  example: { preset: example.preset, presetFingerprint: example.presetFingerprint, scientificSha256: example.scientificSha256 },
+  markdownCount,
+};
+await mkdir(dirname(provenancePath), { recursive: true });
+await writeFile(provenancePath, `${JSON.stringify(provenance, null, 2)}\n`, "utf8");
 
 console.log(`Release audit passed for application ${packageJson.version}.`);
 console.log(`Example: strict package inspection passed; scientific replay matched (abs=1e-10, rel=1e-8); preset=${example.preset}; preset SHA-256=${example.presetFingerprint}; scientific SHA-256=${example.scientificSha256}.`);
@@ -347,3 +397,4 @@ console.log(`Markdown files checked: ${markdownCount}.`);
 console.log(`Core: ${formatBytes(coreBudget.total)} total; largest ${coreBudget.largest.path} at ${formatBytes(coreBudget.largest.bytes)}.`);
 console.log(`Web: ${formatBytes(webBudget.total)} total; largest ${webBudget.largest.path} at ${formatBytes(webBudget.largest.bytes)}.`);
 console.log(`Sorted SHA-256 manifest: ${slashPath(relative(rootPath, manifestPath))}.`);
+console.log(`Provenance: node=${provenance.nodeVersion} platform=${provenance.platform}/${provenance.arch} files=${provenance.total.files} manifest SHA-256=${provenance.manifestSha256}; written to ${slashPath(relative(rootPath, provenancePath))}.`);

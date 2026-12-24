@@ -4,6 +4,9 @@
 # These are the only third-party packages this program needs. The Ecolab
 # application itself has no third-party runtime dependencies; this file is
 # scoped to validation/ and does not affect the web build or the Node.js core.
+# CI installs validation/requirements-lock.txt (exact baseline pins); this file
+# keeps the compatible ranges for local development and is checked against the
+# lock by validation/tools/check_requirements_lock.py.
 numpy>=1.24,<3
 scipy>=1.10,<2
 pandas>=2.0,<4

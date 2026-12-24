@@ -57,13 +57,13 @@
 
 ## 5 CI
 
-`.github/workflows/python-reproduce.yml`：Linux + Python 3.12，跑五个 `--check`，**report-only**（`continue-on-error: true`），不阻塞主分支。
+`.github/workflows/python-reproduce.yml`：Linux + Python **3.12.7**（`actions/setup-python` 精确 pin），安装 `validation/requirements-lock.txt` 并校验已安装版本，跑五个 `--check`，**report-only**（`continue-on-error: true`），不阻塞主分支。`validate-python.yml` 同样固定 Python 3.12.7 + lock，并运行 `validation/tools/check_requirements_lock.py` 与 `paper_number_check.py --self-check`。
 
-report-only 是刻意的：这个 job 的目的是**观测跨平台漂移**，不是执法。执法的是本地/主 CI 的逐字节检查（`peak_decline`、`ridge_profile`）与台账校验。
+report-only 是刻意的：这个 job 的目的是**观测跨平台漂移**，不是执法。执法的是同一 workflow 的逐字节步骤（`peak_decline`、`ridge_profile`）、本地/Node 测试与台账校验。
 
 ## 6 已知局限
 
-- **只在两个平台上看过**（macOS arm64 / Python 3.13.12，Linux x86_64 / Python 3.12.3）。第三个平台可能出现更大的漂移；若超过 1e-6，应当**先报告再决定**是否调容差，不得直接放宽。
+- **只在两个平台上看过**（macOS arm64 / Python 3.13.12，Linux x86_64 / Python 3.12.3）。R13 起 CI 固定 Python 3.12.7 并安装 `validation/requirements-lock.txt`；§7 的首次 Linux 运行记录（Python 3.12.16）保留为历史。第三个平台可能出现更大的漂移；若超过 1e-6，应当**先报告再决定**是否调容差，不得直接放宽。
 - 容差是**相对**的，所以接近 0 的量（例如 `relativeDrop` 在 1e-4 量级）有更大的绝对余量。这在此处可接受：这些量本身的量级远大于 1e-6 的相对扰动。
 - **整数与布尔仍要求精确相等**，只有浮点走容差。
 

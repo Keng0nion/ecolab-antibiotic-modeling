@@ -1,6 +1,7 @@
 # Exact versions of the recorded Python 3.12.7 baseline validation environment
-# (see validation/README.md). validation/requirements.txt keeps the compatible
-# ranges used by CI; install this lock file to reproduce the recorded baseline:
+# (see validation/README.md). CI installs this lock file on Python 3.12.7;
+# validation/requirements.txt keeps the compatible ranges for local development
+# and is checked against this lock by validation/tools/check_requirements_lock.py:
 #   python3.12 -m pip install -r validation/requirements-lock.txt
 numpy==1.26.4
 scipy==1.13.1
