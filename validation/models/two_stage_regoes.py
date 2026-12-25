@@ -280,6 +280,13 @@ def tobit_slope(t, y, censored, lod=None):
     except np.linalg.LinAlgError:
         cov = np.linalg.pinv(h)
     vb = float(cov[1, 1])
+    if not (np.isfinite(vb) and vb > 0):
+        # Singular or numerically indefinite observed information can make inv
+        # return a non-positive variance entry on some LAPACK builds while pinv
+        # stays positive; fall back to the pseudo-inverse so the status does not
+        # depend on the platform.
+        cov = np.linalg.pinv(h)
+        vb = float(cov[1, 1])
     se_ok = np.isfinite(vb) and vb > 0
     if not se_ok:
         vb = float('nan')

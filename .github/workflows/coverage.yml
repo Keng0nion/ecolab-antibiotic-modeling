@@ -50,6 +50,7 @@ jobs:
   coverage:
     if: ${{ !inputs.experiment }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -64,6 +65,7 @@ jobs:
           echo "nproc=$(nproc)"
           echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
           echo "node=$(node -v)"
+          echo "npm=$(npm -v)"
           echo "uname=$(uname -sm)"
           free -m
 
@@ -92,7 +94,9 @@ jobs:
         # Runs even when the suite fails, so a failing suite still reports the
         # coverage picture instead of hiding it.
         if: always()
-        run: npm run coverage:gate
+        run: |
+          set -o pipefail
+          npm run coverage:gate 2>&1 | tee coverage-gate.log
 
       - name: Upload coverage report
         if: always()
@@ -103,6 +107,7 @@ jobs:
             coverage-report.txt
             coverage.lcov
             coverage-run.log
+            coverage-gate.log
           if-no-files-found: warn
 
   # Sweep --test-concurrency over a fixed grid on one commit, three repeats per
@@ -112,6 +117,7 @@ jobs:
   experiment:
     if: ${{ inputs.experiment }}
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -131,6 +137,7 @@ jobs:
           echo "nproc=$(nproc)"
           echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
           echo "node=$(node -v)"
+          echo "npm=$(npm -v)"
           echo "uname=$(uname -sm)"
           free -m
 

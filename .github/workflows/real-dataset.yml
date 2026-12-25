@@ -60,6 +60,7 @@ jobs:
           echo "nproc=$(nproc)"
           echo "mem_total_mb=$(free -m | awk '/^Mem:/{print $2}')"
           echo "node=$(node -v)"
+          echo "npm=$(npm -v)"
           echo "uname=$(uname -sm)"
 
       - name: Acquire the three workbooks and verify byte count, MD5 and SHA-256
