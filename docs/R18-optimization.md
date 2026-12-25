@@ -1,7 +1,7 @@
 # R18：src/analysis 与 src/app/research 分支覆盖（只新增测试，不改实现）
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.6.0`（本轮不改版本号）
-工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r18`（分支 `r18-js-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`）
+工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r18`（分支 `r18-js-tests`，本地提交 `0b17b73`，已 rebase 到 `main @ 3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 已合并）；原基于 `cbd94d2`）
 输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/覆盖率审计-2026-12-25.md`、R11 参考 lcov（`worktrees/r11/coverage.lcov`）与 `~/.capy/work/r18/gaps.json`、R18 调研（`~/.capy/work/r18/A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`）。
 范围：只新增测试文件（`src/analysis/tests/r18-*.test.js` 16 个、`src/app/tests/r18-*.test.js` 8 个，共 **158 项**），补 `src/analysis` 与 `src/app/research` 的边界/属性/回归测试；不改 `src/` 实现、不改既有测试文件/阈值/断言、不引入新依赖、不改 `data/`（含 `coverage-baseline.json`）、不改版本号。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与版本号；不改 `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`（由 R11/R12 统一同步，避免并行冲突）；不 push。
@@ -14,7 +14,7 @@
 | --- | --- |
 | A `src/analysis` 新测试 | 新增 **16 个文件 110 项**：`r18-analysis-core`（8）、`r18-analysis-gaps`（7）、`r18-analysis-misc`（9）、`r18-analysis-models`（8）、`r18-analysis-plan`（9）、`r18-dataset-import`（6）、`r18-fitting`（6）、`r18-growth-comparison`（3）、`r18-growth-comparison-gaps`（4）、`r18-identifiability-validation`（8）、`r18-kill-workflow`（11）、`r18-likelihood-split`（10）、`r18-model-evaluator`（8）、`r18-replay-upgrade`（5）、`r18-research-workflow`（5）、`r18-sensitivity-sobol`（3）。覆盖 35 个生产文件中的 32 个（`sensitivity-local.js`、`replay-warning-equivalence.js` 由既有测试覆盖，`version.js` 为常量）。 |
 | B `src/app/research` 新测试 | 新增 **8 个文件 48 项**：`r18-research-charts`（4）、`r18-research-controller`（8）、`r18-research-gaps`（7）、`r18-research-loader-xlsx`（13）、`r18-research-state-export`（6）、`r18-research-view`（8）、`r18-research-worker-bootstrap`（1）、`r18-research-worker-nopost`（1）。覆盖全部 8 个生产文件。 |
-| 测试计数 | Node 20.19.0 `npm test`：**1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped**（全量覆盖率运行，Node 20.19.0，并发 2，`--test-timeout=1800000`，2461.1 s，设备 load 173–249；8 fail + 2 cancelled 全部集中在既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试 600 s 超时，其余 1127 项全部通过，含新增 158 项与全部 `src/analysis`/`src/app` 测试；基线 979 passed + 2 skipped = 981 tests）。Python `pytest validation -q`：**261 passed**（main 基线 261，本轮不改 Python）。 |
+| 测试计数 | Node 20.19.0 `npm test`（rebase 后低负载 flock 重跑）：**1139 tests / 1137 pass / 0 fail / 2 skipped**（567.2 s，exit 0；基线 979 passed + 2 skipped = 981 tests，新增 158 项）。此前高负载覆盖率运行（load 173–249）曾出现 8 fail + 2 cancelled，全部集中在既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试 600 s 超时；低负载重跑已全绿。Python `pytest validation -q`：**290 passed**（70.07 s；R10 合并后基线 290，本轮不改 Python）。 |
 | 覆盖率（Node） | 基线（`coverage-baseline.json`）：overall 行 94.39% / 分支 88.12% / 函数 95.75%，`branchesHit 10432/11838`；`src/analysis` 分支 88.55%（6302/7117）；`src/app/research` 分支 80.72%（1126/1395）。本轮 after 全量 lcov：**overall 行 96.69% / 分支 96.33% / 函数 96.54%，`branchesHit 14330/14876`（+3898）**；`src/analysis` 分支 **97.99%**（9165/9353，+2863）；`src/app/research` 分支 **98.89%**（1781/1801，+655）；生产文件口径 `src/analysis` 分支 **97.52%**（6174/6331，基线 4576，+1598）、`src/app/research` 分支 **98.89%**（1781/1801，基线 1126，+655）。 |
 | 契约 | `paper_number_check.py --root <R07 证据包 inspection>` 通过；`check:version` 通过；`build:core` + `build:web` + `audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试零改动；应用 6.2.1、验证程序 1.6.0 不变。 |
 | 发现但未修复（记录） | 新测试暴露若干实现边界缺陷与不可达防御分支（见 §四）；按「只新增测试」约束不改实现，测试不把缺陷写成应然断言，留待后续轮次修复。 |
@@ -146,8 +146,8 @@
 
 ## 五、测试与验收
 
-- **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node`，官方 tarball 校验）：全量覆盖率运行（`--test-concurrency=2 --test-timeout=1800000`，2461.1 s，设备 load 173–249）→ **1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped**；8 fail + 2 cancelled 全部集中在既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试（硬编码 600 s 超时；高负载下每个 audit-release 子测试 100 s+，父测试在 600 s 被取消，后续子测试报 `test could not be started because its parent finished`），不是实现或新测试失败；其余 1127 项全部通过，含新增 158 项与全部 `src/analysis`/`src/app` 测试（`kill-workflow.test.js`、`research-replay.test.js` 在 1800 s 超时下通过）。新增 24 个测试文件单独运行 **158 pass / 0 fail**（`r18-analysis-gaps` 6.8 s、`r18-replay-upgrade` 3.8 s、`r18-growth-comparison-gaps` 1.4 s、`r18-kill-workflow` 4.0 s，其余均 < 1 s；16 个 analysis 文件合并 110 pass / 7.0 s）。`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，见 §六）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **261 passed**（240.08 s，高负载；本轮不改 Python）。
+- **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node`，官方 tarball 校验）：rebase 到 `3cbc52a` 后低负载（load 10–20）用 `run_locked.py`（flock `/tmp/ecolab-heavy.lock`）重跑 `npm test` → **1139 tests / 1137 pass / 0 fail / 2 skipped**（567.2 s，exit 0；`/tmp/r18-rebased-npm-test.txt`）。此前在 `cbd94d2` 上的全量覆盖率运行（`--test-concurrency=2 --test-timeout=1800000`，2461.1 s，load 173–249）为 1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped，8 fail + 2 cancelled 全部是既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试硬编码 600 s 超时（高负载下每个 audit-release 子测试 100 s+，父测试 600 s 被取消，后续子测试报 `test could not be started because its parent finished`），不是实现或新测试失败；低负载重跑已确认全绿。新增 24 个测试文件单独运行 **158 pass / 0 fail**（`r18-analysis-gaps` 6.8 s、`r18-replay-upgrade` 3.8 s、`r18-growth-comparison-gaps` 1.4 s、`r18-kill-workflow` 4.0 s，其余均 < 1 s；16 个 analysis 文件合并 110 pass / 7.0 s）。`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，Markdown 92 文件，见 §六）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：rebase 后低负载 `pytest validation -q` → **290 passed**（70.07 s；R10 合并后基线 290 = 261 + R10 新增 29；本轮不改 Python；`/tmp/r18-rebased-pytest.txt`）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；新增文件仅 `src/analysis/tests/r18-*.test.js`（16）、`src/app/tests/r18-*.test.js`（8）、`docs/R18-optimization.md`；应用版本 6.2.1、验证程序 1.6.0 不变。
 
@@ -159,8 +159,8 @@
 
 | 指标 | 改动前（main @ cbd94d2） | 改动后（r18-js-tests） | 说明 |
 | --- | --- | --- | --- |
-| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped**（2461.1 s，load 173–249；失败/取消全部为既有 `scripts/tests/release.test.js` 600 s 父测试超时） | 新增 158 项 JS 测试（24 个新文件）；除 `release.test.js` 外全部通过 |
-| `pytest validation -q` | 261 passed | **261 passed**（240.08 s） | 本轮不改 Python |
+| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **1139 tests / 1137 pass / 0 fail / 2 skipped**（rebase 后低负载 flock 重跑，567.2 s，exit 0） | 新增 158 项 JS 测试（24 个新文件）；高负载覆盖率运行中 `release.test.js` 600 s 超时，低负载重跑全绿 |
+| `pytest validation -q` | 261 passed（R09 后） | **290 passed**（70.07 s；R10 合并后基线 290） | 本轮不改 Python；R10 新增 29 项 |
 | 新增测试文件 | 0 | 24（analysis 16 + app 8） | 158 项 |
 | Node 覆盖率（after 全量 lcov） | 基线：overall 行 94.39 / 分支 88.12 / 函数 95.75，`branchesHit 10432/11838`；`src/analysis` 分支 88.55%（6302/7117）；`src/app/research` 分支 80.72%（1126/1395） | **overall 行 96.69 / 分支 96.33 / 函数 96.54，`branchesHit 14330/14876`（+3898）**；`src/analysis` 分支 **97.99%**（9165/9353，+2863）；`src/app/research` 分支 **98.89%**（1781/1801，+655）；生产文件口径 `src/analysis` 分支 **97.52%**（6174/6331，基线 4576，+1598）、`src/app/research` 分支 **98.89%**（1781/1801，基线 1126，+655） | 见 §6.1–6.2；目录聚合含测试文件，生产文件口径单列 |
 | `paper_number_check.py` | 通过（exit 0） | 通过（exit 0） | 论文数值未改 |
@@ -184,7 +184,7 @@
 | `scripts/benchmarks` | 26 | 84.86 | 86.83 | 95.23 | 1101 / 1268 | 1018 | +83 |
 | **overall** | **212** | **96.69** | **96.33** | **96.54** | **14330 / 14876** | **10432** | **+3898** |
 
-> 口径说明：`coverage:gate` 的目录聚合包含测试文件（新测试文件自身 100% 覆盖会抬高目录百分比与 hits）；为便于看生产代码，另按基线 `files` 中的生产文件单列：`src/analysis` 35 个生产文件行 **98.95%** / 分支 **97.52%**（6174/6331，基线 `branchesHit` 4576，**+1598**；R11 生产文件口径 85.41% = 4595/5380，**+12.11pp**）；`src/app/research` 8 个生产文件行 **99.97%** / 分支 **98.89%**（1781/1801，基线 1126，**+655**；R11 生产文件口径 80.91% = 1144/1414，**+17.98pp**）。after 运行中既有 `scripts/tests/release.test.js` 因高负载 600 s 父测试超时（见 §五），但 `src/analysis` 与 `src/app/research` 的全部测试文件（含 `kill-workflow.test.js`、`research-replay.test.js`）均通过，故上述两目录覆盖率完整。
+> 口径说明：`coverage:gate` 的目录聚合包含测试文件（新测试文件自身 100% 覆盖会抬高目录百分比与 hits）；为便于看生产代码，另按基线 `files` 中的生产文件单列：`src/analysis` 35 个生产文件行 **98.95%** / 分支 **97.52%**（6174/6331，基线 `branchesHit` 4576，**+1598**；R11 生产文件口径 85.41% = 4595/5380，**+12.11pp**）；`src/app/research` 8 个生产文件行 **99.97%** / 分支 **98.89%**（1781/1801，基线 1126，**+655**；R11 生产文件口径 80.91% = 1144/1414，**+17.98pp**）。after 覆盖率运行在 rebase 前的 `cbd94d2` 上取得；R10 合并只改了 `validation/` 与文档（`git diff --name-only cbd94d2..3cbc52a` 无 `src/analysis`/`src/app/research` 改动），故上述两目录覆盖率对 rebase 后代码仍然有效。该运行中既有 `scripts/tests/release.test.js` 因高负载 600 s 父测试超时（见 §五），但 `src/analysis` 与 `src/app/research` 的全部测试文件（含 `kill-workflow.test.js`、`research-replay.test.js`）均通过，故两目录覆盖率完整；rebase 后低负载 `npm test` 已 1137 pass / 0 fail / 2 skipped。
 
 ### 6.2 JS 逐文件亮点（基线 → after）
 
@@ -258,7 +258,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 八、交付物
 
-- 源码树（分支 `r18-js-tests`，worktree `worktrees/r18`）：新增 24 个测试文件、`docs/R18-optimization.md`；未改 `src/` 实现、`data/`、既有测试与版本号；未 push。
+- 源码树（分支 `r18-js-tests`，worktree `worktrees/r18`）：本地提交 `0b17b73`（rebase 到 `3cbc52a`），新增 24 个测试文件、`docs/R18-optimization.md`；未改 `src/` 实现、`data/`、既有测试与版本号；未 push。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R18-立项.md`、`R18-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAZACTRJJTT2TCS6GZAV.md`。
 - 调研与日志：`~/.capy/work/r18/`（`A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`、`gaps.json`、`parse_lcov.py`、`run_locked.py`、`node20/` 等）。
