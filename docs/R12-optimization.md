@@ -138,7 +138,7 @@
 - **Python 3.12.7 `pytest validation -q`**：**253 passed**（279.64 s；基线 253，未新增测试）。
 - **`paper_number_check.py --root /tmp/r12-inspection/inspection`**：通过（exit 0；含 R07 文档数值 needles 0.9488/0.9510/0.9484/0.9462/0.9423/0.213/0.841–0.897/423.0/875.1/1.16–1.20）。
 - **`node scripts/benchmarks/claims-ledger.js --check`**：OK（20 claims，17 verified and reproduced，0 warning）。
-- **Node 20.19.0 `npm test -- --test-concurrency=1`**：**979 pass / 0 fail / 2 skipped**（981 tests，16m15.6s；`~/.capy/work/r12/after-npm-test5.log`）。说明：共享 8GB 设备上默认并发（`node --test`）曾因资源争抢出现 `release.test.js` 子测试空错误（`check-reproducible-build.js` 或 `rejects development metric and matching manifest`）；单独 `node --test scripts/tests/release.test.js` 27/27 通过（4m3.7s），`node scripts/check-reproducible-build.js` 通过（125.4s），串行全量通过。首次全量运行还暴露 `docs/coverage-report.md` 标题被改导致 `unloaded-files.test.js` 断言失败，已恢复标题原文并加注记，重跑通过。
+- **Node 20.19.0 `npm test -- --test-concurrency=1`**：**979 pass / 0 fail / 2 skipped**（981 tests，16m15.6s；`~/.capy/work/r12/after-npm-test5.log`）。说明：共享 8GB 设备上默认并发（`node --test`）曾因资源争抢出现 `release.test.js` 子测试空错误（`check-reproducible-build.js` 或 `rejects development metric and matching manifest`）以及 `catalog-loader.test.js` 的 `CATALOG_TIMEOUT`；单独 `node --test scripts/tests/release.test.js` 27/27 通过（4m3.7s），`node scripts/check-reproducible-build.js` 通过（125.4s），`node --test src/app/tests/catalog-loader.test.js` 4/4 通过（4.9s），串行全量通过。首次全量运行还暴露 `docs/coverage-report.md` 标题被改导致 `unloaded-files.test.js` 断言失败，已恢复标题原文并加注记，重跑通过。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、既有测试；无代码逻辑/版本号改动；无 push。
 
 ---
