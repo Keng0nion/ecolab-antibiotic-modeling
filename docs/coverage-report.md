@@ -2,11 +2,11 @@
 
 更新：2026-12-25（新增当前基线快照；逐文件表保留 2026-12-09 历史快照）。应用 `6.2.1`、分析 `2.2.0`。数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
 
-## 当前基线快照（2026-12-25，main @ 1221907）
+## 当前基线快照（2026-12-25，main @ 1221907；R11/R13 合并前）
 
-**项目覆盖率以 CI 为准**：最新 main CI run `51646160910`（2026-12-24，commit `1221907`，Node 20.19.0）实测 **981 tests / 979 通过 / 0 失败 / 2 跳过**，gate `overall`（10 个受跟踪目录，188 files）**行 93.44% / 分支 88.16% / 函数 95.54%**（`branchesHit 10577 / branchesFound 11997`，`linesFound 47240`）。gate 为 report-only，本次报 2 个 `new-unloaded-file` failure（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`）与 1 个 warning `tests-exceed-expected`（981 vs 基线 977）。
+**项目覆盖率以 CI 为准**：该快照对应的 main CI run `51646160910`（2026-12-24，commit `1221907`，Node 20.19.0；R11/R13 合并前）实测 **981 tests / 979 通过 / 0 失败 / 2 跳过**，gate `overall`（10 个受跟踪目录，188 files）**行 93.44% / 分支 88.16% / 函数 95.54%**（`branchesHit 10577 / branchesFound 11997`，`linesFound 47240`）。gate 为 report-only，本次报 2 个 `new-unloaded-file` failure（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`）与 1 个 warning `tests-exceed-expected`（981 vs 基线 977）。
 
-当前基线 `data/derived/coverage-baseline.json`（schema 1.1.0，Node v20.19.0）：**102 个生产文件**，`expectedTests 977`，`overall` **行 94.39% / 分支 88.12% / 函数 95.75%**（185 files，`linesFound 46140`，`branchesHit 10432 / branchesFound 11838`）。基线 `overall` 与 CI gate `overall` 口径相同（只覆盖受跟踪目录），但数字来自不同运行；runner 的 `all files` 行还含 `bin/` 与 `scripts/` 根下文件，不能与 gate `overall` 互换引用（最新 CI 的 runner `all files` 为 91.79 / 87.80 / 94.61）。当前 CI 实际未加载 10 项：基线白名单 8 项 + `scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`。R13（分支 `r13-repro`，待合并）将把 `expectedTests` 更新为 987、测试计数 260、JS 文件 226，并加固 `coverage-gate.js`；本快照仍按 main @ 1221907 记录 977/981/225。
+该快照记录的基线 `data/derived/coverage-baseline.json`（schema 1.1.0，Node v20.19.0；R11 合并前）：**102 个生产文件**，`expectedTests 977`，`overall` **行 94.39% / 分支 88.12% / 函数 95.75%**（185 files，`linesFound 46140`，`branchesHit 10432 / branchesFound 11838`）。基线 `overall` 与 CI gate `overall` 口径相同（只覆盖受跟踪目录），但数字来自不同运行；runner 的 `all files` 行还含 `bin/` 与 `scripts/` 根下文件，不能与 gate `overall` 互换引用（该快照 CI 的 runner `all files` 为 91.79 / 87.80 / 94.61）。该快照 CI 实际未加载 10 项：基线白名单 8 项 + `scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`。R11/R13 已合并（`origin/r11-tests` @ `b62f1bf`）：`data/derived/coverage-baseline.json` 的 `expectedTests` 已对齐到 **1061**，Node **1061 tests（1059 pass + 2 skipped）**、pytest **420 passed**、JS **226** 文件；本快照仍按 main @ 1221907 记录 977/981/225 作为 R11/R13 合并前历史。
 
 | 目录 | 基线 files（生产/测试） | 基线 行/分支/函数 % | 基线 hits/found | 最新 CI 分支 % / hit/found |
 | --- | --- | --- | --- | --- |
@@ -22,7 +22,7 @@
 | `scripts/benchmarks` | 24（13/11） | 91.83 / 86.86 / 96.47 | 1018 / 1172 | 86.83 / 1101 / 1268 |
 | **overall** | **185**（`files` 102 生产） | **94.39 / 88.12 / 95.75** | **10432 / 11838** | **88.16 / 10577 / 11997** |
 
-> 来源：`data/derived/coverage-baseline.json`（只读）；run `51646160910` gate 日志（覆盖率审计 `00-账本/覆盖率审计-2026-12-25.md` 核验）。`src` 行 69.70% 含 `src/tests/real-dataset.test.js` 15.21%（7 个子测试在缺载荷时跳过），不是生产代码信号。R11 已获 Captain 批准，合并后会把 `expectedTests` 对齐到当前实际测试数（本分支基线仍为 main @ 1221907 的 `coverage-baseline.json` 快照，`expectedTests` 977；R11 文档在其分支 `docs/R11-optimization.md`）。
+> 来源：R11 合并前的 `data/derived/coverage-baseline.json` 快照（只读）；run `51646160910` gate 日志（覆盖率审计 `00-账本/覆盖率审计-2026-12-25.md` 核验）。`src` 行 69.70% 含 `src/tests/real-dataset.test.js` 15.21%（7 个子测试在缺载荷时跳过），不是生产代码信号。R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 的 `coverage-baseline.json` 记录 977 作为历史。
 
 ## 2026-12-09 历史快照（逐文件表与当时 CI）
 
@@ -515,7 +515,7 @@ tol_dir = 该目录的观测极差 + 0.2pp
 
 > 连续 **10** 次完整运行、**0** 次 `branches-hit-loss`（新规则；旧百分比规则下 8 / 10 已封存），才把门禁从 report-only 转为阻塞。
 
-当前状态（2026-12-25）：2026-12-11 run `48691212476` gate OK（977 tests）；2026-12-20 起 5 次 completed run 带 1 个 `new-unloaded-file` failure，2026-12-24 起 3 次带 2 个（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`）。因此新规则下尚未达到连续 10 次 0 failure，门禁继续 report-only。旧百分比规则下 `48312240068` 把计数归零，此后 **8 次连续运行（`48340122764` … `48440986678`）0 误报**，逐次核对过门禁输出，记为 **8 / 10（旧规则，已封存）**。
+当前状态（2026-12-25，R11/R13 合并前记录）：2026-12-11 run `48691212476` gate OK（977 tests）；2026-12-20 起 5 次 completed run 带 1 个 `new-unloaded-file` failure，2026-12-24 起 3 次带 2 个（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`）。因此新规则下尚未达到连续 10 次 0 failure，门禁继续 report-only。旧百分比规则下 `48312240068` 把计数归零，此后 **8 次连续运行（`48340122764` … `48440986678`）0 误报**，逐次核对过门禁输出，记为 **8 / 10（旧规则，已封存）**。
 
 ## 附：门禁改用命中分支数（A1）
 
@@ -568,7 +568,7 @@ coverage-gate: 2 failure(s)
 
 ### 基线重记
 
-基线按新 schema 重记了一次（`--update`，源自我方 742 项完整运行；当时口径；当前 main @ 1221907 基线 `expectedTests` 977，最新 CI 981 tests）。相对旧基线的变化都来自本轮之前的源码改动，不是容差调整：
+基线按新 schema 重记了一次（`--update`，源自我方 742 项完整运行；当时口径；当前 main @ 1221907 基线 `expectedTests` 977，最新 CI 981 tests；R11/R13 合并后基线 `expectedTests` 1061、Node 1061 tests / 1059 pass + 2 skipped）。相对旧基线的变化都来自本轮之前的源码改动，不是容差调整：
 
 | 目录 | 旧 分支 / found | 新 分支 / found / hit |
 | --- | --- | --- |
@@ -580,7 +580,7 @@ coverage-gate: 2 failure(s)
 
 ### 晋升计数
 
-**旧规则的 8 / 10 记录保留不删**，但不再延续。新规则下重新从 0 开始计：**连续 10 次完整运行、0 次 `branches-hit-loss`** 才转阻塞。当前状态（2026-12-25）：2026-12-11 run `48691212476` gate OK（977 tests）；2026-12-20 起 5 次 completed run 带 1 个 `new-unloaded-file` failure，2026-12-24 起 3 次带 2 个（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`），因此尚未达到连续 10 次 0 failure，门禁继续 report-only。
+**旧规则的 8 / 10 记录保留不删**，但不再延续。新规则下重新从 0 开始计：**连续 10 次完整运行、0 次 `branches-hit-loss`** 才转阻塞。当前状态（2026-12-25，R11/R13 合并前记录）：2026-12-11 run `48691212476` gate OK（977 tests）；2026-12-20 起 5 次 completed run 带 1 个 `new-unloaded-file` failure，2026-12-24 起 3 次带 2 个（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`），因此尚未达到连续 10 次 0 failure，门禁继续 report-only。
 
 ## 附：被跳过的准入测试（7 个子测试）
 
@@ -865,7 +865,7 @@ A4 的对象是分支覆盖率最低的 13 个文件。**纪律是特性测试�
 
 ### 六、新规则下的晋级计数起点（P1/A1）
 
-> 以下 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已获 Captain 批准、合并后对齐到当前实际测试数（本分支基线仍为 977；R11 文档在其分支 `docs/R11-optimization.md`）。
+> 以下 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。
 
 A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录级 + 文件级），百分比只作信息输出。换规则之后，**`expectedTests` 这个晋级计数从 954 起算**——这是新规则下第一个被承认的计数起点，记录在此以免日后被当成"一直是这个数"。
 
@@ -889,4 +889,4 @@ A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录�
 
 `expectedTests` 记为 **965**（不带载荷口径），因为 CI 的 coverage 作业不下载载荷。带载荷本地跑时门禁会报 `tests-exceed-expected: 972 vs 965`，这是**预期的两本账**，不是回归。
 
-> 以上 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已获 Captain 批准、合并后对齐到当前实际测试数（本分支基线仍为 977；R11 文档在其分支 `docs/R11-optimization.md`）。
+> 以上 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。

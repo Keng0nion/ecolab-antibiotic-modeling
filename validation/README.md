@@ -64,7 +64,7 @@ validation/
 └── run_validation.py       统一入口
 ```
 
-两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 诊断（opt-in `--diagnostics`）与数值守卫；详见 `docs/R10-optimization.md`。R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（`validation/tools/check_requirements_lock.py`、`paper_number_check.py --self-check`）并修复 `tobit_slope` 奇异信息矩阵回退（新增 9 项 Python 测试）；详见 `docs/R13-optimization.md`。R19 新增 52 项 Python 引擎属性/模糊测试（`test_r19_engine_fuzz.py`、`test_r19_models_fuzz.py`）；详见 `docs/R19-optimization.md`。R11 只新增测试（Python 69 项 + JS 69 项）与覆盖率基线计数对齐（`expectedTests` 977 → 1061），不改实现/版本；详见 `docs/R11-optimization.md`。
+两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 诊断（opt-in `--diagnostics`）与数值守卫；详见 `docs/R10-optimization.md`。R13 在 `python-reproduce` 固定 Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（`validation/tools/check_requirements_lock.py`、`paper_number_check.py --self-check`）并修复 `tobit_slope` 奇异信息矩阵回退（新增 9 项 Python 测试）；详见 `docs/R13-optimization.md`。R19 新增 52 项 Python 引擎属性/模糊测试（`test_r19_engine_fuzz.py`、`test_r19_models_fuzz.py`）；详见 `docs/R19-optimization.md`。R11 只新增测试（Python 69 项 + JS 69 项）与覆盖率基线计数对齐（`expectedTests` 977 → 1061），不改实现/版本；详见 `docs/R11-optimization.md`。
 
 ## 快速开始
 
@@ -324,7 +324,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 | 项 | JavaScript | 本程序 |
 | --- | --- | --- |
-| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.12（基线环境 3.12.7；`requirements.txt` 兼容 3.10+，CI 安装 `requirements-lock.txt` 的 3.12.7 精确版本） |
+| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.12（基线环境 3.12.7；`requirements.txt` 兼容 3.10+，`python-reproduce` 安装 `requirements-lock.txt` 的 3.12.7 精确版本，`validate-python` 使用 `requirements.txt`） |
 | 优化器 | 自研有界 DE → Nelder–Mead | SciPy L-BFGS-B 多起点 |
 | 线性代数 | 手写对称特征分解 | NumPy `eigh` / `slogdet` |
 | 约束最小二乘 | 候选枚举 | 解析活动集 + `lsq_linear` 对照 |
