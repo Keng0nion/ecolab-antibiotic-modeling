@@ -164,15 +164,15 @@ test("preset refusal names the accepted actions, and compare-drugs is not a sing
 
 test("runSimulateCommand refuses ambiguous input and a run id that would be ignored", async () => {
   await assert.rejects(
-    () => runSimulateCommand({ catalog, applicationVersion: "6.2.1" }),
+    () => runSimulateCommand({ catalog, applicationVersion: "6.2.2" }),
     { code: "CLI_SIMULATE_INPUT" },
   );
   await assert.rejects(
-    () => runSimulateCommand({ catalog, applicationVersion: "6.2.1", preset: "run-control", planPath: "x.json" }),
+    () => runSimulateCommand({ catalog, applicationVersion: "6.2.2", preset: "run-control", planPath: "x.json" }),
     { code: "CLI_SIMULATE_INPUT" },
   );
   await assert.rejects(
-    () => runSimulateCommand({ catalog, applicationVersion: "6.2.1", preset: "run-control", runId: "mine" }),
+    () => runSimulateCommand({ catalog, applicationVersion: "6.2.2", preset: "run-control", runId: "mine" }),
     { code: "CLI_SIMULATE_RUN_ID" },
   );
 });
@@ -193,7 +193,7 @@ test("a plan run honours --run-id and writes the artifacts it reports", async (t
 
   const result = await runSimulateCommand({
     catalog,
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     planPath,
     runId: "my-run",
     createdAt: "2026-12-10T00:00:00.000Z",
@@ -215,7 +215,7 @@ test("a plan run honours --run-id and writes the artifacts it reports", async (t
 test("compare-drugs produces one run per registered antibiotic plus a readout row each", async () => {
   const result = await runSimulateCommand({
     catalog,
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     preset: "compare-drugs",
     createdAt: "2026-12-10T00:00:00.000Z",
   });
@@ -233,13 +233,13 @@ test("compare-drugs produces one run per registered antibiotic plus a readout ro
 test("a preset run keeps its stable derived run id and ignores the clock", async () => {
   const first = await runSimulateCommand({
     catalog,
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     preset: "run-control",
     createdAt: "2026-12-10T00:00:00.000Z",
   });
   const second = await runSimulateCommand({
     catalog,
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     preset: "run-control",
     createdAt: "2026-12-10T00:00:00.000Z",
   });
