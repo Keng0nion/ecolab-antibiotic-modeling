@@ -327,7 +327,7 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 | `npm run build:core && npm run build:web && npm run audit:release` | 通过，exit 0，43.4s（日志 `~/.capy/work/r23/build-audit.log`）；`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91`；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-manifest.sha256` |
 | 晋升补丁 `git apply --check` | 在 `cbd94d2` 上通过（未应用） |
 | 晋升补丁临时副本验证 | 通过：应用补丁并写入模拟晋升记录后，`node --test scripts/tests/r23-coverage-gate-promotion.test.js` 3 项通过 |
-| 红线核对 | 通过：`git status --short` 仅 `?? docs/R23-optimization.md`；`git diff --name-only` 为空；未改红线目录与既有测试 |
+| 红线核对 | 通过：提交前 `git status --short` 仅 `?? docs/R23-optimization.md`，`git diff --name-only` 为空；提交后工作树干净，`git diff --name-only cbd94d2..HEAD` 仅 `docs/R23-optimization.md`；未改红线目录与既有测试 |
 
 ---
 
