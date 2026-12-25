@@ -14,8 +14,9 @@ const bundledDatasetPath = resolve(
   rootPath,
   "data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json",
 );
-const examplePackagePath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.1.json");
+const examplePackagePath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.2.json");
 const historical61ExamplePackagePath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.1.0.json");
+const historical62ExamplePackagePath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.1.json");
 const historicalExamplePackagePath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.0.0.json");
 
 function runCli(args, { input = null } = {}) {
@@ -95,7 +96,7 @@ test("info prints the catalog, versions, presets, and command list as one JSON d
   const info = parseStdout(run);
   assert.equal(info.kind, "ecolab.cli.info");
   assert.equal(info.schemaVersion, "1.0.0");
-  assert.equal(info.application.version, "6.2.1");
+  assert.equal(info.application.version, "6.2.2");
   assert.equal(info.scientificCore.engineVersion, "2.0.0");
   assert.equal(info.analysis.engineVersion, "2.2.0");
   assert.equal(info.scientificCore.modelId, "ecolab.single-population.regoes-logistic");
@@ -258,11 +259,11 @@ test("replay inspects the current Stage 6 example by unwrapping its researchPack
   assert.equal(document.input.unwrappedFrom, "researchPackage");
   assert.equal(document.inspection.status, "replayable");
   assert.equal(document.inspection.replayable, true);
-  assert.equal(document.inspection.runId, "ecolab-stage6-research-6.2.1");
+  assert.equal(document.inspection.runId, "ecolab-stage6-research-6.2.2");
   assert.equal(document.replay, null);
 });
 
-test("replay refuses the frozen 6.0.0 example as inspect-only under the 6.2.1 software contract", async () => {
+test("replay refuses the frozen 6.0.0 example as inspect-only under the 6.2.2 software contract", async () => {
   const run = await runCli(["replay", "--package", historicalExamplePackagePath]);
   assert.equal(run.code, 0);
   const document = parseStdout(run);
@@ -275,7 +276,7 @@ test("replay refuses the frozen 6.0.0 example as inspect-only under the 6.2.1 so
   assert.equal(document.replay, null);
 });
 
-test("replay refuses the frozen 6.1.0 example as inspect-only under the 6.2.1 software contract", async () => {
+test("replay refuses the frozen 6.1.0 example as inspect-only under the 6.2.2 software contract", async () => {
   const run = await runCli(["replay", "--package", historical61ExamplePackagePath]);
   assert.equal(run.code, 0);
   const document = parseStdout(run);
@@ -284,6 +285,19 @@ test("replay refuses the frozen 6.1.0 example as inspect-only under the 6.2.1 so
   assert.equal(document.inspection.status, "inspect_only");
   assert.equal(document.inspection.replayable, false);
   assert.equal(document.inspection.runId, "ecolab-stage6-research-6.1.0");
+  assert.ok(document.inspection.reasons.some(({ code }) => code === "UNSUPPORTED_SOFTWARE_VERSION"));
+  assert.equal(document.replay, null);
+});
+
+test("replay refuses the frozen 6.2.1 example as inspect-only under the 6.2.2 software contract", async () => {
+  const run = await runCli(["replay", "--package", historical62ExamplePackagePath]);
+  assert.equal(run.code, 0);
+  const document = parseStdout(run);
+  assert.equal(document.mode, "inspect");
+  assert.equal(document.input.unwrappedFrom, "researchPackage");
+  assert.equal(document.inspection.status, "inspect_only");
+  assert.equal(document.inspection.replayable, false);
+  assert.equal(document.inspection.runId, "ecolab-stage6-research-6.2.1");
   assert.ok(document.inspection.reasons.some(({ code }) => code === "UNSUPPORTED_SOFTWARE_VERSION"));
   assert.equal(document.replay, null);
 });
