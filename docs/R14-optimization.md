@@ -43,7 +43,7 @@
 
 - **证据（R11 §五 #4）**：`scripts/licence-deadline.js:124`、`scripts/benchmarks/claims-ledger.js:387`、`scripts/benchmarks/deposit-structure.js:478` 直接比较 `process.argv[1]` 与 `fileURLToPath(import.meta.url)`。macOS 经 `/tmp` 或 `/var` 符号链接绝对路径调用时，`process.argv[1]` 是符号链接路径而 `import.meta.url` 是真实路径，比较为假 → 静默退出 0、无输出。
 - **复现**：`ln -sf .../licence-deadline.js /tmp/r14-licence-link.js && node /tmp/r14-licence-link.js` → 无输出、exit 0；直接调用输出 `licence deadline: not scheduled…`。`claims-ledger.js --check` 与 `deposit-structure.js --check` 同样静默退出 0。
-- **修复**：引入 `realpathSync`；比较 `realpathSync(process.argv[1])` 与 `realpathSync(fileURLToPath(import.meta.url))`，并处理 `process.argv[1]` 缺失（`Boolean(process.argv[1])` / `process.argv[1] &&`）。
+- **修复**：引入 `realpathSync`；每个脚本加 `isMainModule()` helper：`process.argv[1]` 缺失返回 false，`try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }`；正常调用/导入/符号链接调用均正确，`process.argv[1]` 不存在时不会在 import 时抛 ENOENT（实测 `node -e "process.argv[1]='/nonexistent/r14.js'; import(...)"` 正常）。
 - **影响面**：正常调用与作为模块导入的行为不变；`licence-deadline.test.js`、`claims-ledger.test.js`、`deposit-structure.test.js` 与 R11 契约/CLI 测试全过。
 - **回归测试**：`scripts/tests/r14-script-fixes.test.js` 第 2–4 项（licence-deadline 临时夹具、claims-ledger 真实脚本符号链接、deposit-structure 合成 XLSX 夹具 + 符号链接 `--check`）。
 - **同类未改**：`scripts/benchmarks/validate-bw25113-expanded.js`、`scripts/coverage-gate.js`、`scripts/acquire-figshare-bw25113.js`、`scripts/extract-figshare-bw25113.js` 使用 `path.resolve(process.argv[1])` 的同类写法；R11 §五 未列、且 `coverage-gate.js` 与 R13 改动重叠，本轮不改，记录为后续候选。
@@ -85,7 +85,8 @@
   3. `--update` 不校验 `jitter`/`margin`：`--update --jitter abc` 写 `jitter: null`，`--margin -1` 写 `-1`；report 路径才校验非负，坏基线后续会 exit 2 或 null 静默回退 0。
   4. `parseTestSummary` 缺失 `fail`/`cancelled` 时按 0 处理：仅含 `ℹ tests 725 / ℹ pass 725` 的 report 可被 `--update-tests` 当作完整运行记录并写入 `expectedTests 725`。
   - 未在 R14 落地原因：R13 尚未合并，且上述问题与 R13 的 `parseLcov`/`main()` 改动区域重叠；在 main-based `r14-fixes` 上重复修改会与 R13 冲突。建议 R13 合并后由 R15 或 R13 后续提交处理。
-- **跨轮测试冲突（记录，不改任何一方测试）**：R11 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 并记录零损失 allowance；R13 `r13-gate-hardening.test.js` 期望 exit 2（`no branch hits were lost`）。两者基于同一 main 基线，合并时需 Captain 协调；R14 不依赖该行为。
+- **跨轮测试冲突（记录，不改任何一方测试）**：R11 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 并记录零损失 allowance；R13 `r13-gate-hardening.test.js` 期望 exit 2（`no branch hits were lost`）。此外 R11 的删除文件测试 deepEqual `lossAllowances[1]` 不含 `directories` 键，而 R13 在 allowance 中新增 `"directories": []`，即使 exit 0 也会失败。两者基于同一 main 基线，合并时需 Captain 协调；R14 不依赖该行为。
+- **R13 同类 isMain**：R13 `coverage-gate.js:882` 仍为 `path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)`，符号链接调用静默 exit 0；与 R14 的 3 个脚本同类，留给 R13 后续或 R15。
 
 ### G. 版本与文档
 
@@ -100,7 +101,7 @@
 - **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **985 pass / 0 fail / 2 skipped**（987 tests；745.1 s / 12m25s；起始负载 9.16，结束负载 24.14；`~/.capy/work/r14/after-npm-test.log`）。基线 979 pass + 2 skipped（981 tests）；新增 6 项 JS 测试。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **266 passed**（197.59 s / 3m17s；起始负载 23.73，结束负载 13.67；`~/.capy/work/r14/after-pytest.log`）。基线 261 passed（R09 后）；新增 5 项 Python 测试。
 - 新增测试单独运行：`node --test scripts/tests/r14-script-fixes.test.js` → **6 pass / 0 fail**（2.8 s）；`pytest validation/tests/test_r14_script_fixes.py -q` → **5 passed**（0.06 s）。
-- R11 兼容性（从 `133f356` 提取测试到临时文件运行，不改既有测试）：`r11-coverage-gate.test.js` **14 pass**；`r11-scripts-contract.test.js` 的 xlsx/licence/serve-static **8 pass**（14 skipped by pattern）；`r11-benchmarks.test.js` 的 benchmark CLI + deposit-structure CLI **3 pass**（11 skipped by pattern）；`test_r11_accuracy_properties.py -k k_shot` **4 passed**（17 deselected）。
+- R11 兼容性（从 R11 分支 `133f356`（含 `dfdde66` 测试提交）提取测试到临时文件运行，不改既有测试）：`r11-coverage-gate.test.js` **14 pass**；`r11-scripts-contract.test.js` 的 xlsx/licence/serve-static **8 pass**（14 skipped by pattern）；`r11-benchmarks.test.js` 的 benchmark CLI + deposit-structure CLI **3 pass**（11 skipped by pattern）；`test_r11_accuracy_properties.py -k k_shot` **4 passed**（17 deselected）。
 - R13 核对（在 `worktrees/r13` @ `9c9224b` 运行）：`coverage-gate.test.js` + `r13-gate-hardening.test.js` → **27 pass / 0 fail**（21 + 6）。
 - `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`；`after-paper-check.log`）。
 - `npm run check:version` → 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0；`after-check-version.log`）。
@@ -149,4 +150,9 @@
 5. **xlsx-reader 下游**：修复后缺失单元格行会被跳过；若重跑 `build-cross-condition-panel.js`/`extract-figshare-bw25113.js`/`validate-bw25113-expanded.js`，行数可能变化；本轮未重生成 `data/`，现有测试通过。
 6. **R12 文档同步**：`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 仍写 `1.7.0`；R14 未改（R12 认领），需 R12 同步 `1.9.0` 与 R14 要点。
 7. **设备负载**：`npm test` 745.1 s（起始负载 9.16，期间峰值 ~155，结束 24.14）；耗时仅参考，通过计数与逐字节一致性是契约。
-8. **子代理**：A 完成；B/C 因组织并发池排队/运行中；若未完成，报告注明。
+8. **子代理**：A 完成；B 完成（发现已并入本文档）；C 因组织并发池排队/等待中；若未完成，报告注明。
+9. **coverage baseline expectedTests**：main 基线 977，R11 待合并分支 1050；R14 新增 6 项 JS 测试，CI coverage gate 会报 `tests-exceed-expected` 警告（非失败）；R11 合并后预计约 1056，需一次获批的 `--update-tests` 提交（`data/` 红线）。
+10. **k-shot roadmap 文档**：`docs/accuracy-roadmap.md` §2.2 引用旧 spread 数值（如 0.007681/0.004856/0.004626）与排序表述；重算 `accuracy-k-shot.json` 后需同步；`paper/` 未检出 k-shot robustness 数值（grep 无匹配），论文结论暂不受影响。
+11. **release-utils `--json-out=` 空值**：`resolveFileOption` 对 `--json-out=` 返回 `""` 并解析到项目根目录，最终写文件 EISDIR；R14 未改 `release-utils.js`（影响所有脚本，建议单独评估）。
+12. **serve-static TOCTOU**：`realpath` 校验与 `stat`/`createReadStream` 之间存在竞态；本地 127.0.0.1 开发服务器风险低，彻底修复需 `open`+`fstat`+`O_NOFOLLOW`。
+13. **xlsx raw workbooks**：真实 raw workbooks 不在仓库（gitignored），无法在仓库内逐字节验证真实工作簿路径；R11 合成夹具输出不变。

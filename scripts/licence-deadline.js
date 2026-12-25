@@ -122,8 +122,16 @@ async function snapshot() {
   console.log("Diff this against docs/provenance/2026-12-10/ by hand; do not auto-merge.");
 }
 
-const invokedDirectly = Boolean(process.argv[1])
-  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+const invokedDirectly = isMainModule();
 if (invokedDirectly) {
   const { scheduled } = await status();
   if (process.argv.includes("--snapshot")) {
