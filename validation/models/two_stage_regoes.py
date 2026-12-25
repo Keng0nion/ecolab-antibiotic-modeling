@@ -1984,31 +1984,31 @@ def _one_sided_thresholds(n):
     ``F(1, n-4; 0.90)`` to delta-NLL with the same ``0.5*n*log1p(F/(n-4))``
     conversion used for the two-sided profile intervals.
     """
-    df = int(n) - 4
-    out = dict(
-        threshold=None, threshold_lr=None,
+    thr = finite_sample_threshold(n, 4, _ONE_SIDED_QUANTILE)
+    return dict(
+        threshold=thr,
+        threshold_lr=(float(2.0 * thr) if thr is not None else None),
         threshold_chi2=float(0.5 * chi2_dist.ppf(_ONE_SIDED_QUANTILE, 1)),
         threshold_chi2_lr=float(chi2_dist.ppf(_ONE_SIDED_QUANTILE, 1)),
         two_sided_threshold=finite_sample_threshold(n, 4),
         confidence=_ONE_SIDED_CONFIDENCE,
         threshold_type='finite_sample_F_one_sided',
     )
-    if df > 0:
-        f90 = float(f_dist.ppf(_ONE_SIDED_QUANTILE, 1, df))
-        thr = float(0.5 * n * np.log1p(f90 / df))
-        out['threshold'] = thr
-        out['threshold_lr'] = float(2.0 * thr)
-    return out
 
 
 def _boundary_status(z0, j, at_bound_flag=False):
-    """Classify the point estimate as ``at_bound``, ``near_bound`` or ``interior``."""
+    """Classify the point estimate as ``at_bound``, ``near_bound`` or ``interior``.
+
+    ``at_bound`` uses a log-distance tolerance of ``1e-5`` (strictly less);
+    ``near_bound`` uses ``_NEAR_BOUND_TOL = 0.5`` (inclusive), about a 1.65x
+    factor to the nearest natural box bound.
+    """
     if at_bound_flag:
         return 'at_bound'
     if z0 is None:
         return None
     dist = min(float(z0) - L[j], H[j] - float(z0))
-    if dist <= _AT_BOUND_TOL:
+    if dist < _AT_BOUND_TOL:
         return 'at_bound'
     if dist <= _NEAR_BOUND_TOL:
         return 'near_bound'
@@ -2026,7 +2026,7 @@ def _natural_bound_side(z0, j):
 
 
 def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, boundary, threshold):
-    """One-sided boundary profile intervals (opt-in; read-only on the profile cache).
+    """One-sided boundary profile intervals (opt-in; computed after R10 diagnostics).
 
     ``at_bound`` parameters get an exact one-sided interval: the endpoint on the
     box side is fixed at the natural box boundary and the interior endpoint is
@@ -2035,7 +2035,9 @@ def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, bounda
     ``applicable=False``; if the profile already exceeds the one-sided threshold
     at the box boundary, the bound-side endpoint is the crossing between the
     estimate and the boundary instead.  Interior parameters report only the
-    two-sided reference and thresholds (``low``/``high`` are ``None``).
+    two-sided reference and thresholds (``low``/``high`` are ``None``).  The
+    function appends profile-cache points through ``_find_endpoint``; it is
+    called after the R10 diagnostics so those cache-based fields are unaffected.
     """
     thr = _one_sided_thresholds(n)
     one_sided_threshold = thr['threshold']
@@ -2047,9 +2049,9 @@ def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, bounda
         two_low = iv.get('low')
         two_high = iv.get('high')
         two_thr = iv.get('threshold', threshold)
-        two_low = None if two_low is None else float(two_low)
-        two_high = None if two_high is None else float(two_high)
-        two_thr = None if two_thr is None else float(two_thr)
+        two_low = float(two_low) if (two_low is not None and np.isfinite(two_low)) else None
+        two_high = float(two_high) if (two_high is not None and np.isfinite(two_high)) else None
+        two_thr = float(two_thr) if (two_thr is not None and np.isfinite(two_thr)) else None
         status = _boundary_status(z0, j, bool(boundary.get(name, False)))
         bound_side = _natural_bound_side(z0, j) if status in ('at_bound', 'near_bound') else None
         entry = dict(
@@ -2063,6 +2065,12 @@ def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, bounda
             two_sided_low=two_low, two_sided_high=two_high, two_sided_threshold=two_thr,
             width_ratio=None, method='not_applicable', note='',
         )
+        if one_sided_threshold is None:
+            entry['note'] = ('n <= 4: the finite-sample one-sided threshold is undefined; the one-sided '
+                             'boundary interval is not computed. Two-sided reference and asymptotic '
+                             'chi-square reference are reported for context.')
+            out[name] = entry
+            continue
         if status == 'interior':
             entry['note'] = ('Point estimate is interior to the parameter box; the one-sided boundary '
                              'threshold and interval are not applicable. Two-sided profile reference and '
@@ -2105,30 +2113,50 @@ def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, bounda
             low_at_bound, high_at_bound = bool(at_bound_int), bound_at_bound
             d_low, d_high = d_int, d_bound_val
         two_width = (two_high - two_low) if (two_low is not None and two_high is not None) else None
-        width_ratio = (float((high - low) / two_width) if (two_width is not None and two_width > 0) else None)
+        width_ratio = None
+        if two_width is not None and two_width > 0:
+            ratio = float((high - low) / two_width)
+            width_ratio = ratio if np.isfinite(ratio) else None
+        two_low_bound = iv.get('low_at_bound')
+        two_high_bound = iv.get('high_at_bound')
+        if two_low_bound is None or two_high_bound is None:
+            two_one_sided = True
+        else:
+            two_one_sided = bool(two_low_bound != two_high_bound)
         if status == 'at_bound':
-            note = ('Point estimate is at the natural %s box bound; the %s endpoint is fixed at the box '
-                    'boundary and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided '
-                    'threshold mapped to delta-NLL. The asymptotic 0.5*chi2_0 + 0.5*chi2_1 reference is '
-                    'reported as threshold_chi2.') % (bound_side, bound_side)
+            if open_internal:
+                note = ('Point estimate is at the natural %s box bound; the profile does not cross the '
+                        'one-sided threshold on the interior side within the box (flat profile), so the '
+                        'interval spans the box and is not an exact one-sided interval.') % bound_side
+            else:
+                note = ('Point estimate is at the natural %s box bound; the %s endpoint is fixed at the box '
+                        'boundary and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided '
+                        'threshold mapped to delta-NLL. The asymptotic 0.5*chi2_0 + 0.5*chi2_1 reference is '
+                        'reported as threshold_chi2.') % (bound_side, bound_side)
             approximate = False
         else:
-            note = ('Point estimate is near (not at) the natural %s box bound (log distance <= %.2f); '
-                    'this one-sided interval is approximate: the %s endpoint is fixed at the box boundary '
-                    'and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided threshold. '
-                    'Not eligible as an exact boundary interval.') % (bound_side, _NEAR_BOUND_TOL, bound_side)
+            if open_internal:
+                note = ('Point estimate is near (not at) the natural %s box bound (log distance <= %.2f); '
+                        'this one-sided interval is approximate: the profile does not cross the one-sided '
+                        'threshold on the interior side within the box (flat profile), so the interval spans '
+                        'the box and is not an exact one-sided interval.') % (bound_side, _NEAR_BOUND_TOL)
+            elif bound_crossing:
+                note = ('Point estimate is near (not at) the natural %s box bound (log distance <= %.2f); '
+                        'this one-sided interval is approximate: the profile already exceeds the one-sided '
+                        'threshold at the box boundary, so the bound-side endpoint is the crossing between '
+                        'the estimate and the box boundary, and the interior endpoint uses the finite-sample '
+                        'F(1, n-4; 0.90) one-sided threshold. Not eligible as an exact boundary interval.') % (
+                            bound_side, _NEAR_BOUND_TOL)
+            else:
+                note = ('Point estimate is near (not at) the natural %s box bound (log distance <= %.2f); '
+                        'this one-sided interval is approximate: the %s endpoint is fixed at the box boundary '
+                        'and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided threshold. '
+                        'Not eligible as an exact boundary interval.') % (bound_side, _NEAR_BOUND_TOL, bound_side)
             approximate = True
-        if bound_crossing:
-            note += (' The profile delta-NLL at the box boundary already exceeds the one-sided threshold; '
-                     'the bound-side endpoint is the crossing between the estimate and the box boundary, '
-                     'not the box boundary itself.')
-        if open_internal:
-            note += (' The interior side reaches the opposite box bound without crossing the one-sided '
-                     'threshold (flat profile); the interval spans the box and is not an exact one-sided '
-                     'interval.')
         if fit_failed:
             note += ' An endpoint fit failed; the interval is not reliable.'
-        applicable = bool(status == 'at_bound' and not open_internal and not fit_failed and not bound_crossing)
+        applicable = bool(status == 'at_bound' and two_one_sided and not open_internal
+                          and not fit_failed and not bound_crossing)
         entry.update(
             applicable=applicable, approximate=approximate, one_sided=True,
             side=('upper' if bound_side == 'lower' else 'lower'),
@@ -2331,7 +2359,8 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
         non_monotone_refined = bool(rec_lo.get('refined', False) or rec_hi.get('refined', False))
         multi_root = bool((grid['grid_threshold_crossings'] or 0) > 2
                           or (grid['grid_local_minima'] or 0) > 0
-                          or non_monotone_refined)
+                          or non_monotone_refined
+                          or (shape['monotone'] is False))
         flat = bool(low_bound and high_bound)
         one_sided_crossing = bool(low_bound != high_bound)
         two_sided_crossing = bool((not low_bound) and (not high_bound))
@@ -2368,7 +2397,8 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
             multi_root=multi_root, flat=flat,
             one_sided_crossing=one_sided_crossing, two_sided_crossing=two_sided_crossing,
             boundary_side=boundary_side,
-            one_sided_interval_eligible=bool(shape_class == 'one_sided_boundary'),
+            one_sided_interval_eligible=bool(boundary_status == 'at_bound' and one_sided_crossing
+                                             and not flat and not (low_failed or high_failed)),
             near_boundary=bool(boundary_status == 'near_bound'),
             boundary_status=boundary_status,
             low_fit_failed=low_failed, high_fit_failed=high_failed,
@@ -2594,9 +2624,9 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     path is unchanged.
 
     With ``boundary_intervals=True`` and ``status == 'GRID_CONSISTENT'`` the opt-in
-    key ``boundary_profile_intervals`` adds one-sided boundary profile intervals
-    (finite-sample ``F(1, n-4; 0.90)`` threshold) for parameters at or near a box
-    bound; the default output is unchanged.
+    keys ``boundary_profile_intervals`` and ``boundary_thresholds`` add one-sided
+    boundary profile intervals (finite-sample ``F(1, n-4; 0.90)`` threshold) for
+    parameters at or near a box bound; the default output is unchanged.
     """
     if censoring not in ('ols', 'tobit'):
         raise ValueError("censoring must be 'ols' or 'tobit'")
@@ -2809,8 +2839,8 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
             profs, r.x, profile_intervals, n, h0_by_param, boundary_dict, threshold)
     box_constrained = {}
     for j, name in enumerate(NAMES):
-        at_log_lower = r.x[j] <= L[j] + 1e-5
-        at_log_upper = r.x[j] >= H[j] - 1e-5
+        at_log_lower = (r.x[j] - L[j]) < 1e-5
+        at_log_upper = (H[j] - r.x[j]) < 1e-5
         # SIGN[j] = -1 for psiMin: log|psiMin| at H is the natural lower bound (-20),
         # log|psiMin| at L is the natural upper bound (-0.001).
         if SIGN[j] > 0:
