@@ -11,7 +11,7 @@
 
 | 项 | 结论 |
 | --- | --- |
-| A1 CI 环境固定 | `validate-python.yml` 与 `python-reproduce.yml` 的 Python 由浮动 `"3.12"` 改为精确 `"3.12.7"`；两者安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 去掉未 pin 的 `pip install --upgrade pip`，记录 `pip freeze`，PR paths 补 workflow 文件，`timeout-minutes: 45`。 |
+| A1 CI 环境固定 | `validate-python.yml` 与 `python-reproduce.yml` 的 runner 固定为 `ubuntu-24.04`（`ubuntu-latest` 已指向 Ubuntu 26.04，setup-python 无 3.12.7 构建），Python 由浮动 `"3.12"` 改为精确 `"3.12.7"`；两者安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 去掉未 pin 的 `pip install --upgrade pip`，记录 `pip freeze`，PR paths 补 workflow 文件，`timeout-minutes: 45`。 |
 | A2 lock 一致性校验 | 新增 `validation/tools/check_requirements_lock.py`（纯标准库）：校验 `requirements.txt` 每个范围都有精确 lock 且满足、无多余/重复项；`--check-installed` 校验已安装版本。 |
 | A3 `paper_number_check` 纳入 CI | `validation/paper_number_check.py` 新增 `--self-check`，运行仓库侧 `_thresholds()`、`_archive_layout(source)`、`_paper_hygiene(source/paper)`，不依赖 R07 证据包；`validate-python.yml` 增加该步骤；完整 `--root <证据包>` 检查不变。 |
 | A4 发布/覆盖率 provenance | `deploy-pages.yml` 在 `build:public` 后运行 `npm run check:reproducible -- --out dist/reproducible-build.json`，上传 `release-provenance` artifact（`dist/release-manifest.sha256`、`dist/release-provenance.json`、`dist/reproducible-build.json`）；`coverage.yml` 将 gate 输出 tee 到 `coverage-gate.log` 并随 artifact 上传，记录 `npm -v`，job `timeout-minutes: 45`。 |
@@ -31,9 +31,9 @@
 
 - **证据**：`validate-python.yml` 原为 `python-version: "3.12"`、`pip install --upgrade pip`、`pip install -r validation/requirements.txt`（范围 `numpy>=1.24,<3` 等）；`python-reproduce.yml` 原为 `python-version: "3.12"` 且不安装依赖。CI 可能装到 numpy 2.x / pandas 3.x / pytest 8.x，与 `validation/requirements-lock.txt` 记录的 Python 3.12.7 基线不一致。
 - **修正**：
-  - `validate-python.yml`：`python-version: "3.12.7"`；新增 `Record the runtime`（`python -VV`、`pip --version`、`uname -sm`）、`Verify requirements lock satisfies requirements ranges`（`check_requirements_lock.py`）、`Install locked validation dependencies`（`pip install --disable-pip-version-check --no-input -r validation/requirements-lock.txt`、`pip check`、`check_requirements_lock.py --check-installed`、`pip freeze`）、`Paper number check self-test`（`paper_number_check.py --self-check`）；PR paths 补 `.github/workflows/validate-python.yml`；`timeout-minutes: 45`。
-  - `python-reproduce.yml`：`python-version: "3.12.7"`；新增 `Install locked validation dependencies`（lock + `pip check` + `--check-installed`）；`Record the runtime` 增加 `pip freeze`；`timeout-minutes: 20`；保持 report-only。
-- **验证**：`validation/tests/test_r13_repro_infra.py::test_workflows_pin_baseline_runtimes_and_gates` 断言两个 workflow 精确 pin `3.12.7`、不含浮动 `"3.12"`、安装 lock 并运行 `--check-installed`；`validate-python.yml` 含 `--self-check` 与 workflow path。
+  - `validate-python.yml`：`runs-on: ubuntu-24.04`；`python-version: "3.12.7"`；新增 `Record the runtime`（`python -VV`、`pip --version`、`uname -sm`）、`Verify requirements lock satisfies requirements ranges`（`check_requirements_lock.py`）、`Install locked validation dependencies`（`pip install --disable-pip-version-check --no-input -r validation/requirements-lock.txt`、`pip check`、`check_requirements_lock.py --check-installed`、`pip freeze`）、`Paper number check self-test`（`paper_number_check.py --self-check`）；PR paths 补 `.github/workflows/validate-python.yml`；`timeout-minutes: 45`。
+  - `python-reproduce.yml`：`runs-on: ubuntu-24.04`；`python-version: "3.12.7"`；新增 `Install locked validation dependencies`（lock + `pip check` + `--check-installed`）；`Record the runtime` 增加 `pip freeze`；`timeout-minutes: 20`；保持 report-only。
+- **验证**：`validation/tests/test_r13_repro_infra.py::test_workflows_pin_baseline_runtimes_and_gates` 断言两个 workflow 固定 `runs-on: ubuntu-24.04`、精确 pin `3.12.7`、不含浮动 `"3.12"`、安装 lock 并运行 `--check-installed`；`validate-python.yml` 含 `--self-check` 与 workflow path。
 
 ### A2 `validation/tools/check_requirements_lock.py`
 
@@ -156,11 +156,12 @@
 
 ## 八、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，324.7 s / 5.4 min；`~/.capy/work/r13/r19-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r19-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **349 passed**（78.53 s；基线 342（R10 290 + R19 52）+ R13 新增 7；`r19-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，557.4 s / 9.3 min；`~/.capy/work/r13/r19-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r19-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **349 passed**（97.51 s；基线 342（R10 290 + R19 52）+ R13 新增 7；`r19-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
 - **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `r19-dist.sha256`）；`audit:release` scientific SHA-256 不变。
 - **其他检查**：`bash -n validation/research_replication/run_r07.sh` 通过；5 个 workflow 全部 `yaml.safe_load` 通过。
-- **全量重跑说明**：R19 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，324.7 s，`r19-npm-test.log`）；此前 R10 合并后低负载重跑已全绿（990 pass / 0 fail / 2 skipped，992 tests，409.8 s，`r10-npm-test.log`），R19 合并后再次低负载重跑确认全绿。
+- **CI 首次远程运行**：PR #12 的 `pytest` 与 `reproduce` 在 `ubuntu-latest`（Ubuntu 26.04）因 setup-python 无 Python 3.12.7 构建而失败；已将两个 Python workflow 固定为 `runs-on: ubuntu-24.04`，本地重跑通过，等待远程 CI 复验。
+- **全量重跑说明**：R19 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，557.4 s，`r19-npm-test.log`）；此前 R10 合并后低负载重跑已全绿（990 pass / 0 fail / 2 skipped，992 tests，409.8 s，`r10-npm-test.log`），R19 合并后再次低负载重跑确认全绿。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
 
 ---
@@ -171,8 +172,8 @@
 
 | 指标 | 改动前（main @ `b055406`） | 改动后（`r13-repro`） | 说明 |
 | --- | --- | --- | --- |
-| `pytest validation -q` | 342 passed（R10 + R19） | **349 passed**，78.53 s | 新增 7 项；耗时受共享负载影响 |
-| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **990 pass / 0 fail / 2 skipped**（992 tests），324.7 s（5.4 min） | 新增 11 项 Node 测试 |
+| `pytest validation -q` | 342 passed（R10 + R19） | **349 passed**，97.51 s | 新增 7 项；耗时受共享负载影响 |
+| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **990 pass / 0 fail / 2 skipped**（992 tests），557.4 s（9.3 min） | 新增 11 项 Node 测试 |
 | `coverage-gate.test.js` + `r13-gate-hardening.test.js` + `unloaded-files.test.js` | 21 + 0 + 6 | 21 + 11 + 6 = 38 passed | 既有 21 项零改动 |
 | `npm run check:syntax` | 225 个 JS 文件 | 226 个 JS 文件 | 新增 1 个测试文件 |
 | `npm run audit:release` | 通过；Markdown 92；scientific `0d246a8d…` | 通过；Markdown 93；scientific `0d246a8d…` 不变；新增 `dist/release-provenance.json` | manifest 格式不变 |
@@ -217,7 +218,7 @@ bash -n validation/research_replication/run_r07.sh
 
 ## 十一、交付物
 
-- 源码树（分支 `r13-repro`，本地提交，未 push；基于 main @ `b055406`；rebase 后提交 `56a4b16` + `8f5b13c` + `0ef4e31` + `9a55e1b` + 验证记录提交（R14 §二 F 后续提交与 R10、R19 合并后计数更新））：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
+- 源码树（分支 `r13-repro`，已 push 并开 PR #12，未合并；基于 main @ `b055406`；rebase 后提交 `56a4b16` + `8f5b13c` + `0ef4e31` + `9a55e1b` + 验证记录提交（R14 §二 F 后续提交、R10/R19 合并后计数更新与 Ubuntu 24.04 runner 固定））：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R13-立项.md`、`R13-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMS2MYQ8N94WVYZA4EWJQ72.md`。
 - 基准日志：`~/.capy/work/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、子代理报告）。
