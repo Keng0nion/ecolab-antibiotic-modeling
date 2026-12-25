@@ -48,7 +48,7 @@ OUT = ROOT / "data" / "derived" / "accuracy-shared-n0.json"
 
 # Transcribed from the protocol.
 LOG10_K = 9.0
-SIGMA = 0.002475  # B0's within-curve measurement SD
+SIGMA = 0.002475  # legacy value: weighted mean of per-round psiMax SE (log10-fold/h), not OD noise; see docs/sigma-audit.md
 ALPHA = 0.01
 CHI2_2DF_99 = 9.2103  # chi-square, 2 df, 0.99 quantile
 PROFILE_DELTA_SSE = CHI2_2DF_99 * SIGMA**2  # ~5.64e-5

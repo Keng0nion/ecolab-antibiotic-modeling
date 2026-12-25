@@ -36,7 +36,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openXlsx, worksheetRecords } from "./lib/xlsx-reader.js";
+import { columnNumberToName, openXlsx, worksheetRecords } from "./lib/xlsx-reader.js";
 
 const rootPath = fileURLToPath(new URL("../", import.meta.url));
 const DATASET_ID = "figshare-cross-condition-panel-v1";
@@ -125,11 +125,11 @@ const roundSheet = roundWorkbook.getSheet(roundWorkbook.sheetNames[0]);
 const headerRow = 1;
 const columnByLabel = new Map();
 for (let column = 1; column <= roundSheet.maxColumn; column += 1) {
-  const value = roundSheet.getValue(`${columnName(column)}${headerRow}`);
+  const value = roundSheet.getValue(`${columnNumberToName(column)}${headerRow}`);
   if (value == null) continue;
   const name = String(value);
   if (name === "Time (h)") continue;
-  columnByLabel.set(name, columnName(column));
+  columnByLabel.set(name, columnNumberToName(column));
 }
 
 const timeRows = [];
@@ -289,14 +289,3 @@ console.log(JSON.stringify({
   incompleteCurveCount: incompleteLabels.length,
   files: checksums.files,
 }, null, 2));
-
-function columnName(column) {
-  let name = "";
-  let value = column;
-  while (value > 0) {
-    const remainder = (value - 1) % 26;
-    name = String.fromCharCode(65 + remainder) + name;
-    value = Math.floor((value - 1) / 26);
-  }
-  return name;
-}

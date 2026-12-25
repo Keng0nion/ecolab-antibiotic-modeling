@@ -388,9 +388,9 @@ const [modelVersion, analysisVersion] = await Promise.all([
   import(`${pathToFileURL(resolve(webPath, "src/analysis/version.js")).href}?audit=${Date.now()}`),
 ]);
 assert(ENGINE_VERSION === "2.0.0" && modelVersion.ENGINE_VERSION === ENGINE_VERSION, "Scientific core engine must remain at 2.0.0 in Stage 6.");
-assert(ANALYSIS_ENGINE_VERSION === "2.2.0" && analysisVersion.ANALYSIS_ENGINE_VERSION === ANALYSIS_ENGINE_VERSION, "Stage 6.1 analysis engine must be 2.2.0.");
+assert(ANALYSIS_ENGINE_VERSION === "2.2.0" && analysisVersion.ANALYSIS_ENGINE_VERSION === ANALYSIS_ENGINE_VERSION, "Stage 6.2 analysis engine must be 2.2.0.");
 assert(ANALYSIS_ENGINE_ID === "ecolab.stage4.analysis" && analysisVersion.ANALYSIS_ENGINE_ID === ANALYSIS_ENGINE_ID, "The stable analysis engine ID must remain ecolab.stage4.analysis.");
-assert(ANALYSIS_IMPLEMENTATION_ID === "ecolab-research-analysis-v2" && analysisVersion.ANALYSIS_IMPLEMENTATION_ID === ANALYSIS_IMPLEMENTATION_ID, "Stage 6.1 must use the ecolab-research-analysis-v2 implementation.");
+assert(ANALYSIS_IMPLEMENTATION_ID === "ecolab-research-analysis-v2" && analysisVersion.ANALYSIS_IMPLEMENTATION_ID === ANALYSIS_IMPLEMENTATION_ID, "Stage 6.2 must use the ecolab-research-analysis-v2 implementation.");
 
 const [coreInventory, webInventory] = await Promise.all([
   fileInventory(corePath, "core"),

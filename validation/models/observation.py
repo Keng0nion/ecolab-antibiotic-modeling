@@ -18,7 +18,7 @@ SciPy-based solver purely as a cross-check.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Iterable, Sequence
+from typing import Sequence
 
 import numpy as np
 
@@ -79,7 +79,8 @@ def profile_od_layer(
     2. ``baselineOd = 0`` with the best positive slope,
     3. ``scaleOd -> 0`` with ``baselineOd = mean(y)`` (if the mean is >= 0).
 
-    Ties are broken toward the interior solution, then the smaller baseline.
+    Ties are broken by ``(sse, baseline, scale, tag)``: the smaller baseline
+    wins, then the smaller scale, then the tag in lexical order.
     """
 
     x = np.asarray(fractions, dtype=float)

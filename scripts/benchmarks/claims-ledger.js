@@ -26,7 +26,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const LEDGER = path.join(root, "data/derived/claims-ledger.json");
 const DOC = path.join(root, "docs/claims-ledger.md");
 
 const readJson = async (relative) =>

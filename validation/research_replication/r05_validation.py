@@ -46,7 +46,7 @@ import pandas as pd
 from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, _restricted_fit_weights,
+    L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor,
     fit_two_stage, model_jac, predict, profile_f_statistics, stage_one, weights,
 )
 
@@ -119,7 +119,7 @@ def simulate(scenario: int, m: int, regime: str, i: int):
 
 def trial(task):
     scenario, m, regime, i = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, i)
+    rows, truth, z_true, _ = simulate(scenario, m, regime, i)
     groups = stage_one(rows)
     c = np.array([g['concentration'] for g in groups])
     y = np.array([g['slope'] for g in groups])
@@ -128,15 +128,15 @@ def trial(task):
     out = []
     for method in METHODS:
         if method == 'adaptive-eb':
-            w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+            w, _, d0, _, extras = _adaptive_eb_full(groups, robust=True)
             robust_eb = bool(extras['robust_used'])
             prior_df = np.nan if d0 is None else float(d0)
         elif method == 'eb-r04':
-            w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
+            w, _, d0, _, _ = _adaptive_eb_full(groups, robust=False)
             robust_eb = False
             prior_df = np.nan if d0 is None else float(d0)
         else:
-            w, lam = weights(groups, method)
+            w, _ = weights(groups, method)
             robust_eb = False
             prior_df = np.nan
         starts = [(L + H) / 2, *np.random.default_rng(np.random.SeedSequence([SEED, scenario, m, REGIMES.index(regime), i, METHODS.index(method)])).uniform(L, H, (4, 4))]

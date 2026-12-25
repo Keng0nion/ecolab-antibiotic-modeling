@@ -1,27 +1,27 @@
-import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCE_FILES, SOURCE_METADATA, verifySourceBuffer } from "./acquire-figshare-bw25113.js";
 import { columnNumberToName, openXlsx, worksheetRecords } from "./lib/xlsx-reader.js";
+import { sha256 } from "./lib/release-utils.js";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, "..");
 
-export const DATASET_ID = "figshare-bw25113-growth-v1";
-export const DATASET_VERSION = "1.0.0";
-export const OUTPUT_FILES = Object.freeze({
+const DATASET_ID = "figshare-bw25113-growth-v1";
+const DATASET_VERSION = "1.0.0";
+const OUTPUT_FILES = Object.freeze({
   json: `${DATASET_ID}.json`,
   csv: `${DATASET_ID}.csv`,
   readme: "README.md",
   checksums: "checksums.json",
 });
-export const SELECTED_LABELS = Object.freeze(
+const SELECTED_LABELS = Object.freeze(
   Array.from({ length: 12 }, (_, index) => `Curve${String(index + 25).padStart(5, "0")}`),
 );
-export const TRAINING_LABELS = Object.freeze(SELECTED_LABELS.slice(0, 8));
-export const VALIDATION_LABELS = Object.freeze(SELECTED_LABELS.slice(8));
-export const SELECTED_TIMES = Object.freeze(Array.from({ length: 44 }, (_, index) => (index + 1) / 2));
+const TRAINING_LABELS = Object.freeze(SELECTED_LABELS.slice(0, 8));
+const VALIDATION_LABELS = Object.freeze(SELECTED_LABELS.slice(8));
+const SELECTED_TIMES = Object.freeze(Array.from({ length: 44 }, (_, index) => (index + 1) / 2));
 
 const COMPOSITION_HEADERS = Object.freeze([
   "K2HPO4\r\n(mM)",
@@ -97,10 +97,6 @@ function assertArrayEqual(actual, expected, label) {
   for (let index = 0; index < expected.length; index += 1) {
     assert(actual[index] === expected[index], `${label}[${index}] is ${JSON.stringify(actual[index])}; expected ${JSON.stringify(expected[index])}.`);
   }
-}
-
-function sha256(contents) {
-  return createHash("sha256").update(contents).digest("hex");
 }
 
 function bytes(contents) {

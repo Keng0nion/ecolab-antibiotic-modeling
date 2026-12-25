@@ -86,7 +86,7 @@ def stress_one(seed: int):
 
 def _coverage_trial(task):
     scenario, m, regime, rep = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, rep)
+    rows, truth, z_true, _ = simulate(scenario, m, regime, rep)
     out = []
     for tag, relaxed in (("default", False), ("relaxed", True)):
         with _box(relaxed) as ts:
@@ -95,8 +95,8 @@ def _coverage_trial(task):
             y = np.array([g["slope"] for g in groups])
             n = len(y)
             try:
-                w, lam, d0, s0, extras = ts._adaptive_eb_full(groups, robust=True)
-            except ValueError as exc:
+                w, *_ = ts._adaptive_eb_full(groups, robust=True)
+            except ValueError:
                 out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, box=tag,
                                 valid=False, reason="zero_variance", coverage_f=np.nan, coverage_mhk=np.nan,
                                 joint_f=np.nan, boundary=np.nan, rel_rmse=np.nan))

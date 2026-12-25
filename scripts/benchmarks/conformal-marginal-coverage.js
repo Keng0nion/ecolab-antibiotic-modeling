@@ -11,17 +11,12 @@ import {
   sortedQuantile,
   wilsonInterval,
 } from "./lib/prediction-coverage.js";
+import { optionValueFor } from "./lib/cli.js";
 
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
 assertKnownOptions(args, ["--replicates", "--json-out", "--test-curves"]);
-const optionValue = (name) => {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const value = args[index + 1];
-  if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
-  return value;
-};
+const optionValue = optionValueFor(args);
 const replicates = Number(optionValue("--replicates") ?? 2_000);
 if (!Number.isInteger(replicates) || replicates < 2) throw new Error("--replicates must be an integer of at least two.");
 const testCurveCount = Number(optionValue("--test-curves") ?? 60);

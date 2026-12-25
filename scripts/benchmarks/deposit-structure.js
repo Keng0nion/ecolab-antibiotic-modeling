@@ -15,14 +15,14 @@
  *   node scripts/benchmarks/deposit-structure.js            # write the JSON
  *   node scripts/benchmarks/deposit-structure.js --check    # compare, do not write
  *
- * The --check mode exists so the guard test can assert the frozen numbers still
- * match the workbooks without rewriting them on every run.
+ * The --check mode compares the frozen numbers with a fresh recomputation without
+ * rewriting the file; the guard test calls computeStructure() directly.
  */
 
 import { readFile, writeFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { xlsxToCsv } from "../../src/app/research/xlsx-import.js";
+import { sha256 } from "../lib/release-utils.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const RAW = `${ROOT}data/raw/figshare-bw25113-growth-v1/`;
@@ -90,10 +90,6 @@ function roundKey(assayId) {
   return assayId.split("_")[0].replace(/^Round/u, "R");
 }
 
-function sha256(bytes) {
-  return createHash("sha256").update(bytes).digest("hex");
-}
-
 async function readWorkbook(file) {
   const bytes = await readFile(RAW + file);
   const { csv, worksheetName, worksheetCount } = await xlsxToCsv(new Uint8Array(bytes));
@@ -149,11 +145,10 @@ export async function computeStructure() {
   // legend would keep lying.
   let legendSection = null;
   for (const row of evaluation.rows.slice(1)) {
-    const name = row[8];
     const code = row[8];
     const description = row[9];
-    if (name === "K_info" || name === "r_info") {
-      legendSection = name;
+    if (code === "K_info" || code === "r_info") {
+      legendSection = code;
       continue;
     }
     if (legendSection && code !== undefined && code !== "" && description) {

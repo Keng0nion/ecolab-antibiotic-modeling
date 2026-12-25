@@ -288,7 +288,7 @@ def best_split(
         left_count = 0
         previous_value = None
         step = max(1, total // (GBDT_THRESHOLDS + 1))
-        for position, index in enumerate(order):
+        for index in order:
             if not member[index]:
                 continue
             left_sum += residual[index]
@@ -563,7 +563,7 @@ def main() -> int:
     # Bind duplicate compositions to one group so they never straddle a fold.
     groups: dict[str, int] = {}
     seen: dict[str, str] = {}
-    for index, condition in enumerate(conditions):
+    for condition in conditions:
         key = composition_key(vectors[condition])
         if key in seen:
             groups[condition] = seen[key]
@@ -644,8 +644,6 @@ def main() -> int:
             },
         }
         if endpoint == "r":
-            ratio_b = scheme_b["rmse"].get("ridge", float("inf")) / sd_between
-            ratio_c = scheme_c["rmse"].get("ridge", float("inf")) / sd_between
             best_b = min(scheme_b["rmse"].values())
             best_c = min(scheme_c["rmse"].values())
             entry["verdict"] = {

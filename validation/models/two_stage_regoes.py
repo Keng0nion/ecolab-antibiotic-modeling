@@ -69,7 +69,6 @@ METHODS = ('OLS', 'WLS', 'fixed', 'adaptive', 'adaptive-eb')
 # Optimiser settings shared by the full and restricted fits.
 _FIT_KW = dict(max_nfev=1500, ftol=1e-10, xtol=1e-10, gtol=1e-10)
 _FULL_STARTS = 16
-_PROFILE_TOL = 5e-4
 _INTERVAL_TOL = 1e-6
 
 
@@ -258,7 +257,6 @@ def tobit_slope(t, y, censored, lod=None):
     if np.all(cens) or not np.any(~cens[t > t.min()]):
         return dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
                     n_censored=int(cens.sum()), status='unbounded', log_sigma=None)
-    unc = ~cens
     A = np.column_stack([np.ones_like(t), t])
     coef = np.linalg.lstsq(A, np.where(cens, lod, y), rcond=None)[0]
     starts = [(coef[0], coef[1], np.log(0.4)), (coef[0], -0.5, np.log(0.4)),
@@ -505,14 +503,6 @@ def fit_f_dist(var, df1):
 _GL_X, _GL_W = np.polynomial.legendre.leggauss(128)
 _GL_NODES = 0.5 * (_GL_X + 1.0)
 _GL_WEIGHTS = 0.5 * _GL_W
-
-
-def _f_cdf(x, d1, d2):
-    """CDF of F(d1, d2); ``d2 = inf`` is the scaled chi-square limit."""
-    x = np.asarray(x, float)
-    if not np.isfinite(d2) or d2 > 1e12:
-        return chi2_dist.cdf(d1 * x, d1)
-    return f_dist.cdf(x, d1, d2)
 
 
 def _f_ppf(p, d1, d2):
@@ -1314,8 +1304,6 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
     n = len(y)
     p = 4
     df = max(n - p, 1)
-    fitted = predict(c, z)
-    r = y - fitted
     # weighted R^2 (weights are precisions)
     prec = w * w
     ybar = float(np.sum(prec * y) / np.sum(prec))

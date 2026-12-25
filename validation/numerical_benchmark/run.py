@@ -6,6 +6,8 @@ number:
 * Does the closed-form advance agree with an independent ODE integrator?
 * Is a constant exposure invariant to how it is split into sub-intervals?
 * Are boundary semantics really "state continuous, exposure right-continuous"?
+* Does the log-odds form agree with the fraction form?
+* Does the closed-form advance agree with the piecewise advance?
 * Does the pharmacodynamic function satisfy its defining points and limits?
 * Does the analytic constrained least-squares OD layer agree with SciPy?
 * Does this Python implementation reproduce the JavaScript trajectory?
