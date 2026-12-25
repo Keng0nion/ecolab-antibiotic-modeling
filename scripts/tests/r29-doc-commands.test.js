@@ -188,7 +188,8 @@ test("documented CLI subcommands answer help and info reports the version contra
   assert.equal(info.code, 0, info.stderr);
   const document = JSON.parse(info.stdout);
   assert.equal(document.kind, "ecolab.cli.info");
-  assert.equal(document.application.version, "6.2.1");
+  const packageJson = JSON.parse(await readFile(root("package.json"), "utf8"));
+  assert.equal(document.application.version, packageJson.version);
   const listed = document.commands.map((entry) => entry.name);
   for (const command of commands.filter((name) => name !== "help")) {
     assert.ok(listed.includes(command), `info.commands must include ${command}`);

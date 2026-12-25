@@ -26,6 +26,8 @@ import { fileURLToPath } from "node:url";
 
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const root = (relativePath) => resolve(rootPath, relativePath);
+const packageJson = JSON.parse(await readFile(root("package.json"), "utf8"));
+const applicationVersion = packageJson.version.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
 
 function runCommand(command, args, { input = null, cwd = rootPath, timeout = 60_000 } = {}) {
   return new Promise((resolveRun, rejectRun) => {
@@ -119,7 +121,7 @@ test("package.json script wiring points at existing files and keeps the document
 test("npm run check:version reports the documented version contract", async () => {
   const run = await runNpmScript("check:version", 60_000);
   assert.equal(run.code, 0, run.stderr);
-  assert.match(run.stdout, /Application version 6\.2\.1 is consistent/u);
+  assert.match(run.stdout, new RegExp(`Application version ${applicationVersion} is consistent`, "u"));
   assert.match(run.stdout, /Analysis 2\.2\.0 \(ecolab-research-analysis-v2\)/u);
   assert.match(run.stdout, /core 2\.0\.0/u);
   assert.match(run.stdout, /model 1\.0\.0/u);
@@ -159,7 +161,7 @@ test("audit:release wiring is explicit and fails clearly when no build exists", 
   }
   const run = await runNpmScript("audit:release", 240_000);
   assert.equal(run.code, 0, run.stderr);
-  assert.match(run.stdout, /Release audit passed for application 6\.2\.1/u);
+  assert.match(run.stdout, new RegExp(`Release audit passed for application ${applicationVersion}`, "u"));
   assert.match(run.stdout, /Markdown files checked: \d+/u);
 });
 
