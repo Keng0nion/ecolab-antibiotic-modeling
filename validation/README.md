@@ -57,14 +57,14 @@ validation/
 ├── reports/                验证报告（composition-parameter-model.md）
 ├── research_replication/   R03–R09 研究复现脚本与归档（README 聚焦 R07 证据包与 R08/R09 更新）
 ├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）；R13 新增 check_requirements_lock.py
-├── tests/                  pytest 套件（当前 420 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69）
-├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.8.0）
+├── tests/                  pytest 套件（当前 449 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69 + R14 新增 5 + R15 新增 24）
+├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.9.0）
 ├── requirements.txt        兼容版本范围（validate-python 使用）
 ├── requirements-lock.txt   基线环境精确版本（python-reproduce 使用；Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
 ```
 
-两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 诊断（opt-in `--diagnostics`）与数值守卫；详见 `docs/R10-optimization.md`。R13 在 `python-reproduce` 固定 Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（`validation/tools/check_requirements_lock.py`、`paper_number_check.py --self-check`）并修复 `tobit_slope` 奇异信息矩阵回退（新增 9 项 Python 测试）；详见 `docs/R13-optimization.md`。R19 新增 52 项 Python 引擎属性/模糊测试（`test_r19_engine_fuzz.py`、`test_r19_models_fuzz.py`）；详见 `docs/R19-optimization.md`。R11 只新增测试（Python 69 项 + JS 69 项）与覆盖率基线计数对齐（`expectedTests` 977 → 1061），不改实现/版本；详见 `docs/R11-optimization.md`。
+两阶段 Regoes 引擎与 R03–R15 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 诊断（opt-in `--diagnostics`）与数值守卫；详见 `docs/R10-optimization.md`。R13 在 `python-reproduce` 固定 Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（`validation/tools/check_requirements_lock.py`、`paper_number_check.py --self-check`）并修复 `tobit_slope` 奇异信息矩阵回退（新增 9 项 Python 测试）；详见 `docs/R13-optimization.md`。R19 新增 52 项 Python 引擎属性/模糊测试（`test_r19_engine_fuzz.py`、`test_r19_models_fuzz.py`）；详见 `docs/R19-optimization.md`。R11 只新增测试（Python 69 项 + JS 69 项）与覆盖率基线计数对齐（`expectedTests` 977 → 1061），不改实现/版本；详见 `docs/R11-optimization.md`。R14 修复 `xlsx-reader` 缺失单元格判空、`isMain` realpath、benchmark 等号选项、`serve-static` 符号链接逃逸、`k-shot` spread 测试集污染并核对 `coverage-gate`（新增 6 项 JS + 5 项 Python 测试）；详见 `docs/R14-optimization.md`。R15 为 Tobit 一阶段增加可选的稳健 SE（`tobit_se='sandwich'/'hc1'/'hc2'/'hc3'/'bhhh'/'bhhh_hc1'/'bhhh_hc3'`）、σ 下界（`sigma_floor`）与退化拟合守卫（`tobit_guard`），`analyze()` 与 `r07_tobit_lod.py` 透传 opt-in 选项并报告丢弃组元数据；默认路径与论文数值不变。详见 `docs/R15-optimization.md`。
 
 ## 快速开始
 

@@ -97,9 +97,25 @@ def trial(task, include_hc3=False):
     methods = task[3] if len(task) > 3 else METHODS
     if len(task) > 4:
         include_hc3 = bool(task[4])
+    tobit_se = task[5] if len(task) > 5 else "observed"
+    tobit_guard = task[6] if len(task) > 6 else "none"
+    sigma_floor = task[7] if len(task) > 7 else 1e-4
+    max_censored_fraction = task[8] if len(task) > 8 else 0.8
+    rv_threshold = task[9] if len(task) > 9 else 1e-4
     rows, truth, z_true = simulate_lod(scenario, m, i)
     n_groups_total = len({r["group"] for r in rows})
-    groups = stage_one(rows, censoring="tobit", on_unbounded="drop")
+    tobit_opts = {}
+    if (tobit_se != "observed" or tobit_guard != "none" or sigma_floor != 1e-4
+            or max_censored_fraction != 0.8 or rv_threshold != 1e-4):
+        tobit_opts = dict(tobit_se=tobit_se, tobit_guard=tobit_guard, sigma_floor=sigma_floor,
+                          max_censored_fraction=max_censored_fraction, rv_threshold=rv_threshold)
+    try:
+        groups = stage_one(rows, censoring="tobit", on_unbounded="drop", **tobit_opts)
+    except ValueError as exc:
+        if "at least five" not in str(exc):
+            raise
+        return [_invalid_row(scenario, m, i, method, "too_few_groups", n_groups_total, 0, include_hc3)
+                for method in methods]
     dropped = n_groups_total - len(groups)
     c = np.array([g["concentration"] for g in groups]) if groups else np.array([])
     y = np.array([g["slope"] for g in groups]) if groups else np.array([])
@@ -166,8 +182,17 @@ def trial(task, include_hc3=False):
     return out
 
 
-def _tasks(replicates, replicate_start=0, methods=METHODS, include_hc3=False):
-    return [(s, m, i, tuple(methods), bool(include_hc3))
+def _tasks(replicates, replicate_start=0, methods=METHODS, include_hc3=False,
+           tobit_se="observed", tobit_guard="none", sigma_floor=1e-4,
+           max_censored_fraction=0.8, rv_threshold=1e-4):
+    default = (tobit_se == "observed" and tobit_guard == "none" and sigma_floor == 1e-4
+               and max_censored_fraction == 0.8 and rv_threshold == 1e-4)
+    if default:
+        return [(s, m, i, tuple(methods), bool(include_hc3))
+                for s in range(len(TRUTHS)) for m in M_LIST
+                for i in range(replicate_start, replicate_start + replicates)]
+    return [(s, m, i, tuple(methods), bool(include_hc3), tobit_se, tobit_guard,
+             sigma_floor, max_censored_fraction, rv_threshold)
             for s in range(len(TRUTHS)) for m in M_LIST
             for i in range(replicate_start, replicate_start + replicates)]
 
@@ -218,12 +243,25 @@ def main():
     ap.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
     ap.add_argument("--include-hc3", action="store_true",
                     help="add HC3 / HC3+mHK / Bonferroni / Scheffe coverage diagnostics")
+    ap.add_argument("--tobit-se", choices=("observed", "sandwich", "hc1", "hc2", "hc3",
+                                           "bhhh", "bhhh_hc1", "bhhh_hc3"), default="observed",
+                    help="stage-one Tobit standard error (opt-in; default observed)")
+    ap.add_argument("--tobit-guard", choices=("none", "drop_sigma_bound", "drop_high_cens",
+                                              "drop_maxiter", "drop_degenerate",
+                                              "drop_sigma_bound_or_high_cens", "drop_rv",
+                                              "drop_rv_or_maxiter", "drop_rv_or_high_cens"),
+                    default="none", help="stage-one Tobit degenerate-fit guard (opt-in; default none)")
+    ap.add_argument("--sigma-floor", type=float, default=1e-4)
+    ap.add_argument("--max-censored-fraction", type=float, default=0.8)
+    ap.add_argument("--rv-threshold", type=float, default=1e-4)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    tasks = _tasks(a.replicates, a.replicate_start, tuple(a.methods), a.include_hc3)
+    tasks = _tasks(a.replicates, a.replicate_start, tuple(a.methods), a.include_hc3,
+                   a.tobit_se, a.tobit_guard, a.sigma_floor, a.max_censored_fraction,
+                   a.rv_threshold)
     rows = []
     if a.workers <= 1:
         for task in tasks:
@@ -245,12 +283,24 @@ def main():
     if a.include_hc3:
         note += (" The output evaluates existing profile-F, mHK, HC3, Bonferroni and Scheffe "
                  "thresholds; this is a simulation diagnostic.")
+    opt_in = (a.tobit_se != "observed" or a.tobit_guard != "none" or a.sigma_floor != 1e-4
+              or a.max_censored_fraction != 0.8 or a.rv_threshold != 1e-4)
+    if opt_in:
+        note += (f" Stage-one Tobit opt-in: se_method={a.tobit_se}, guard={a.tobit_guard}, "
+                 f"sigma_floor={a.sigma_floor}, max_censored_fraction={a.max_censored_fraction}, "
+                 f"rv_threshold={a.rv_threshold}.")
     payload = dict(kind="ecolab.research.r07_tobit_lod", schemaVersion="1.0.0", seed=SEED,
                    replicates=a.replicates, mList=list(M_LIST), truths=TRUTHS.tolist(),
                    methods=list(a.methods), note=note, summary=summary,
                    elapsed_seconds=round(time.time() - t0, 1))
     if a.replicate_start != 0:
         payload["replicate_start"] = a.replicate_start
+    if opt_in:
+        payload["tobit_se"] = a.tobit_se
+        payload["tobit_guard"] = a.tobit_guard
+        payload["sigma_floor"] = a.sigma_floor
+        payload["max_censored_fraction"] = a.max_censored_fraction
+        payload["rv_threshold"] = a.rv_threshold
     (a.out / "r07_tobit_lod.json").write_text(json.dumps(payload, indent=2))
     print(pd.DataFrame(summary).to_string(index=False), flush=True)
     print("elapsed", payload["elapsed_seconds"], "s", flush=True)
