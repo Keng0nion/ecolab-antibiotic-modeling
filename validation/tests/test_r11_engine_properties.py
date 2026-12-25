@@ -137,7 +137,7 @@ def test_is_left_censored_flag_precedence_and_invalid():
 def test_trigamma_inverse_and_f_ppf_limits():
     x = float(polygamma(1, 0.5))
     assert abs(_trigamma_inverse(x) - 0.5) < 1e-12
-    assert _f_ppf(0.95, 1, np.inf) == 3.8414588206941205
+    assert _f_ppf(0.95, 1, np.inf) == pytest.approx(3.8414588206941205, rel=1e-12)
     assert _f_ppf(0.95, 1, 3) == pytest.approx(float(f_dist.ppf(0.95, 1, 3)), rel=1e-12)
 
 
