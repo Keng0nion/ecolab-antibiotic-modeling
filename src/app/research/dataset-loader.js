@@ -1,4 +1,4 @@
-import { sha256Hex } from "../../analysis/index.js";
+import { sha256Hex } from "../../analysis/fingerprint.js";
 
 export const SUPPORTED_DATASET_ID = "figshare-bw25113-growth-v1";
 export const SUPPORTED_DATASET_VERSION = "1.0.0";
