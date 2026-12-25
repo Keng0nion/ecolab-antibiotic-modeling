@@ -11,9 +11,9 @@
 
 | 项 | 结论 |
 | --- | --- |
-| A1 CI 环境固定 | `validate-python.yml` 的 pytest job 固定为 `runs-on: macos-14`（arm64，与文档基准环境一致；Linux x86_64 与 macOS arm64 存在 1-ulp/优化器收敛差异），`python-reproduce.yml` 固定为 `runs-on: ubuntu-24.04`（report-only，已通过）；Python 由浮动 `"3.12"` 改为精确 `"3.12.7"`；两者安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 去掉未 pin 的 `pip install --upgrade pip`，记录 `pip freeze`，PR paths 补 workflow 文件，`timeout-minutes: 45`。 |
+| A1 CI 环境固定 | `python-reproduce.yml` 固定为 `runs-on: ubuntu-24.04`、Python `3.12.7`，安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 因 `macos-14` runner 不可用且 Linux x86_64 与 macOS arm64 存在 1-ulp/优化器收敛差异（4 项既有测试失败），按 Captain 回退方案恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`；lock 文件与检查脚本保留供本地/文档使用。 |
 | A2 lock 一致性校验 | 新增 `validation/tools/check_requirements_lock.py`（纯标准库）：校验 `requirements.txt` 每个范围都有精确 lock 且满足、无多余/重复项；`--check-installed` 校验已安装版本。 |
-| A3 `paper_number_check` 纳入 CI | `validation/paper_number_check.py` 新增 `--self-check`，运行仓库侧 `_thresholds()`、`_archive_layout(source)`、`_paper_hygiene(source/paper)`，不依赖 R07 证据包；`validate-python.yml` 增加该步骤；完整 `--root <证据包>` 检查不变。 |
+| A3 `paper_number_check` 自检 | `validation/paper_number_check.py` 新增 `--self-check`，运行仓库侧 `_thresholds()`、`_archive_layout(source)`、`_paper_hygiene(source/paper)`，不依赖 R07 证据包；`validate-python.yml` 回退后未接入该步骤，保留为本地/后续 CI 入口；完整 `--root <证据包>` 检查不变。 |
 | A4 发布/覆盖率 provenance | `deploy-pages.yml` 在 `build:public` 后运行 `npm run check:reproducible -- --out dist/reproducible-build.json`，上传 `release-provenance` artifact（`dist/release-manifest.sha256`、`dist/release-provenance.json`、`dist/reproducible-build.json`）；`coverage.yml` 将 gate 输出 tee 到 `coverage-gate.log` 并随 artifact 上传，记录 `npm -v`，job `timeout-minutes: 45`。 |
 | B1 `run_r07.sh` provenance | `config.json` 新增 `python_implementation`、`pytest`、`platform`、`machine`、`git_commit`、`git_dirty`、`missing_inputs`、`launcher_sha256`；`EXTRA_CONFIG_JSON` 只追加字段、不能覆盖基础 provenance；补全输入清单（`MODEL_INPUTS` 五个模型文件、`r06_validation.py`、`r06_real_data.py`、Foerster CSV）；结构化记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`。 |
 | B2 构建/发布 provenance | `check-reproducible-build.js` 新增 `--out <path>`，写出 `ecolab.reproducible-build` JSON（node/platform/arch、files/bytes、aggregate SHA-256、core/web 汇总）；空构建/缺关键文件拒绝；拒绝写入 `dist/core`、`dist/web`。`audit-release.js` 新增 `--provenance-out`（默认 `dirname(manifest)/release-provenance.json`），写出 `ecolab.release-provenance` JSON（应用版本、node/platform/arch、manifest SHA-256、core/web 聚合哈希、示例 preset/scientific SHA-256、Markdown 计数）；manifest 格式不变。 |
@@ -31,9 +31,9 @@
 
 - **证据**：`validate-python.yml` 原为 `python-version: "3.12"`、`pip install --upgrade pip`、`pip install -r validation/requirements.txt`（范围 `numpy>=1.24,<3` 等）；`python-reproduce.yml` 原为 `python-version: "3.12"` 且不安装依赖。CI 可能装到 numpy 2.x / pandas 3.x / pytest 8.x，与 `validation/requirements-lock.txt` 记录的 Python 3.12.7 基线不一致。
 - **修正**：
-  - `validate-python.yml`：`runs-on: macos-14`；`python-version: "3.12.7"`；新增 `Record the runtime`（`python -VV`、`pip --version`、`uname -sm`）、`Verify requirements lock satisfies requirements ranges`（`check_requirements_lock.py`）、`Install locked validation dependencies`（`pip install --disable-pip-version-check --no-input -r validation/requirements-lock.txt`、`pip check`、`check_requirements_lock.py --check-installed`、`pip freeze`）、`Paper number check self-test`（`paper_number_check.py --self-check`）；PR paths 补 `.github/workflows/validate-python.yml`；`timeout-minutes: 45`。
-  - `python-reproduce.yml`：`runs-on: ubuntu-24.04`；`python-version: "3.12.7"`；新增 `Install locked validation dependencies`（lock + `pip check` + `--check-installed`）；`Record the runtime` 增加 `pip freeze`；`timeout-minutes: 20`；保持 report-only。
-- **验证**：`validation/tests/test_r13_repro_infra.py::test_workflows_pin_baseline_runtimes_and_gates` 断言 `validate-python.yml` 固定 `runs-on: macos-14`、`python-reproduce.yml` 固定 `runs-on: ubuntu-24.04`，两者精确 pin `3.12.7`、不含浮动 `"3.12"`、安装 lock 并运行 `--check-installed`；`validate-python.yml` 含 `--self-check` 与 workflow path。
+  - `validate-python.yml`：尝试固定 `ubuntu-24.04` + Python `3.12.7` + lock 后，CI 在 Linux x86_64 上 4 项既有测试因跨平台数值差异失败；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案恢复为 R13 之前的 `ubuntu-latest` + `python-version: "3.12"` + `validation/requirements.txt`；lock 文件与 `check_requirements_lock.py` 保留供本地/文档使用。
+  - `python-reproduce.yml`：`runs-on: ubuntu-24.04`；`python-version: "3.12.7"`；新增 `Install locked validation dependencies`（lock + `pip check` + `--check-installed`）；`Record the runtime` 增加 `pip freeze`；`timeout-minutes: 20`；保持 report-only（CI 已通过）。
+- **验证**：`validation/tests/test_r13_repro_infra.py::test_workflows_pin_reproduce_runtime_and_gates` 断言 `python-reproduce.yml` 固定 `runs-on: ubuntu-24.04`、精确 pin `3.12.7`、安装 lock 并运行 `--check-installed`；`validate-python.yml` 保持 `ubuntu-latest` + `"3.12"` + `validation/requirements.txt`。
 
 ### A2 `validation/tools/check_requirements_lock.py`
 
@@ -47,7 +47,7 @@
 ### A3 `paper_number_check.py --self-check`
 
 - **证据**：`paper_number_check.py` 的完整检查需要 `--root` 下的 `evidence/`（R07 证据包不在仓库），但 `_thresholds()`、`_archive_layout(source)`、`_paper_hygiene(paper)` 只依赖仓库文件（`paper/`、`validation/research_replication/archive/`、`docs/R07-optimization.md` 等）。
-- **修正**：新增 `--self-check` 分支，运行上述三项仓库侧检查并打印 `paper_number_check self-check passed: thresholds, archive layout, paper hygiene`；完整 `--root` 路径不变。
+- **修正**：新增 `--self-check` 分支，运行上述三项仓库侧检查并打印 `paper_number_check self-check passed: thresholds, archive layout, paper hygiene`；`validate-python.yml` 回退后未接入该步骤；完整 `--root` 路径不变。
 - **验证**：本地 `--self-check` 通过；`test_paper_number_check_self_check_passes` 子进程验证；完整 `--root <R07 证据包>` 仍通过（见 §八）。
 
 ### A4 CI provenance 与 artifact
@@ -160,7 +160,7 @@
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **349 passed**（97.51 s；基线 342（R10 290 + R19 52）+ R13 新增 7；`r19-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
 - **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `r19-dist.sha256`）；`audit:release` scientific SHA-256 不变。
 - **其他检查**：`bash -n validation/research_replication/run_r07.sh` 通过；5 个 workflow 全部 `yaml.safe_load` 通过。
-- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；按 Captain 决定不改测试/实现，将 `validate-python.yml` 的 pytest job 固定为 `runs-on: macos-14`（arm64，与文档基准环境一致），`python-reproduce.yml` 保持 `ubuntu-24.04`；等待远程 CI 复验。
+- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`；等待远程 CI 复验。
 - **全量重跑说明**：R19 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，557.4 s，`r19-npm-test.log`）；此前 R10 合并后低负载重跑已全绿（990 pass / 0 fail / 2 skipped，992 tests，409.8 s，`r10-npm-test.log`），R19 合并后再次低负载重跑确认全绿。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
 
@@ -178,7 +178,7 @@
 | `npm run check:syntax` | 225 个 JS 文件 | 226 个 JS 文件 | 新增 1 个测试文件 |
 | `npm run audit:release` | 通过；Markdown 92；scientific `0d246a8d…` | 通过；Markdown 93；scientific `0d246a8d…` 不变；新增 `dist/release-provenance.json` | manifest 格式不变 |
 | `npm run check:reproducible` | 通过（180 文件） | 通过（180 文件，aggregate `396bde9b…`）；`--out` 可写 provenance JSON | 默认行为不变 |
-| `paper_number_check.py` | `--root <证据包>` 通过 | `--self-check` 通过；`--root <证据包>` 通过 | 新增仓库侧 CI 入口 |
+| `paper_number_check.py` | `--root <证据包>` 通过 | `--self-check` 通过；`--root <证据包>` 通过 | 新增仓库侧自检入口（本地/后续 CI） |
 | `dist/core` / `dist/web` | 73 文件 / 7,679,483 B；107 文件 / 8,275,190 B | 相同（SHA-256 清单逐字节相同） | 未改 `src/`/`data/`/构建脚本 |
 | CI Python 版本 | `"3.12"` 浮动 + requirements.txt 范围 | `"3.12.7"` + requirements-lock.txt + `pip check` + `--check-installed` | 两个 Python workflow |
 | CI provenance artifact | 无 | `release-provenance`（manifest + provenance + reproducible-build）；`coverage-gate.log` | deploy-pages / coverage |
