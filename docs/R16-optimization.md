@@ -265,7 +265,7 @@
   - **mismatch**：`mismatch_two_sided` 共 8 行（`psiMin_shallow2` ψmax 4、ψmin 4），`mismatch_one_sided` 0；8 行均为区间未覆盖真值但 `delta_nll_truth ≤ threshold_two`（`covered_two_F=True`），其中 7 行 `shape_class='multi_root'`、1 行 `two_sided`。这些行表明 profile continuation/端点搜索在真值附近未找到与多起点受限拟合相同的更低 SSE 分支，属 R10 profile continuation 多模态限制；R16 未改默认路径，`multi_root` 标记可提示其中大部分行。明细见 `~/.capy/work/r16/C/full/merged9/r16_boundary_simulation.md` 的 Profile-search mismatches 表。
   - **NOT_ASSESSED**：6 个数据集（24 行）因 R10 收敛诊断的 profile 网格失败/违例被标为 `NOT_ASSESSED`，不写 `boundary_profile_intervals`/`boundary_thresholds`；这是 R10 既有行为，不是 R16 新增错误。
 
-- **耗时**：聚焦 pytest 77.97 s；全量 pytest 366.98 s；全量模拟 689.1 s（3 批合计，`--workers 2`，共享设备高负载下）；`npm test` 耗时见 `~/.capy/work/r16/npm-test.log`。
+- **耗时**：聚焦 pytest 77.97 s（rebase 前）/69.50 s（rebase 后）；全量 pytest 366.98 s（rebase 前）/598.03 s（rebase 后）；`npm test` 1045.3 s（17m25s）；全量模拟 689.1 s（3 批合计，`--workers 2`，共享设备高负载下）。
 
 ---
 
