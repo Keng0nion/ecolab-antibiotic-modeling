@@ -71,6 +71,10 @@ _FIT_KW = dict(max_nfev=1500, ftol=1e-10, xtol=1e-10, gtol=1e-10)
 _FULL_STARTS = 16
 _PROFILE_TOL = 5e-4
 _INTERVAL_TOL = 1e-6
+_AT_BOUND_TOL = 1e-5
+_NEAR_BOUND_TOL = 0.5
+_ONE_SIDED_CONFIDENCE = 0.95
+_ONE_SIDED_QUANTILE = 0.90
 
 
 # --------------------------------------------------------------------------- #
@@ -1971,6 +1975,170 @@ def _hc3_intervals(profs, z_best, n, h0_by_param, hc3_factors):
                          threshold_factor=float(q), hc3_factor=float(q), confidence=0.95,
                          type='profile_F_hc3', method='continuation_brent')
     return out, thresholds
+def _one_sided_thresholds(n):
+    """One-sided boundary thresholds on the delta-NLL and LR scales.
+
+    The asymptotic boundary reference is ``0.5*chi2_0 + 0.5*chi2_1`` (Chernoff
+    1954; Self & Liang 1987; Cowan et al. 2011), whose 95% one-sided threshold is
+    ``chi2_{1,0.90}`` on the LR scale.  The finite-sample analogue maps
+    ``F(1, n-4; 0.90)`` to delta-NLL with the same ``0.5*n*log1p(F/(n-4))``
+    conversion used for the two-sided profile intervals.
+    """
+    df = int(n) - 4
+    out = dict(
+        threshold=None, threshold_lr=None,
+        threshold_chi2=float(0.5 * chi2_dist.ppf(_ONE_SIDED_QUANTILE, 1)),
+        threshold_chi2_lr=float(chi2_dist.ppf(_ONE_SIDED_QUANTILE, 1)),
+        two_sided_threshold=finite_sample_threshold(n, 4),
+        confidence=_ONE_SIDED_CONFIDENCE,
+        threshold_type='finite_sample_F_one_sided',
+    )
+    if df > 0:
+        f90 = float(f_dist.ppf(_ONE_SIDED_QUANTILE, 1, df))
+        thr = float(0.5 * n * np.log1p(f90 / df))
+        out['threshold'] = thr
+        out['threshold_lr'] = float(2.0 * thr)
+    return out
+
+
+def _boundary_status(z0, j, at_bound_flag=False):
+    """Classify the point estimate as ``at_bound``, ``near_bound`` or ``interior``."""
+    if at_bound_flag:
+        return 'at_bound'
+    if z0 is None:
+        return None
+    dist = min(float(z0) - L[j], H[j] - float(z0))
+    if dist <= _AT_BOUND_TOL:
+        return 'at_bound'
+    if dist <= _NEAR_BOUND_TOL:
+        return 'near_bound'
+    return 'interior'
+
+
+def _natural_bound_side(z0, j):
+    """Natural-scale box side (``lower``/``upper``) nearest to the log estimate."""
+    if z0 is None:
+        return None
+    log_side = 'lower' if (float(z0) - L[j]) <= (H[j] - float(z0)) else 'upper'
+    if SIGN[j] > 0:
+        return log_side
+    return 'upper' if log_side == 'lower' else 'lower'
+
+
+def _boundary_profile_intervals(profs, z_best, intervals, n, h0_by_param, boundary, threshold):
+    """One-sided boundary profile intervals (opt-in; read-only on the profile cache).
+
+    ``at_bound`` parameters get an exact one-sided interval: the endpoint on the
+    box side is fixed at the natural box boundary and the interior endpoint is
+    found with the finite-sample ``F(1, n-4; 0.90)`` threshold.  ``near_bound``
+    parameters get the same construction marked ``approximate=True`` and
+    ``applicable=False``; if the profile already exceeds the one-sided threshold
+    at the box boundary, the bound-side endpoint is the crossing between the
+    estimate and the boundary instead.  Interior parameters report only the
+    two-sided reference and thresholds (``low``/``high`` are ``None``).
+    """
+    thr = _one_sided_thresholds(n)
+    one_sided_threshold = thr['threshold']
+    out = {}
+    for j, name in enumerate(NAMES):
+        prof = profs[j]
+        z0 = float(z_best[j])
+        iv = intervals.get(name, {})
+        two_low = iv.get('low')
+        two_high = iv.get('high')
+        two_thr = iv.get('threshold', threshold)
+        two_low = None if two_low is None else float(two_low)
+        two_high = None if two_high is None else float(two_high)
+        two_thr = None if two_thr is None else float(two_thr)
+        status = _boundary_status(z0, j, bool(boundary.get(name, False)))
+        bound_side = _natural_bound_side(z0, j) if status in ('at_bound', 'near_bound') else None
+        entry = dict(
+            applicable=False, approximate=False, boundary_status=status,
+            bound_side=bound_side, one_sided=False, side=None,
+            low=None, high=None, low_at_bound=None, high_at_bound=None,
+            delta_nll_low=None, delta_nll_high=None, fit_failed=None, open_internal=False,
+            threshold=thr['threshold'], threshold_lr=thr['threshold_lr'],
+            threshold_chi2=thr['threshold_chi2'], threshold_chi2_lr=thr['threshold_chi2_lr'],
+            threshold_type=thr['threshold_type'], confidence=thr['confidence'],
+            two_sided_low=two_low, two_sided_high=two_high, two_sided_threshold=two_thr,
+            width_ratio=None, method='not_applicable', note='',
+        )
+        if status == 'interior':
+            entry['note'] = ('Point estimate is interior to the parameter box; the one-sided boundary '
+                             'threshold and interval are not applicable. Two-sided profile reference and '
+                             'thresholds are reported for context.')
+            out[name] = entry
+            continue
+        log_side = 'lower' if (z0 - L[j]) <= (H[j] - z0) else 'upper'
+        log_bound = L[j] if log_side == 'lower' else H[j]
+        direction = +1 if log_side == 'lower' else -1
+        h0 = h0_by_param[j] if h0_by_param is not None else 0.01
+        q_int, at_bound_int, d_int = _find_endpoint(prof, one_sided_threshold, direction, h0)
+        val_int = float(np.exp(q_int) * SIGN[j])
+        rec_int = (prof.endpoint_records.get((direction, float(one_sided_threshold)), {})
+                   if hasattr(prof, 'endpoint_records') else {})
+        fit_failed = bool(rec_int.get('fit_failed', False))
+        d_bound = prof.delta(log_bound)
+        d_bound = float(d_bound) if np.isfinite(d_bound) else None
+        d_int = float(d_int) if np.isfinite(d_int) else None
+        open_internal = bool(at_bound_int)
+        bound_crossing = bool(d_bound is not None and d_bound > one_sided_threshold)
+        if bound_crossing:
+            q_bound, at_bound_bound, d_bound_cross = _find_endpoint(
+                prof, one_sided_threshold, -direction, h0)
+            bound_val = float(np.exp(q_bound) * SIGN[j])
+            bound_at_bound = bool(at_bound_bound)
+            d_bound_val = float(d_bound_cross) if np.isfinite(d_bound_cross) else None
+            rec_bound = (prof.endpoint_records.get((-direction, float(one_sided_threshold)), {})
+                         if hasattr(prof, 'endpoint_records') else {})
+            fit_failed = fit_failed or bool(rec_bound.get('fit_failed', False))
+        else:
+            bound_val = float(np.exp(log_bound) * SIGN[j])
+            bound_at_bound = True
+            d_bound_val = d_bound
+        if bound_side == 'lower':
+            low, high = bound_val, val_int
+            low_at_bound, high_at_bound = bound_at_bound, bool(at_bound_int)
+            d_low, d_high = d_bound_val, d_int
+        else:
+            low, high = val_int, bound_val
+            low_at_bound, high_at_bound = bool(at_bound_int), bound_at_bound
+            d_low, d_high = d_int, d_bound_val
+        two_width = (two_high - two_low) if (two_low is not None and two_high is not None) else None
+        width_ratio = (float((high - low) / two_width) if (two_width is not None and two_width > 0) else None)
+        if status == 'at_bound':
+            note = ('Point estimate is at the natural %s box bound; the %s endpoint is fixed at the box '
+                    'boundary and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided '
+                    'threshold mapped to delta-NLL. The asymptotic 0.5*chi2_0 + 0.5*chi2_1 reference is '
+                    'reported as threshold_chi2.') % (bound_side, bound_side)
+            approximate = False
+        else:
+            note = ('Point estimate is near (not at) the natural %s box bound (log distance <= %.2f); '
+                    'this one-sided interval is approximate: the %s endpoint is fixed at the box boundary '
+                    'and the interior endpoint uses the finite-sample F(1, n-4; 0.90) one-sided threshold. '
+                    'Not eligible as an exact boundary interval.') % (bound_side, _NEAR_BOUND_TOL, bound_side)
+            approximate = True
+        if bound_crossing:
+            note += (' The profile delta-NLL at the box boundary already exceeds the one-sided threshold; '
+                     'the bound-side endpoint is the crossing between the estimate and the box boundary, '
+                     'not the box boundary itself.')
+        if open_internal:
+            note += (' The interior side reaches the opposite box bound without crossing the one-sided '
+                     'threshold (flat profile); the interval spans the box and is not an exact one-sided '
+                     'interval.')
+        if fit_failed:
+            note += ' An endpoint fit failed; the interval is not reliable.'
+        applicable = bool(status == 'at_bound' and not open_internal and not fit_failed and not bound_crossing)
+        entry.update(
+            applicable=applicable, approximate=approximate, one_sided=True,
+            side=('upper' if bound_side == 'lower' else 'lower'),
+            low=float(low), high=float(high), low_at_bound=bool(low_at_bound),
+            high_at_bound=bool(high_at_bound), delta_nll_low=d_low, delta_nll_high=d_high,
+            fit_failed=fit_failed, open_internal=open_internal,
+            width_ratio=width_ratio, method='continuation_brent', note=note,
+        )
+        out[name] = entry
+    return out
 
 
 def _profile_shape(profile, z0, threshold):
@@ -2059,6 +2227,19 @@ def _empty_profile_summary(status):
     )
 
 
+def _empty_shape_summary(status):
+    return dict(
+        n_two_sided=0, n_one_sided_boundary=0, n_one_sided_open=0, n_flat=0,
+        n_multi_root=0, n_fit_failed=0,
+        n_exact_fit=(4 if status == 'exact_fit' else 0),
+        n_not_assessed=(4 if status == 'not_assessed' else 0),
+        n_structural_candidate=0, n_practical_non_identifiable=0, n_practical=0,
+        n_boundary_one_sided=0,
+        structural_candidate=False, any_practical_non_identifiable=False,
+        any_multi_root=False, any_boundary_one_sided=False,
+    )
+
+
 def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary, status):
     """Raue (2009) style profile classification and shape diagnostics (read-only)."""
     criterion = ('Profile shape and open-side classification from the continuation cache and the '
@@ -2072,6 +2253,10 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
                 classification='exact_fit', open_lower=None, open_upper=None,
                 low_at_bound=None, high_at_bound=None, one_sided=None, profile_flat=None,
                 boundary_constrained=bool(boundary.get(name, False)),
+                shape_class='exact_fit', non_identifiability='exact_fit',
+                multi_root=None, flat=None, one_sided_crossing=None, two_sided_crossing=None,
+                boundary_side=None, one_sided_interval_eligible=False, near_boundary=False,
+                boundary_status=None,
                 low_fit_failed=False, high_fit_failed=False,
                 monotone=None, non_monotone_refined=False,
                 delta_nll_at_lower_bound=None, delta_nll_at_upper_bound=None,
@@ -2085,7 +2270,8 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
                 n_retry_successes=(int(getattr(prof, 'retry_successes', 0)) if prof is not None else 0),
                 threshold=float(threshold), method='not_assessed_exact_fit')
         return dict(status='exact_fit', reason='exact_fit_sse_zero', criterion=criterion,
-                    parameters=out, summary=_empty_profile_summary('exact_fit'))
+                    parameters=out, summary=_empty_profile_summary('exact_fit'),
+                    shape_summary=_empty_shape_summary('exact_fit'))
     if status != 'GRID_CONSISTENT':
         out = {}
         for j, name in enumerate(NAMES):
@@ -2094,6 +2280,10 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
                 classification='not_assessed', open_lower=None, open_upper=None,
                 low_at_bound=None, high_at_bound=None, one_sided=None, profile_flat=None,
                 boundary_constrained=bool(boundary.get(name, False)),
+                shape_class='not_assessed', non_identifiability='not_assessed',
+                multi_root=None, flat=None, one_sided_crossing=None, two_sided_crossing=None,
+                boundary_side=None, one_sided_interval_eligible=False, near_boundary=False,
+                boundary_status=None,
                 low_fit_failed=False, high_fit_failed=False,
                 monotone=None, non_monotone_refined=False,
                 delta_nll_at_lower_bound=None, delta_nll_at_upper_bound=None,
@@ -2107,7 +2297,8 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
                 n_retry_successes=(int(getattr(prof, 'retry_successes', 0)) if prof is not None else 0),
                 threshold=float(threshold), method='not_assessed')
         return dict(status='not_assessed', reason='status_not_grid_consistent', criterion=criterion,
-                    parameters=out, summary=_empty_profile_summary('not_assessed'))
+                    parameters=out, summary=_empty_profile_summary('not_assessed'),
+                    shape_summary=_empty_shape_summary('not_assessed'))
     out = {}
     for j, name in enumerate(NAMES):
         prof = profs[j]
@@ -2118,7 +2309,11 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
         high_failed = bool(rec_hi.get('fit_failed', False))
         low_bound = bool(iv.get('low_at_bound', False))
         high_bound = bool(iv.get('high_at_bound', False))
+        boundary_status = _boundary_status(float(z_best[j]), j, bool(boundary.get(name, False)))
         boundary_at_estimate = bool(boundary.get(name, False))
+        at_bound_estimate = boundary_at_estimate or boundary_status == 'at_bound'
+        boundary_side = (_natural_bound_side(float(z_best[j]), j)
+                         if boundary_status in ('at_bound', 'near_bound') else None)
         shape = _profile_shape(prof, float(z_best[j]), threshold)
         if low_failed or high_failed:
             classification = 'fit_failed'
@@ -2133,6 +2328,35 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
         est_val = float(np.exp(z_best[j]) * SIGN[j])
         grid = _grid_shape(profiles.get(name, []), est_val, threshold)
         pts = profiles.get(name, [])
+        non_monotone_refined = bool(rec_lo.get('refined', False) or rec_hi.get('refined', False))
+        multi_root = bool((grid['grid_threshold_crossings'] or 0) > 2
+                          or (grid['grid_local_minima'] or 0) > 0
+                          or non_monotone_refined)
+        flat = bool(low_bound and high_bound)
+        one_sided_crossing = bool(low_bound != high_bound)
+        two_sided_crossing = bool((not low_bound) and (not high_bound))
+        if low_failed or high_failed:
+            shape_class = 'fit_failed'
+        elif flat:
+            shape_class = 'flat'
+        elif multi_root:
+            shape_class = 'multi_root'
+        elif at_bound_estimate and one_sided_crossing:
+            shape_class = 'one_sided_boundary'
+        elif (not at_bound_estimate) and one_sided_crossing:
+            shape_class = 'one_sided_open'
+        else:
+            shape_class = 'two_sided'
+        if shape_class == 'fit_failed':
+            non_ident = 'fit_failed'
+        elif shape_class == 'flat':
+            non_ident = 'structural_candidate'
+        elif shape_class == 'one_sided_open':
+            non_ident = 'practical'
+        elif shape_class == 'multi_root':
+            non_ident = 'none' if (two_sided_crossing or at_bound_estimate) else 'practical'
+        else:
+            non_ident = 'none'
         out[name] = dict(
             classification=classification,
             open_lower=low_bound, open_upper=high_bound,
@@ -2140,9 +2364,16 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
             one_sided=bool(low_bound != high_bound),
             profile_flat=bool(low_bound and high_bound),
             boundary_constrained=boundary_at_estimate,
+            shape_class=shape_class, non_identifiability=non_ident,
+            multi_root=multi_root, flat=flat,
+            one_sided_crossing=one_sided_crossing, two_sided_crossing=two_sided_crossing,
+            boundary_side=boundary_side,
+            one_sided_interval_eligible=bool(shape_class == 'one_sided_boundary'),
+            near_boundary=bool(boundary_status == 'near_bound'),
+            boundary_status=boundary_status,
             low_fit_failed=low_failed, high_fit_failed=high_failed,
             monotone=bool(shape['monotone']),
-            non_monotone_refined=bool(rec_lo.get('refined', False) or rec_hi.get('refined', False)),
+            non_monotone_refined=non_monotone_refined,
             delta_nll_at_lower_bound=(pts[0].get('delta_nll') if pts else None),
             delta_nll_at_upper_bound=(pts[-1].get('delta_nll') if pts else None),
             max_grid_delta_nll=grid['max_grid_delta_nll'],
@@ -2172,7 +2403,25 @@ def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary
         any_fit_failed=any(d['classification'] == 'fit_failed' for d in out.values()),
         any_non_monotone=any(not d['monotone'] for d in out.values()),
     )
-    return dict(status='assessed', reason=None, criterion=criterion, parameters=out, summary=summary)
+    shape_summary = dict(
+        n_two_sided=sum(1 for d in out.values() if d['shape_class'] == 'two_sided'),
+        n_one_sided_boundary=sum(1 for d in out.values() if d['shape_class'] == 'one_sided_boundary'),
+        n_one_sided_open=sum(1 for d in out.values() if d['shape_class'] == 'one_sided_open'),
+        n_flat=sum(1 for d in out.values() if d['shape_class'] == 'flat'),
+        n_multi_root=sum(1 for d in out.values() if d['shape_class'] == 'multi_root'),
+        n_fit_failed=sum(1 for d in out.values() if d['shape_class'] == 'fit_failed'),
+        n_exact_fit=0, n_not_assessed=0,
+        n_structural_candidate=sum(1 for d in out.values() if d['non_identifiability'] == 'structural_candidate'),
+        n_practical_non_identifiable=sum(1 for d in out.values() if d['non_identifiability'] == 'practical'),
+        n_practical=sum(1 for d in out.values() if d['non_identifiability'] == 'practical'),
+        n_boundary_one_sided=sum(1 for d in out.values() if d['shape_class'] == 'one_sided_boundary'),
+        structural_candidate=any(d['non_identifiability'] == 'structural_candidate' for d in out.values()),
+        any_practical_non_identifiable=any(d['non_identifiability'] == 'practical' for d in out.values()),
+        any_multi_root=any(d['shape_class'] == 'multi_root' for d in out.values()),
+        any_boundary_one_sided=any(d['shape_class'] == 'one_sided_boundary' for d in out.values()),
+    )
+    return dict(status='assessed', reason=None, criterion=criterion, parameters=out,
+                summary=summary, shape_summary=shape_summary)
 
 
 def _identifiability_summary(profile_diag, boundary, inference, status):
@@ -2194,16 +2443,21 @@ def _identifiability_summary(profile_diag, boundary, inference, status):
                     open_sides={n: {'lower': None, 'upper': None} for n in NAMES},
                     one_sided_parameters=[], structural_candidates=[], practical_non_identifiable=[],
                     boundary_constrained=[n for n in NAMES if boundary.get(n)],
-                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note)
+                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note,
+                    shape_classes={n: 'exact_fit' for n in NAMES},
+                    multi_root_parameters=[], boundary_one_sided_parameters=[])
     if status != 'GRID_CONSISTENT' or not profile_diag or profile_diag.get('status') != 'assessed':
         return dict(status='not_assessed', criterion=criterion,
                     parameters={n: 'not_assessed' for n in NAMES},
                     open_sides={n: {'lower': None, 'upper': None} for n in NAMES},
                     one_sided_parameters=[], structural_candidates=[], practical_non_identifiable=[],
                     boundary_constrained=[n for n in NAMES if boundary.get(n)],
-                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note)
+                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note,
+                    shape_classes={n: 'not_assessed' for n in NAMES},
+                    multi_root_parameters=[], boundary_one_sided_parameters=[])
     params = profile_diag['parameters']
     classes = {n: params[n]['classification'] for n in NAMES}
+    shape_classes = {n: params[n].get('shape_class') for n in NAMES}
     identified = [n for n in NAMES if classes[n] == 'identified']
     if len(identified) == 4:
         overall = 'identified'
@@ -2219,7 +2473,10 @@ def _identifiability_summary(profile_diag, boundary, inference, status):
         practical_non_identifiable=[n for n in NAMES if classes[n] == 'practical_non_identifiable'],
         boundary_constrained=[n for n in NAMES if classes[n] == 'boundary_constrained'],
         fit_failed=[n for n in NAMES if classes[n] == 'fit_failed'],
-        local_rank_deficient=bool(rank < 4), note=note)
+        local_rank_deficient=bool(rank < 4), note=note,
+        shape_classes=shape_classes,
+        multi_root_parameters=[n for n in NAMES if shape_classes[n] == 'multi_root'],
+        boundary_one_sided_parameters=[n for n in NAMES if shape_classes[n] == 'one_sided_boundary'])
 
 
 def _convergence_diagnostics(fit_runs, best_r, sse_base, kkt, restarts, logs, profs, status, endpoint_failures):
@@ -2293,7 +2550,8 @@ def _convergence_diagnostics(fit_runs, best_r, sse_base, kkt, restarts, logs, pr
 
 def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols', on_unbounded='raise',
             hc3_intervals=False, diagnostics=False, tobit_se='observed', tobit_guard='none',
-            sigma_floor=1e-4, max_censored_fraction=0.8, rv_threshold=1e-4):
+            sigma_floor=1e-4, max_censored_fraction=0.8, rv_threshold=1e-4,
+            boundary_intervals=False):
     """Run the two-stage analysis with profile intervals and diagnostics.
 
     The returned dict keeps every R03/R04 key.  Additive keys are:
@@ -2334,6 +2592,11 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     ``drop_rv_or_maxiter``/``drop_rv_or_high_cens``), and ``sigma_floor``,
     ``max_censored_fraction`` and ``rv_threshold`` tune the guard.  The default
     path is unchanged.
+
+    With ``boundary_intervals=True`` and ``status == 'GRID_CONSISTENT'`` the opt-in
+    key ``boundary_profile_intervals`` adds one-sided boundary profile intervals
+    (finite-sample ``F(1, n-4; 0.90)`` threshold) for parameters at or near a box
+    bound; the default output is unchanged.
     """
     if censoring not in ('ols', 'tobit'):
         raise ValueError("censoring must be 'ols' or 'tobit'")
@@ -2341,7 +2604,8 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
                        tobit_guard=tobit_guard, sigma_floor=sigma_floor,
                        max_censored_fraction=max_censored_fraction, rv_threshold=rv_threshold)
     result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart,
-                             censoring=censoring, hc3_intervals=hc3_intervals, diagnostics=diagnostics)
+                             censoring=censoring, hc3_intervals=hc3_intervals, diagnostics=diagnostics,
+                             boundary_intervals=boundary_intervals)
     if censoring == 'tobit':
         result['stage_one_censoring'] = 'tobit'
         if (tobit_se != 'observed' or tobit_guard != 'none' or sigma_floor != 1e-4
@@ -2365,13 +2629,15 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
 
 
 def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols',
-                    hc3_intervals=False, diagnostics=False):
+                    hc3_intervals=False, diagnostics=False, boundary_intervals=False):
     """Stage-two analysis on a prepared stage-one table (the body of ``analyze``).
 
     ``groups`` is the list returned by ``stage_one`` or any table with the same keys
     (``group``, ``concentration``, ``slope``, ``variance``, ``df``, ``sxx``).  The
     real-data validation uses it to fit pre-computed censored (Tobit) stage-one slopes
-    with the same stage-two engine.
+    with the same stage-two engine.  With ``boundary_intervals=True`` and
+    ``status == 'GRID_CONSISTENT'`` the opt-in ``boundary_profile_intervals`` and
+    ``boundary_thresholds`` keys are added.
     """
     extras = None
     if method == 'adaptive-eb':
@@ -2443,6 +2709,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
     familywise_thresholds = None
     hc3_profile_intervals = {}
     hc3_thresholds = None
+    h0_by_param = None
     if status == 'GRID_CONSISTENT':
         for j, name in enumerate(NAMES):
             prof = profs[j]
@@ -2454,6 +2721,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
                                'delta_nll': d, 'grid_compatible': (d <= threshold) if d is not None else None})
             profiles[name] = sorted(points, key=lambda p: p['value'])
         h0 = np.maximum(0.5 * cov['se_z'], 0.01)
+        h0_by_param = h0
         hksj_mult = max(1.0, q_hksj) if np.isfinite(q_hksj) else 1.0
         extra = {name: (float(0.5 * n * np.log1p(hksj_mult * f_dist.ppf(0.95, 1, n - 4) / (n - 4))), 'hksj', hksj_mult)
                  for name in NAMES}
@@ -2526,6 +2794,19 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         result['identifiability'] = _identifiability_summary(profile_diag, boundary_dict, inference, status)
         result['convergence_diagnostics'] = _convergence_diagnostics(
             fit_runs, r, sse_base, kkt, restarts, logs, profs, status, endpoint_failures)
+    if boundary_intervals and status == 'GRID_CONSISTENT':
+        boundary_thr = _one_sided_thresholds(n)
+        result['boundary_thresholds'] = dict(
+            n=int(n), df=int(n - 4),
+            threshold=boundary_thr['threshold'], threshold_lr=boundary_thr['threshold_lr'],
+            threshold_chi2=boundary_thr['threshold_chi2'],
+            threshold_chi2_lr=boundary_thr['threshold_chi2_lr'],
+            two_sided_threshold=boundary_thr['two_sided_threshold'],
+            confidence=boundary_thr['confidence'],
+            threshold_type=boundary_thr['threshold_type'],
+        )
+        result['boundary_profile_intervals'] = _boundary_profile_intervals(
+            profs, r.x, profile_intervals, n, h0_by_param, boundary_dict, threshold)
     box_constrained = {}
     for j, name in enumerate(NAMES):
         at_log_lower = r.x[j] <= L[j] + 1e-5
@@ -2566,13 +2847,15 @@ def main():
                    help='censoring fraction threshold for drop_high_cens guards (default 0.8)')
     p.add_argument('--rv-threshold', type=float, default=1e-4,
                    help='residual-variance threshold for drop_rv/drop_degenerate guards (default 1e-4)')
+    p.add_argument('--boundary-intervals', action='store_true')
     a = p.parse_args()
     with open(a.csv, newline='') as f:
         result = analyze(list(csv.DictReader(f)), a.method, censoring=a.censoring,
                          on_unbounded=a.on_unbounded, hc3_intervals=a.hc3_intervals,
                          diagnostics=a.diagnostics,
                          tobit_se=a.tobit_se, tobit_guard=a.tobit_guard, sigma_floor=a.sigma_floor,
-                         max_censored_fraction=a.max_censored_fraction, rv_threshold=a.rv_threshold)
+                         max_censored_fraction=a.max_censored_fraction, rv_threshold=a.rv_threshold,
+                         boundary_intervals=a.boundary_intervals)
     with open(a.out, 'w') as f:
         json.dump(result, f, indent=2, allow_nan=False)
     if result.get('box_constrained'):
