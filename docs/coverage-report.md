@@ -1,6 +1,6 @@
 # Node 内置代码覆盖率：逐文件报告与短板
 
-更新：2026-12-25（新增当前基线快照；逐文件表保留 2026-12-09 历史快照）。应用 `6.2.1`、分析 `2.2.0`。数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
+更新：2026-12-25（新增当前基线快照；逐文件表保留 2026-12-09 历史快照）。应用 `6.2.2`、分析 `2.2.0`。6.2.2 未重跑覆盖率；数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
 
 ## 当前基线快照（2026-12-25，main @ 1221907；R11/R13 合并前）
 
@@ -636,7 +636,7 @@ A3 的要求是"每个文件给一个处置：子进程端到端测试，或带�
 | `scripts/serve-static.js` | `scripts/tests/serve-static.test.js` | 扩展名 → MIME（含 `application/octet-stream` 兜底）、目录取 `index.html`、非 GET/HEAD 405、缺失 404、越界路径 400、坏百分号编码不把服务打死、SIGTERM 退出码 0 且释放端口、端口占用按名字报错 | 1.5 s |
 | `scripts/benchmarks/prediction-band-coverage.js` | `scripts/benchmarks/tests/prediction-band-coverage.test.js` | 数据集哈希自洽；calibration 计数由 level 现算并与 lib 对账；两块 coverage 的语义标签不同；同种子逐字节一致 | 7.6 s |
 | `scripts/benchmarks/parameter-precision.js` | `scripts/benchmarks/tests/parameter-precision.test.js` | 残差结构自洽（`designEffect ≥ 1`、有效样本 ≤ 曲线数 × 时间点数）；`data/derived/parameter-precision.json` 与本次代码输出逐字节相同 | 26.2 s |
-| `scripts/generate-example-research.js` | `scripts/tests/generate-example-research.test.js`（新增 1 项） | 已提交的 `data/examples/ecolab-stage6-research-6.2.1.{json,md}` 与仓库内脚本的输出逐字节相同 | 8.8 s |
+| `scripts/generate-example-research.js` | `scripts/tests/generate-example-research.test.js`（新增 1 项） | 已提交的 `data/examples/ecolab-stage6-research-6.2.2.{json,md}` 与仓库内脚本的输出逐字节相同 | 8.8 s |
 
 两项逐字节对比是这次处置的主要收获，不是副产品：它们把"这份已入库产物是当前代码生成的"从口头声明变成每次 `npm test` 都会检查的事实。
 

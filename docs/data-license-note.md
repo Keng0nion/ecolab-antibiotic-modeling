@@ -41,9 +41,9 @@
 | `validation/datasets/figshare-cond00007-cross-round-v1/` | 6.8 MiB | 564 条曲线 / 24 384 观测 | **直接派生** |
 | `validation/datasets/figshare-cross-condition-panel-v1/` | 4.0 MiB | 24 条件 / 288 曲线 / 12 672 观测 | **直接派生** |
 | `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/` | 0.86 MiB | 5 培养基 / 43 曲线 / 1 733 观测 | **另一沉积**（`31239436`，Figshare API 元数据许可为 null；DataCite 记录 `cc-by-4.0`，2026-12-25 核对） |
-| `data/derived/` | 1.15 MiB | k-shot、conformal、prediction band、OD range、N0 信息等 | **间接派生**：含由上述数据算出的统计量与逐条件数值 |
-| `data/examples/` | **53.73 MiB** | 黄金示例 6.0.0–6.2.1 的 JSON/MD | **间接派生**：示例里嵌了数据集与逐点预测 |
-| 合计 | **≈ 83.5 MiB** | | |
+| `data/derived/` | 2.34 MiB | k-shot、conformal、prediction band、OD range、N0 信息等 | **间接派生**：含由上述数据算出的统计量与逐条件数值 |
+| `data/examples/` | **68.42 MiB** | 黄金示例 6.0.0–6.2.2 的 JSON/MD | **间接派生**：示例里嵌了数据集与逐点预测 |
+| 合计 | **≈ 94.4 MiB** | | |
 
 对照：原始 XLSX 三份共 **4.26 MiB**，且**不在仓库里**。
 
@@ -67,7 +67,7 @@ Release 资产：本机没有 `dist/`，本轮未构建；`audit:release` 的作
 - **动作**：删除 `data/datasets/*`、`validation/datasets/*`、`data/derived/*`、`data/examples/*` 中由该沉积派生的部分；保留 `acquisition.json`（校验和与 URL）、`scripts/acquire-figshare-bw25113.js`、`scripts/extract-figshare-bw25113.js`。任何人可用一条命令在本地重建。
 - **代价（必须提前说清）**：
   - **`npm test` 会大面积变红**：`dataset-import`、`research-*`、`published-regression`、`real-dataset`、`analysis-manifest-public`、`web-build` 等依赖内置数据集的测试将失去夹具。约需新增"无载荷时跳过"的分支，等同于把 A5 的跳过逻辑推广到更多文件。
-  - **黄金示例必须删除**（6.0.0–6.2.1 全部），但红线禁止"重新生成黄金示例"——删除与重新生成是两件事，删除是允许的，代价是历史版本的可比性断裂。
+  - **黄金示例必须删除**（6.0.0–6.2.2 全部），但红线禁止"重新生成黄金示例"——删除与重新生成是两件事，删除是允许的，代价是历史版本的可比性断裂。
   - **B 线全部结论失去可复核性**：`accuracy-k-shot.json`、`conformal-*.json` 等被删后，读者只能重跑 Python 脚本；而重跑需要先下载 4.26 MiB 原始数据。
   - `audit:data` 会失败（它要求 5 个产物路径存在），需要同步改门禁。
 - **优点**：风险归零，且**不损失可复现性**（获取脚本 + 校验和足以重建）。
@@ -114,7 +114,7 @@ Release 资产：本机没有 `dist/`，本轮未构建；`audit:release` 的作
 
 `data/datasets/figshare-bw25113-growth-v1/*` 的字节**保持原样**，其中 `metadata.license` 仍是 `CC-BY-4.0`。
 
-这不是遗漏。实测发现这些字节是**锁定研究工作流契约的一部分**：把它们改掉会让 `matchedBundledArtifact` 仍为真、但 `workflowEligible` 变假（"Bundled normalized JSON artifact SHA-256 does not match the supported contract."），并同时打断三件事——黄金示例 `ecolab-stage6-research-6.2.1.json` 的逐字节复现测试、`data/derived/parameter-precision.json` 的复现测试、以及 `od-observation-model-workflow` 的 `CONTENT_HASH_MISMATCH`。而红线明确"不重生成黄金示例"。
+这不是遗漏。实测发现这些字节是**锁定研究工作流契约的一部分**：把它们改掉会让 `matchedBundledArtifact` 仍为真、但 `workflowEligible` 变假（"Bundled normalized JSON artifact SHA-256 does not match the supported contract."），并同时打断三件事——黄金示例 `ecolab-stage6-research-6.2.2.json` 的逐字节复现测试、`data/derived/parameter-precision.json` 的复现测试、以及 `od-observation-model-workflow` 的 `CONTENT_HASH_MISMATCH`。而红线明确"不重生成黄金示例"。
 
 **因此采取的处理**：注册表的 `licenseStatus` 是**活权威**，冻结产物保留历史字节；两者的分歧**必须显式声明**，否则 `audit:data` 失败——`licenseEvidence.frozenArtifactLicense = "CC-BY-4.0"` 就是那个声明，`audit-data.js` 会检查：归一化产物的 `metadata.license` 要么等于活状态，要么等于声明的冻结值，其它一律拒绝。这样"分歧"是被记录的状态，而不是被遗忘的例外。
 
