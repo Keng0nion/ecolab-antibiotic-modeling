@@ -15,7 +15,7 @@
 | JS 死代码 | 删除 `validate-bw25113-expanded.js` 的 `pointIndex` 与 `developmentRows` 别名、`conformal-selection-transfer.js` 的 `completeOnly`/`completeCount`/`totalUnits`、`deposit-structure.js` 的 `name`/`code` 重复变量、`claims-ledger.js` 的未使用 `LEDGER` 常量、`validate-bw25113-expanded.R` 的恒真断言 `all(data$measurementType == "od600")`。 |
 | JS 重复实现 | `optionValue` 7 份抽取到 `scripts/benchmarks/lib/cli.js`（`optionValueFor`，保持仅空格分隔与 `requires a value.` 文案）；`sha256` 统一到 `scripts/lib/release-utils.js`（`deposit-structure.js`、`extract-figshare-bw25113.js`）；`excludeTests`/`assertMissing` 统一到 `release-utils.js`（`build-core.js`、`build-web.js`）；`build-cross-condition-panel.js` 的 `columnName` 改用 `columnNumberToName`；`xlsx-reader.js` 的 `firstElementText` 复用 `textElements`。 |
 | Python 未使用导入与局部变量 | 非测试文件 `pyflakes` 告警 **37 → 0**；清理 11 组未使用导入与 20 余处未使用局部变量/死赋值（含 `partial_pooling_n0.py` 重复 `leave_one_round_out` 调用）。 |
-| Python 未使用常量与死函数 | 删除 `PEAK_BANDS`、`peak_decline.DATASETS`、`shape_models.LN10`、`LOG_LOD`、`PROD_NAME`、`F_LR`、`_PROFILE_TOL`、`_f_cdf`、`rows_as_dicts`、`sigma_audit.DATASETS`。 |
+| Python 未使用常量与死函数 | 删除 `PEAK_BANDS`、`peak_decline.DATASETS`、`shape_models.LN10`、`LOG_LOD`、`PROD_NAME`、`F_LR`、`_PROFILE_TOL`、`rows_as_dicts`、`sigma_audit.DATASETS`；`_f_cdf` 因 R19 fuzz 测试导入而保留（见 §五）。 |
 | Python 重复实现 | 合并 `linear_fit`（`shape_models` ← `shared_n0`）、`invert`（`hierarchical_few_curve` ← `n0_information`）、`load_curves`（`sigma_audit` ← `shape_models`）、`profile_f_critical_value` ← `r05_validation._fcrit`、`r06_validation` 内联 DL 分母 ← `r05_validation._dl_denominator`、`external_validation._arrays` 与 `replicates._rows_to_arrays` ← `datasets.canonical.role_arrays`、`experimental_design` 重复 `diag(covariance)` 赋值。 |
 | 过期注释与 docstring | 修正 `r07_tobit.py` 单位说明（自然对数，非 log10；并更正 R08 文档中的错误表述）、`research_replication/README.md` 环境说明、`bridging_correction.py` CI 说明、`software_benchmark.py`、`expanded_recovery.py` 计数与 SeedSequence、`expanded_coverage_v5.py` 权重说明、`foerster_raw_check.py` 用法、`r05_optimizer_stress.py` 用法、`shared_n0.py`/`n0_information.py` 的 `0.002475` 注释、`k_shot_prediction.py` Hessian 说明、`time-weighted-band.test.js` 头注释、`deposit-structure.js` 的 `--check` 注释、`audit-release.js` 的 Stage 6.2 文案、`run_validation.py` 阶段列表、`external_validation/run.py` 五种培养基、`batch_effect/run.py` 三轮与 within-round、`experimental_design/run.py` 45 点、`coverage.py` bartlett、`xlsx_table.py` 依赖说明、`build_external_dataset.py` 计数、`build_cond00007_cross_round.py` 轮次、`numerical_benchmark/run.py` 基准清单、`observation.py` 平局规则、`reporting.py` 说明、`build_foerster_dataset.py` 输出位置。 |
 | 新增测试 | `validation/tests/test_r28_optimization.py` **11 项**；`scripts/benchmarks/tests/cli.test.js` **4 项**；既有测试断言零改动。 |
@@ -80,7 +80,7 @@
 - `validation/accuracy/shape_models.py`：`LN10`。
 - `validation/research_replication/r06_real_data.py`：`LOG_LOD`。
 - `validation/research_replication/expanded_coverage_v5.py`：`PROD_NAME`、`F_LR`，并移除 `trial` 未使用的 `replicates` 参数与任务元组字段。
-- `validation/models/two_stage_regoes.py`：`_PROFILE_TOL`、`_f_cdf`。
+- `validation/models/two_stage_regoes.py`：`_PROFILE_TOL`；`_f_cdf` 保留（R19 fuzz 测试导入，见 §五）。
 - `validation/tools/xlsx_table.py`：`rows_as_dicts`。
 - `validation/accuracy/sigma_audit.py`：合并 `load_curves` 后未使用的 `DATASETS`。
 
@@ -193,6 +193,7 @@
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `rng0.spawn(2)[0]` 共用子流 | 改动会改变已归档的 `r07_wild_hc2_diagnostic` 结果，不建议在清理批次修改。 |
 | `validation/research_replication/r07_box_relaxation.py` 的 `_box` 临时替换全局 `L`/`H` | 实验语义与 `test_r08_optimization.py` 的恢复断言依赖，保留。 |
 | `validation/accuracy/k_shot_prediction.py` 的 `hessian(objective, point)` 从 3 参数改为 2 参数 | 移除未使用的 `sse` 参数；仓库内无其他调用方，新增测试直接调用。 |
+| `validation/models/two_stage_regoes.py` 的 `_f_cdf` | R19 fuzz 测试 `validation/tests/test_r19_engine_fuzz.py` 直接导入；rebase 到 `r26-test-speed` 后恢复，避免改测试。 |
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(c, y, w, z, rng, kind)` 移除未使用的 `sse` 参数 | 仓库内无其他调用方，新增测试直接调用。 |
 | `scripts/` 下 14 处未使用导出移除（见 §2.1） | 仓库内无导入方；属模块导出面变化，若外部调用方需要可恢复 `export`。 |
 | `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/figshare-ecoli-bw25113-defined-media-v1.json` 的 metadata description 仍写 “Six replicate microplate curves per medium” | 已提交数据集与 `checksums.json` 契约；修改会破坏校验和，保留。 |
@@ -220,6 +221,8 @@
 
 说明：首次全量 `npm test` 因本文档初稿引用 `0.002475` 未带更正标记触发 `claims-ledger.test.js` 的 superseded-number 告警（1 failed）；已在 §3.4 补“勘误（2026-12-25）”标记后重跑，全量通过。日志保存在 `~/.capy/work/r28/after-pytest.log`、`after-npm-test2.log`、`after-build-core.log`、`after-build-web.log`、`after-audit-release.log`。
 
+rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q`：**362 passed**（71.85 s）。首次收集因 `validation/tests/test_r19_engine_fuzz.py` 导入 `_f_cdf` 失败；已恢复 `validation/models/two_stage_regoes.py` 的 `_f_cdf`（不改测试）后通过。按 Captain 指示，rebase 后只跑 pytest，不重跑 `npm test` 与 `audit:release`（CI 会跑）。日志保存在 `~/.capy/work/r28/after-rebase-pytest2.log`。
+
 ---
 
 ## 七、前后基准对比
@@ -240,6 +243,8 @@
 | `pytest validation -q` | 261 passed | **272 passed** |
 | `npm run check:version` | 通过 | **通过** |
 | `npm run audit:release` | 通过（scientific SHA-256 `0d246a8d…`） | **通过**（scientific SHA-256 `0d246a8d…` 不变） |
+
+注：rebase 到 `origin/r26-test-speed` 后，栈内新增 R10/R13/R19 等测试，`pytest validation -q` 为 362 passed；见 §六。
 
 ---
 

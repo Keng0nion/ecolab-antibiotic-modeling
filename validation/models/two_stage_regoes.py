@@ -505,6 +505,14 @@ _GL_NODES = 0.5 * (_GL_X + 1.0)
 _GL_WEIGHTS = 0.5 * _GL_W
 
 
+def _f_cdf(x, d1, d2):
+    """CDF of F(d1, d2); ``d2 = inf`` is the scaled chi-square limit."""
+    x = np.asarray(x, float)
+    if not np.isfinite(d2) or d2 > 1e12:
+        return chi2_dist.cdf(d1 * x, d1)
+    return f_dist.cdf(x, d1, d2)
+
+
 def _f_ppf(p, d1, d2):
     if not np.isfinite(d2) or d2 > 1e12:
         return chi2_dist.ppf(p, d1) / d1
