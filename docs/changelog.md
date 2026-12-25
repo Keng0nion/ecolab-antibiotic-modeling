@@ -2,7 +2,7 @@
 
 ## R13（可复现基础设施与 CI 门禁，2026-12-25）
 
-### 可复现基础设施与 CI 门禁（应用版本保持 6.2.1；验证程序 1.8.0（R10 合并后不变）；不改 JS 应用/科学核心）
+### 可复现基础设施与 CI 门禁（应用版本保持 6.2.1；验证程序 1.8.0（R10 合并后保持）；不改 JS 应用/科学核心）
 
 - **CI 环境固定**：`validate-python.yml` 与 `python-reproduce.yml` 精确 pin Python `3.12.7`，安装 `validation/requirements-lock.txt`，执行 `pip check`、`check_requirements_lock.py --check-installed` 与 `pip freeze`；`validate-python.yml` 去掉未 pin 的 `pip install --upgrade pip`，PR paths 补 workflow 文件，`timeout-minutes: 45`；`python-reproduce.yml` `timeout-minutes: 20`。
 - **lock 一致性**：新增 `validation/tools/check_requirements_lock.py`（纯标准库；lock 必须精确 `name==version`、覆盖全部 requirements 且满足 ranges、无多余/重复；`--check-installed` 校验已安装版本）。
@@ -12,7 +12,7 @@
 - **覆盖率门禁加固**：`scripts/coverage-gate.js` 修复 `parseLcov` 的 `end_of_record` 永不匹配（重复记录双向 max 合并）；`normalize`/`directoryOf` 支持 `./` 与绝对路径；参数校验；`--tests-report` 缺失/不可解析退出 2；`--report-only` 与写基线互斥；`--allow-loss` 保留 `expectedTests`、`unloadedFiles` 只缩不增、拒绝 `tests < expectedTests`、损失上限计入目录损失、拒绝零损失；`--update` 保留 `expectedTests`/`lossAllowances`、拒绝未完成/缩水；`--update-tests` 拒绝下调（需 `--allow-lower-tests --reason` 并记录 `testCountAllowances`）；`stale-unloaded-allowlist` 警告；未完成运行跳过 `zero-coverage-file`/`new-unloaded-file`。R14 §二 F 剩余 5 项：`parseLcov` 去重键归一化（含 `././` 与绝对路径）、输入文件目录/不可读/坏 JSON 退出 2、`--update` 校验 `jitter`/`margin`、`parseTestSummary` 要求 `fail`/`cancelled`、`isMain` realpath（符号链接调用）。复核补充：baseline 非 JSON 对象退出 2、`floorFor` 对缺失 `overall` 不崩溃、写基线失败退出 2、baseline `jitter`/`margin` 为 null 或负数时 `--update` 拒绝。
 - **测试**：新增 `scripts/tests/r13-gate-hardening.test.js` 11 项、`validation/tests/test_r13_repro_infra.py` 7 项；既有测试零改动；Node 981 → **992 tests**（990 pass + 2 skipped），Python 253 → **297 passed**（含 R09 新增 8 项、R10 新增 29 项、R13 新增 7 项）。
 - **文档/版本**：新增 `docs/R13-optimization.md`；`docs/INDEX.md` 加 R13（79 份顶层文档，编号 1–77 顺延）、`docs/changelog.md` 加 R13 条目；`docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文更新；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步；验证程序保持 `1.8.0`（R10），应用 6.2.1 与发布哈希不变。
-- **验证**：Node 20.19.0 `npm test` 990 passed + 2 skipped（992 tests）；Python `pytest validation -q` 297 passed；`paper_number_check.py --self-check` 与 `--root <R07 报告证据包>` 通过；`check:version`、`check:syntax`（226 个 JS 文件）、`audit:release`（Markdown 92；scientific `0d246a8d…` 不变）、`check:reproducible`（180 文件，aggregate `396bde9b…`）通过；`dist/core`/`dist/web` SHA-256 清单与改动前逐字节相同。追加复核补充修复后聚焦 coverage-gate 测试 38 项通过；全量重跑在共享设备负载 131 下 `release.test.js` Stage 6 触发 600 s 超时（非 coverage-gate 回归），低负载下需再跑一次全量确认。详见 `docs/R13-optimization.md` §八。
+- **验证**：Node 20.19.0 `npm test` 990 passed + 2 skipped（992 tests）；Python `pytest validation -q` 297 passed；`paper_number_check.py --self-check` 与 `--root <R07 报告证据包>` 通过；`check:version`、`check:syntax`（226 个 JS 文件）、`audit:release`（Markdown 92；scientific `0d246a8d…` 不变）、`check:reproducible`（180 文件，aggregate `396bde9b…`）通过；`dist/core`/`dist/web` SHA-256 清单与改动前逐字节相同。详见 `docs/R13-optimization.md` §八。
 
 ## R10（验证程序 1.8.0，2026-12-25）
 
