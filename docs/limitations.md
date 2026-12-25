@@ -1,6 +1,6 @@
 # Limitations and claim boundaries / 局限性与声明边界
 
-适用版本：应用 `6.2.1` / 分析 `2.2.0`；教学核心与原始数据保留。
+适用版本：应用 `6.2.1` / 分析 `2.2.0` / 教学核心 `2.0.0` / 验证程序 `1.6.0`；原始数据保留。
 
 ## 当前可以支持的声明
 
@@ -37,7 +37,7 @@
 
 `OD=b+s(N/K)` 的干扰参数只在训练侧剖面化，不能标定绝对 CFU 或 K。新增直接 OD Logistic/Gompertz 是经验观察尺度曲线；形状 rate 与拐点 timing 不是原文 log-population 的比增长率 / 生理 lag。方法选择及差异见 [方法证据](./research-method-evidence.md)。
 
-快速示例训练 CV 选中均值基线，开发 macro RMSE `0.00304756 OD`；原潜在模型 `0.00833386 OD`，更差且未收敛。不能把基线的分数宣传为 Logistic/Gompertz 的改进，也不能依据有限未收敛搜索断言参数模型充分优化后仍较差。完整数值见 [作品集案例](./portfolio-case-study.md)。
+快速示例（`small` 预设，6.0.0/6.1.0 示例；当前 6.2.1 版本化示例为 `precision` 预设）训练 CV 选中均值基线，开发 macro RMSE `0.00304756 OD`；原潜在模型 `0.00833386 OD`，更差且未收敛。不能把基线的分数宣传为 Logistic/Gompertz 的改进，也不能依据有限未收敛搜索断言参数模型充分优化后仍较差。完整数值见 [作品集案例](./portfolio-case-study.md)。
 
 ## 不确定性、敏感性与可识别性
 
@@ -55,7 +55,7 @@
 - **两三个轮次估不出轮间方差。** 轮数最多 3 时自由度只有 2，把轮次当随机效应去估方差分量不可靠；本轮不承诺"轮次随机效应"，只报告按轮次条件化（Mondrian）与 leave-one-round-out 的经验覆盖率。
 - **分层选取的收益不迁移。** 冻结规则后，分层 12 条在池内覆盖 82.5%，在从未参与排序的 Round04 只有 51.0%，在 Round02 跨培养基面板是 0%。结果 I 把结果 F 的适用范围限定为"同批次、同分布"。
 - **跨培养基同样不可迁移，而且扩大数据集会让它更差。** 在 Round02 的 24 个培养基 × 12 条曲线面板上，同条件校准覆盖 79.95%，换一个培养基只剩 24.53%，半径需放宽 4.63 倍。把 8 个条件池化只能回到 75.4% / 84.7% / 88.4%（80/90/95%），且把校准单元从 4 加到 19 仍停在 74–76%。因此"把内置数据集扩成跨培养基"会让单一培养基用户拿到的带从 79.95% 降到 75.4%：该扩的是同一总体内的异质性，不是不同总体。单个条件只有 12 条曲线，4 条用于拟合后最多剩 8 个校准单元，逐条件无法表达 90% / 95%。
-- **同时带比逐点带宽 4 倍，且常数半径同时过宽与过窄。** 同一 80% 水平，整轨迹同时半径 0.0677，逐点半径均值 0.0167（4.5 h 处 0.0021，11 h 处 0.0574）。宽度差异来自"同时覆盖 44 个时间点"这一声明，不是数据。若只承诺逐点覆盖，应改声明并重算半径，不能混着说。用只依赖均值曲线的时间权重可以在保持同时声明的前提下把平均带宽再降 38%（0.1353 → 0.0843），同时覆盖 80.7% 不变，逐点覆盖由 88.3–99% 收到 94–99%；该变体未实施，因为带不再是常数半径，需改 schema 与回放契约并升分析版本。
+- **同时带比逐点带宽 4 倍，且常数半径同时过宽与过窄。** 同一 80% 水平，整轨迹同时半径 0.0677，逐点半径均值 0.0167（4.5 h 处 0.0021，11 h 处 0.0574）。宽度差异来自"同时覆盖 44 个时间点"这一声明，不是数据。若只承诺逐点覆盖，应改声明并重算半径，不能混着说。用只依赖均值曲线的时间权重可以在保持同时声明的前提下把平均带宽再降 38%（0.1353 → 0.0843），同时覆盖 80.8% → 80.7%（基本不变），逐点覆盖由 88.3–99% 收到 94–99%；该变体未实施，因为带不再是常数半径，需改 schema 与回放契约并升分析版本。
 - 真实留出曲线检验（12 个新条件 × 4 条曲线）得到 35/48 = 72.9% 覆盖（95% CI 59.0–83.4%）。该区间仍包含 80%，且每个条件只有 4 条留出曲线、各自半径不同，因此它既未证明达到 80%，也未证明低于 80%；见 [外部数据模型测试](./external-model-test.md)。
 - `small` 的 20 次 bootstrap 尾部分辨率不足；选中无参数基线时参数区间为空是正确行为。
 - `objectiveSlices` 固定其他生物参数并重新优化 OD 干扰参数，不是真 profile likelihood。秩亏 covariance 为 `null`；伪逆不能冒充已识别参数的不确定性。
@@ -87,12 +87,12 @@
 - Chromium 隔离自动化检查不等于完整 Chrome/Firefox/Safari 人工、键盘或读屏可访问性矩阵；Safari WebDriver 仍需启用 Allow remote automation。
 - 未测量浏览器交互、启动或网络性能 P95；静态字节预算审计不是延迟测试。单次 smoke 耗时不代表 P95。
 - 自动化测试不能替代同行评议、实验重复、充分优化预算、统计精度或独立验证。
-- 本轮没有提交、推送或更新线上站点；当前本地产物验证状态见 [发布检查表](./release-checklist.md)。
+- R08 已合并到 `main`（PR #1，merge commit `1221907`）并推送 GitHub；`.github/workflows/deploy-pages.yml` 在 push 到 `main` 后运行 `npm run build:public` 并发布 `dist/web/`（2026-12-24T18:43:04Z 触发的 Deploy Ecolab to GitHub Pages 已 success）。R08 本地验证状态见 [R08 优化记录](./R08-optimization.md) §七；发布检查表见 [发布检查表](./release-checklist.md)。
 
 ## English summary
 
 This is a teaching and research-exploration tool, not clinical decision support or a condition-matched experimental predictor. Drug parameters are transferred from CAB1/LB; admitted data are untreated raw OD600 in Cond00003, not absolute CFU. Previously viewed holdout curves are development comparisons with unverified experimental independence.
 
-The quick example selects the training-mean baseline; parameterized fits remain nonconverged. The new-trajectory OD band uses a separate training-only fit/calibration split; with four calibration trajectories, only an 80% finite-sample level is resolvable. Marginal coverage and conditional coverage are different quantities: repeated-calibration studies reach nominal (79.6% simulated, 80.2% / 90.2% / 95.2% on 312 real curves), while the 73.08% quoted earlier is the conditional coverage of one realised radius, which follows Beta(4, 1) and is not evidence of under-coverage. Conditional coverage never concentrates at a finite calibration count. The exchangeability scope is far narrower than the condition ID: the bundled twelve cover 81.3% of their own block but 21.2% of the other 300 curves of the same condition and round, and a band calibrated in one round covers 51.0% of another round. Nor do conditions transfer: on a 24-medium panel from Round02, same-medium calibration reaches 79.95% while a different medium drops to 24.53% and would need a 4.63x wider radius; pooling eight media recovers only 75.4% / 84.7% / 88.4%, and raising the calibration count from 4 to 19 leaves it flat at 74-76%. Widening the bundled dataset across media would therefore take a single-medium user from 79.95% to 75.4%. The shortfall tracks the heterogeneity of the calibration pool, not its size: the same twelve curves chosen by stratification instead of as a contiguous run cover 82.7% of the other curves at a 5.6x wider radius. A simultaneous band is also four times wider than a pointwise band at the same nominal level, which is the cost of the whole-trajectory claim rather than of the data. Completion, convergence, identification and precision are distinct. Engineering Monte Carlo ranges, paired-row Sobol uncertainty and conditional joint-trajectory bootstrap have different meanings; none establishes general model stability or antibiotic-effect validation.
+The quick example selects the training-mean baseline; parameterized fits remain nonconverged. The new-trajectory OD band uses a separate training-only fit/calibration split; with four calibration trajectories, only an 80% finite-sample level is resolvable. The band corresponds to the model fitted on the calibration branch, not the full-training-set refit. Marginal coverage and conditional coverage are different quantities: repeated-calibration studies reach nominal (79.6% simulated, 80.2% / 90.2% / 95.2% on 312 real curves), while the 73.08% quoted earlier is the conditional coverage of one realised radius, which follows Beta(4, 1) and is not evidence of under-coverage. Conditional coverage never concentrates at a finite calibration count. The exchangeability scope is far narrower than the condition ID: the bundled twelve cover 81.3% of their own block but 21.2% of the other 300 curves of the same condition and round, and a band calibrated in one round covers 51.0% of another round. Nor do conditions transfer: on a 24-medium panel from Round02, same-medium calibration reaches 79.95% while a different medium drops to 24.53% and would need a 4.63x wider radius; pooling eight media recovers only 75.4% / 84.7% / 88.4%, and raising the calibration count from 4 to 19 leaves it flat at 74-76%. Widening the bundled dataset across media would therefore take a single-medium user from 79.95% to 75.4%. The shortfall tracks the heterogeneity of the calibration pool, not its size: the same twelve curves chosen by stratification instead of as a contiguous run cover 82.7% of the other curves (from 20.7%) at a 5.6x wider radius (0.0111 to 0.0627). A simultaneous band is also four times wider than a pointwise band at the same nominal level, which is the cost of the whole-trajectory claim rather than of the data. Completion, convergence, identification and precision are distinct. Engineering Monte Carlo ranges, paired-row Sobol uncertainty and conditional joint-trajectory bootstrap have different meanings; none establishes general model stability or antibiotic-effect validation.
 
 Validation scope (R07): the only real time-kill data validation in this repository comes from Foerster et al. (2016), Neisseria gonorrhoeae, 23 files / 9 drugs (GPL-3.0 data). Real E. coli time-kill validation has not been done; conclusions for E. coli time-kill are supported only by simulation. No new E. coli time-kill dataset is introduced in R07. Local persistence is not backup. Replay requires exact built-in software and compares scientific output plus the full manifest; hashes do not authenticate sources. Browser automation and static-size audits do not establish a manual cross-browser/accessibility matrix, P95 performance or experimental validity.

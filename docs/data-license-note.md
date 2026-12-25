@@ -10,6 +10,8 @@
 | --- | --- | --- |
 | 沉积 `10.6084/m9.figshare.28342064` | Figshare API v2 `license` 字段 | `null`（`value`/`name`/`url` 全空）。四个 article（28342064、28342031、28746800、28342034）**全部如此** |
 | 同一个 DOI | DataCite REST `rightsList[0]` | `cc-by-4.0`，`Creative Commons Attribution 4.0 International` |
+| 沉积 `10.6084/m9.figshare.31239436` | Figshare API v2 `license` 字段 | `null`（`value`/`name`/`url` 全空） |
+| 同一个 DOI | DataCite REST `rightsList[0]`（2026-12-25 核对） | `cc-by-4.0`，`Creative Commons Attribution 4.0 International` |
 | 论文 `10.1038/s41597-025-05356-3` | Crossref（`tdm` 与 `vor` 两条）、Nature 页面 | **CC BY-NC-ND 4.0** |
 
 **两个官方注册中心对同一份数据给出不同答案**：Figshare 说没有许可，DataCite 说 CC BY 4.0。论文的 NC-ND 是第三个独立陈述，作用对象是文章，不是数据。
@@ -38,7 +40,7 @@
 | `validation/datasets/figshare-cond00003-replicates-v1/` | 5.4 MiB | 504 条曲线 / 21 792 观测 | **直接派生** |
 | `validation/datasets/figshare-cond00007-cross-round-v1/` | 6.8 MiB | 564 条曲线 / 24 384 观测 | **直接派生** |
 | `validation/datasets/figshare-cross-condition-panel-v1/` | 4.0 MiB | 24 条件 / 288 曲线 / 12 672 观测 | **直接派生** |
-| `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/` | 0.86 MiB | 5 培养基 / 43 曲线 / 1 733 观测 | **另一沉积**（`31239436`，许可同样为 null） |
+| `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/` | 0.86 MiB | 5 培养基 / 43 曲线 / 1 733 观测 | **另一沉积**（`31239436`，Figshare API 元数据许可为 null；DataCite 记录 `cc-by-4.0`，2026-12-25 核对） |
 | `data/derived/` | 1.15 MiB | k-shot、conformal、prediction band、OD range、N0 信息等 | **间接派生**：含由上述数据算出的统计量与逐条件数值 |
 | `data/examples/` | **53.73 MiB** | 黄金示例 6.0.0–6.2.1 的 JSON/MD | **间接派生**：示例里嵌了数据集与逐点预测 |
 | 合计 | **≈ 83.5 MiB** | | |

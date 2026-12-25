@@ -2,13 +2,13 @@
 
 在项目根目录执行 `python -m pip install -r validation/requirements.txt`、`npm run build:web`、`python -m validation.local_research_server`。打开 http://127.0.0.1:4173/，点击两阶段 Regoes 研究。下载合成示例，选择 CSV 和五种方法之一，运行，查看第一阶段斜率、方差、权重、收缩系数、四参数、边界和轮廓网格；导出 JSON。更改输入会清除旧结果。Ctrl+C 关闭服务。
 
-仅绑定 127.0.0.1；不上传外网、不保存输入。服务限制请求 512 KiB、CSV 2000 行，一次只执行一组分析。公开静态网页只提供界面说明，不具备 Python 计算服务。只允许未删失独立 log10 CFU 线性时间序列。网格一致性不等于全局最优或完整置信区间。F 参考为近似，不能用于现有删失似然模型。浏览器交互与 HTTP 接口按本手册独立验收。专项 Python 测试共 35 项（`test_coverage.py` 15、`test_profile_likelihood.py` 10、`test_two_stage_regoes.py` 10）。
+仅绑定 127.0.0.1；不上传外网、不保存输入。服务限制请求 512 KiB、CSV 2000 行，一次只执行一组分析。公开静态网页只提供界面说明，不具备 Python 计算服务。只允许未删失独立 log10 CFU 线性时间序列。网格一致性不等于全局最优或完整置信区间。F 参考为近似；R07 已提供可选 Tobit 一阶段（`censoring='tobit'`），其 F 覆盖率 0.841–0.897，仍低于名义 0.95（见 `docs/R07-optimization.md` §D5）。浏览器交互与 HTTP 接口按本手册独立验收。专项 Python 测试共 35 项（`test_coverage.py` 15、`test_profile_likelihood.py` 10、`test_two_stage_regoes.py` 10）。
 
 ## R03.1 增补（验证程序 1.1.0）
 
 第五种方法 `adaptive-eb`（界面标签「经验贝叶斯收缩 WLS-F（R03.1）」）：第一阶段仍为每组 OLS 斜率与方差 `v_i = s_i²/Sxx_i`（`df_i = m_i − 2`）；第二阶段把 `v_i` 向**设计先验** `v0_i = ŝ²_pool / Sxx_i` 收缩，`ŝ²_pool` 为自由度加权合并残差方差。方差齐性下 `r_i = v_i/v0_i` 满足 `E[r_i]=1`、`Var(r_i)=2/df_i`，故以 `λ = clip(Σ(2/df_i) / Σ(r_i−1)², 0, 1)` 度量收缩强度，并按自由度逐组取 `λ_i = ν0/(df_i+ν0)`、`ν0 = d̄·λ/(1−λ)`，权重 `w_i = 1/√((1−λ_i)v_i + λ_i v0_i)`。当所有组时间网格相同且方差齐性时 `λ→1`，退化为等权（与 OLS 一致）；时间网格或噪声异质时保留设计信息。第一阶段输出新增 `sxx` 与 `residual_variance` 两个字段（加性变更，不改变已有字段）。
 
-新增夹具：`validation/datasets/r03_synthetic_wide.csv`（21 组 × 12 点，0–2 h）与 `r03_synthetic_large.csv`（30 组 × 8 点，0–1.5 h），由 `validation/research_replication/make_r03_fixtures.py` 确定性生成。扩大样本的模拟验证见 `validation/research_replication/expanded_coverage.py` 与 `expanded_recovery.py`，方案与结果见 `docs/R03.1-upgrade.md`。
+新增夹具：`validation/datasets/r03_synthetic_wide.csv`（21 组 × 12 点，0–2 h）与 `r03_synthetic_large.csv`（30 组 × 8 点，0–1.5 h），由 `validation/research_replication/make_r03_fixtures.py` 确定性生成。扩大样本的模拟验证见 `validation/research_replication/archive/expanded_coverage.py`（R07 归档）与 `expanded_recovery.py`，方案与结果见 `docs/R03.1-upgrade.md`。
 
 ## R04 增补（验证程序 1.2.0）
 

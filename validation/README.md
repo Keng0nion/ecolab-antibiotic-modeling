@@ -10,14 +10,15 @@ Ecolab 的科学计算核心用原生 JavaScript 实现，测试也在 JavaScrip
 | --- | --- |
 | 解析解 vs DOP853 数值积分 | 最大偏差 `1.5e-12` log10 |
 | 本实现 vs JavaScript 轨迹（含加药/稀释/洗脱） | 最大偏差 `4.4e-15` log10 |
-| 独立拟合 ψmax / log10 N0（训练集 352 点） | 与仓库记录值相对差 `6.5e-7` / `6.2e-7` |
-| 独立拟合 macro RMSE | 相对差 `4.4e-9` |
+| 独立拟合 ψmax / log10 N0（训练集 352 点） | 与仓库记录值相对差 `5.7e-7` / `5.4e-7` |
+| 独立拟合 macro RMSE | 相对差 `3.8e-9` |
 | 开发集独立拟合（留出 176 点，与训练目标完全分离） | 见 `results/summary.md` 第 2 节 |
 | 95% 轮廓似然区间 | 与 JavaScript 端点相对差 `≤1.1e-6` |
 | 局部相关（ψmax 与 log10 N0） | `-0.993658`，与 JavaScript `-0.99365846` 一致 |
 | 模拟参数恢复（4 个主情景） | 偏差 `<1.1%`，重优化区间覆盖率 `19/20`–`24/24` |
 | 95% 区间覆盖率（3600 数据集，独立验证种子） | 渐近阈值 `0.9475`，Wilson `[0.942, 0.952]` |
-| 外部数据集（独立研究，5 种培养基） | 逐曲线 RMSE `0.011–0.028`；随机效应把合并偏差从真值的 27.8% 降到 0.2%，RMSE 降 3.7 倍；覆盖 `0.858 → 0.953` |
+| 外部数据集（独立研究，5 种培养基，43 条曲线 / 1,733 观测） | 逐曲线 RMSE `0.011–0.027`；每种培养基留 2 条留出，其余训练 |
+| 随机效应模拟（τ=0.08，5000 次重复） | 把合并偏差从真值的 27.8% 降到 0.2%，RMSE 降 3.7 倍；覆盖 `0.858 → 0.953` |
 
 同时它复现并量化了原项目自己记录的一个陷阱：**只用网格线性插值取轮廓端点会把区间压窄约 10 倍**。真实数据上 ψmax 的网格端点给出 `[0.42162, 0.42454]`（±0.35%），二分求根后是 `[0.40797, 0.43892]`（±3.7%）；模拟数据上网格端点覆盖率只有 `5/24`，求根后是 `22/24`。
 
@@ -50,11 +51,16 @@ validation/
 ├── identifiability/        雅可比秩/条件数/相关性、轮廓区间、开发集独立拟合、残差自相关
 ├── external_validation/    独立研究的第二份 BW25113 数据：跨培养基拟合与留出评估
 ├── experimental_design/    剖面 Fisher 信息与 D-最优采样时刻
+├── replicates/             重复曲线分析（Cond00003 504 条）
+├── batch_effect/           跨轮次批次效应（Cond00007）
+├── accuracy/               精度诊断模块（B/T/V/W/X 线）
+├── reports/                验证报告（composition-parameter-model.md）
+├── research_replication/   R03–R09 研究复现脚本与归档（README 聚焦 R07 证据包与 R08/R09 更新）
 ├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）；R13 新增 check_requirements_lock.py
 ├── tests/                  pytest 套件（当前 420 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69）
 ├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.8.0）
-├── requirements.txt        兼容版本范围（CI 使用）
-├── requirements-lock.txt   基线环境精确版本（Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
+├── requirements.txt        兼容版本范围（validate-python 使用）
+├── requirements-lock.txt   基线环境精确版本（python-reproduce 使用；Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
 ```
 
@@ -63,11 +69,11 @@ validation/
 ## 快速开始
 
 ```bash
-# 兼容范围（CI 使用）或精确锁定基线环境（Python 3.12.7）
-python -m pip install -r validation/requirements.txt
+# 精确锁定基线环境（Python 3.12.7；python-reproduce 使用）或兼容范围（validate-python 使用）
 python -m pip install -r validation/requirements-lock.txt
+python -m pip install -r validation/requirements.txt
 
-# 全部阶段（覆盖率阶段约 4–6 分钟，其余合计不到 1 分钟）
+# 全部阶段（覆盖率阶段约 4–6 分钟，视机器与并行度而定；replicates/batch 阶段各需拟合 504/564 条曲线，CI 用缩减规模）
 python validation/run_validation.py all
 
 # 只跑某一阶段
@@ -77,6 +83,8 @@ python validation/run_validation.py recovery
 python validation/run_validation.py coverage
 python validation/run_validation.py design
 python validation/run_validation.py external
+python validation/run_validation.py replicates
+python validation/run_validation.py batch
 
 # 快速冒烟（减少重复次数）／只打印不写文件
 python validation/run_validation.py all --quick
@@ -86,7 +94,7 @@ python validation/run_validation.py all --no-write
 python -m pytest validation/tests
 ```
 
-覆盖率与异质性阶段默认用 4 个工作进程；内存紧张或需要缩短运行时可用环境变量调整：
+覆盖率与异质性阶段默认最多 4 个工作进程（覆盖率按 CPU 数一半、上限 4；异质性默认 4）；内存紧张或需要缩短运行时可用环境变量调整：
 
 ```bash
 ECOLAB_VALIDATION_WORKERS=2 python validation/run_validation.py coverage
@@ -97,11 +105,15 @@ ECOLAB_COVERAGE_REPLICATES=20 python validation/run_validation.py coverage
 # 异质性模拟每个水平重复数与曲线数扫描重复数（默认 5000 / 800）
 ECOLAB_HETEROGENEITY_REPLICATES=200 ECOLAB_HETEROGENEITY_SWEEP=50 \
   python validation/run_validation.py external
+
+# CI 缩减曲线数（默认不限制；CI 用 80 / 40）
+ECOLAB_REPLICATES_MAX_CURVES=80 ECOLAB_BATCH_MAX_CURVES=40 \
+  python validation/run_validation.py all
 ```
 
 `results/` 里提交的数字用的是完整规模（覆盖率 200/单元、异质性 5000/水平）。CI 只验证流程能跑通，因此用缩减规模。
 
-`results/summary.md` 是自动生成的完整报告，`results/*.json` 是机器可读的明细。
+`results/summary.md` 是自动生成的完整报告，`results/*.json` 是机器可读的明细。注：`results/summary.md` 为 1.0.0 历史快照的自动生成文件，个别文字未随扩样更新（如第 6 节仍写“每种培养基 4 条训练曲线 + 2 条留出曲线”、第 7 节把曲线间 SD 写成约 `0.0255`，实为随机效应 τ，同文件表格为 `0.02802`；第 6 节仍写 `CC-BY-4.0`，来自冻结的 `external.json` `dataset.license`）；以 `results/*.json` 与本 README 的“许可未核实”为准（R12 未改生成文件）。
 
 ## 八个阶段在做什么
 
@@ -179,7 +191,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 | 设计 | 点数 | D-效率 | SE(ψmax) | SE(log10 N0) |
 | --- | --- | --- | --- | --- |
-| 全网格（0.5–22 h 每 0.5 h） | 45 | 1.00 | 0.00425 | 0.0444 |
+| 全网格（0–22 h 每 0.5 h，含 t=0） | 45 | 1.00 | 0.00425 | 0.0444 |
 | 均匀 12 点 | 12 | 0.253 | 0.00855 | 0.0889 |
 | 12 点 D-最优 | 12 | **0.500** | 0.00610 | 0.0641 |
 | 仅前 6 h 的 12 点 | 12 | `7.9e-8` | 2.36 | 409 |
@@ -188,9 +200,9 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 ### 6. 外部数据集验证（`external_validation/`）
 
-前面的阶段都在仓库自带的同一份数据上做。这个阶段换一份**独立发表**的 BW25113 数据：Aida 与 Ying 的 Figshare 31239436（CC BY 4.0），5 种化学成分明确培养基、30 条曲线、1,163 个观测。同菌株、不同培养基化学组成，可以直接检验「仓库里的标定是菌株性质还是这批数据的性质」。
+前面的阶段都在仓库自带的同一份数据上做。这个阶段换一份**独立发表**的 BW25113 数据：Zhang、Sawamura 与 Ying 的 Figshare 31239436（数据集文件 `metadata.source.authors` 仍记为 Aida 与 Ying，见 `docs/data-inventory-accuracy.md` §3.4；许可未核实：Figshare API 元数据为 null，DataCite 记录 CC BY 4.0，见 `docs/data-license-note.md`），5 种化学成分明确培养基、43 条曲线、1,733 个观测（12 / 12 / 7 / 6 / 6 条）。同菌株、不同培养基化学组成，可以直接检验「仓库里的标定是菌株性质还是这批数据的性质」。
 
-每种培养基 4 条训练曲线 + 2 条留出曲线。留出 RMSE 在冻结全部训练参数后计算，不重新校准 `b`、`s`。同时把每条曲线**单独**再拟一次，用来把「生长律不对」和「重复曲线不一致」这两种失败分开——它们要用完全不同的办法修。
+每种培养基留 2 条作留出曲线，其余作训练曲线（12 条曲线的培养基为 10+2；7 条为 5+2；6 条为 4+2）。留出 RMSE 在冻结全部训练参数后计算，不重新校准 `b`、`s`。同时把每条曲线**单独**再拟一次，用来把「生长律不对」和「重复曲线不一致」这两种失败分开——它们要用完全不同的办法修。
 
 | 培养基 | 曲线数 | 起始离散 | 逐曲线 RMSE | 合并 RMSE | 合并/逐曲线 | 随机效应 ψmax | I² | 判定 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -203,7 +215,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 三个结论：
 
 - **生长律够用。** 逐曲线单独拟合时，5 种培养基的 macro RMSE 全部在 `0.011–0.027`。没有任何一种培养基需要换模型形式。
-- **合并拟合的前提被破坏。** 两种失败培养基的重复曲线起始时间相差 2.5–3.5 h（明显分成两簇，像是两个接种批次），而合并拟合要求所有曲线共用一套 `(ψmax, log10 N0)`。前提不成立，残差就放大到逐曲线水平的 6–15 倍；离散 ≤0.5 h 的三种培养基比值只有 1.03–1.33。
+- **合并拟合的前提被破坏。** 两种失败培养基的重复曲线起始时间相差 2.5–3.5 h（明显分成两簇，像是两个接种批次），而合并拟合要求所有曲线共用一套 `(ψmax, log10 N0)`。前提不成立，残差就放大到逐曲线水平的 7.5–14.2 倍（表中 7.46 / 14.20）；离散 ≤0.5 h 的三种培养基比值只有 1.17–1.56。
 - **加滞后参数救不了。** 这是被显式检验并否定的方案：把模型扩成 `(ψmax, log10 N0, λ)` 重新拟合，合并残差从 `0.104 → 0.104`、`0.168 → 0.168`，几乎没有变化。因为滞后是**逐曲线**的，条件层面加一个 λ 仍然强制所有曲线共用一个 λ，与数据冲突。
 
 ### 7. 重复曲线分析（`replicates/`）
@@ -304,7 +316,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 外部数据集因此从每培养基 6 条扩到**最多 12 条**（`SW` 与 `SI` 各 12 条，`LE_c00187` 7 条，两个 `LE` 只有 6 条可用），观测数从 1,163 增到 1,733。`SW` 的 ψmax 标准误从 `0.017` 降到 `0.011`，`SI` 从 `0.003` 降到 `0.002`。
 
-`ψmax` 跨培养基从 `0.178` 到 `0.654`（逐曲线中位数，相对跨度 `1.07`）。这是培养基的性质，不是估计误差——「BW25113 的 ψmax 是 0.423」只在原条件下成立。
+`ψmax` 跨培养基从 `0.1793` 到 `0.6628`（逐曲线中位数，中位 `0.4419`，相对跨度 `1.09`）。这是培养基的性质，不是估计误差——「BW25113 的 ψmax 是 0.423」只在原条件下成立。
 
 数据的选择规则写在 `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/README.md`，其中一条值得单独说：**按是否真的生长筛培养基**。源数据里有大量 24 小时几乎不动的曲线，拟合它们会得到很小的残差，却什么也没证明。
 
@@ -312,7 +324,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 | 项 | JavaScript | 本程序 |
 | --- | --- | --- |
-| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.12（基线环境 3.12.7；`requirements.txt` 兼容 3.10+，CI 用 3.12） |
+| 语言/运行时 | Node 20.19+ / 浏览器 | Python 3.12（基线环境 3.12.7；`requirements.txt` 兼容 3.10+，CI 安装 `requirements-lock.txt` 的 3.12.7 精确版本） |
 | 优化器 | 自研有界 DE → Nelder–Mead | SciPy L-BFGS-B 多起点 |
 | 线性代数 | 手写对称特征分解 | NumPy `eigh` / `slogdet` |
 | 约束最小二乘 | 候选枚举 | 解析活动集 + `lsq_linear` 对照 |
@@ -325,7 +337,7 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 - 所有随机性来自显式种子：恢复实验用 `base_seed + 1000·crc32(scenario) + replicate`，不用进程级随机化哈希。
 - 结果 JSON 记录 Python / NumPy / SciPy 版本与仓库提交号。
-- 基线验证环境为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，精确版本见 `validation/requirements-lock.txt`；R07 报告证据包在 Python 3.13 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 环境生成（见 `docs/R07-optimization.md` §十），两套环境分别记录，不混用。
+- 基线验证环境为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，精确版本见 `validation/requirements-lock.txt`；R07 报告证据包在同一套 Python 3.12.7 栈生成（见 `docs/R07-optimization.md` §十；zip 的 `launcher.json`、11 个阶段 `config.json`、`inspection/README-REPORT.md` 第 15–20 行记录一致）。Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4 属于 archived primary simulation / earlier validation manifest（论文 §4a；`inspection/evidence/validation-all/run_manifest.json`）与预同步基线检查环境（`inspection/evidence/baseline-state.md` 第 5–6 行；`acceptance-ledger` L01–L08、L11–L27），不是 R07 证据包环境。
 - 同一软件栈上重跑得到逐位相同的数值；跨 SciPy 版本末位可能变化，`results/summary.md` 中的比对阈值按 `1e-3` 相对差设计，留出余量。
 
 ## 局限（必读）
@@ -339,4 +351,4 @@ I_prof = JθᵀJθ − JθᵀJη (JηᵀJη)⁻¹ JηᵀJθ
 
 ## English summary
 
-This directory is an independent Python re-implementation of the Ecolab scientific core, written from the published equations rather than translated from the JavaScript. It exists to test cross-language and cross-library reproducibility: the analytic advance is compared against DOP853 integration and against the JavaScript CLI trajectory (agreement to `4.4e-15` log10); the latent model is refitted with SciPy L-BFGS-B twice — once on the 352 training observations (agreement with the recorded JavaScript estimates to `~6e-7` relative) and once on the 176 held-out development observations, with no shared starting values or recorded parameters; 95% profile-likelihood intervals are recomputed with root refinement (agreement `≤1.1e-6`); parameter recovery is measured on synthetic data with known truth; the nominal 95% coverage of those intervals is calibrated on 3600 simulated datasets and then measured out of sample on 3600 more with independent seeds, comparing the asymptotic `chi2` threshold against a finite-sample `F` reference; a profiled Fisher-information D-optimal design is computed for the sampling times; and the same model is refitted to a second, independently published BW25113 dataset across five chemically defined media, with four training and two held-out curves per medium. That external stage refits every curve on its own as well as pooled, and shows the growth law is adequate everywhere (`0.011–0.027` OD per curve) while pooled fitting fails only in the two media whose replicate curves start 2.5–3.5 h apart (`6–15x` the per-curve residual). Adding a lag parameter was tested and rejected: it leaves the pooled residual unchanged at `0.104` and `0.168`, because the lag is curve-specific rather than condition-specific. Random-effects pooling of the per-curve estimates removes the resulting bias — in a 5000-replicate simulation at the observed between-curve spread of `tau = 0.08`, the pooled estimate is off by 27.8% of the truth while the random-effects estimate is off by 0.2%, with a 3.7x lower RMSE; at `tau = 0` the two are equivalent, so the gain is not unconditional. Interval reliability is a separate axis: DerSimonian–Laird covers `0.858` at `k = 4` while REML with a Hartung-Knapp-Sidik-Jonkman interval covers `0.953`. Precision beyond that is a design lever, not an estimator one — standard error falls as `1/sqrt(k)`, giving a 27.2% reduction at eight curves and 38.9% at twelve. `psiMax` ranges from `0.178` to `0.654` across media, so it is not a strain constant. Passing these checks supports numerical and statistical reproducibility only — not condition matching, experimental generalisation, or clinical validity. Coverage numbers are conditional on the stated design and do not transfer to other sampling schemes.
+This directory is an independent Python re-implementation of the Ecolab scientific core, written from the published equations rather than translated from the JavaScript. It exists to test cross-language and cross-library reproducibility: the analytic advance is compared against DOP853 integration and against the JavaScript CLI trajectory (agreement to `4.4e-15` log10); the latent model is refitted with SciPy L-BFGS-B twice — once on the 352 training observations (agreement with the recorded JavaScript estimates to `5.7e-7` / `5.4e-7` relative on `psiMax` / `log10 N0`, macro RMSE `3.8e-9`) and once on the 176 held-out development observations, with no shared starting values or recorded parameters; 95% profile-likelihood intervals are recomputed with root refinement (agreement `≤1.1e-6`); parameter recovery is measured on synthetic data with known truth; the nominal 95% coverage of those intervals is calibrated on 3600 simulated datasets and then measured out of sample on 3600 more with independent seeds, comparing the asymptotic `chi2` threshold against a finite-sample `F` reference; a profiled Fisher-information D-optimal design is computed for the sampling times; and the same model is refitted to a second, independently published BW25113 dataset across five chemically defined media (43 curves, 1,733 observations), leaving two held-out curves per medium and the rest for training (10+2, 10+2, 5+2, 4+2, 4+2). That external stage refits every curve on its own as well as pooled, and shows the growth law is adequate everywhere (`0.011–0.027` OD per curve) while pooled fitting fails only in the two media whose replicate curves start 2.5–3.5 h apart (`7.5–14.2x` the per-curve residual). Adding a lag parameter was tested and rejected: it leaves the pooled residual unchanged at `0.104` and `0.168`, because the lag is curve-specific rather than condition-specific. Random-effects pooling of the per-curve estimates removes the resulting bias — in a 5000-replicate simulation at the observed between-curve spread of `tau = 0.08`, the pooled estimate is off by 27.8% of the truth while the random-effects estimate is off by 0.2%, with a 3.7x lower RMSE; at `tau = 0` the two are equivalent, so the gain is not unconditional. Interval reliability is a separate axis: DerSimonian–Laird covers `0.858` at `k = 4` while REML with a Hartung-Knapp-Sidik-Jonkman interval covers `0.953`. Precision beyond that is a design lever, not an estimator one — standard error falls as `1/sqrt(k)`, giving a 27.2% reduction at eight curves and 38.9% at twelve. `psiMax` ranges from `0.1793` to `0.6628` across media (median `0.4419`, relative spread `1.09`), so it is not a strain constant. Passing these checks supports numerical and statistical reproducibility only — not condition matching, experimental generalisation, or clinical validity. Coverage numbers are conditional on the stated design and do not transfer to other sampling schemes.

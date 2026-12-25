@@ -14,7 +14,7 @@
 | A1 R05 验证脚本 | 修正 `r05_validation.py` 的 `fcrit`（`F(1, m−4)` → `F(1, n_groups−4)=F(1,17)=4.4513`）与 DL 分母（截距式 → 回归式 `Σ a_i(1−h_ii)`）；`fit is None` 分支按 4 参数写行。`docs/R05-optimization.md` 文首加 R08 勘误，历史表保留不改写；未重跑 8,000 数据集。 |
 | A2 Mammen 乘子 | `r07_wild_hc2_diagnostic.py` 的 Mammen 乘子由 `r=√2`（方差 0.25）改为 `r=√5`（方差 1）；抽出 `two_point_multiplier`；新增 `--out` 与 `main()`；保留探索脚本定位。 |
 | A3/A10 R07 证据脚本 | `r07_evidence.py` 新增正确键 `n_improved_gt_1e-6`（保留旧键兼容既有证据）；边界用 `np.exp(H[1])*SIGN[1]`；scenario 6 通过 `TRUTHS` 查找；`profile_intervals` 读取前检查 `status`；`fit_failed` 分支补 `__all__` 行。`paper_number_check.py` 兼容新旧键。 |
-| A4 Tobit 脚本 | `r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` docstring 修正为 log10 单位（引擎与 R 表均为 log10，不乘 ln 10）；清理未使用导入。 |
+| A4 Tobit 脚本 | `r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` docstring 单位说明（R08 曾改为 log10；R12 核实 R 表与 parity 循环均为 ln 单位后更正为 natural-log units，见 `docs/R12-optimization.md`）；清理未使用导入。 |
 | A12 参数盒 patch | `r07_box_relaxation.py` 用 `_box` context manager 保存/恢复模块全局 `L/H`，避免同进程后续调用被污染。 |
 | A13 `tobit_slope` 边界 | 增加输入校验：`n≥3`、至少 2 个不同时间点、`t/y/lod` 有限、`censored` 长度一致且为 bool/0/1、`lod` 可广播；非法输入抛明确 `ValueError`。合法输入与默认 `stage_one` 路径数值不变（CLI 五方法 JSON 逐字节相同）。 |
 | B 测试强度 | 新增 `validation/tests/test_r08_optimization.py` **20 项**（只新增，不改既有测试）；Python 基线 233 → **253 passed**。 |
@@ -51,7 +51,7 @@
 ### A4 Tobit 脚本硬编码与单位说明
 
 - `r07_tobit_lod.py`：从 `two_stage_regoes` 导入 `L, H`，`trial()` 的边界判断改用 `L/H`；清理未使用导入（`NAMES`、`_hc3_factors`、`AR1_RHO`、`CONTAM_SHIFT`、`OUTLIER_FACTOR`、`REGIME_SD`、`TAU_SLOPE_SD`、`TREND_SD`、`_TREND_Z`）。
-- `r07_tobit.py`：docstring 原称“引擎按 log10 工作，斜率/SE 乘 ln 10 比较”，实际 `rows_for_file` 把 `paper_stage_rows` 的 ln 值除以 `LN10` 转成 log10，R 表也是 log10，直接比较；已改为“log10 CFU/mL per hour units（both log10-based; no ln 10 conversion）”；清理未使用 `math`、`numpy` 导入。
+- `r07_tobit.py`：docstring 原称“引擎按 log10 工作，斜率/SE 乘 ln 10 比较”。R08 曾改为“log10 CFU/mL per hour units（both log10-based; no ln 10 conversion）”，但核实 `stage1-slopes-r.csv`、`check_foerster_censreg.R:34`（R `log` 为自然对数）与 parity 循环（`paper_stage_rows` 返回 `math.log(cfu)`，直接传给 `tobit_slope`）后，确认 R 表与 parity 比较均为 **ln 单位**；`rows_for_file` 的 `/ LN10` 仅用于 `stage_one`/`analyze` 路径。R12 已将 docstring 更正为 natural-log units（见 `docs/R12-optimization.md`）；清理未使用 `math`、`numpy` 导入。
 - **验证**：`test_tobit_lod_simulate_matches_r06_lod_truncation` 断言 `simulate_lod` 与 R06 `simulate(..., "lod", ...)` 的截断值逐项相同、删失标记与 `<= LOD_LOG10` 一致。
 
 ### A12 `r07_box_relaxation.py` 参数盒恢复
@@ -101,8 +101,8 @@
 
 ### C-01/C-02 环境说明与锁定
 
-- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（CI 使用）。
-- 统一环境说明：R07 证据包生成环境为 Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4（`docs/R07-optimization.md` §十、`validation/research_replication/README.md`）；当前仓库基线验证环境为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4（`validation/README.md`、`SOURCE-README.md`、lock 文件）。两套环境分别记录，不混用。
+- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（本地兼容；R13 起 CI 改为安装 `validation/requirements-lock.txt`，见 R13 分支文档）。
+- 环境说明（R08 当时记录 + R12 更正）：R08 当时把 R07 证据包记为 Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4，把当前基线验证环境记为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，两套分别记录（`docs/R07-optimization.md` §十、`validation/research_replication/README.md`、`validation/README.md`、`SOURCE-README.md`、lock 文件）。**R12 核实 zip 后更正**：R07 证据包实际为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4 / Node 20.19.0（`launcher.json`、11 个阶段 `config.json`、`inspection/README-REPORT.md` 第 15–20 行；`acceptance-ledger` L28–L44），与当前基线同一套 Python 栈；3.13.12 / 2.5.5 / 1.18.1 / 3.1.2 / 8.4.2 / 22.23.4 是预同步基线检查环境（`inspection/evidence/baseline-state.md` 第 5–6 行；`acceptance-ledger` L01–L08、L11–L27）与 archived validation-all 运行（`inspection/evidence/validation-all/run_manifest.json`；论文 §4a 所称 earlier validation manifest）的记录，不是 R07 证据包环境。
 - `docs/R07-optimization.md` §十 注明 `matplotlib` 仅 `paper_tables.py` 需要，为可选依赖。
 
 ### C-05/C-06 `run_r07.sh`
@@ -113,13 +113,13 @@
 
 ### C-07/C-08/C-09/C-12/C-14/C-03 文档修正
 
-- `docs/INDEX.md`：补 `analysis-plan.md`、`deviations.md`；加入 `R08-optimization.md`；重排阅读顺序编号（1–74 + `release-notes-6.0.0.md`）；修正计数为 76 份顶层文档（含索引）；`R03-local-research` 说明改为 R03.1–R07；`changelog` 说明改为 R03–R08；状态汇总同步。脚本核对：除 `INDEX.md` 自身外无缺失链接。
-- `validation/README.md`：测试计数 96 → 253（基线 233 + R08 新增 20）；`results/` 标注为 1.0.0 历史基线快照（当前验证程序 1.6.0）；Python 运行时改为 3.12（基线 3.12.7，requirements 兼容 3.10+，CI 用 3.12）；快速开始补 lock 文件；复现性补两套环境说明。
+- `docs/INDEX.md`：补 `analysis-plan.md`、`deviations.md`；加入 `R08-optimization.md`；重排阅读顺序编号（1–74 + `release-notes-6.0.0.md`）；修正计数为 76 份顶层文档（含索引）；`R03-local-research` 说明改为 R03.1–R07；`changelog` 说明改为 R03–R08；状态汇总同步。脚本核对：除 `INDEX.md` 自身外无缺失链接。（R08 时遗留编号重复 24/缺 25、状态汇总漏 `deviations`、`release-notes-6.0.0.md` 未在末行，已由 R12 修正。）
+- `validation/README.md`：测试计数 96 → 253（基线 233 + R08 新增 20）；`results/` 标注为 1.0.0 历史基线快照（当前验证程序 1.6.0）；Python 运行时改为 3.12（基线 3.12.7，requirements 兼容 3.10+，CI 用 3.12）；快速开始补 lock 文件；复现性补两套环境说明（R08 当时误将 R07 证据包记为 3.13.12 栈；R12 核实 zip 后更正为同一套 Python 3.12.7 栈）。
 - `docs/R07-optimization.md`：§九 补当前公开仓库基线（Python 233 → R08 后 253；Node 979 passed + 2 skipped；重负载下 `release.test.js` 可能 600 s 超时，单独重跑通过）；§十 补环境说明与 matplotlib 可选；§D3 后补 R08 注记：Foerster 数据集 README 仍保留 R06 旧表述、`checksums.json` 的 `"files": 2056` 实为观测行数且未覆盖 `published-parameter-mapping.json`/`LICENSE-NOTE.md`，为保持 v1 校验和不变均未改动。
 - `docs/R05-optimization.md`：文首 R08 勘误（见 A1）。
 - `docs/changelog.md`：新增 R08 条目。
 - `SOURCE-README.md`：更新到 R08（版本 1.6.0、R08 变更表、测试计数 253、lock 文件、R08 复现命令、种子说明）。
-- `validation/research_replication/README.md`：环境段落区分 R07 证据环境与基线验证环境；HC2 行补 `--out` 与 Mammen `r=√5` 修正；说明 launcher 新增步骤。
+- `validation/research_replication/README.md`：环境段落区分 R07 证据环境与基线验证环境（R08 当时误记 R07 为 3.13.12 栈；R12 核实 zip 后更正为同一套 Python 3.12.7 栈）；HC2 行补 `--out` 与 Mammen `r=√5` 修正；说明 launcher 新增步骤。
 
 ### C-10 `check:syntax` 覆盖全部生产 JS
 
@@ -171,8 +171,8 @@ R08 调研由 3 个只读子代理完成（A 数值/统计与测试强度、B �
 3. **Mammen 乘子方差 0.25**（A2）：`r07_wild_hc2_diagnostic.py` 原用 `r=√2`；R08 改为 `r=√5`。该脚本为探索性诊断，未进入生产路径；R07 的“无稳定改善”结论仍以修正后脚本重跑为准（本轮未重跑 80 数据集）。
 4. **Foerster 数据集 README 旧表述**（C-03）：`validation/datasets/foerster-2016-timekill-v1/README.md` 仍把 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5 列为无有限 MLE；实际 R07 更正为 19_3 Gen 2.5、19_3 Spec 50、22_3 CIP 0.15625（19_3 CIP 两个组是有限 MLE 但 σ 到边界，R 返回 NA SE）。为保持 v1 校验和不变，R08 不改该文件，只在 `docs/R07-optimization.md` §D3 后加注记。
 5. **Foerster `checksums.json` 元数据**（C-04）：`"files": 2056` 实为观测行数；`published-parameter-mapping.json`、`LICENSE-NOTE.md` 不在 `sha256` 映射。为保持 v1 校验和不变未改动，记录为已知问题。
-6. **环境版本说明冲突**（C-01）：R07 文档 §十（Python 3.13 / numpy 2.5.5）与 replication README / SOURCE-README（Python 3.12.7 / numpy 1.26.4）不一致；R08 明确区分“R07 证据生成环境”与“当前基线验证环境”，并新增 lock 文件。
-7. **`docs/INDEX.md` 漏列与计数错误**（C-07）：原漏 `analysis-plan.md`、`deviations.md`，计数重复计算 R07 文档；R08 已补全并重排编号，现覆盖 76 份顶层文档（含索引）。
+6. **环境版本说明冲突**（C-01）：R08 当时记录 R07 文档 §十（Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2；Node 22.23.4）与 replication README / SOURCE-README（Python 3.12.7 / numpy 1.26.4）不一致，并据此区分两套环境、新增 lock 文件；R08 当时未更正 R07 文档 §十。**R12 核实 zip 后更正**：R07 证据包实际为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4 / Node 20.19.0（`launcher.json`、11 个阶段 `config.json`、`inspection/README-REPORT.md` 第 15–20 行；`acceptance-ledger` L28–L44）；R08 当时所记 3.13.12 / 2.5.5 / 1.18.1 / 3.1.2 / 8.4.2 / 22.23.4 是预同步基线检查环境（`baseline-state.md` 第 5–6 行；L01–L08、L11–L27）与 archived validation-all 运行（`validation-all/run_manifest.json`；论文 §4a）的记录，不是 R07 证据包环境。
+7. **`docs/INDEX.md` 漏列与计数错误**（C-07）：原漏 `analysis-plan.md`、`deviations.md`，计数重复计算 R07 文档；R08 已补全并重排编号，现覆盖 76 份顶层文档（含索引）。（R08 时遗留编号重复 24/缺 25、状态汇总漏 `deviations`、`release-notes-6.0.0.md` 未在末行，已由 R12 修正。）
 8. **`validation/README.md` 过期**（C-08/C-12）：原写 96 项测试、Python 3.10+、`results/` 为“最近一次运行”；R08 更新为 253 项、Python 3.12 基线、`results/` 为 1.0.0 历史快照。
 9. **`paper_number_check.py` mHK 同义反复**（A9）：原 `code` 与 `paper_formula` 同一表达式；R08 改为独立数值参考。
 10. **`run_r07.sh` box-relaxation seed 记录**（C-05）：原 config 只记录 20261226，未记录 stress seed 20261229；R08 已补 `simulation_seed`/`stress_seed`。
