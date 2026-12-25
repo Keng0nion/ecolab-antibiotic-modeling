@@ -425,7 +425,8 @@ def _trigamma_inverse(x: float) -> float:
     if not np.isfinite(x) or x <= 0:
         return float('inf')
     if x > 1e7:
-        return 1.0 / np.sqrt(x)
+        y0 = 1.0 / np.sqrt(x - np.pi ** 2 / 6.0)
+        return float(y0 - 1.2020569031595942 * y0 ** 4)
     if x < 1e-6:
         return 1.0 / x
     y = 0.5 + 1.0 / x
@@ -438,6 +439,29 @@ def _trigamma_inverse(x: float) -> float:
             return float(y_new)
         y = y_new
     return float(y)
+
+
+def _pooled_scale(var, df1):
+    """Finite positive pooled variance used as a fallback scale."""
+    var = np.asarray(var, float)
+    df1 = np.asarray(df1, float)
+    mask = np.isfinite(var) & (var > 0) & np.isfinite(df1) & (df1 > 0)
+    if np.any(mask):
+        v = var[mask]
+        d = df1[mask]
+        total = float(np.sum(d))
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            if total > 0:
+                pooled = float(np.sum(d * v) / total)
+                if np.isfinite(pooled) and pooled > 0:
+                    return pooled
+            mean = float(np.mean(v))
+            if np.isfinite(mean) and mean > 0:
+                return mean
+            median = float(np.median(v))
+        if np.isfinite(median) and median > 0:
+            return median
+    return float(np.finfo(float).tiny)
 
 
 def fit_f_dist(var, df1):
@@ -457,15 +481,16 @@ def fit_f_dist(var, df1):
     emean = float(np.mean(e))
     evar = float(np.var(e, ddof=1) - np.mean(polygamma(1, df1 / 2.0)))
     if not np.isfinite(evar) or evar <= 0:
-        total = float(np.sum(df1))
-        pooled = float(np.sum(df1 * var) / total) if total > 0 else float(np.mean(var))
-        return pooled, float('inf')
+        return _pooled_scale(var, df1), float('inf')
     d0 = 2.0 * _trigamma_inverse(evar)
     if not np.isfinite(d0) or d0 <= 0:
-        total = float(np.sum(df1))
-        pooled = float(np.sum(df1 * var) / total) if total > 0 else float(np.mean(var))
-        return pooled, float('inf')
-    s0_sq = float(np.exp(emean + digamma(d0 / 2.0) - np.log(d0 / 2.0)))
+        return _pooled_scale(var, df1), float('inf')
+    with np.errstate(over='ignore', under='ignore'):
+        s0_sq = float(np.exp(emean + digamma(d0 / 2.0) - np.log(d0 / 2.0)))
+    if not np.isfinite(s0_sq):
+        s0_sq = _pooled_scale(var, df1)
+    elif s0_sq <= 0:
+        s0_sq = float(np.finfo(float).tiny)
     return s0_sq, float(d0)
 
 
@@ -494,26 +519,51 @@ def _winsorized_moments(df1, df2, tail_p):
     if not np.isfinite(df2) or df2 > 1e12:
         df2 = np.inf
     p_lo, p_hi = tail_p[0], 1.0 - tail_p[1]
-    fq = _f_ppf(np.array([p_lo, p_hi]), df1, df2)
-    zq = np.log(fq)
-    q = fq / (1.0 + fq)
+    with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+        fq = _f_ppf(np.array([p_lo, p_hi]), df1, df2)
+        zq = np.log(fq)
+        q = fq / (1.0 + fq)
+    if not (np.isfinite(q).all() and q[1] > q[0]) and np.isfinite(df2):
+        df2 = max(float(df2), 0.01)
+        with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+            fq = _f_ppf(np.array([p_lo, p_hi]), df1, df2)
+            zq = np.log(fq)
+            q = fq / (1.0 + fq)
     nodes = q[0] + (q[1] - q[0]) * _GL_NODES
     fnodes = nodes / (1.0 - nodes)
-    znodes = np.log(fnodes)
-    if np.isinf(df2):
-        dens = chi2_dist.pdf(df1 * fnodes, df1) * df1 / (1.0 - nodes) ** 2
-    else:
-        dens = f_dist.pdf(fnodes, df1, df2) / (1.0 - nodes) ** 2
-    q21 = q[1] - q[0]
-    mean = q21 * np.sum(_GL_WEIGHTS * dens * znodes) + np.sum(zq * tail_p)
-    var = q21 * np.sum(_GL_WEIGHTS * dens * (znodes - mean) ** 2) + np.sum((zq - mean) ** 2 * tail_p)
+    with np.errstate(divide='ignore', invalid='ignore', over='ignore'):
+        znodes = np.log(fnodes)
+        if np.isinf(df2):
+            dens = chi2_dist.pdf(df1 * fnodes, df1) * df1 / (1.0 - nodes) ** 2
+        else:
+            dens = f_dist.pdf(fnodes, df1, df2) / (1.0 - nodes) ** 2
+        q21 = q[1] - q[0]
+        wdens = _GL_WEIGHTS * dens
+        mean = q21 * np.sum(np.where(wdens > 0, wdens * znodes, 0.0)) + np.sum(zq * tail_p)
+        var = q21 * np.sum(np.where(wdens > 0, wdens * (znodes - mean) ** 2, 0.0)) + np.sum((zq - mean) ** 2 * tail_p)
     return float(mean), float(var)
+
+
+def _safe_scale_and_fstat(z, ztrendcorrected, fallback):
+    """Finite prior scale and F statistics for extreme log-variance trends."""
+    if not np.isfinite(ztrendcorrected):
+        ztrendcorrected = float(np.log(fallback)) if fallback > 0 else 0.0
+    if ztrendcorrected >= 700.0 or ztrendcorrected <= -700.0:
+        s20 = fallback
+    else:
+        s20 = float(np.exp(ztrendcorrected))
+        if not np.isfinite(s20) or s20 <= 0:
+            s20 = fallback
+    fstat = np.exp(np.clip(z - ztrendcorrected, -700.0, 700.0))
+    return s20, fstat
 
 
 def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
     """Core of limma ``fitFDistRobustly`` for equal residual df."""
     n = len(x)
     nr_s0, nr_d0 = fit_f_dist(x, df1) if nonrobust is None else nonrobust
+    if not np.isfinite(nr_s0) or nr_s0 <= 0:
+        nr_s0 = _pooled_scale(x, df1)
     prob = [winsor_tail_p[0], 1.0 - winsor_tail_p[1]]
     if all(p < 1.0 / n for p in winsor_tail_p):
         return dict(scale=nr_s0, df2=nr_d0, df2_shrunk=np.full(n, nr_d0),
@@ -532,8 +582,7 @@ def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
     if funval_inf <= 0:
         df2 = np.inf
         ztrendcorrected = ztrend + zwmean - mom_inf[0]
-        s20 = float(np.exp(ztrendcorrected))
-        fstat = np.exp(z - ztrendcorrected)
+        s20, fstat = _safe_scale_and_fstat(z, ztrendcorrected, nr_s0)
         tail_p = chi2_dist.sf(fstat * df1, df=df1)
         ranks = rankdata(fstat)
         empirical = (n - ranks + 0.5) / n
@@ -553,6 +602,8 @@ def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
     def fun(par):
         d2 = par / (1.0 - par)
         mom = _winsorized_moments(float(df1[0]), d2, winsor_tail_p)
+        if not (np.isfinite(mom[1]) and mom[1] > 0 and zwvar > 0):
+            return -np.inf
         return np.log(zwvar / mom[1])
 
     rbx = nr_d0 / (1.0 + nr_d0)
@@ -572,8 +623,7 @@ def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
         df2 = u / (1.0 - u)
     mom = _winsorized_moments(float(df1[0]), df2, winsor_tail_p)
     ztrendcorrected = ztrend + zwmean - mom[0]
-    s20 = float(np.exp(ztrendcorrected))
-    fstat = np.exp(z - ztrendcorrected)
+    s20, fstat = _safe_scale_and_fstat(z, ztrendcorrected, nr_s0)
     log_tail = f_dist.logsf(fstat, df1, df2)
     tail_p = np.exp(log_tail)
     ranks = rankdata(fstat)
@@ -589,7 +639,10 @@ def _fit_f_dist_robustly_equal(x, df1, winsor_tail_p, nonrobust=None):
         else:
             df2_outlier = np.log(0.5) / min_log * df2
             new_log = float(f_dist.logsf(np.max(fstat), df1[0], df2_outlier))
-            df2_outlier = np.log(0.5) / new_log * df2_outlier
+            if np.isfinite(new_log) and new_log < 0:
+                df2_outlier = np.log(0.5) / new_log * df2_outlier
+            else:
+                df2_outlier = 0.0
             df2_shrunk = pnot * df2 + pout * df2_outlier
         order = np.argsort(log_tail, kind='stable')
         ordered = df2_shrunk[order]
@@ -642,33 +695,38 @@ def fit_f_dist_robustly(var, df1, winsor_tail_p=(0.05, 0.1)):
         return dict(scale=s0, df2=d0, df2_shrunk=np.full(n, d0), tail_p_value=np.ones(n),
                     prob_outlier=np.zeros(n), df2_outlier=d0)
     nr_s0, nr_d0 = fit_f_dist(x, df1)
+    if not np.isfinite(nr_s0) or nr_s0 <= 0:
+        nr_s0 = _pooled_scale(x, df1)
+        nr_d0 = float('inf')
     if all(p < 1.0 / n for p in winsor_tail_p):
         return dict(scale=nr_s0, df2=nr_d0, df2_shrunk=np.full(n, nr_d0),
                     tail_p_value=np.ones(n), prob_outlier=np.zeros(n), df2_outlier=nr_d0)
     if len(df1) > 1 and float(np.max(df1)) - float(np.min(df1)) > 1e-14:
         df1max = float(np.max(df1))
         low = df1 < (df1max - 1e-14)
-        f = x[low] / nr_s0
-        if np.isfinite(nr_d0) and nr_d0 <= 1e12:
-            logsf = f_dist.logsf(f, df1[low], nr_d0)
-            logcdf = f_dist.logcdf(f, df1[low], nr_d0)
-            up = logsf < logcdf
-            ff = np.empty_like(f)
-            if np.any(up):
-                ff[up] = f_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max, nr_d0)
-            if np.any(~up):
-                ff[~up] = f_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max, nr_d0)
-        else:
-            logsf = chi2_dist.logsf(f * df1[low], df1[low])
-            logcdf = chi2_dist.logcdf(f * df1[low], df1[low])
-            up = logsf < logcdf
-            ff = np.empty_like(f)
-            if np.any(up):
-                ff[up] = chi2_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max) / df1max
-            if np.any(~up):
-                ff[~up] = chi2_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max) / df1max
+        with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+            f = x[low] / nr_s0
+            if np.isfinite(nr_d0) and nr_d0 <= 1e12:
+                logsf = f_dist.logsf(f, df1[low], nr_d0)
+                logcdf = f_dist.logcdf(f, df1[low], nr_d0)
+                up = logsf < logcdf
+                ff = np.empty_like(f)
+                if np.any(up):
+                    ff[up] = f_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max, nr_d0)
+                if np.any(~up):
+                    ff[~up] = f_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max, nr_d0)
+            else:
+                logsf = chi2_dist.logsf(f * df1[low], df1[low])
+                logcdf = chi2_dist.logcdf(f * df1[low], df1[low])
+                up = logsf < logcdf
+                ff = np.empty_like(f)
+                if np.any(up):
+                    ff[up] = chi2_dist.isf(np.exp(np.maximum(logsf[up], -700.0)), df1max) / df1max
+                if np.any(~up):
+                    ff[~up] = chi2_dist.ppf(np.exp(np.maximum(logcdf[~up], -700.0)), df1max) / df1max
+            transformed = ff * nr_s0
         x = x.copy()
-        x[low] = ff * nr_s0
+        x[low] = np.where(np.isfinite(transformed) & (transformed > 0), transformed, x[low])
         df1 = np.full(n, df1max)
     m = float(np.median(x))
     if m <= 0:
@@ -758,7 +816,16 @@ def weights(groups, method):
     if method == 'adaptive-eb':
         w, lam, _, _ = _adaptive_eb(groups)
         return w, lam
-    d = np.sum((v - v.mean()) ** 2); noise = np.sum(2 * v * v / (df + 2))
+    vmax = float(np.max(v))
+    if np.isfinite(vmax) and vmax > 0 and (vmax > 1e150 or float(np.min(v)) < 1e-150):
+        vn = v / vmax
+        with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+            d = float(np.sum((vn - vn.mean()) ** 2))
+            noise = float(np.sum(2 * vn * vn / (df + 2)))
+    else:
+        with np.errstate(over='ignore', under='ignore', invalid='ignore'):
+            d = float(np.sum((v - v.mean()) ** 2))
+            noise = float(np.sum(2 * v * v / (df + 2)))
     lam = 0. if method == 'WLS' else .5 if method == 'fixed' else float(np.clip((1 - 1 / n) * noise / d, 0, 1)) if d > 0 else 1.
     return 1 / np.sqrt((1 - lam) * v + lam * v.mean()), lam
 
@@ -803,13 +870,17 @@ def _algebraic_starts(c, y, w, n_keep=_ALGEBRAIC_STARTS):
     zmics = np.unique(np.r_[np.quantile(pos, [0.1, 0.25, 0.5, 0.75, 0.9]), pos.min() * 0.5, pos.max() * 2.0])
     zmics = np.clip(zmics, np.exp(L[3]) * 1.0001, np.exp(H[3]) * 0.9999)
     logc = np.log(np.maximum(c, 1e-300))
-    w2 = w * w
+    w_fit, _ = _fit_weights(w)
+    w2 = w_fit * w_fit
+    log_rho = {rho: float(np.log(rho)) for rho in _RHO_GRID}
     cands = []
     for k in _KAPPA_GRID:
+        log_k = float(np.log(k))
         for m in zmics:
-            x = logc - np.log(m)
+            log_m = float(np.log(m))
+            x = logc - log_m
             for rho in _RHO_GRID:
-                q = expit(k * x - np.log(rho))
+                q = expit(k * x - log_rho[rho])
                 g = (1.0 - q) + rho * q
                 wg = w2 * g
                 den = float(wg @ g)
@@ -821,8 +892,8 @@ def _algebraic_starts(c, y, w, n_keep=_ALGEBRAIC_STARTS):
                 if a_lo > a_hi:
                     continue
                 a = min(max(a, a_lo), a_hi)
-                z = np.array([np.log(a), np.log(a * rho), np.log(k), np.log(m)])
-                sse = float(np.sum((w * (predict(c, z) - y)) ** 2))
+                z = np.array([np.log(a), np.log(a * rho), log_k, log_m])
+                sse = float(np.sum((w_fit * (predict(c, z) - y)) ** 2))
                 cands.append((sse, z))
     cands.sort(key=lambda item: item[0])
     out = []
@@ -850,32 +921,71 @@ def _full_starts(seed, n_starts=_FULL_STARTS, c=None, y=None, w=None):
     return starts
 
 
-def _fit_full(c, y, w, starts):
+def _fit_weights(w):
+    """Normalize extreme weight scales for the optimizer; returns ``(w_fit, scale)``."""
+    w = np.asarray(w, float)
+    if w.size == 0:
+        return w, 1.0
+    wmax = float(np.max(w))
+    pos = w[w > 0]
+    if not np.isfinite(wmax) or wmax <= 0 or pos.size == 0:
+        return w, 1.0
+    if wmax > 1e3 or float(np.min(pos)) < 1e-3:
+        return w / wmax, wmax
+    return w, 1.0
+
+
+def _is_exact_fit(sse, w, y):
+    """Scale-invariant exact-fit test relative to the weighted response scale."""
+    scale = float(np.sum((np.asarray(w, float) * np.asarray(y, float)) ** 2))
+    tol = 1e-25 * scale if np.isfinite(scale) and scale > 0 else 0.0
+    return bool(np.isfinite(sse) and sse <= tol)
+
+
+def _fit_full(c, y, w, starts, collect=None):
     """Multi-start bounded WLS fit; returns ``(sse, result)`` of the best run."""
+    w_fit, w_scale = _fit_weights(w)
+
     def fun(z):
-        return w * (predict(c, z) - y)
+        return w_fit * (predict(c, z) - y)
 
     def jac(z):
-        return w[:, None] * model_jac(c, z)
+        return w_fit[:, None] * model_jac(c, z)
 
     best = None
-    for s in starts:
+    for idx, s in enumerate(starts):
         r = least_squares(fun, np.clip(s, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
-        val = float(r.fun @ r.fun)
+        val = float(r.fun @ r.fun) * w_scale * w_scale
+        if collect is not None:
+            collect.append(dict(index=idx, sse=(val if np.isfinite(val) else None),
+                                success=bool(r.success),
+                                optimality=(float(r.optimality) if np.isfinite(r.optimality) else None),
+                                nfev=int(r.nfev), z=[float(v) for v in r.x]))
         if np.isfinite(val) and (best is None or val < best[0]):
             best = (val, r)
     return best
 
 
+def _fit_success(r, sse):
+    """Accept a bounded least-squares run that converged or has a small optimality residual."""
+    if not np.isfinite(sse):
+        return False
+    if bool(r.success):
+        return True
+    opt = getattr(r, 'optimality', np.inf)
+    return bool(np.isfinite(opt) and opt <= 1e-6)
+
+
 def _restricted_fit(c, y, w, j, q, start):
     """Fit the model with log-parameter ``z_j`` fixed at ``q``; warm-started at ``start``."""
     mask = np.arange(4) != j
+    w_fit, w_scale = _fit_weights(w)
 
     def fun(z):
-        return w * (predict(c, z) - y)
+        return w_fit * (predict(c, z) - y)
 
     def jac(z):
-        return w[:, None] * model_jac(c, z)
+        return w_fit[:, None] * model_jac(c, z)
 
     def full(a):
         z = start.copy()
@@ -885,7 +995,8 @@ def _restricted_fit(c, y, w, j, q, start):
 
     r = least_squares(lambda a: fun(full(a)), np.clip(start[mask], L[mask], H[mask]),
                       jac=lambda a: jac(full(a))[:, mask], bounds=(L[mask], H[mask]), **_FIT_KW)
-    return float(r.fun @ r.fun), full(r.x), bool(r.success)
+    sse = float(r.fun @ r.fun) * w_scale * w_scale
+    return sse, full(r.x), _fit_success(r, sse)
 
 
 def fit_two_stage(c, y, w, starts=None, seed=20261202, n_starts=None):
@@ -1055,36 +1166,63 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
     """
     n = len(y)
     p = 4
-    v = 1.0 / (w * w)
+    with np.errstate(over='ignore', under='ignore', divide='ignore', invalid='ignore'):
+        v = 1.0 / (w * w)
+    if not np.isfinite(v).all() or np.any(v <= 0):
+        v = np.where(np.isfinite(v) & (v > 0), v, np.finfo(float).tiny)
     q = float(sse)
     i2 = max(0.0, (q - residual_df) / q) if q > 0 else 0.0
-    a = 1.0 / v
+    with np.errstate(over='ignore', divide='ignore', invalid='ignore'):
+        a = 1.0 / v
     J = w[:, None] * model_jac(c, z)
-    A = J.T @ J
-    try:
-        Ainv = np.linalg.inv(A)
-    except np.linalg.LinAlgError:
-        Ainv = np.linalg.pinv(A)
-    h = np.einsum('ij,jk,ik->i', J, Ainv, J)
-    denom = float(np.sum(a * (1.0 - h)))
+    with np.errstate(over='ignore', invalid='ignore'):
+        A = J.T @ J
+    if not np.isfinite(A).all():
+        Ainv = np.zeros((4, 4))
+    else:
+        try:
+            Ainv = np.linalg.inv(A)
+        except np.linalg.LinAlgError:
+            Ainv = np.linalg.pinv(A)
+    with np.errstate(over='ignore', invalid='ignore'):
+        h = np.einsum('ij,jk,ik->i', J, Ainv, J)
+    if not np.isfinite(h).all():
+        h = np.zeros_like(h)
+    with np.errstate(over='ignore', divide='ignore', invalid='ignore'):
+        denom = float(np.sum(a * (1.0 - h)))
+    if not np.isfinite(denom) or denom <= 0:
+        denom = 0.0
     tau_dl = max(0.0, (q - residual_df) / denom) if denom > 0 else 0.0
     # REML for tau^2 after rescaling v so that the fitted residual scale is 1
     s2 = sse / max(n - p, 1)
-    v_hat = v * s2
+    with np.errstate(over='ignore', invalid='ignore'):
+        v_hat = v * s2
+    if not np.isfinite(v_hat).all() or np.any(v_hat <= 0):
+        v_hat = np.where(np.isfinite(v_hat) & (v_hat > 0), v_hat, np.finfo(float).tiny)
 
     def neg_reml(log_tau2):
         tau2 = float(np.exp(log_tau2))
-        wt = 1.0 / np.sqrt(v_hat + tau2)
-        best = _fit_full(c, y, wt, [np.asarray(z, float), (L + H) / 2])
-        if best is None or not np.isfinite(best[0]):
-            return 1e12
-        sse_t, rt = best
-        zt = rt.x
-        Jt = wt[:, None] * model_jac(c, zt)
-        sign, logdet = np.linalg.slogdet(Jt.T @ Jt)
-        if sign <= 0:
-            return 1e12
-        return float(np.sum(np.log(v_hat + tau2)) + logdet + sse_t)
+        with np.errstate(over='ignore', divide='ignore', invalid='ignore'):
+            wt = 1.0 / np.sqrt(v_hat + tau2)
+            if not np.isfinite(wt).all():
+                return 1e12
+            try:
+                best = _fit_full(c, y, wt, [np.asarray(z, float), (L + H) / 2])
+            except (ValueError, np.linalg.LinAlgError, FloatingPointError):
+                return 1e12
+            if best is None or not np.isfinite(best[0]):
+                return 1e12
+            sse_t, rt = best
+            zt = rt.x
+            Jt = wt[:, None] * model_jac(c, zt)
+            try:
+                sign, logdet = np.linalg.slogdet(Jt.T @ Jt)
+            except np.linalg.LinAlgError:
+                return 1e12
+            if sign <= 0 or not np.isfinite(logdet):
+                return 1e12
+            val = float(np.sum(np.log(v_hat + tau2)) + logdet + sse_t)
+        return val if np.isfinite(val) else 1e12
 
     c0 = neg_reml(np.log(1e-12 * max(float(np.median(v_hat)), 1e-300)))
     hi = float(np.log(max(np.var(y) * 50.0, np.max(v_hat) * 50.0, 1e-12)))
@@ -1103,14 +1241,17 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
 
 def _restricted_fit_weights(c, y, w, start):
     """Full fit with given weights, warm-started at ``start``."""
+    w_fit, w_scale = _fit_weights(w)
+
     def fun(z):
-        return w * (predict(c, z) - y)
+        return w_fit * (predict(c, z) - y)
 
     def jac(z):
-        return w[:, None] * model_jac(c, z)
+        return w_fit[:, None] * model_jac(c, z)
 
     r = least_squares(fun, np.clip(start, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
-    return float(r.fun @ r.fun), r.x, bool(r.success)
+    sse = float(r.fun @ r.fun) * w_scale * w_scale
+    return sse, r.x, _fit_success(r, sse)
 
 
 def _variance_trend(groups, fitted):
@@ -1279,6 +1420,9 @@ class _Profile:
         self.mask = np.arange(4) != j
         self.cache = {float(z_best[j]): (sse_base, z_best.copy(), True)}
         self.failed = 0
+        self.retries = 0
+        self.retry_successes = 0
+        self.endpoint_records = {}
 
     def eval(self, q):
         q = float(q)
@@ -1288,71 +1432,169 @@ class _Profile:
         start = min(solved, key=lambda kv: abs(kv[0] - q))[1] if solved else self.z_best
         sse, zfull, ok = _restricted_fit(self.c, self.y, self.w, self.j, q, start)
         if not ok or not np.isfinite(sse):
+            for alt in (self.z_best, (L + H) / 2.0):
+                if np.array_equal(alt, start):
+                    continue
+                self.retries += 1
+                sse2, zfull2, ok2 = _restricted_fit(self.c, self.y, self.w, self.j, q, alt)
+                if ok2 and np.isfinite(sse2):
+                    sse, zfull, ok = sse2, zfull2, True
+                    self.retry_successes += 1
+                    break
+        if not ok or not np.isfinite(sse):
             self.failed += 1
             self.cache[q] = (np.inf, None, False)
         else:
             self.cache[q] = (sse, zfull, True)
         return self.cache[q]
 
+    def eval_ok(self, q):
+        return bool(self.eval(q)[2])
+
     def delta(self, q):
         sse = self.eval(q)[0]
         if not np.isfinite(sse):
             return np.inf
+        if self.sse_base <= 0:
+            return 0.0 if sse <= 0 else np.inf
         return float(self.n / 2.0 * np.log(max(sse / self.sse_base, 1.0)))
 
 
-def _find_endpoint(profile, threshold, direction, h0):
+def _bisect_crossing(profile, threshold, inside, outside):
+    """Bisection fallback keeping ``inside`` (delta <= threshold) and ``outside`` (delta > threshold)."""
+    a, b = inside, outside
+    for _ in range(60):
+        m = 0.5 * (a + b)
+        if hasattr(profile, 'eval_ok') and not profile.eval_ok(m):
+            return None
+        dm = profile.delta(m)
+        if not np.isfinite(dm):
+            return None
+        if dm <= threshold:
+            a = m
+        else:
+            b = m
+        if abs(b - a) <= _INTERVAL_TOL:
+            break
+    return 0.5 * (a + b)
+
+
+def _find_endpoint(profile, threshold, direction, h0, record=None):
     """Locate the profile crossing on one side of the estimate.
 
     Continues outward from the estimate with geometrically growing steps until the
     profile rises above ``threshold``, then refines the bracket with Brent's method.
-    Returns ``(q, at_bound, delta)``.
+    Failed restricted fits are retried with smaller steps and never treated as a
+    crossing; non-monotone profiles are refined with an adaptive sub-grid so the
+    first crossing is reported.  Returns ``(q, at_bound, delta)``.
     """
     j = profile.j
     z0 = float(profile.z_best[j])
     bound = H[j] if direction > 0 else L[j]
     span = abs(bound - z0)
+    rec = record if record is not None else {}
+    store = record is None and hasattr(profile, 'endpoint_records')
+
+    def finish(q, at_bound, delta, fit_failed, non_monotone, refined):
+        rec.update(fit_failed=bool(fit_failed), non_monotone=bool(non_monotone), refined=bool(refined))
+        if store:
+            profile.endpoint_records[(direction, float(threshold))] = rec
+        return q, at_bound, delta
+
     if span <= 0:
-        return z0, True, 0.0
+        return finish(z0, True, 0.0, False, False, False)
     step = min(max(h0, 1e-3), span)
     inside = z0
     d_in = 0.0
     q = z0
-    while True:
+    prev_d = 0.0
+    non_monotone = False
+    tol = 1e-8 * max(1.0, float(threshold))
+    n_fail = 0
+    min_step = 1e-12 * max(1.0, span)
+    for _ in range(200):
+        if n_fail >= 8 or (n_fail > 0 and step < min_step):
+            return finish(inside, False, d_in, True, non_monotone, False)
         q_next = min(H[j], z0 + step) if direction > 0 else max(L[j], z0 - step)
         if q_next == q:
-            return bound, True, profile.delta(bound)
+            d_bound = profile.delta(bound)
+            if not np.isfinite(d_bound):
+                return finish(inside, False, d_in, True, non_monotone, False)
+            return finish(bound, True, d_bound, False, non_monotone, False)
+        ok = profile.eval_ok(q_next) if hasattr(profile, 'eval_ok') else True
+        if not ok:
+            found = False
+            trial = step * 0.5
+            for _ in range(4):
+                q_try = min(H[j], z0 + trial) if direction > 0 else max(L[j], z0 - trial)
+                if q_try == q or q_try == q_next:
+                    trial *= 0.5
+                    continue
+                ok_try = profile.eval_ok(q_try) if hasattr(profile, 'eval_ok') else True
+                if ok_try:
+                    q_next = q_try
+                    step = trial
+                    found = True
+                    break
+                trial *= 0.5
+            if not found:
+                return finish(inside, False, d_in, True, non_monotone, False)
+            n_fail += 1
         d = profile.delta(q_next)
+        if not np.isfinite(d):
+            return finish(inside, False, d_in, True, non_monotone, False)
+        if (q_next - q) * direction > 0 and d < prev_d - tol:
+            non_monotone = True
         if d > threshold:
             outside, d_out = q_next, d
             break
         inside, d_in = q_next, d
+        prev_d = d
         q = q_next
         if abs(q - bound) <= 1e-12:
-            return bound, True, d
+            return finish(bound, True, d, False, non_monotone, False)
         step *= 1.6
-    # Brent root finding inside the bracket; the profile is smooth near a regular crossing
+    else:
+        return finish(inside, False, d_in, True, non_monotone, False)
+    refined = False
+    if non_monotone:
+        n_sub = 8
+        prev_q, prev_d = inside, d_in
+        sub_outside, sub_d_out = outside, d_out
+        for k in range(1, n_sub):
+            frac = k / n_sub
+            qk = inside + (outside - inside) * frac
+            okk = profile.eval_ok(qk) if hasattr(profile, 'eval_ok') else True
+            if not okk:
+                continue
+            dk = profile.delta(qk)
+            if not np.isfinite(dk):
+                continue
+            if dk > threshold:
+                sub_outside, sub_d_out = qk, dk
+                break
+            prev_q, prev_d = qk, dk
+        inside, d_in = prev_q, prev_d
+        outside, d_out = sub_outside, sub_d_out
+        refined = True
     lo, hi = (inside, outside) if direction > 0 else (outside, inside)
     g_lo = d_in - threshold
     g_hi = d_out - threshold
-    if not (np.isfinite(g_lo) and np.isfinite(g_hi)) or g_lo > 0 or g_hi < 0:
-        # non-monotone or failed outer point: fall back to bisection
-        a, b = lo, hi
-        ga = g_lo
-        for _ in range(50):
-            m = 0.5 * (a + b)
-            gm = profile.delta(m) - threshold
-            if gm <= 0:
-                a, ga = m, gm
-            else:
-                b = m
-            if abs(b - a) <= _INTERVAL_TOL:
-                break
-        q_root = 0.5 * (a + b)
-    else:
-        q_root = brentq(lambda t: profile.delta(t) - threshold, lo, hi,
-                        xtol=_INTERVAL_TOL, rtol=1e-9, maxiter=80)
-    return float(q_root), False, profile.delta(q_root)
+    q_root = None
+    if np.isfinite(g_lo) and np.isfinite(g_hi) and g_lo <= 0 and g_hi >= 0:
+        try:
+            q_root = brentq(lambda t: profile.delta(t) - threshold, lo, hi,
+                            xtol=_INTERVAL_TOL, rtol=1e-9, maxiter=80)
+        except (ValueError, RuntimeError):
+            q_root = None
+    if q_root is None:
+        q_root = _bisect_crossing(profile, threshold, inside, outside)
+    if q_root is None:
+        return finish(inside, False, d_in, True, non_monotone, refined)
+    d_root = profile.delta(q_root)
+    if not np.isfinite(d_root):
+        return finish(inside, False, d_in, True, non_monotone, refined)
+    return finish(float(q_root), False, d_root, False, non_monotone, refined)
 
 
 def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None):
@@ -1476,12 +1718,326 @@ def _hc3_intervals(profs, z_best, n, h0_by_param, hc3_factors):
     return out, thresholds
 
 
+def _profile_shape(profile, z0, threshold):
+    """Monotonicity and evaluation summary from the profile cache (no new fits)."""
+    points = []
+    for q, (sse, zfull, ok) in profile.cache.items():
+        if not ok or not np.isfinite(sse):
+            continue
+        if profile.sse_base <= 0:
+            d = 0.0 if sse <= 0 else np.inf
+        else:
+            d = float(profile.n / 2.0 * np.log(max(sse / profile.sse_base, 1.0)))
+        if np.isfinite(d):
+            points.append((float(q), d))
+    tol = 1e-8 * max(1.0, float(threshold))
+    lower = sorted(((q, d) for q, d in points if q < z0), key=lambda p: abs(p[0] - z0))
+    upper = sorted(((q, d) for q, d in points if q > z0), key=lambda p: abs(p[0] - z0))
+
+    def non_decreasing(seq):
+        return all(b >= a - tol for a, b in zip(seq, seq[1:]))
+
+    return dict(monotone=bool(non_decreasing([d for _, d in lower]) and non_decreasing([d for _, d in upper])),
+                n_finite_evaluations=len(points))
+
+
+def _grid_shape(points, estimate, threshold):
+    """Shape metrics from the reported uniform profile grid (sorted by natural value)."""
+    deltas = [p.get('delta_nll') for p in points]
+    finite = [d for d in deltas if d is not None and np.isfinite(d)]
+    crossings = 0
+    for a, b in zip(deltas, deltas[1:]):
+        if a is None or b is None:
+            continue
+        if (a <= threshold < b) or (b <= threshold < a):
+            crossings += 1
+    values = [p['value'] for p in points]
+    monotone = None
+    violations = 0
+    local_minima = 0
+    if points:
+        est_idx = min(range(len(points)), key=lambda i: abs(values[i] - estimate))
+        left = [d for d in deltas[:est_idx + 1] if d is not None]
+        right = [d for d in deltas[est_idx:] if d is not None]
+        tol = 1e-8 * max(1.0, float(threshold))
+        for a, b in zip(left, left[1:]):
+            if b > a + tol:
+                violations += 1
+        for a, b in zip(right, right[1:]):
+            if b < a - tol:
+                violations += 1
+        monotone = violations == 0
+        for i in range(1, len(deltas) - 1):
+            if i == est_idx:
+                continue
+            a, b, c = deltas[i - 1], deltas[i], deltas[i + 1]
+            if a is None or b is None or c is None:
+                continue
+            if b < a and b < c:
+                local_minima += 1
+    return dict(
+        max_grid_delta_nll=(float(max(finite)) if finite else None),
+        grid_threshold_crossings=int(crossings),
+        grid_monotone=monotone,
+        grid_monotone_violations=int(violations),
+        grid_local_minima=int(local_minima),
+        grid_failed_points=int(sum(1 for d in deltas if d is None)),
+    )
+
+
+def _asymmetry_log(low, high, estimate):
+    if low is None or high is None or estimate is None:
+        return None
+    if not all(np.isfinite(v) for v in (low, high, estimate)):
+        return None
+    if low == 0 or high == 0 or estimate == 0:
+        return None
+    return float(np.log(abs(high / estimate)) - np.log(abs(estimate / low)))
+
+
+def _empty_profile_summary(status):
+    return dict(
+        n_identified=0, n_practical_non_identifiable=0, n_structural_non_identifiable=0,
+        n_boundary_constrained=0, n_fit_failed=0, n_exact_fit=(4 if status == 'exact_fit' else 0),
+        n_not_assessed=(4 if status == 'not_assessed' else 0),
+        structural_candidate=False, any_one_sided=False, any_fit_failed=False, any_non_monotone=False,
+    )
+
+
+def _profile_diagnostics(profs, z_best, intervals, profiles, threshold, boundary, status):
+    """Raue (2009) style profile classification and shape diagnostics (read-only)."""
+    criterion = ('Profile shape and open-side classification from the continuation cache and the '
+                 'reported grid; finite parameter box; conditional on the model, bounds and weights. '
+                 'F(1, n-4) threshold mapped to delta-NLL (not the asymptotic chi-square_1 threshold).')
+    if status == 'EXACT_FIT':
+        out = {}
+        for j, name in enumerate(NAMES):
+            prof = profs[j] if profs else None
+            out[name] = dict(
+                classification='exact_fit', open_lower=None, open_upper=None,
+                low_at_bound=None, high_at_bound=None, one_sided=None, profile_flat=None,
+                boundary_constrained=bool(boundary.get(name, False)),
+                low_fit_failed=False, high_fit_failed=False,
+                monotone=None, non_monotone_refined=False,
+                delta_nll_at_lower_bound=None, delta_nll_at_upper_bound=None,
+                max_grid_delta_nll=None, grid_threshold_crossings=None,
+                grid_monotone=None, grid_monotone_violations=None, grid_local_minima=None,
+                grid_failed_points=None, asymmetry_log=None,
+                n_evaluations=(len(prof.cache) if prof is not None else 0),
+                n_finite_evaluations=0,
+                n_failed=(int(prof.failed) if prof is not None else 0),
+                n_retries=(int(getattr(prof, 'retries', 0)) if prof is not None else 0),
+                n_retry_successes=(int(getattr(prof, 'retry_successes', 0)) if prof is not None else 0),
+                threshold=float(threshold), method='not_assessed_exact_fit')
+        return dict(status='exact_fit', reason='exact_fit_sse_zero', criterion=criterion,
+                    parameters=out, summary=_empty_profile_summary('exact_fit'))
+    if status != 'GRID_CONSISTENT':
+        out = {}
+        for j, name in enumerate(NAMES):
+            prof = profs[j] if profs else None
+            out[name] = dict(
+                classification='not_assessed', open_lower=None, open_upper=None,
+                low_at_bound=None, high_at_bound=None, one_sided=None, profile_flat=None,
+                boundary_constrained=bool(boundary.get(name, False)),
+                low_fit_failed=False, high_fit_failed=False,
+                monotone=None, non_monotone_refined=False,
+                delta_nll_at_lower_bound=None, delta_nll_at_upper_bound=None,
+                max_grid_delta_nll=None, grid_threshold_crossings=None,
+                grid_monotone=None, grid_monotone_violations=None, grid_local_minima=None,
+                grid_failed_points=None, asymmetry_log=None,
+                n_evaluations=(len(prof.cache) if prof is not None else 0),
+                n_finite_evaluations=0,
+                n_failed=(int(prof.failed) if prof is not None else 0),
+                n_retries=(int(getattr(prof, 'retries', 0)) if prof is not None else 0),
+                n_retry_successes=(int(getattr(prof, 'retry_successes', 0)) if prof is not None else 0),
+                threshold=float(threshold), method='not_assessed')
+        return dict(status='not_assessed', reason='status_not_grid_consistent', criterion=criterion,
+                    parameters=out, summary=_empty_profile_summary('not_assessed'))
+    out = {}
+    for j, name in enumerate(NAMES):
+        prof = profs[j]
+        iv = intervals.get(name, {})
+        rec_lo = prof.endpoint_records.get((-1, float(threshold)), {}) if hasattr(prof, 'endpoint_records') else {}
+        rec_hi = prof.endpoint_records.get((+1, float(threshold)), {}) if hasattr(prof, 'endpoint_records') else {}
+        low_failed = bool(rec_lo.get('fit_failed', False))
+        high_failed = bool(rec_hi.get('fit_failed', False))
+        low_bound = bool(iv.get('low_at_bound', False))
+        high_bound = bool(iv.get('high_at_bound', False))
+        boundary_at_estimate = bool(boundary.get(name, False))
+        shape = _profile_shape(prof, float(z_best[j]), threshold)
+        if low_failed or high_failed:
+            classification = 'fit_failed'
+        elif low_bound and high_bound:
+            classification = 'structural_non_identifiable'
+        elif boundary_at_estimate:
+            classification = 'boundary_constrained'
+        elif low_bound or high_bound:
+            classification = 'practical_non_identifiable'
+        else:
+            classification = 'identified'
+        est_val = float(np.exp(z_best[j]) * SIGN[j])
+        grid = _grid_shape(profiles.get(name, []), est_val, threshold)
+        pts = profiles.get(name, [])
+        out[name] = dict(
+            classification=classification,
+            open_lower=low_bound, open_upper=high_bound,
+            low_at_bound=low_bound, high_at_bound=high_bound,
+            one_sided=bool(low_bound != high_bound),
+            profile_flat=bool(low_bound and high_bound),
+            boundary_constrained=boundary_at_estimate,
+            low_fit_failed=low_failed, high_fit_failed=high_failed,
+            monotone=bool(shape['monotone']),
+            non_monotone_refined=bool(rec_lo.get('refined', False) or rec_hi.get('refined', False)),
+            delta_nll_at_lower_bound=(pts[0].get('delta_nll') if pts else None),
+            delta_nll_at_upper_bound=(pts[-1].get('delta_nll') if pts else None),
+            max_grid_delta_nll=grid['max_grid_delta_nll'],
+            grid_threshold_crossings=grid['grid_threshold_crossings'],
+            grid_monotone=grid['grid_monotone'],
+            grid_monotone_violations=grid['grid_monotone_violations'],
+            grid_local_minima=grid['grid_local_minima'],
+            grid_failed_points=grid['grid_failed_points'],
+            asymmetry_log=_asymmetry_log(iv.get('low'), iv.get('high'), est_val),
+            n_evaluations=int(len(prof.cache)),
+            n_finite_evaluations=int(shape['n_finite_evaluations']),
+            n_failed=int(prof.failed),
+            n_retries=int(getattr(prof, 'retries', 0)),
+            n_retry_successes=int(getattr(prof, 'retry_successes', 0)),
+            threshold=float(threshold),
+            method='continuation_brent',
+        )
+    summary = dict(
+        n_identified=sum(1 for d in out.values() if d['classification'] == 'identified'),
+        n_practical_non_identifiable=sum(1 for d in out.values() if d['classification'] == 'practical_non_identifiable'),
+        n_structural_non_identifiable=sum(1 for d in out.values() if d['classification'] == 'structural_non_identifiable'),
+        n_boundary_constrained=sum(1 for d in out.values() if d['classification'] == 'boundary_constrained'),
+        n_fit_failed=sum(1 for d in out.values() if d['classification'] == 'fit_failed'),
+        n_exact_fit=0, n_not_assessed=0,
+        structural_candidate=any(d['classification'] == 'structural_non_identifiable' for d in out.values()),
+        any_one_sided=any(bool(d['one_sided']) for d in out.values()),
+        any_fit_failed=any(d['classification'] == 'fit_failed' for d in out.values()),
+        any_non_monotone=any(not d['monotone'] for d in out.values()),
+    )
+    return dict(status='assessed', reason=None, criterion=criterion, parameters=out, summary=summary)
+
+
+def _identifiability_summary(profile_diag, boundary, inference, status):
+    """Top-level Raue (2009) identifiability summary for the two-stage profile."""
+    criterion = ('Raue et al. (2009) profile-likelihood classification within the finite parameter box: '
+                 'identified = both endpoints cross the F(1, n-4) threshold; practical_non_identifiable = '
+                 'finite minimum but at least one side open at a bound; structural_non_identifiable = '
+                 'profile stays below the threshold on both sides within the box (structural candidate, '
+                 'not a global proof); boundary_constrained = point estimate at a box bound; '
+                 'fit_failed = restricted refit failed after retries.')
+    note = ('Finite box; conditional on the model, bounds and weights; F(1, n-4) threshold mapped to '
+            'delta-NLL (not Raue chi-square_1). The OD-path profile.py reports open sides as lower/upper=None '
+            'with openLower/openUpper; this two-stage block keeps the bound value in profile_intervals and '
+            'reports open sides here. Point-estimate box constraints are in box_constrained when present.')
+    rank = int(inference.get('jacobian_rank', 0)) if inference else 0
+    if status == 'EXACT_FIT':
+        return dict(status='exact_fit', criterion=criterion,
+                    parameters={n: 'exact_fit' for n in NAMES},
+                    open_sides={n: {'lower': None, 'upper': None} for n in NAMES},
+                    one_sided_parameters=[], structural_candidates=[], practical_non_identifiable=[],
+                    boundary_constrained=[n for n in NAMES if boundary.get(n)],
+                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note)
+    if status != 'GRID_CONSISTENT' or not profile_diag or profile_diag.get('status') != 'assessed':
+        return dict(status='not_assessed', criterion=criterion,
+                    parameters={n: 'not_assessed' for n in NAMES},
+                    open_sides={n: {'lower': None, 'upper': None} for n in NAMES},
+                    one_sided_parameters=[], structural_candidates=[], practical_non_identifiable=[],
+                    boundary_constrained=[n for n in NAMES if boundary.get(n)],
+                    fit_failed=[], local_rank_deficient=bool(rank < 4), note=note)
+    params = profile_diag['parameters']
+    classes = {n: params[n]['classification'] for n in NAMES}
+    identified = [n for n in NAMES if classes[n] == 'identified']
+    if len(identified) == 4:
+        overall = 'identified'
+    elif not identified:
+        overall = 'not_identified'
+    else:
+        overall = 'partially_identified'
+    return dict(
+        status=overall, criterion=criterion, parameters=classes,
+        open_sides={n: {'lower': bool(params[n]['open_lower']), 'upper': bool(params[n]['open_upper'])} for n in NAMES},
+        one_sided_parameters=[n for n in NAMES if params[n]['one_sided']],
+        structural_candidates=[n for n in NAMES if classes[n] == 'structural_non_identifiable'],
+        practical_non_identifiable=[n for n in NAMES if classes[n] == 'practical_non_identifiable'],
+        boundary_constrained=[n for n in NAMES if classes[n] == 'boundary_constrained'],
+        fit_failed=[n for n in NAMES if classes[n] == 'fit_failed'],
+        local_rank_deficient=bool(rank < 4), note=note)
+
+
+def _convergence_diagnostics(fit_runs, best_r, sse_base, kkt, restarts, logs, profs, status, endpoint_failures):
+    """Multi-start and profile convergence summary (read-only)."""
+    note = ('full_fit_* describe the best least_squares run; start counts describe the initial '
+            'multi-start fit; profile_* count cached profile evaluations, retries and failures; '
+            'kkt_violation equals inference.kkt_violation.')
+    if best_r is None:
+        return dict(status='not_assessed', full_fit_success=False, full_fit_optimality=None,
+                    full_fit_nfev=None, n_starts=0, n_converged_starts=0, n_finite_starts=0,
+                    best_sse=None, best_start_index=None,
+                    **{'n_starts_within_1e-6': None},
+                    n_distinct_local_minima=None, second_best_distinct_sse=None,
+                    second_best_gap_relative=None, restarts=int(restarts), cycles=int(len(logs)),
+                    profile_evaluations=0, profile_failed_points=0, profile_retries=0,
+                    profile_retry_successes=0, profile_endpoint_failures=int(endpoint_failures),
+                    grid_failed_points=(int(logs[-1]['failed_points']) if logs else 0),
+                    kkt_violation=None, note=note)
+    finite_runs = [r for r in fit_runs if r['sse'] is not None]
+    n_starts = len(fit_runs)
+    n_converged = sum(1 for r in fit_runs if r['success'])
+    n_finite = len(finite_runs)
+    best_sse = float(sse_base) if sse_base is not None else None
+    best_idx = None
+    if finite_runs and best_sse is not None:
+        best_idx = int(min(finite_runs, key=lambda r: r['sse'])['index'])
+    within = None
+    if finite_runs and best_sse is not None:
+        within = int(sum(1 for r in finite_runs if (r['sse'] - best_sse) <= 1e-6 * max(best_sse, 1e-300)))
+    clusters = []
+    for r in sorted(finite_runs, key=lambda r: r['sse']):
+        z = np.asarray(r['z'], float)
+        if all(np.max(np.abs(z - c['z'])) > 0.05 for c in clusters):
+            clusters.append(dict(z=z, sse=r['sse'], index=r['index']))
+    second = clusters[1]['sse'] if len(clusters) > 1 else None
+    gap = ((second - best_sse) / max(best_sse, 1e-300)) if (second is not None and best_sse is not None) else None
+    prof_list = profs or []
+    profile_evals = sum(len(p.cache) for p in prof_list)
+    profile_failed = sum(int(p.failed) for p in prof_list)
+    profile_retries = sum(int(getattr(p, 'retries', 0)) for p in prof_list)
+    profile_retry_successes = sum(int(getattr(p, 'retry_successes', 0)) for p in prof_list)
+    full_success = bool(best_r.success)
+    opt = float(best_r.optimality) if np.isfinite(best_r.optimality) else None
+    nfev = int(best_r.nfev)
+    if status == 'NOT_ASSESSED':
+        conv_status = 'not_assessed'
+    elif full_success and kkt <= 1e-4 and profile_failed == 0 and endpoint_failures == 0:
+        conv_status = 'converged'
+    elif full_success:
+        conv_status = 'converged_with_profile_failures'
+    else:
+        conv_status = 'not_converged'
+    return dict(
+        status=conv_status, full_fit_success=full_success, full_fit_optimality=opt,
+        full_fit_nfev=nfev, n_starts=int(n_starts), n_converged_starts=int(n_converged),
+        n_finite_starts=int(n_finite), best_sse=best_sse, best_start_index=best_idx,
+        **{'n_starts_within_1e-6': within}, n_distinct_local_minima=int(len(clusters)),
+        second_best_distinct_sse=(float(second) if second is not None else None),
+        second_best_gap_relative=(float(gap) if gap is not None else None),
+        restarts=int(restarts), cycles=int(len(logs)),
+        profile_evaluations=int(profile_evals), profile_failed_points=int(profile_failed),
+        profile_retries=int(profile_retries), profile_retry_successes=int(profile_retry_successes),
+        profile_endpoint_failures=int(endpoint_failures),
+        grid_failed_points=(int(logs[-1]['failed_points']) if logs else 0),
+        kkt_violation=float(kkt), note=note)
+
+
 # --------------------------------------------------------------------------- #
 # Main analysis
 # --------------------------------------------------------------------------- #
 
 def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols', on_unbounded='raise',
-            hc3_intervals=False):
+            hc3_intervals=False, diagnostics=False):
     """Run the two-stage analysis with profile intervals and diagnostics.
 
     The returned dict keeps every R03/R04 key.  Additive keys are:
@@ -1505,6 +2061,11 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     * ``heterogeneity`` -- Cochran Q, I^2, DerSimonian-Laird and rescaled REML tau^2;
     * for ``adaptive-eb``: ``prior_df_group`` and ``outlier_probability`` from the
       robust empirical-Bayes hyperparameter fit.
+
+    With ``diagnostics=True`` three opt-in keys are added (the default output is
+    unchanged): ``profile_diagnostics`` (Raue 2009 style profile classification and
+    shape metrics), ``identifiability`` (top-level summary) and
+    ``convergence_diagnostics`` (multi-start and profile convergence counts).
     """
     if censoring == 'ols':
         groups = stage_one(rows)
@@ -1513,14 +2074,14 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     else:
         raise ValueError("censoring must be 'ols' or 'tobit'")
     result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart,
-                             censoring=censoring, hc3_intervals=hc3_intervals)
+                             censoring=censoring, hc3_intervals=hc3_intervals, diagnostics=diagnostics)
     if censoring == 'tobit':
         result['stage_one_censoring'] = 'tobit'
     return result
 
 
 def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols',
-                    hc3_intervals=False):
+                    hc3_intervals=False, diagnostics=False):
     """Stage-two analysis on a prepared stage-one table (the body of ``analyze``).
 
     ``groups`` is the list returned by ``stage_one`` or any table with the same keys
@@ -1538,9 +2099,15 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
     threshold = finite_sample_threshold(n, 4)
 
     starts = _full_starts(seed, _FULL_STARTS, c, y, w)
-    best = _fit_full(c, y, w, starts)
+    fit_runs = []
+    best = _fit_full(c, y, w, starts, collect=fit_runs if diagnostics else None)
     if best is None:
-        return {'status': 'NOT_ASSESSED', 'reason': 'unconstrained_failure'}
+        out = {'status': 'NOT_ASSESSED', 'reason': 'unconstrained_failure'}
+        if diagnostics:
+            out['profile_diagnostics'] = _profile_diagnostics(None, None, {}, {}, threshold, {}, 'NOT_ASSESSED')
+            out['identifiability'] = _identifiability_summary(None, {}, {'jacobian_rank': 0}, 'NOT_ASSESSED')
+            out['convergence_diagnostics'] = _convergence_diagnostics([], None, None, None, 0, [], None, 'NOT_ASSESSED', 0)
+        return out
     sse_base, r = best
     initial = sse_base
     logs = []; restarts = 0
@@ -1569,7 +2136,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         restarts += 1
 
     if not seeds and not failures:
-        status = 'GRID_CONSISTENT' if sse_base > 1e-25 else 'EXACT_FIT'
+        status = 'EXACT_FIT' if _is_exact_fit(sse_base, w, y) else 'GRID_CONSISTENT'
     else:
         status = 'NOT_ASSESSED'
 
@@ -1639,11 +2206,12 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         studentized_residuals=[(None if not np.isfinite(v) else float(v)) for v in cov['studentized_residuals']],
     )
 
+    boundary_dict = dict(zip(NAMES, (np.minimum(r.x - L, H - r.x) < 1e-5).tolist()))
     result = dict(status=status, method=method, units='log10 CFU/mL per hour; concentration mg/L',
                   groups=groups, weights=(w * w).tolist(), shrinkage=lam,
                   parameters=dict(zip(NAMES, (np.exp(r.x) * SIGN).tolist())),
                   bounds=dict(zip(NAMES, [[float(min(a, b)), float(max(a, b))] for a, b in zip(np.exp(L) * SIGN, np.exp(H) * SIGN)])),
-                  boundary=dict(zip(NAMES, (np.minimum(r.x - L, H - r.x) < 1e-5).tolist())),
+                  boundary=boundary_dict,
                   initial_sse=initial, sse=sse_base, restarts=restarts, cycles=logs,
                   delta_nll_threshold=threshold, residual_df=n - 4, profiles=profiles,
                   profile_intervals=profile_intervals, robust_profile_intervals=robust_intervals,
@@ -1663,6 +2231,17 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         result['prior_df_group'] = extras['prior_df_group']
         result['outlier_probability'] = extras['outlier_probability']
         result['robust_eb'] = extras['robust_used']
+    if diagnostics:
+        profile_diag = _profile_diagnostics(profs, r.x, profile_intervals, profiles, threshold, boundary_dict, status)
+        endpoint_failures = 0
+        for prof in (profs or []):
+            for (direction, thr), rec in getattr(prof, 'endpoint_records', {}).items():
+                if abs(thr - float(threshold)) <= 1e-12 and rec.get('fit_failed'):
+                    endpoint_failures += 1
+        result['profile_diagnostics'] = profile_diag
+        result['identifiability'] = _identifiability_summary(profile_diag, boundary_dict, inference, status)
+        result['convergence_diagnostics'] = _convergence_diagnostics(
+            fit_runs, r, sse_base, kkt, restarts, logs, profs, status, endpoint_failures)
     box_constrained = {}
     for j, name in enumerate(NAMES):
         at_log_lower = r.x[j] <= L[j] + 1e-5
@@ -1692,10 +2271,12 @@ def main():
     p.add_argument('--on-unbounded', choices=('raise', 'drop'), default='raise')
     p.add_argument('--hc3-intervals', action='store_true',
                    help='add per-parameter HC3-inflated profile intervals (opt-in; default output unchanged)')
+    p.add_argument('--diagnostics', action='store_true')
     a = p.parse_args()
     with open(a.csv, newline='') as f:
         result = analyze(list(csv.DictReader(f)), a.method, censoring=a.censoring,
-                         on_unbounded=a.on_unbounded, hc3_intervals=a.hc3_intervals)
+                         on_unbounded=a.on_unbounded, hc3_intervals=a.hc3_intervals,
+                         diagnostics=a.diagnostics)
     with open(a.out, 'w') as f:
         json.dump(result, f, indent=2, allow_nan=False)
     if result.get('box_constrained'):
