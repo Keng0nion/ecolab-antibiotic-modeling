@@ -12,8 +12,8 @@
 | 项 | 结论 |
 | --- | --- |
 | 晋升条件 | 连续 **10** 次完整 CI 运行、**0** 次 `branches-hit-loss`（新规则，2026-12-10 起）；旧百分比规则下的 8 / 10 已封存，不延续、不相加。 |
-| 是否满足 | **未满足**。新规则下最长连续干净 **7** 次（2026-12-10 的 `48450788876` 至 `48540664521`）；当前连续干净 **0** 次；最近一次 main 运行 `51739764969`（`cbd94d2`）仍有 2 个 `new-unloaded-file` failure。 |
-| 当前 main 门禁状态 | report-only。`51739764969` 报 2 个 failure：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 未被任何测试加载且不在基线白名单；另有 `tests-exceed-expected` 警告（981 tests vs 基线 977）。 |
+| 是否满足 | **未满足**。新规则下最长连续干净 **7** 次（2026-12-10 的 `48450788876` 至 `48540664521`）；当前连续干净 **0** 次；审计快照时最近一次 main 运行 `51739764969`（`cbd94d2`）仍有 2 个 `new-unloaded-file` failure；快照后 R10 合并的新运行 `51773281125`（`3cbc52a`）结果相同（见 §3.6）。 |
+| 当前 main 门禁状态 | report-only。`51739764969` 报 2 个 failure：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 未被任何测试加载且不在基线白名单；另有 `tests-exceed-expected` 警告（981 tests vs 基线 977）。快照后 `51773281125` 结果相同。 |
 | 文档矛盾 | main 上 `docs/maintenance.md:80` 与 `.github/workflows/coverage.yml:7` 仍写「连续 5 次」，而 `docs/maintenance.md:109`、`docs/coverage-report.md:490` 写「连续 10 次」；R12 分支已统一为 10 次并更新状态，但尚未合并。 |
 | 本轮改动 | 只新增 `docs/R23-optimization.md`；**未改** `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或任何既有测试。晋升补丁保存在 `~/.capy/work/r23/promotion.patch`（未应用）。 |
 | 验证 | YAML 合法；`check:version` 通过；晋升补丁 `git apply --check` 与临时副本 3 项测试通过；`pytest validation -q` 261 passed；`build:core`、`build:web` 与 `audit:release` 通过；`npm test` 975 pass / 2 fail / 2 cancelled / 2 skipped（高负载下 `release.test.js` 测试 134 超时，单独重跑 27 / 27 通过），详见 §七。 |
@@ -80,7 +80,7 @@
 | `51374526084` | 2026-12-23T15:54:04Z | `84390e6` | push | success | FAIL 1 | 同上 |
 | `51375087612` | 2026-12-23T15:56:45Z | `fd99b17` | push | success | FAIL 1 | 同上 |
 | `51646160910` | 2026-12-24T18:43:04Z | `1221907` | push | success | FAIL 2 | `new-unloaded-file`：`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`；warning 981 vs 977 |
-| `51739764969` | 2026-12-25T06:29:02Z | `cbd94d2` | push | success | FAIL 2 | 同上；最新 main 运行 |
+| `51739764969` | 2026-12-25T06:29:02Z | `cbd94d2` | push | success | FAIL 2 | 同上；审计快照时最新 main 运行（快照后 `51773281125` 相同，见 §3.6） |
 
 ### 3.3 PR 运行（不计入 main 连续计数，但同样带 failure）
 
@@ -99,10 +99,10 @@
 - 新规则起点：`48450788876`（2026-12-10T01:43:56Z，`b034627`）。
 - 最长连续干净：**7 次**（`48450788876`、`48458413238`、`48477044707`、`48486869508`、`48493121988`、`48537293601`、`48540664521`），随后 `48677123287` 因 `scripts/licence-deadline.js` 的 `new-unloaded-file` 中断。
 - 第二段连续干净：**3 次**（`48686092749`、`48689990406`、`48691212476`），随后 `50646392681` 起连续失败。
-- 当前连续干净：**0 次**（最新 `51739764969` 有 2 个 failure）。
+- 当前连续干净：**0 次**（`51739764969` 有 2 个 failure；快照后 `51773281125` 同样 2 个 failure）。
 - 结论：**未达到连续 10 次完整运行 0 failure**。补充口径：若只按字面「0 次 `branches-hit-loss`」统计完整运行，2026-12-10 至 2026-12-20 曾有 **13 次**连续完整运行 0 `branches-hit-loss`（其中 `48677123287`、`50646392681`、`50647017754` 带 `new-unloaded-file` failure）；2026-12-22 两次 cancelled 之后，`50994055411`、`51374526084`、`51375087612`、`51646160910`、`51739764969` 这 5 次完整运行同样 0 `branches-hit-loss`。按 cancelled 重置口径当前字面连续数为 5，按 cancelled 跳过口径累计 18 次完整运行 0 `branches-hit-loss`；两种口径都不满足 0 failure 的阻断语义，且当前 main 门禁不是绿色，晋升后第一次运行就会让 main 变红，因此不能宣布满足晋升条件。
 
-### 3.5 最新 main 运行 `51739764969` 明细
+### 3.5 审计快照时最新 main 运行 `51739764969` 明细
 
 - 提交：`cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 合并提交）。
 - 测试：981 tests（979 pass、2 skipped、0 fail、0 cancelled）。
@@ -111,6 +111,11 @@
   - `src/app/research/two-stage-ui.js is not loaded by any test and is not in the baseline allow-list`
 - warning：`tests-exceed-expected`，套件 981 tests，基线记录 977，最多 4 项测试的丢失不可见。
 - info：`directory-branch-floor`，`src` 分支 93.15% 低于 floor 94.89%（-2.44pp，`branchesFound` 68 → 73）；按新规则只作信息输出，不触发失败。
+
+### 3.6 快照后变化（2026-12-25T11:40Z 复核）
+
+- 远程 main 在本轮进行中推进到 `3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 合并，PR #4）；本轮 r23 分支仍基于任务书指定的 `cbd94d2`，合并时再按当时 main 重做。
+- 新运行 `51773281125`（2026-12-25T10:50:56Z，`3cbc52a`，push，conclusion success）的 gate 结果与 `51739764969` 相同：2 个 `new-unloaded-file` failure（`scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`）与 `tests-exceed-expected` 警告（981 vs 977）；当前连续干净仍为 0 次，结论不变。
 
 ---
 
@@ -337,7 +342,7 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 | --- | --- | --- | --- |
 | 门禁模式 | report-only | report-only（未强行改） | 条件未满足，只产出差距清单与晋升补丁 |
 | 新规则连续干净运行 | 0 / 10（最长 7） | 0 / 10（最长 7） | 运行历史未变 |
-| 最新 main gate failure | 2 个 `new-unloaded-file` | 2 个 `new-unloaded-file` | `scripts/check-syntax.js`、`src/app/research/two-stage-ui.js` |
+| 最新 main gate failure | 2 个 `new-unloaded-file` | 2 个 `new-unloaded-file` | `scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`；`51739764969` 与快照后 `51773281125` 相同 |
 | `expectedTests` | 977（套件 981，warning） | 977（套件 981，warning） | R23 不改 `data/` |
 | 文档矛盾 | 5 次 vs 10 次并存 | 记录在案，待 R12 合并修正 | R23 文档列出全部位置 |
 | 晋升补丁 | 无 | `~/.capy/work/r23/promotion.patch`（未应用） | 含 `package.json`、`coverage.yml`、新测试 |
