@@ -6,7 +6,7 @@
 - [英語](README.en.md)
 - [日本語](README.ja.md)
 
-# Ecolab 6.2.1
+# Ecolab 6.2.2
 
 ![Ecolab 学習界面のスクリーンショット](./docs/screenshot.png)
 
@@ -43,14 +43,14 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 
 ## バージョン契約
 
-- アプリ：`6.2.1`
+- アプリ：`6.2.2`
 - 科学コア：`2.0.0`（教育ダイナミクスは不変）
 - 分析エンジン：`2.2.0`（フィット同定可能性ゲート、プロファイル診断、端点求根、依存残差感度）
 - モデル：`ecolab.single-population.regoes-logistic@1.0.0`
 
-ルートの `package.json` はアプリリリースバージョンの権威あるソースです。新版は教育用の Regoes/Logistic モデルを保持し、直接 OD スケールの Logistic/Gompertz、訓練データでの曲線全体の交差検証、曲線全体の結合 bootstrap、独立した訓練曲線による split-conformal 予測バンド、チェックサム検証付きの研究パッケージ同バージョンリプレイを新増しました。元の留保データは閲覧済みで、新しい結果は開発セット比較として明示的に標示され、未接触のテストセットや外部検証ではありません。
+ルートの `package.json` はアプリリリースバージョンの権威あるソースです。6.2.2 はアプリ層のリリースで、初回画面の JS クロージャが 66 モジュールから 23 モジュールに減り（raw -76.0%）、研究コントローラは `#/research` への初回遷移時にオンデマンドで読み込まれます。科学コア `2.0.0`、分析エンジン `2.2.0`、モデル `1.0.0` は不変です。本リリースは教育用の Regoes/Logistic モデルを保持し、直接 OD スケールの Logistic/Gompertz、訓練データでの曲線全体の交差検証、曲線全体の結合 bootstrap、独立した訓練曲線による split-conformal 予測バンド、チェックサム検証付きの研究パッケージ同バージョンリプレイを新増しました。元の留保データは閲覧済みで、新しい結果は開発セット比較として明示的に標示され、未接触のテストセットや外部検証ではありません。
 
-実際の `small` 例（6.0.0/6.1.0 の例。現在の 6.2.1 のバージョン化サンプルは `precision` プリセット）では、訓練交差検証が時間ごとの平均基線を選び、開発セットの macro RMSE は `0.00304756`。元の潜在個体群モデルは `0.00833386` で、依然基線に劣ります。パラメータモデルが収束しなかったこと、同定可能性と統計精度が不足している警告はすべて保持されています。未処理の OD600 データは 5 種の抗生物質の薬効を検証できず、絶対 CFU も特定できません。
+実際の `small` 例（6.0.0/6.1.0 の例。現在の 6.2.2 のバージョン化サンプルは `precision` プリセット）では、訓練交差検証が時間ごとの平均基線を選び、開発セットの macro RMSE は `0.00304756`。元の潜在個体群モデルは `0.00833386` で、依然基線に劣ります。パラメータモデルが収束しなかったこと、同定可能性と統計精度が不足している警告はすべて保持されています。未処理の OD600 データは 5 種の抗生物質の薬効を検証できず、絶対 CFU も特定できません。
 
 ## コマンド
 
@@ -77,7 +77,7 @@ npm run ecolab -- help
 
 ## コードの仕組み
 
-以下は現在の `6.2.1` ソースに基づき、実際のデータフロー、数学的計算、工学的制約を説明します。リンクは具体的な実装を指し、論文は方法の根拠を説明するものであり、本プロジェクトの条件マッチング実験検証の代替にはなりません。アプリは React、サードパーティオプティマイザー、遠隔計算サービスに依存せず、ネイティブの JavaScript ES Modules、DOM/SVG、Web Worker、IndexedDB を使用します。
+以下は現在の `6.2.2` ソースに基づき、実際のデータフロー、数学的計算、工学的制約を説明します。リンクは具体的な実装を指し、論文は方法の根拠を説明するものであり、本プロジェクトの条件マッチング実験検証の代替にはなりません。アプリは React、サードパーティオプティマイザー、遠隔計算サービスに依存せず、ネイティブの JavaScript ES Modules、DOM/SVG、Web Worker、IndexedDB を使用します。
 
 ### 1. 階層構造と呼び出しチェーン
 
@@ -318,9 +318,9 @@ MAE         = ΣuΣj |euj| / Σu nu
 
 凍結選択の後、候補は全訓練軌跡で再フィットされます。選択されたモデルに bootstrap を行い、最後に訓練平均基線と共に開発データを評価します。ソースは歴史的な `validation` ロールフィールドを保持していますが、現在の結果は明示的に `previously_viewed_development_only` であり、未接触のテストセットではありません。
 
-固定 `small`（6.0.0/6.1.0 の例。現在の 6.2.1 のバージョン化サンプルは `precision` プリセット）、種子 `123456789` の実際の記録：CV は平均基線を選択。開発 macro RMSE は **0.00304756 OD**、MAE は **0.00239205 OD**。元の潜在モデルの macro RMSE は **0.00833386 OD** で、未収束。直接 Logistic/Gompertz も各 CV 折で未収束のため、これは新しいモデルが予測精度を向上させた証拠ではありません。
+固定 `small`（6.0.0/6.1.0 の例。現在の 6.2.2 のバージョン化サンプルは `precision` プリセット）、種子 `123456789` の実際の記録：CV は平均基線を選択。開発 macro RMSE は **0.00304756 OD**、MAE は **0.00239205 OD**。元の潜在モデルの macro RMSE は **0.00833386 OD** で、未収束。直接 Logistic/Gompertz も各 CV 折で未収束のため、これは新しいモデルが予測精度を向上させた証拠ではありません。
 
-ソース：[CV と凍結比較](./src/analysis/growth-comparison.js)、[指標集計](./src/analysis/metrics.js)、[バージョン化された実際の結果](./data/examples/ecolab-stage6-research-6.2.1.md)。
+ソース：[CV と凍結比較](./src/analysis/growth-comparison.js)、[指標集計](./src/analysis/metrics.js)、[バージョン化された実際の結果](./data/examples/ecolab-stage6-research-6.2.2.md)。
 
 #### 4.4 フィット状態と拒否条件
 
@@ -346,7 +346,7 @@ S1i = 1 - Σj [f(Bj) - f(A_Bi,j)]² / (2nV)
 
 Sobol は相関入力を拒否します。ここでは擬似ランダムサンプリングを使用し、Sobol の低差異系列ではありません。ペア行 bootstrap は A/B/全混合マトリクスに同じ行インデックスを使用し、モデルを再呼び出しせずに指数を再推定します。出力は負の指数、`S1>ST`、区間幅、テール標本の警告を保持し、表面的に合理的な結果に切り詰めず、精度不足で自動的にサンプルを追加することもありません。
 
-ワークフローの Morris はパラメータ境界全体を覆い、MC/Sobol はフィット点付近の独立三角工学範囲を使用します。異なる範囲から得た順位を一つの一般的な生物学結論にまとめることはできません。`small` プリセット（6.0.0/6.1.0 の例）は Morris 軌跡 2 本、Sobol 基礎サンプル 8 個のみで、Morris は `log10(N0)` の `μ*≈0.11151688` が最大ですが、頑健な順位付けを支持しません。現在の 6.2.1 バージョン化サンプルは `precision` プリセット（Morris 軌跡 8 本、Sobol 基礎サンプル 64 個）で、Morris の `μ*` 最大は `psiMax` `0.22295`、`log10(N0)` `0.14053`、legacy macro RMSE は `0.00833389` です。
+ワークフローの Morris はパラメータ境界全体を覆い、MC/Sobol はフィット点付近の独立三角工学範囲を使用します。異なる範囲から得た順位を一つの一般的な生物学結論にまとめることはできません。`small` プリセット（6.0.0/6.1.0 の例）は Morris 軌跡 2 本、Sobol 基礎サンプル 8 個のみで、Morris は `log10(N0)` の `μ*≈0.11151688` が最大ですが、頑健な順位付けを支持しません。現在の 6.2.2 バージョン化サンプルは `precision` プリセット（Morris 軌跡 8 本、Sobol 基礎サンプル 64 個）で、Morris の `μ*` 最大は `psiMax` `0.22295`、`log10(N0)` `0.14053`、legacy macro RMSE は `0.00833389` です。
 
 リソースチェックは異なる層で有効です：例えば公共 Sobol API は bootstrap を最大 2000 回に制限し、`2×B×n×パラメータ数×出力数 ≤ 100,000,000` を検査します。ワークフローは別にスキャン、MC、軌跡予算を制限します。これらは計算量の制約であり、壁時計時間の保証ではありません。
 
@@ -475,7 +475,7 @@ UI インポートは inspect のみ行い、ユーザーが明示的にリプ�
 
 したがって区別が必要です：**完全性通過 ≠ 出所が本物。再計算可能 ≠ リプレイマッチ。リプレイマッチ ≠ 科学的に有効、またはパラメータが同定済み。** `replayable` は試行可能を意味するだけで、`matched` が規定の比較ルール下で結果が一致することを意味します。
 
-ブラウザでバージョン化された例をインポートする際は、[6.2.1 例 JSON](./data/examples/ecolab-stage6-research-6.2.1.json) 内の `researchPackage` を使用し、外層の例ラッパーではありません。ブラウザ自身がエクスポートした研究パッケージは直接インポートできます。
+ブラウザでバージョン化された例をインポートする際は、[6.2.2 例 JSON](./data/examples/ecolab-stage6-research-6.2.2.json) 内の `researchPackage` を使用し、外層の例ラッパーではありません。ブラウザ自身がエクスポートした研究パッケージは直接インポートできます。
 
 ソース：[厳格検査、互換判定、リプレイ比較](./src/analysis/research-replay.js)、[閉じた数値警告テンプレート](./src/analysis/replay-warning-equivalence.js)。
 
@@ -517,7 +517,8 @@ UI インポートは inspect のみ行い、ユーザーが明示的にリプ�
 
 ## ドキュメント
 
-- [今回の詳細更新説明](./docs/release-notes-6.2.1.md)
+- [今回の詳細更新説明](./docs/release-notes-6.2.2.md)
+- [6.2.1 の履歴リリースノート](./docs/release-notes-6.2.1.md)
 - [6.0.0 の履歴リリースノート](./docs/release-notes-6.0.0.md)
 - [変更履歴](./docs/changelog.md)
 - [予測バンドのカバレッジ研究](./docs/prediction-band-coverage.md)
@@ -544,8 +545,10 @@ Ecolab 独自のコードは [MIT License](./LICENSE) で公開され、著作�
 
 バージョン化された生成サンプル：
 
-- [Current 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
-- [Current 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
+- [Current 6.2.2 Markdown](./data/examples/ecolab-stage6-research-6.2.2.md)
+- [Current 6.2.2 JSON](./data/examples/ecolab-stage6-research-6.2.2.json)
+- [Historical 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
+- [Historical 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
 - [Historical 6.0.0 Markdown](./data/examples/ecolab-stage6-research-6.0.0.md)
 - [Historical 6.0.0 JSON](./data/examples/ecolab-stage6-research-6.0.0.json)
 - [Frozen historical 5.0.0 Markdown](./data/examples/ecolab-stage5-small-research-5.0.0.md)

@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.2.2 — 2026-12-25
+
+Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.2](./release-notes-6.2.2.md).
+
+### 应用层发布：首屏 JS 优化与版本契约同步（无模型/参数/数据变化）
+
+- **B4 直接导入**：`src/app/research/controller.js` 与 `dataset-loader.js` 不再静态导入 `analysis/index.js` barrel，改为直接从 `analysis/dataset-import.js` 与 `analysis/fingerprint.js` 导入 `DATASET_IMPORT_LIMITS`、`sha256Hex`；首屏闭包 66 → 33 模块，raw -55.4% / gzip -55.5% / brotli -56.1%。
+- **可选懒加载 controller**：`src/app/main.js` 首次进入 `#/research` 时动态 `import("./research/controller.js")`；占位加载态、独立错误文案、焦点恢复、失败路由竞态守卫、enter token 去重、加载中禁用保存/恢复；首屏闭包 23 模块，raw -76.0% / gzip -75.0% / brotli -75.8%；进入 `#/research` 额外 10 个 JS 请求。
+- **版本契约**：应用 `6.2.1 → 6.2.2`；回放契约要求 6.2.2 + 分析 2.2.0；6.2.1 包变为 inspect-only；6.2.1 示例字节冻结并加入历史列表（`historicalArtifacts` 8 → 10）；新增 `data/examples/ecolab-stage6-research-6.2.2.{json,md}`。
+- **科学结果不变**：6.2.2 示例与 6.2.1 示例仅 runId/版本字段变化；归一化 runId 后 canonical JSON 相同（SHA-256 `b0f3fbda…`），30,860 个数值叶 0 差异；`normalized-observation-dataset`、`dataset-split`、`locked-analysis-plan`、`resolved-model-snapshot` 0 差异。
+- **派生数据**：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
+- **测试**：版本常量/路径/runId 同步；新增 6.2.1 inspect-only 测试与 1 项懒加载源码断言测试；未削弱任何断言。Node 20.19.0 `npm test` 987 tests / 980 pass / 3 fail / 2 cancelled / 2 skipped（3 fail 与 2 cancelled 均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时；同一文件在 `build:public` 的 `test:release` 中 92/92 通过）；`build:public`、`audit:release`、`check:reproducible`、`pytest validation -q`（290 passed，含 R10 的 29 项）、`paper_number_check.py` 均通过。
+- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（80 份顶层文档含索引）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改（论文结论数值不变）。
+- **验证**：详见 `docs/R21-6.2.2-proposal.md` §4.3 与 §七；`docs/release-checklist.md` 6.2.2 发布记录。
+
 ## R16（验证程序 1.9.0，2026-12-25）
 
 ### 边界参数单侧阈值区间与 profile 形状分类（opt-in；应用版本保持 6.2.1；默认路径/论文数值不变）
@@ -12,6 +27,7 @@
 - **文档**：新增 `docs/R16-optimization.md`；`docs/INDEX.md` 加 R16 并重排编号（94 份顶层文档含索引）；`docs/limitations.md` 补边界单侧阈值/形状分类的统计与实现边界；`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步。
 - **版本**：`validation/__init__.py` `__version__` 保持 1.9.0（R14 已升；R15/R16 保持）；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
 - **验证**：默认 CLI 五方法 `r02_synthetic.csv` JSON 与 R10 rebased 基线逐字节相同（`cmp` 全部 IDENTICAL）；Foerster 19_3 CX zMIC 单侧 `[0.0001, 0.000108508]`（宽度比 0.7355）、19_3 Gen ψmin 单侧 `[-20, -5.387180]`（宽度比 0.9451）；`paper_number_check.py` 与 `npm run check:version` 通过；`npm test`、`npm run audit:release` 与全量模拟结果见 `docs/R16-optimization.md`。详见 `docs/R16-optimization.md`。
+
 
 ## R15（验证程序 1.9.0，2026-12-25）
 
