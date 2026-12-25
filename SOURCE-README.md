@@ -1,9 +1,9 @@
 # EcoLab 6.2.1 源代码包
 
-本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升、**R10** 算法与数值稳健性、**R12** 文档/证据一致性修正、**R14** 脚本缺陷修复、**R15** Tobit 一阶段 SE 校准与退化拟合守卫、**R16** 边界单侧区间与 profile 形状分类）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）；R12 只改文档/注释，修正 H1–H9、M1–M30 的证据一致性（M10 经 Captain 授权只改 `data/derived/claims-ledger.json` 的 `citedIn` 并用 `--write` 重新生成 `docs/claims-ledger.md`；不改代码逻辑、论文数值、版本号）；R16 新增边界参数单侧阈值区间（opt-in `--boundary-intervals`，`boundary_profile_intervals` 与 `boundary_thresholds`）与 profile 形状分类（`shape_class`/`non_identifiability`，加性扩展 R10 诊断），并新增 9 场景边界模拟脚本（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）。
+本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升、**R10** 算法与数值稳健性、**R12** 文档/证据一致性修正、**R14** 脚本缺陷修复、**R15** Tobit 一阶段 SE 校准与退化拟合守卫、**R16** 边界单侧区间与 profile 形状分类、**R17** Python 引擎热路径性能优化）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）；R12 只改文档/注释，修正 H1–H9、M1–M30 的证据一致性（M10 经 Captain 授权只改 `data/derived/claims-ledger.json` 的 `citedIn` 并用 `--write` 重新生成 `docs/claims-ledger.md`；不改代码逻辑、论文数值、版本号）；R16 新增边界参数单侧阈值区间（opt-in `--boundary-intervals`，`boundary_profile_intervals` 与 `boundary_thresholds`）与 profile 形状分类（`shape_class`/`non_identifiability`，加性扩展 R10 诊断），并新增 9 场景边界模拟脚本（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R17 对两阶段 Regoes 引擎与 OD 轮廓路径做保持默认输出逐字节不变的热路径性能优化（共享 `predict`/`model_jac` 中间量、代数起点不变量提升、profile 缓存与预分配、诊断复用最优点 Jacobian、REML 共享 terms 缓存、`profile_od_layer` 固定观测预计算），新增 20 项测试（不改 JS 应用/科学核心/论文数值）。
 
-- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R12-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`、`docs/R14-optimization.md`、`docs/R15-optimization.md`、`docs/R16-optimization.md`。
-- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.9.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R12、R13 保持 1.8.0；R14 1.9.0；R15、R16 保持 1.9.0）。
+- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R12-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`、`docs/R14-optimization.md`、`docs/R15-optimization.md`、`docs/R16-optimization.md`、`docs/R17-optimization.md`。
+- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.9.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R12、R13 保持 1.8.0；R14 1.9.0；R15、R16、R17 保持 1.9.0）。
 
 ## 目录
 
@@ -11,7 +11,7 @@
 | --- | --- |
 | `src/` `scripts/` `bin/` `index.html` `schemas/` | 应用源码（JS ES Modules、构建/检查脚本、CLI） |
 | `data/` | 数据注册表、示例、原始/派生数据集（应用运行与测试需要） |
-| `validation/` | Python 独立验证程序与 R03–R16 研究复现模块（含 R10 数值稳健性、R14 脚本修复、R15 Tobit 一阶段与 R16 边界区间/形状分类；`models/two_stage_regoes.py`、`models/profile.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
+| `validation/` | Python 独立验证程序与 R03–R17 研究复现模块（含 R10 数值稳健性、R14 脚本修复、R15 Tobit 一阶段、R16 边界区间/形状分类与 R17 热路径优化；`models/two_stage_regoes.py`、`models/profile.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
 | `validation/datasets/foerster-2016-timekill-v1/` | R06 新增：Foerster et al. (2016) 23 个原始 time-kill 数据文件 + 2 个样本名清单（`raw/` 共 25 个 `.txt`）、规范化观测、R 一阶段斜率与 drc 参数、已发表参数映射（内容与校验和自 v1 起不变） |
 | `validation/research_replication/archive/` | R07 归档：`expanded_coverage.py` v1–v4 与 `README.md`（v5 留在上一级；结果文件未删） |
 | `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R11-optimization.md`、`R12-optimization.md`、`R13-optimization.md`、`R19-optimization.md`、`R14-optimization.md`、`R15-optimization.md`、`R16-optimization.md`、`R03-local-research.md`、`changelog.md`） |
@@ -20,6 +20,16 @@
 
 不包含：`.venv/`、`node_modules/`、`dist/`、临时缓存与个人环境配置。
 
+## R17 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `validation/models/two_stage_regoes.py` | 热路径优化（默认输出逐字节不变）：`_predict_terms`/`_jac_from_terms` 共享 `predict`/`model_jac` 中间量，`_ModelTermsCache` 在 `_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 中复用同 z 的 `a,b,k,x,q`（保留 R15 的 `_fit_weights` 归一化与 `_fit_success` 判定）；`_algebraic_starts` 提升 `log(m)`/`log(rho)`/`x`/`k*x` 与边界不变量（保留 R15 的 `w_fit` 权重）；`_jac_from_terms` 预分配 Jacobian；`_Profile.solved` 维护已解列表（保留 R15 的重试与端点记录）；`_analyze_groups` 复用网格点集合与最优点 `predict`/`J`/`Ainv`；`_heterogeneity` REML 共享 terms 缓存（保留 R15 的 errstate/有限性守卫）；`_profile_intervals` 复用已算阈值；`_predict_terms` 按浓度向量选择 `plain`/`split`/`errstate` 路径（数值与警告行为不变）；保留 R16 的 `boundary_intervals`/`boundary_profile_intervals`/`boundary_thresholds` 与 profile 形状分类 |
+| `validation/models/profile.py`、`validation/models/observation.py` | `_optimize_free` 预计算 packed 基向量与索引；`profile_od_layer` 抽出 `_profile_od_layer_core` 与 `_profile_od_layer_prepared`，`fit_latent_growth`/`profile_latent_model` 对固定观测预计算均值与中心化向量（数值不变）；`profile_od_layer` 被 monkeypatch 时回退原函数（保留 R33 测试兼容性） |
+| `validation/tests/test_r17_optimization.py` | 新增 20 项测试（`predict`/`model_jac` 逐位、共享缓存与交错调用、`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 逐位、`_algebraic_starts`/`_full_starts` 逐位、`_optimize_free` packed 等价、`profile_od_layer`/`fit_latent_growth`/`profile_latent_model` 基线、r02 五方法关键字段与严格 JSON、`least_squares`/`minimize_scalar` 调用次数与 nfev 不变、`stage_one`、缓存三路径/store/limit/跨 c、`c=0` 无警告、`_box` 动态边界、pinned 完整 JSON SHA）；Python 基线 700（R16 后）→ **720 passed** |
+| `docs/R17-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` | R17 文档、索引/计数/版本同步、前后基准与逐字节一致证据（堆叠基线为 R16；R10–R16 与 R27 等已合并轮次行保留；96 份顶层文档含索引） |
+| `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R15/R16/R17 保持 1.9.0） |
+
 ## R16 新增/变更摘要
 
 | 文件 | 变更 |
@@ -27,7 +37,7 @@
 | `validation/models/two_stage_regoes.py` | `_one_sided_thresholds`、`_boundary_status`、`_natural_bound_side`、`_boundary_profile_intervals`；`analyze(..., boundary_intervals=True)` / `_analyze_groups(..., boundary_intervals=True)` 新增 `boundary_profile_intervals` 与 `boundary_thresholds`（仅 `boundary_intervals=True` 且 `GRID_CONSISTENT`）；`profile_diagnostics` 加性新增 `shape_class`/`non_identifiability`/`multi_root`/`flat`/`one_sided_crossing`/`two_sided_crossing`/`boundary_side`/`one_sided_interval_eligible`/`near_boundary`/`boundary_status` 与 `shape_summary`；`identifiability` 加性新增 `shape_classes`/`multi_root_parameters`/`boundary_one_sided_parameters`；CLI `--boundary-intervals`；默认路径输出逐字节不变 |
 | `validation/research_replication/r16_boundary_simulation.py` | 新增 9 场景边界模拟（seed 20261227，OLS，m=8，21 浓度，design 噪声，Wilson 95% CI，mismatch 计数，`--merge-json` 合并） |
 | `validation/tests/test_r16_optimization.py` | 新增 25 项测试（提交 `fbbb017`；rebase 前 `09c33cd`；初始 `1bf4fab`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增；另按 Captain 授权放宽 R15 两处 status 断言（tobit/tobit_maxiter）） |
-| `docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`validation/README.md`、`validation/research_replication/README.md` | R16 文档、索引与计数（94 份顶层文档含索引）、变更记录、边界说明、验证 README 同步 |
+| `docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`validation/README.md`、`validation/research_replication/README.md` | R16 文档、索引与计数（95 份顶层文档含索引，含 R27）、变更记录、边界说明、验证 README 同步 |
 | `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R15/R16 保持） |
 
 ## R15 新增/变更摘要
@@ -174,12 +184,12 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境（python-reproduce 使用）
 pip install -r validation/requirements.txt        # 兼容范围（validate-python 使用）
-pytest validation/tests -q    # 700 passed（R16 新增 25 项；rebase 到 main 1f7d518 后 109.21 s）
+pytest validation/tests -q    # 720 passed（R16 后 700 + R17 新增 20 项；rebase 到 r16-boundary 后复跑）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
 
-## 复现 R03.1–R19、R15 研究输出
+## 复现 R03.1–R19、R15–R17 研究输出
 
 ```bash
 # R06 生产对齐模拟与真实数据（见 docs/R06-optimization.md §七）
@@ -227,9 +237,13 @@ python -m validation.models.two_stage_regoes validation/datasets/r02_synthetic.c
     --method OLS --out /tmp/r16-boundary.json --boundary-intervals
 python validation/research_replication/r16_boundary_simulation.py \
     --replicates 100 --workers 2 --out ~/.capy/work/r16/C/full
+# R17 新增检查（热路径优化，默认输出逐字节不变；全量基准见 docs/R17-optimization.md §五）
+pytest validation/tests/test_r17_optimization.py -q
+python -m validation.models.two_stage_regoes validation/datasets/r02_synthetic.csv \
+    --method OLS --out /tmp/r17-ols.json
 ```
 
-种子（仅列主模拟种子；另有 20261221、20261240、20261250 等脚本内种子，见各脚本）：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子；R11 不新增模拟种子，新增测试全部使用固定种子（Python `default_rng`/`Xoshiro128SS`，JS mulberry32/`createRandom`）；R13 不新增模拟种子，provenance 记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`；R19 不新增模拟种子，随机循环使用固定种子（`np.random.default_rng`）；R15 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/opt-in 候选对比）；R16 新增边界模拟种子 20261227（9 场景，OLS，m=8，21 浓度）。各脚本按单元写 checkpoint，可断点续跑。
+种子（仅列主模拟种子；另有 20261221、20261240、20261250 等脚本内种子，见各脚本）：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子；R11 不新增模拟种子，新增测试全部使用固定种子（Python `default_rng`/`Xoshiro128SS`，JS mulberry32/`createRandom`）；R13 不新增模拟种子，provenance 记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`；R19 不新增模拟种子，随机循环使用固定种子（`np.random.default_rng`）；R15 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/opt-in 候选对比）；R16 新增边界模拟种子 20261227（9 场景，OLS，m=8，21 浓度）；R17 不新增模拟种子，沿用既有夹具与种子（新增测试使用固定种子，`profile.py` 基线用 seed 424242）。各脚本按单元写 checkpoint，可断点续跑。
 
 ## 科学论文
 

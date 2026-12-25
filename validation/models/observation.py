@@ -93,11 +93,39 @@ def profile_od_layer(
     if np.any(y < 0.0):
         raise ValueError("observed_od must be non-negative.")
 
+    mean_y = float(y.mean())
+    return _profile_od_layer_core(x, y, mean_y, y - mean_y, minimum_scale_od)
+
+
+def _profile_od_layer_prepared(
+    fractions: Sequence[float] | np.ndarray,
+    observed_od: np.ndarray,
+    mean_y: float,
+    centered_y: np.ndarray,
+    minimum_scale_od: float = MINIMUM_SCALE_OD,
+) -> ProfiledObservationLayer:
+    """``profile_od_layer`` for a fixed, already-validated ``observed_od`` vector."""
+    x = np.asarray(fractions, dtype=float)
+    if x.size == 0 or x.size != observed_od.size:
+        raise ValueError("fractions and observed_od must be non-empty and equal length.")
+    if np.any(x < 0) or np.any(x > 1.0 + 1e-9):
+        raise ValueError("fractions must lie in [0, 1].")
+    if np.any(~np.isfinite(x)):
+        raise ValueError("fractions and observed_od must be finite.")
+    return _profile_od_layer_core(x, observed_od, mean_y, centered_y, minimum_scale_od)
+
+
+def _profile_od_layer_core(
+    x: np.ndarray,
+    y: np.ndarray,
+    mean_y: float,
+    centered_y: np.ndarray,
+    minimum_scale_od: float,
+) -> ProfiledObservationLayer:
     count = x.size
     mean_x = float(x.mean())
-    mean_y = float(y.mean())
     centered_x = float(((x - mean_x) ** 2).sum())
-    centered_xy = float(((x - mean_x) * (y - mean_y)).sum())
+    centered_xy = float(((x - mean_x) * centered_y).sum())
     sum_xy = float((x * y).sum())
     sum_x2 = float((x * x).sum())
 
