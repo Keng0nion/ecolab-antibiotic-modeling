@@ -11,8 +11,8 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **版本契约**：应用 `6.2.1 → 6.2.2`；回放契约要求 6.2.2 + 分析 2.2.0；6.2.1 包变为 inspect-only；6.2.1 示例字节冻结并加入历史列表（`historicalArtifacts` 8 → 10）；新增 `data/examples/ecolab-stage6-research-6.2.2.{json,md}`。
 - **科学结果不变**：6.2.2 示例与 6.2.1 示例仅 runId/版本字段变化；归一化 runId 后 canonical JSON 相同（SHA-256 `b0f3fbda…`），30,860 个数值叶 0 差异；`normalized-observation-dataset`、`dataset-split`、`locked-analysis-plan`、`resolved-model-snapshot` 0 差异。
 - **派生数据**：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
-- **测试**：版本常量/路径/runId 同步；新增 6.2.1 inspect-only 测试与 1 项懒加载源码断言测试；未削弱任何断言。Node 20.19.0 `npm test` 987 tests / 980 pass / 3 fail / 2 cancelled / 2 skipped（3 fail 与 2 cancelled 均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时；同一文件在 `build:public` 的 `test:release` 中 92/92 通过）；`build:public`、`audit:release`、`check:reproducible`、`pytest validation -q`（290 passed，含 R10 的 29 项）、`paper_number_check.py` 均通过。
-- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（80 份顶层文档含索引）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改（论文结论数值不变）。
+- **测试**：版本常量/路径/runId 同步；新增 6.2.1 inspect-only 测试与 1 项懒加载源码断言测试；未削弱任何断言。Node 20.19.0 `npm test` 987 tests / 980 pass / 3 fail / 2 cancelled / 2 skipped（3 fail 与 2 cancelled 均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时；同一文件在 `build:public` 的 `test:release` 中 92/92 通过）；`build:public`、`audit:release`、`check:reproducible`、`pytest validation -q`（362 passed，含 R10/R13/R19 等已合并轮次；rebase 到 `r28-cleanup` 后复跑）、`paper_number_check.py` 均通过。
+- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（86 份顶层文档含索引）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改（论文结论数值不变）。
 - **验证**：详见 `docs/R21-6.2.2-proposal.md` §4.3 与 §七；`docs/release-checklist.md` 6.2.2 发布记录。
 
 ## R16（验证程序 1.9.0，2026-12-25）

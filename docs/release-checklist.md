@@ -15,7 +15,7 @@
 - [x] B4 直接导入：`src/app/research/controller.js` 与 `dataset-loader.js` 改从 `analysis/dataset-import.js`、`analysis/fingerprint.js` 直接导入；首屏闭包 66 → 33 模块（raw -55.4%）。
 - [x] 可选懒加载 controller：`src/app/main.js` 首次进入 `#/research` 动态导入；占位加载态、独立错误文案、焦点恢复、失败路由竞态守卫、enter token 去重、加载中禁用保存/恢复；首屏闭包 23 模块（raw -76.0%）。
 - [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
-- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（80 份顶层文档含索引）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（86 份顶层文档含索引）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
 
 ### 本轮验证
 
@@ -27,13 +27,15 @@
 | `npm run check:version` | 通过：应用 `6.2.2`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
 | `npm test` | **987 项：980 通过 / 3 失败 / 2 取消 / 2 跳过**（Node 20.19.0，约 1117 秒）；3 失败与 2 取消均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时。 |
 | `npm run test:release` | **92/92 通过**，0 失败（含 `release.test.js`，在 `build:public` 内运行）。 |
-| `pytest validation -q` | **290 passed**（含 R10 的 29 项，约 212 秒）。 |
+| `pytest validation -q` | **362 passed**（含 R10/R13/R19 等已合并轮次，约 72 秒；rebase 到 `r28-cleanup` 后复跑）。 |
 | `paper_number_check.py --root <R07 证据包>` | 通过（all manuscript number checks passed）。 |
 | `build-core.js` + `build-web.js` + `audit:release` | 发布审计通过（application 6.2.2）；`preset=precision`，科学回放匹配；scientific SHA-256 `c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337`；Markdown 链接检查 94 个文件；manifest 180 文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
 | `npm run check:reproducible` | 通过；两个干净临时构建 180 文件逐字节一致。 |
 | headless Chrome 懒加载 smoke | 6 检查项通过；初始 `#/learn` 24 个 JS 请求且未请求 controller；导航 `#/research` 额外 10 个；深链 34 个；无 console/page 错误。 |
 | `scripts/smoke-startup-chrome.js` | rebase 前实跑：断言通过（normal、withoutStorage、watchdog）；脚本清理临时 profile 时 ENOTEMPTY，非产品失败。 |
 | `npm run audit:data` | 未运行；本轮不改数据注册表/原始数据，`build:public` 不包含该命令。 |
+
+> 注：rebase 到 `r28-cleanup` 后按 Captain 指示只复跑 `pytest validation -q`（362 passed）；其余验证为 rebase 前实跑结果，最终合并前会在新 main 上重跑。
 
 ### 分发
 

@@ -23,7 +23,7 @@ This is an application-level release. No equation, parameter default, optimizer,
 - Node 20.19.0 `npm test`: 987 tests, 980 passed, 3 failed, 2 cancelled, 2 skipped. The 3 failures and 2 cancellations are all `scripts/tests/release.test.js` hitting its 600 s timeout under load 270; the same file passed in `npm run test:release` (92/92) during `build:public`.
 - `npm run build:public`: passed, including `test:release` (92 tests), core/web builds and `audit:release` (94 Markdown files, scientific SHA-256 `c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337`, 180-file manifest).
 - `npm run check:reproducible`: passed; two clean temporary builds are byte-for-byte identical across 180 files.
-- `pytest validation -q`: 290 passed (including R10's 29 tests).
+- `pytest validation -q`: 362 passed (including R10/R13/R19 and other merged rounds; rerun after rebase onto `r28-cleanup`).
 - `paper_number_check.py --root <R07 evidence package>`: passed.
 - Headless Chrome lazy-load smoke: 6 checks passed; initial `#/learn` makes 24 JS requests and does not request `controller.js`; navigating to `#/research` adds 10 requests; a fresh deep link makes 34 requests; no console or page errors.
 - Startup Chrome smoke: normal, storage-disabled and boot-watchdog assertions passed (run before the rebase onto R10).
