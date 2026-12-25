@@ -113,10 +113,10 @@ test("every node, python, pytest, shell, and R entry point named in the document
     for (const value of matches(text, /\bpython3?(?:\.12)?\s+((?:validation|scripts)\/[A-Za-z0-9_./-]+\.py)/gu)) {
       await check(file, value, "python");
     }
-    for (const value of matches(text, /\bpytest\s+((?:validation|scripts|src)\/[A-Za-z0-9_./-]+)/gu)) {
+    for (const value of matches(text, /\bpytest\s+((?:validation|scripts|src)\/[A-Za-z0-9_./*-]+)/gu)) {
       await check(file, value, "pytest");
     }
-    for (const value of matches(text, /\bpython3?(?:\.12)?\s+-m\s+pytest\s+((?:validation|scripts|src)\/[A-Za-z0-9_./-]+)/gu)) {
+    for (const value of matches(text, /\bpython3?(?:\.12)?\s+-m\s+pytest\s+((?:validation|scripts|src)\/[A-Za-z0-9_./*-]+)/gu)) {
       await check(file, value, "python -m pytest");
     }
     for (const value of matches(text, /\b(?:bash|sh)\s+(?:-n\s+)?((?:validation|scripts|research-audit)\/[A-Za-z0-9_./-]+\.sh)/gu)) {
