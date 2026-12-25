@@ -2,7 +2,9 @@
 
 Pins the validation program version, the version recorded by run_validation,
 the local research server health version, and the analysis-run schema contract
-for analysis 2.2.0. Only new tests live here; no existing test is modified.
+for analysis 2.2.0. The application version derives from package.json so a
+deliberate 6.2.2 upgrade keeps the health-version consistency check valid.
+Only new tests live here; no existing test is modified.
 """
 from __future__ import annotations
 
@@ -17,8 +19,11 @@ import validation
 from validation.local_research_server import Handler
 
 ROOT = Path(__file__).resolve().parents[2]
-APPLICATION_VERSION = "6.2.1"
+PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
+APPLICATION_VERSION = PACKAGE["version"]
 ANALYSIS_VERSION = "2.2.0"
+# Pinned to this branch's validation program version; update at rebase after
+# R14-R17 merge (expected 1.12.0).
 VALIDATION_VERSION = "1.7.0"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 

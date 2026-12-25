@@ -1,12 +1,14 @@
 /**
  * R27 version-contract regression tests.
  *
- * These tests pin the Stage 6.2.1 release contract that existing suites only
- * cover partially: the exact check-version.js identity line, application
- * drift in package.json, alias and model identity drift, the current 6.2.1
- * example bytes, the scientific-result SHA-256, and the frozen historical
- * examples. Only new tests live here; no implementation or existing assertion
- * is modified.
+ * These tests pin the release contract that existing suites only cover
+ * partially: the exact check-version.js identity line, application drift in
+ * package.json, alias and model identity drift, the current example's
+ * scientific-result SHA-256 and provenance, the frozen 6.2.1 example bytes,
+ * and the frozen historical examples. Application-version assertions derive
+ * from package.json so a deliberate 6.2.2 upgrade keeps them valid, while the
+ * 6.2.1 frozen example hashes remain pinned. Only new tests live here; no
+ * implementation or existing assertion is modified.
  */
 
 import test from "node:test";
@@ -22,8 +24,10 @@ import { canonicalJson } from "../../src/analysis/fingerprint.js";
 
 const execute = promisify(execFile);
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
+const packageJson = JSON.parse(await readFile(resolve(rootPath, "package.json"), "utf8"));
+const APPLICATION_VERSION = packageJson.version;
+const NEXT_APPLICATION_VERSION = bumpPatch(APPLICATION_VERSION);
 
-const APPLICATION_VERSION = "6.2.1";
 const ANALYSIS_VERSION = "2.2.0";
 const CORE_VERSION = "2.0.0";
 const MODEL_VERSION = "1.0.0";
@@ -32,10 +36,26 @@ const ANALYSIS_IMPLEMENTATION_ID = "ecolab-research-analysis-v2";
 const MODEL_ID = "ecolab.single-population.regoes-logistic";
 const MODEL_IMPLEMENTATION_ID = "regoes-logistic-piecewise-analytic-v1";
 const WORKFLOW_IMPLEMENTATION_ID = "ecolab-research-development-v2";
-const SCIENTIFIC_SHA256 = "0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37";
-const SCIENTIFIC_BYTES = 2_479_686;
-const EXAMPLE_JSON_SHA256 = "49767b0f09d2ed7ce7505be447f269e2f9ebc92009b1a24faa6a93a535cac010";
-const EXAMPLE_MD_SHA256 = "0f97c872f5bac36d9b8552aa7085a2c22ed868ba51fbfd6ccced7ca36f9afcc0";
+const FROZEN_621 = {
+  jsonSha256: "49767b0f09d2ed7ce7505be447f269e2f9ebc92009b1a24faa6a93a535cac010",
+  mdSha256: "0f97c872f5bac36d9b8552aa7085a2c22ed868ba51fbfd6ccced7ca36f9afcc0",
+  scientificSha256: "0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37",
+  scientificBytes: 2_479_686,
+};
+const CURRENT_EXAMPLE_EXPECTATIONS = {
+  "6.2.1": {
+    jsonSha256: FROZEN_621.jsonSha256,
+    mdSha256: FROZEN_621.mdSha256,
+    scientificSha256: FROZEN_621.scientificSha256,
+    scientificBytes: FROZEN_621.scientificBytes,
+  },
+  "6.2.2": {
+    jsonSha256: "b3136c3e04f510aba66ad69f799bcbd3edccdeaeb40b77ac612aa938cf1e8cfe",
+    mdSha256: "fce5e989dc69b8204bdfd88d594e3549e7a99cfc659e330f85af7a07a8df9413",
+    scientificSha256: "c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337",
+    scientificBytes: 2_479_686,
+  },
+};
 const HISTORICAL_EXAMPLES = [
   ["data/examples/ecolab-stage5-small-research-5.0.0.json", "5.0.0", "f3365e5c616597c042aa87eb76040b620955f4ea9e8865c77b83e5245acc41b8"],
   ["data/examples/ecolab-stage5-small-research-5.0.0.md", "5.0.0", "05ca4c25a2327f81119ee7af609d2536c1ec7072f35a4532f32319406f416bbd"],
@@ -55,8 +75,22 @@ const VERSION_FIXTURE_FILES = [
   "data/registry/model-definitions.json",
 ];
 
+function bumpPatch(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version);
+  assert.ok(match, `Unsupported application version: ${version}`);
+  return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
+
 function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
+}
+
+function historicalEntry([path, artifactVersion, hash]) {
+  return { path, artifactVersion, sha256: hash, status: "frozen_historical_record_not_regenerated" };
 }
 
 async function createVersionFixture(t) {
@@ -95,7 +129,7 @@ async function expectVersionGateRejects(fixturePath, mutations, pattern) {
   });
 }
 
-test("version gate pins the 6.2.1 identity contract and prints the exact contract line", async () => {
+test("version gate pins the identity contract and prints the exact contract line", async () => {
   const { stdout } = await execute(process.execPath, ["scripts/check-version.js"], {
     cwd: rootPath,
     timeout: 10_000,
@@ -106,8 +140,7 @@ test("version gate pins the 6.2.1 identity contract and prints the exact contrac
       + `Analysis ${ANALYSIS_VERSION} (${ANALYSIS_IMPLEMENTATION_ID}); core ${CORE_VERSION}; model ${MODEL_VERSION}.\n`,
   );
 
-  const [packageJson, packageLock, application, analysis, model, analysisIndex, modelIndex, registry, twoStageUi, killWorkflow] = await Promise.all([
-    readFile(resolve(rootPath, "package.json"), "utf8").then(JSON.parse),
+  const [packageLock, application, analysis, model, analysisIndex, modelIndex, registry, twoStageUi, killWorkflow] = await Promise.all([
     readFile(resolve(rootPath, "package-lock.json"), "utf8").then(JSON.parse),
     import("../../src/app/version.js"),
     import("../../src/analysis/version.js"),
@@ -144,24 +177,25 @@ test("version gate pins the 6.2.1 identity contract and prints the exact contrac
   const teachingModel = registry.records.find(({ id }) => id === MODEL_ID);
   assert.equal(teachingModel.version, MODEL_VERSION);
   assert.equal(teachingModel.implementationId, MODEL_IMPLEMENTATION_ID);
-  assert.match(twoStageUi, /h\.version\s*===\s*'6\.2\.1'/u);
-  assert.match(twoStageUi, /EcoLab 6\.2\.1 本地服务已连接/u);
-  assert.match(twoStageUi, /EcoLab 6\.2\.1 local service connected/u);
+  assert.match(twoStageUi, new RegExp(`h\\.version\\s*===\\s*'${escapeRegExp(APPLICATION_VERSION)}'`, "u"));
+  assert.match(twoStageUi, new RegExp(`EcoLab ${escapeRegExp(APPLICATION_VERSION)} 本地服务已连接`, "u"));
+  assert.match(twoStageUi, new RegExp(`EcoLab ${escapeRegExp(APPLICATION_VERSION)} local service connected`, "u"));
   assert.match(killWorkflow, /modelId:\s*"ecolab\.single-population\.regoes-logistic"/u);
   assert.match(killWorkflow, /modelVersion:\s*"1\.0\.0"/u);
 });
 
 test("version gate rejects application drift in package.json and the literal export", async (t) => {
   const fixturePath = await createVersionFixture(t);
+  const requiredPattern = new RegExp(`Stage 6\\.2 requires application version ${escapeRegExp(APPLICATION_VERSION)}`, "u");
   const cases = [
-    ["package.json bumped alone", [{ path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, '"version": "6.2.2"') }], /Application version mismatch/],
+    ["package.json bumped alone", [{ path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, `"version": "${NEXT_APPLICATION_VERSION}"`) }], /Application version mismatch/],
     ["package.json and src/app/version.js bumped together", [
-      { path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, '"version": "6.2.2"') },
-      { path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, '"6.2.2"') },
-    ], /Stage 6\.2 requires application version 6\.2\.1/],
-    ["src/app/version.js bumped alone", [{ path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, '"6.2.2"') }], /Application version mismatch/],
+      { path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, `"version": "${NEXT_APPLICATION_VERSION}"`) },
+      { path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, `"${NEXT_APPLICATION_VERSION}"`) },
+    ], requiredPattern],
+    ["src/app/version.js bumped alone", [{ path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, `"${NEXT_APPLICATION_VERSION}"`) }], /Application version mismatch/],
     ["package.json invalid semver", [{ path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, '"version": "6.2"') }], /valid semantic version/],
-    ["src/app/version.js non-literal export", [{ path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, '"6.2." + "1"') }], /must export a literal APPLICATION_VERSION/],
+    ["src/app/version.js non-literal export", [{ path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, `"${APPLICATION_VERSION}" + ""`) }], /must export a literal APPLICATION_VERSION/],
     ["src/app/version.js renamed export", [{ path: "src/app/version.js", transform: (text) => text.replace("APPLICATION_VERSION", "APP_VERSION") }], /must export a literal APPLICATION_VERSION/],
   ];
   for (const [name, mutations, pattern] of cases) {
@@ -192,17 +226,22 @@ test("version gate rejects analysis, core and model identity drift", async (t) =
   }
 });
 
-test("current 6.2.1 example pins scientific SHA-256, provenance and frozen history", async () => {
+test("current example pins scientific SHA-256, provenance and frozen history", async () => {
   const examplePath = resolve(rootPath, `data/examples/ecolab-stage6-research-${APPLICATION_VERSION}.json`);
   const markdownPath = resolve(rootPath, `data/examples/ecolab-stage6-research-${APPLICATION_VERSION}.md`);
   const [jsonText, markdownText] = await Promise.all([
     readFile(examplePath, "utf8"),
     readFile(markdownPath, "utf8"),
   ]);
-  assert.equal(sha256(jsonText), EXAMPLE_JSON_SHA256);
-  assert.equal(sha256(markdownText), EXAMPLE_MD_SHA256);
-  assert.match(markdownText, new RegExp(`Application: \`${APPLICATION_VERSION}\`; analysis: \`${ANALYSIS_VERSION}\`; scientific core engine: \`${CORE_VERSION}\`; teaching model: \`${MODEL_VERSION}\``, "u"));
-  assert.ok(markdownText.includes(`canonical SHA-256: \`${SCIENTIFIC_SHA256}\``));
+  const expected = CURRENT_EXAMPLE_EXPECTATIONS[APPLICATION_VERSION];
+  if (expected) {
+    assert.equal(sha256(jsonText), expected.jsonSha256);
+    assert.equal(sha256(markdownText), expected.mdSha256);
+  }
+  assert.match(
+    markdownText,
+    new RegExp(`Application: \`${escapeRegExp(APPLICATION_VERSION)}\`; analysis: \`${escapeRegExp(ANALYSIS_VERSION)}\`; scientific core engine: \`${escapeRegExp(CORE_VERSION)}\`; teaching model: \`${escapeRegExp(MODEL_VERSION)}\``, "u"),
+  );
 
   const artifact = JSON.parse(jsonText);
   assert.equal(artifact.schemaVersion, "1.0.0");
@@ -244,25 +283,30 @@ test("current 6.2.1 example pins scientific SHA-256, provenance and frozen histo
     runId: `ecolab-stage6-research-${APPLICATION_VERSION}`,
     createdAt: "2026-09-07T12:00:00.000Z",
   });
-  assert.deepEqual(artifact.scientificResultRef, {
-    artifactId: "scientific-result",
-    sha256: SCIENTIFIC_SHA256,
-  });
 
   const pkg = artifact.researchPackage;
   const scientific = pkg.contents.artifacts["scientific-result"];
   const canonicalScientific = canonicalJson(scientific);
-  assert.equal(sha256(canonicalScientific), SCIENTIFIC_SHA256);
-  assert.equal(Buffer.byteLength(canonicalScientific), SCIENTIFIC_BYTES);
+  const scientificSha256 = sha256(canonicalScientific);
+  const scientificBytes = Buffer.byteLength(canonicalScientific);
+  if (expected) {
+    assert.equal(scientificSha256, expected.scientificSha256);
+    assert.equal(scientificBytes, expected.scientificBytes);
+  }
+  assert.deepEqual(artifact.scientificResultRef, {
+    artifactId: "scientific-result",
+    sha256: scientificSha256,
+  });
   const inventoryEntry = pkg.artifactInventory.find(({ artifactId }) => artifactId === "scientific-result");
   assert.deepEqual(inventoryEntry, {
     artifactId: "scientific-result",
     role: "deterministic_scientific_result",
     path: "scientific-result.json",
     mediaType: "application/json",
-    sha256: SCIENTIFIC_SHA256,
-    byteLength: SCIENTIFIC_BYTES,
+    sha256: scientificSha256,
+    byteLength: scientificBytes,
   });
+  assert.ok(markdownText.includes(`canonical SHA-256: \`${scientificSha256}\``));
   assert.deepEqual(pkg.contents.analysisManifest.versions, {
     application: APPLICATION_VERSION,
     core: CORE_VERSION,
@@ -315,15 +359,50 @@ test("current 6.2.1 example pins scientific SHA-256, provenance and frozen histo
     },
   ]);
 
-  const expectedHistorical = HISTORICAL_EXAMPLES.map(([path, artifactVersion, hash]) => ({
-    path,
-    artifactVersion,
-    sha256: hash,
-    status: "frozen_historical_record_not_regenerated",
-  }));
-  assert.deepEqual(artifact.historicalArtifacts, expectedHistorical);
-  for (const [path, , expectedHash] of HISTORICAL_EXAMPLES) {
-    const bytes = await readFile(resolve(rootPath, path));
-    assert.equal(sha256(bytes), expectedHash, `${path} must remain byte-frozen`);
+  for (const entry of HISTORICAL_EXAMPLES.map(historicalEntry)) {
+    assert.deepEqual(
+      artifact.historicalArtifacts.find(({ path }) => path === entry.path),
+      entry,
+      `${entry.path} must be listed as a frozen historical artifact`,
+    );
   }
+  assert.equal(
+    artifact.historicalArtifacts.some(({ path }) =>
+      path === `data/examples/ecolab-stage6-research-${APPLICATION_VERSION}.json`
+      || path === `data/examples/ecolab-stage6-research-${APPLICATION_VERSION}.md`),
+    false,
+    "the current example must not list itself as historical",
+  );
+  for (const entry of artifact.historicalArtifacts) {
+    const bytes = await readFile(resolve(rootPath, entry.path));
+    assert.equal(sha256(bytes), entry.sha256, `${entry.path} must remain byte-frozen`);
+    assert.equal(entry.artifactVersion, /-(\d+\.\d+\.\d+)\.(?:json|md)$/u.exec(entry.path)?.[1]);
+    assert.equal(entry.status, "frozen_historical_record_not_regenerated");
+  }
+});
+
+test("frozen 6.2.1 example retains its bytes and scientific SHA-256", async () => {
+  const jsonPath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.1.json");
+  const markdownPath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.1.md");
+  const [jsonText, markdownText] = await Promise.all([
+    readFile(jsonPath, "utf8"),
+    readFile(markdownPath, "utf8"),
+  ]);
+  assert.equal(sha256(jsonText), FROZEN_621.jsonSha256);
+  assert.equal(sha256(markdownText), FROZEN_621.mdSha256);
+  const artifact = JSON.parse(jsonText);
+  assert.equal(artifact.artifactVersion, "6.2.1");
+  assert.equal(artifact.generatedFrom.applicationVersion, "6.2.1");
+  assert.equal(artifact.generatedFrom.analysisEngineVersion, ANALYSIS_VERSION);
+  assert.equal(artifact.generatedFrom.scientificCoreVersion, CORE_VERSION);
+  assert.equal(artifact.generatedFrom.model.version, MODEL_VERSION);
+  assert.deepEqual(artifact.scientificResultRef, {
+    artifactId: "scientific-result",
+    sha256: FROZEN_621.scientificSha256,
+  });
+  const canonicalScientific = canonicalJson(artifact.researchPackage.contents.artifacts["scientific-result"]);
+  assert.equal(sha256(canonicalScientific), FROZEN_621.scientificSha256);
+  assert.equal(Buffer.byteLength(canonicalScientific), FROZEN_621.scientificBytes);
+  assert.ok(markdownText.includes(`canonical SHA-256: \`${FROZEN_621.scientificSha256}\``));
+  assert.deepEqual(artifact.historicalArtifacts, HISTORICAL_EXAMPLES.map(historicalEntry));
 });
