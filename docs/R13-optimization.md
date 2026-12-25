@@ -18,9 +18,9 @@
 | B1 `run_r07.sh` provenance | `config.json` 新增 `python_implementation`、`pytest`、`platform`、`machine`、`git_commit`、`git_dirty`、`missing_inputs`、`launcher_sha256`；`EXTRA_CONFIG_JSON` 只追加字段、不能覆盖基础 provenance；补全输入清单（`MODEL_INPUTS` 五个模型文件、`r06_validation.py`、`r06_real_data.py`、Foerster CSV）；结构化记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`。 |
 | B2 构建/发布 provenance | `check-reproducible-build.js` 新增 `--out <path>`，写出 `ecolab.reproducible-build` JSON（node/platform/arch、files/bytes、aggregate SHA-256、core/web 汇总）；空构建/缺关键文件拒绝；拒绝写入 `dist/core`、`dist/web`。`audit-release.js` 新增 `--provenance-out`（默认 `dirname(manifest)/release-provenance.json`），写出 `ecolab.release-provenance` JSON（应用版本、node/platform/arch、manifest SHA-256、core/web 聚合哈希、示例 preset/scientific SHA-256、Markdown 计数）；manifest 格式不变。 |
 | C 覆盖率门禁加固 | 修复 `parseLcov` 的 `end_of_record` 永不匹配导致重复记录被覆盖（改为双向 max 合并）；`normalize`/`directoryOf` 支持 `./` 与绝对路径；参数校验（未知选项/缺值/空值退出 2）；`--tests-report` 缺失/不可解析退出 2；`--report-only` 与写基线选项互斥；`--allow-loss` 保留 `expectedTests`、`unloadedFiles` 只缩不增、拒绝 `tests < expectedTests`、损失上限计入目录损失、拒绝零损失；`--update` 保留 `expectedTests`/`lossAllowances`、拒绝未完成/缩水运行；`--update-tests` 拒绝下调（需 `--allow-lower-tests --reason` 并记录 `testCountAllowances`）；`stale-unloaded-allowlist` 警告；未完成运行跳过 `zero-coverage-file`/`new-unloaded-file`。R14 §二 F 剩余 5 项已修：`parseLcov` 去重键归一化（含 `././` 与绝对路径）、输入文件目录/不可读/坏 JSON 退出 2、`--update` 校验 `jitter`/`margin`、`parseTestSummary` 要求 `fail`/`cancelled`、`isMain` realpath（符号链接调用）。复核补充：baseline 非 JSON 对象退出 2、`floorFor` 对缺失 `overall` 不崩溃、写基线失败退出 2、baseline `jitter`/`margin` 为 null 或负数时 `--update` 拒绝。 |
-| D 测试 | 新增 `scripts/tests/r13-gate-hardening.test.js` **11 项**（6 项初版 + 5 项 R14 §二 F 剩余问题回归；只新增）；新增 `validation/tests/test_r13_repro_infra.py` **7 项**（只新增）；既有测试文件零改动。Node 981 → **992 tests**（990 pass + 2 skipped）；Python 253 → **349 passed**（含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项、R13 新增 7 项）。 |
-| 文档 | 新增本文档；更新 `docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文；`docs/INDEX.md` 加 R13 条目并补 R19 行（80 份顶层文档，编号 1–78 顺延）、`docs/changelog.md` 加 R13 条目（R13 在上、R10 在下）；保留 R10 的 `docs/R10-optimization.md`、`validation/__init__.py` 1.8.0、`validation/README.md` 290 项与 `SOURCE-README.md`；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。 |
-| 版本契约 | 应用版本保持 `6.2.1`；验证程序 `1.8.0`（R10 合并后保持）；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单逐字节相同；`audit:release` scientific SHA-256 `0d246a8d…` 不变。 |
+| D 测试 | 新增 `scripts/tests/r13-gate-hardening.test.js` **11 项**（6 项初版 + 5 项 R14 §二 F 剩余问题回归；只新增）；新增 `validation/tests/test_r13_repro_infra.py` **7 项** 与 `validation/tests/test_r13_tobit_boundary.py` **2 项**（只新增）；既有测试文件零改动。Node 981 → **992 tests**（990 pass + 2 skipped）；Python 253 → **351 passed**（含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项、R13 新增 9 项）。 |
+| 文档 | 新增本文档；更新 `docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文；`docs/INDEX.md` 加 R13 条目并补 R19 行（80 份顶层文档，编号 1–78 顺延）、`docs/changelog.md` 加 R13 条目（R13 在上、R10 在下）；`validation/models/two_stage_regoes.py` 的 `tobit_slope` 增加奇异信息矩阵 `pinv` 回退；保留 R10 的 `docs/R10-optimization.md`、`validation/__init__.py` 1.8.0、`validation/README.md` 290 项与 `SOURCE-README.md`；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。 |
+| 版本契约 | 应用版本保持 `6.2.1`；验证程序 `1.8.0`（R10 合并后保持）；`validation/models/two_stage_regoes.py` 仅改 `tobit_slope` 奇异信息矩阵回退；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单逐字节相同；`audit:release` scientific SHA-256 `0d246a8d…` 不变。 |
 | 未落地（记录） | `aggregate` 排除测试文件（需重记基线，独立轮次）；`data/derived/coverage-baseline.json` 的 `expectedTests` 更新（data/ 红线，需 Captain 批准；R13 新增 11 项 Node 测试后预期 992，含 R11 新增测试后以实际为准）；`audit-release` Markdown 链接根扩展（C-13，会破坏 `release.test.js` fixture）；action SHA pinning；lock 传递依赖/哈希；完整 R07 证据包重跑。 |
 
 ---
@@ -147,22 +147,29 @@
 1. **R08 文档「CI 使用 requirements.txt」过期**（`docs/R08-optimization.md` §C-01/C-02、`validation/README.md`、`SOURCE-README.md`、`validation/research_replication/README.md`）：R13 起 CI 安装 `validation/requirements-lock.txt`；R08 文档为历史记录保留，由 R12 加 R13 注记。
 2. **`docs/reproducibility-design.md` §5 写 Python 3.12**：已改为 Python 3.12.7 + lock；§7 首次 Linux 运行记录（Python 3.12.16）保留为历史。
 3. **`docs/deployment.md` 未描述 provenance 与显式 `check:reproducible` 步骤**：已更新中英文。
-4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：由 R12 统一修正（5 vs 10 次、expectedTests 977/1050、旧 742/954/965 等）；R13 文档记录当前实际计数（Node 992 tests、Python 349 passed、Markdown 93）。
-5. **`docs/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 349 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 93。
-6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R10 合并后再次 rebase 到 `3cbc52a`，验证程序为 `1.8.0`；R19（PR #3）合并后再次 rebase 到 `b055406`，验证程序仍为 `1.8.0`，Python 计数含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项与 R13 新增 7 项；R14 §二 F 五项剩余问题已在后续提交修复。
+4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：由 R12 统一修正（5 vs 10 次、expectedTests 977/1050、旧 742/954/965 等）；R13 文档记录当前实际计数（Node 992 tests、Python 351 passed、Markdown 93）。
+5. **`docs/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 351 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 93。
+6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R10 合并后再次 rebase 到 `3cbc52a`，验证程序为 `1.8.0`；R19（PR #3）合并后再次 rebase 到 `b055406`，验证程序仍为 `1.8.0`，Python 计数含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项与 R13 新增 9 项（7 项基础设施 + 2 项 Tobit 边界回归）；R14 §二 F 五项剩余问题已在后续提交修复。
 7. **R11 测试与 R13 语义冲突**：R11 的 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 且 `lossAllowances[1]` 不含 `directories`；Captain 已裁定以 R13 语义为准（`--allow-loss=0` 无损失 exit 2，allowance 记录 `directories`），R11 合并前更新自己的测试。另：R11 的 `r11-coverage-gate.test.js:194-195` 期望 `parseTestSummary` 对缺 `fail`/`cancelled` 的部分报告返回 `{fail:null,cancelled:null}`，而 R14 §二 F 要求缺失即不可解析；R13 按 R14 返回 `null`，R11 合并前需同步更新该断言。
+
+### 跨平台 Tobit 奇异信息矩阵修复（PR #12 CI 发现）
+
+- **现象**：R19 的 `test_r19_analyze_tobit_and_invalid_inputs` 在 Linux x86_64 CI 失败（`tobit_singular`），macOS arm64 本地通过；`main` 上同一测试也失败。
+- **根因**：group 3（`t=[0,1,2,3]`，`t≥2` 左删失）Tobit 拟合把 `sigma` 推到下界 `log(1e-4)`，观测信息矩阵奇异（最小特征值 0、det 0）。macOS numpy 1.26 的 `np.linalg.inv` 抛 `LinAlgError` 后走 `pinv`，`vb>0` → `status='tobit'`；Linux numpy 2.5.5 的 `inv` 不抛异常但返回 `vb≤0` → `status='tobit_singular'`，`_stage_one_tobit` 抛错。状态依赖平台，是可复现性缺陷。
+- **修复**：`validation/models/two_stage_regoes.py` 的 `tobit_slope` 在 `inv` 给出非有限/非正 `vb` 时先回退 `np.linalg.pinv(h)` 并重算 `vb`，再判 `se_ok`；macOS 行为不变，Linux 与 macOS 一致。
+- **回归测试**：新增 `validation/tests/test_r13_tobit_boundary.py` 2 项：group 3 `tobit_slope` 断言 `status == 'tobit'` 且 `se` 有限 > 0；`analyze(rows, method="OLS", censoring="tobit", seed=11, grid=5, max_restart=0)` 不抛错、6 组齐全、`stage_one_censoring == "tobit"`。R19 测试未改。
 
 ---
 
 ## 八、测试与验收
 
 - **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，557.4 s / 9.3 min；`~/.capy/work/r13/r19-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r19-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **349 passed**（97.51 s；基线 342（R10 290 + R19 52）+ R13 新增 7；`r19-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **351 passed**（75.30 s；基线 342（R10 290 + R19 52）+ R13 新增 9；`r19i-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
 - **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `r19-dist.sha256`）；`audit:release` scientific SHA-256 不变。
 - **其他检查**：`bash -n validation/research_replication/run_r07.sh` 通过；5 个 workflow 全部 `yaml.safe_load` 通过。
-- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`；等待远程 CI 复验。
+- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`；随后修复 `tobit_slope` 奇异信息矩阵回退（见 §七），本地 `pytest validation -q` 351 passed；等待远程 CI 复验。
 - **全量重跑说明**：R19 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，557.4 s，`r19-npm-test.log`）；此前 R10 合并后低负载重跑已全绿（990 pass / 0 fail / 2 skipped，992 tests，409.8 s，`r10-npm-test.log`），R19 合并后再次低负载重跑确认全绿。
-- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
+- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；`validation/models/two_stage_regoes.py` 仅改 `tobit_slope` 奇异信息矩阵回退；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
 
 ---
 
@@ -172,7 +179,7 @@
 
 | 指标 | 改动前（main @ `b055406`） | 改动后（`r13-repro`） | 说明 |
 | --- | --- | --- | --- |
-| `pytest validation -q` | 342 passed（R10 + R19） | **349 passed**，97.51 s | 新增 7 项；耗时受共享负载影响 |
+| `pytest validation -q` | 342 passed（R10 + R19） | **351 passed**，75.30 s | 新增 9 项；耗时受共享负载影响 |
 | `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **990 pass / 0 fail / 2 skipped**（992 tests），557.4 s（9.3 min） | 新增 11 项 Node 测试 |
 | `coverage-gate.test.js` + `r13-gate-hardening.test.js` + `unloaded-files.test.js` | 21 + 0 + 6 | 21 + 11 + 6 = 38 passed | 既有 21 项零改动 |
 | `npm run check:syntax` | 225 个 JS 文件 | 226 个 JS 文件 | 新增 1 个测试文件 |
@@ -218,7 +225,7 @@ bash -n validation/research_replication/run_r07.sh
 
 ## 十一、交付物
 
-- 源码树（分支 `r13-repro`，已 push 并开 PR #12，未合并；基于 main @ `b055406`；rebase 后提交 `56a4b16` + `8f5b13c` + `0ef4e31` + `9a55e1b` + 验证记录提交（R14 §二 F 后续提交、R10/R19 合并后计数更新与 Ubuntu 24.04 runner 固定））：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
+- 源码树（分支 `r13-repro`，已 push 并开 PR #12，未合并；基于 main @ `b055406`；rebase 后提交 `56a4b16` + `8f5b13c` + `0ef4e31` + `9a55e1b` + 验证记录提交（R14 §二 F 后续提交、R10/R19 合并后计数更新与 Ubuntu 24.04 runner 固定））：上述修改文件（含 `validation/models/two_stage_regoes.py` 的 `tobit_slope` 奇异信息矩阵回退）+ 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`validation/tests/test_r13_tobit_boundary.py`、`docs/R13-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R13-立项.md`、`R13-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMS2MYQ8N94WVYZA4EWJQ72.md`。
 - 基准日志：`~/.capy/work/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、子代理报告）。
