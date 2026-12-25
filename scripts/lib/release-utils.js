@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
 function optionValue(args, name) {
@@ -88,12 +88,12 @@ export function sha256(buffer) {
 export async function fileInventory(directory, prefix = "") {
   const files = await listFiles(directory);
   return Promise.all(files.map(async ({ absolutePath, relativePath }) => {
-    const [content, metadata] = await Promise.all([readFile(absolutePath), stat(absolutePath)]);
+    const content = await readFile(absolutePath);
     return {
       path: prefix ? `${prefix}/${relativePath}` : relativePath,
       relativePath,
       absolutePath,
-      bytes: metadata.size,
+      bytes: content.length,
       sha256: sha256(content),
     };
   }));

@@ -1,5 +1,5 @@
 import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { assertKnownOptions, resolveDirectoryOption } from "./lib/release-utils.js";
 
@@ -97,7 +97,6 @@ await Promise.all([
 await assertMissing(new URL("data/raw/", dist), "Raw source data");
 
 const verificationPath = resolve(distPath, ".verify-package-entries.mjs");
-await mkdir(dirname(verificationPath), { recursive: true });
 await writeFile(
   verificationPath,
   `const [rootEntry, modelEntry, analysisEntry] = await Promise.all([\n`
