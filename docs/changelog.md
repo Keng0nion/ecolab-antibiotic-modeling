@@ -1,5 +1,32 @@
 # Changelog
 
+## R15（验证程序 1.9.0，2026-12-25）
+
+### Tobit 一阶段 SE 校准与退化拟合守卫（opt-in，不改默认路径；应用版本保持 6.2.1）
+
+- **可选稳健 SE**：`validation/models/two_stage_regoes.py` 的 `tobit_slope(..., se_method=...)` 新增 `sandwich`/`hc1`/`hc2`/`hc3`/`bhhh`/`bhhh_hc1`/`bhhh_hc3`：在 MLE 处用逐观测 NLL score 贡献构造 meat、observed information 逆作 bread，`V = bread·meat·bread`；HC1 权重 `n/(n−3)`，HC2 `1/(1−h_ii)`，HC3 `1/(1−h_ii)²`，杠杆 `h_ii = trace(H_i H^{-1})`（hii>1 时回退 observed 并记录 `se_fallback`）；非有限/非正方差回退 observed 并记录 `se_fallback`；保留 R13 的 `np.linalg.pinv` 回退（`tobit_singular` 跨平台一致）。默认 `se_method='observed'` 输出键/顺序/数值逐字节不变。
+- **σ 下界与退化守卫**：`tobit_slope(..., sigma_floor=...)` 控制 `log_sigma` 下界（默认 `1e-4` 不变）；`stage_one(..., tobit_se=..., tobit_guard=..., sigma_floor=..., max_censored_fraction=0.8, rv_threshold=1e-4)` 支持 `none`/`drop_sigma_bound`/`drop_high_cens`/`drop_maxiter`/`drop_degenerate`/`drop_sigma_bound_or_high_cens`/`drop_rv`/`drop_rv_or_maxiter`/`drop_rv_or_high_cens`，丢弃组数通过 `_StageOneGroups.meta` 与 `analyze` 的 `stage_one_tobit` 元数据报告；`censoring='ols'` 传非默认 Tobit 选项抛 `ValueError`。
+- **`analyze` 与 CLI**：`analyze(..., censoring='tobit', tobit_se=..., tobit_guard=..., sigma_floor=..., max_censored_fraction=..., rv_threshold=...)` 默认不新增键；opt-in 时新增 `stage_one_tobit` 元数据（`se_method`、`guard`、`sigma_floor`、`n_total`、`n_groups`、`n_dropped`、`n_dropped_unusable`、`n_dropped_guard`、`se_fallback_count` 等）与 `limitations` 说明，严格 JSON 可序列化；CLI 新增可选 `--tobit-se`/`--tobit-guard`/`--sigma-floor`/`--max-censored-fraction`/`--rv-threshold`，默认五方法 JSON 逐字节不变。
+- **复现能力**：`validation/research_replication/r07_tobit_lod.py` 的 `trial` 默认 13 键不变；`_tasks` 默认仍返回 5 元组，任一 Tobit 选项非默认时返回 10 元组并透传；CLI 新增 `--tobit-se`/`--tobit-guard`/`--sigma-floor`/`--max-censored-fraction`/`--rv-threshold`，默认输出与 R09 基线一致，opt-in 时 note/JSON 记录选项；默认路径调用 `stage_one` 不传额外 kwargs（兼容 R24 monkeypatch 测试）。
+- **覆盖率/宽度/耗时证据**：同一 800 数据集（seed 20261226，20 重复，adaptive-eb；B 原型）默认 F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 0.8609）→ 候选 `drop_sigma_bound_or_high_cens_0.80` 总体 **0.9597**（m=5..40：0.9688/0.9391/0.9500/0.9719/0.9688），逐参数 0.9650/0.9550/0.9700/0.9487，联合 **0.8800**；宽度中位数 1.060、p90 4.124（80 子集 320 区间，z 空间；共同非触界 1.050/1.866）；平均丢弃组 8.24（guard 2.575）、保留 12.76；原型单变体耗时 0.671 s/数据集。对照 R09 HC3 0.9591/联合 0.8600/宽度中位数 2.12×（全 800 per-dataset mean；同一 80 子集 per-interval 1.963/24.94）。稳健 SE 单独不改善（`hc3_hess` 0.8388、`bhhh` 0.8747）；`drop_high_cens_0.75` 0.9584/0.8775、`drop_high_cens_0.80` 0.9503/0.8588、`drop_rv_1e-4_or_maxiter` 0.9377/0.8285、`sigma_floor_0.02` 0.9053/0.7250。
+- **测试**：新增 `validation/tests/test_r15_optimization.py` 24 项（只新增，不改既有测试）；Python 基线 425（r14-fixes 后）→ **449 passed**；Node 测试由 CI 运行（r14-fixes 基线含 R11/R13/R14；本轮未改 JS）。
+- **文档/版本**：新增 `docs/R15-optimization.md`；`docs/INDEX.md` 加 R15（83 份顶层文档含索引，保留 R12/R11/R13/R19/R10 行）、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R11/R12/R13 保持 1.8.0）；应用 6.2.1 与发布哈希不变；与 R13 的 Tobit `pinv` 回退、R14 脚本修复并存。
+- **验证**：Node 20.19.0 `npm test` 由 CI 运行（r14-fixes 基线含 R11/R13/R14；本轮未改 JS）；Python `pytest validation -q` 449 passed；`paper_number_check.py --root <R07 报告证据包>` 通过；CLI 五方法 JSON 与改动前逐字节相同。详见 `docs/R15-optimization.md`。
+
+## R14（脚本缺陷修复，2026-12-25）
+
+### 脚本缺陷修复（应用版本保持 6.2.1；验证程序 1.9.0；不改 JS 应用/科学核心）
+
+- **xlsx-reader 缺失单元格判空**：`worksheetRecords` 先归一化 `value = cell?.value ?? null`；缺失单元格与空单元格同样视为无值；「缺失 + 其余全空」的行不再输出；默认夹具输出不变。
+- **isMain realpath**：`licence-deadline.js`、`claims-ledger.js`、`deposit-structure.js` 比较 `realpathSync(process.argv[1])` 与 `realpathSync(fileURLToPath(import.meta.url))`；经 `/tmp` 符号链接绝对路径调用会执行；正常调用/导入不变。
+- **benchmark 等号选项**：7 个 benchmark 脚本的本地 `optionValue` 同时支持 `--name value` 与 `--name=value`；空值/缺值/值以 `--` 开头抛 `${name} requires a value.`；默认值、数值校验与默认输出不变。
+- **serve-static 符号链接逃逸**：`root` 取 `realRoot = await realpath(root)`；`safePath` 对存在路径 `realpath` 并校验仍在 `realRoot` 内；目录 `index.html` 再次校验；逃逸返回 400 `Invalid path`，缺失文件仍 404；root 内符号链接仍可服务。
+- **k-shot spread 测试集污染**：`select(..., "spread")` 的 `test` 按未选中的整数下标取 `unit_ids`，`train`/`test` 不交且并集完整；`k <= 0` 或空输入不再除零；`selection="first"` 默认路径不变；R11 测试 `train == ["b","d"]` 仍成立。
+- **coverage-gate 核对**：R13 分支已修 `end_of_record` 与 `--allow-loss`/`--update-tests` 组合守卫；R13 未覆盖的剩余问题（`parseLcov` 去重键未归一化、`--lcov`/`--tests-report`/`--baseline` 目录/不可读路径未捕获）已复现并记录；R11 与 R13 测试在 `--allow-loss=0` 上存在冲突，记录给 Captain 协调。
+- **测试**：新增 `scripts/tests/r14-script-fixes.test.js` 6 项与 `validation/tests/test_r14_script_fixes.py` 5 项（只新增，不改既有测试）。
+- **版本/文档**：`validation/__init__.py` `1.7.0 → 1.9.0`；新增 `docs/R14-optimization.md`；`docs/INDEX.md` 加 R14 行（84 份顶层文档含索引，保留 R15/R12/R11/R13/R19/R10 行）、`docs/changelog.md` 加 R14 条目；`SOURCE-README.md`、`validation/README.md` 同步；应用 6.2.1 与发布哈希不变。
+- **验证**：R14 原始验证（基于 R09）：Node 20.19.0 `npm test` 985 passed + 2 skipped（987 tests）；Python `pytest validation -q` 266 passed；rebase 到 r12-docs 后与 R11/R12/R13/R19 合并，R15 统一重跑 `pytest validation -q` 449 passed（含 R15 24 项）。详见 `docs/R14-optimization.md`。
+
 ## R12（文档与证据一致性修正，2026-12-25）
 
 ### 只改文档/注释（应用 6.2.1 / 分析 2.2.0 / 教学核心 2.0.0 / 验证程序 1.8.0 不变；代码逻辑/论文数值零改动）
