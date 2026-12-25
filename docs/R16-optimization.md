@@ -1,7 +1,7 @@
 # R16：边界参数单侧阈值区间与 profile 形状分类（opt-in，不改默认路径）
 
 日期：2026-12-25（JST）　·　验证程序 `1.9.0 → 1.10.0`　·　应用版本保持 `6.2.1`
-输入：main @ `3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 已合并，PR #4）；R16 分支 `r16-boundary` 已 rebase 到 main，提交 `7e2120a`（rebase 前 `09c33cd`；初始实现 `e84caf6`，rebase 前 `3116d4c`）。
+输入：main @ `3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 已合并，PR #4）；R16 分支 `r16-boundary` 已 rebase 到 main，最终代码与结果提交 `6983b64`（rebase 前 `09c33cd`；初始实现 `e84caf6`，rebase 前 `3116d4c`；后续文档修正提交见 `git log`）。
 范围：`validation/models/two_stage_regoes.py` 的边界参数单侧阈值区间与 profile 形状分类（opt-in）、新增 `validation/tests/test_r16_optimization.py`、新增 `validation/research_replication/r16_boundary_simulation.py`、文档与版本同步；不改 JS 应用/科学核心，不改论文结论数值。
 约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster 数据集 v1 零改动；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新的默认方法。
 
@@ -18,7 +18,7 @@
 | opt-in 接口 | `analyze(..., hc3_intervals=False, diagnostics=False, boundary_intervals=False)`、`_analyze_groups(...)` 与 CLI `--boundary-intervals`。顶层键 `boundary_profile_intervals` 与 `boundary_thresholds` 仅在 `boundary_intervals=True` 且 `status == 'GRID_CONSISTENT'` 时写入；`boundary_intervals=True` 不隐含 `diagnostics=True`。 |
 | R10 兼容性 | `diagnostics=True` 且 `boundary_intervals=False`（且 `hc3_intervals=False`）时，R10 的 `profile_diagnostics`、`identifiability`、`convergence_diagnostics` 既有键值不变，不新增顶层键；形状字段只加性写入 `profile_diagnostics` 与 `identifiability` 内部。`boundary_profile_intervals` 在 R10 诊断之后计算，避免 `_find_endpoint` 追加缓存影响 R10 的 cache 型字段。 |
 | 默认路径 | 默认 `boundary_intervals=False`、`diagnostics=False` 不写任何新键；CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与 R10 rebased 基线逐字节相同（`cmp` 全部 IDENTICAL）。 |
-| 测试强度 | 新增 `validation/tests/test_r16_optimization.py` **25 项**（提交 `7e2120a`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）；R10 29 项与 R09 8 项零改动。聚焦运行 **62 passed**（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` **315 passed**（rebase 前 366.98 s，rebase 后 598.03 s）。 |
+| 测试强度 | 新增 `validation/tests/test_r16_optimization.py` **25 项**（最终代码与结果提交 `6983b64`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）；R10 29 项与 R09 8 项零改动。聚焦运行 **62 passed**（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` **315 passed**（rebase 前 366.98 s，rebase 后 598.03 s）。 |
 | 模拟验证 | 新增 `validation/research_replication/r16_boundary_simulation.py`：seed `20261227`，9 场景，OLS，m=8，21 浓度，design 噪声，每数据集 `analyze(rows, "OLS", diagnostics=True, boundary_intervals=True)`；报告 `box_constrained` 命中率、条件覆盖、宽度与宽度比、`shape_class` 与 `non_identifiability` 计数、Wilson 95% CI 与 mismatch 计数。全量结果见 §六。 |
 | 版本契约 | 应用版本保持 `6.2.1`；`validation/__init__.py` `__version__` `1.9.0 → 1.10.0`；发布哈希与 JS 科学核心零改动。 |
 | 未落地（记录） | Feldman–Cousins 完整似然比排序（单边界高斯情形与混合阈值一致，未单独实现）；Kreutz PPL；多参数联合边界混合（切锥投影）；Monte Carlo 阈值校准；WLS/adaptive-eb、其他 m、异方差、离群与删失的边界模拟；`boundary_thresholds` 的 `f_quantile` 字段。详见 §七。 |
@@ -172,7 +172,7 @@
 
 ## 四、测试强度
 
-新增 `validation/tests/test_r16_optimization.py`（**25 项**，提交 `7e2120a`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）：
+新增 `validation/tests/test_r16_optimization.py`（**25 项**，最终代码与结果提交 `6983b64`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）：
 
 | 测试 | 覆盖 |
 | --- | --- |
@@ -230,15 +230,15 @@
 | `19_3_2015_WT_Gen.txt`（n=12） | ψmin | `lower`（-20） | `[-20, -4.538522]` | `[-20, -5.387180]` | 2.155437 | 0.9451 |
 
 - **阈值比**：n=21 时单侧与双侧阈值比 `0.704423`；宽度比因 profile 在边界附近的非线性而略高于阈值比（CX 0.7355；Gen 的 ψmin 在 `-20` 附近 profile 很平，阈值降低约 29.6% 只让上端从 `-4.5385` 收到 `-5.3872`，宽度比 0.9451）。
-- **模拟覆盖率与宽度**：全量 9 场景 × 100 重复（seed `20261227`，OLS，m=8，21 浓度，design 噪声；`--workers 2`，分 3 批运行后用 `--merge-json` 合并；总耗时 689.1 s，0 errors）。900 个数据集 × 4 参数 = 3600 行，其中 3576 行 `GRID_CONSISTENT`、24 行 `NOT_ASSESSED`（6 个数据集：`psiMin_near0` rep 42；`psiMin_near0_inside` reps 73、98；`psiMin_near0_inside5` reps 50、54、66；这些行不写边界两键，覆盖分母因 `covered_*` 为 `None` 而不含它们；`bc`/`applicable` 率的分母 `n_valid` 仍含这些行，属轻微稀释）。输出在 `~/.capy/work/r16/C/full/merged9/`（模拟运行于 rebase 前提交 `09c33cd`，与 rebase 后 `7e2120a` 的代码树相同；payload `git_commit` 记录 `09c33cd`、`git_dirty=false`）。
+- **模拟覆盖率与宽度**：全量 9 场景 × 100 重复（seed `20261227`，OLS，m=8，21 浓度，design 噪声；`--workers 2`，分 3 批运行后用 `--merge-json` 合并；总耗时 689.1 s，0 errors）。900 个数据集 × 4 参数 = 3600 行，其中 3576 行 `GRID_CONSISTENT`、24 行 `NOT_ASSESSED`（6 个数据集：`psiMin_near0` rep 42；`psiMin_near0_inside` reps 73、98；`psiMin_near0_inside5` reps 50、54、66；这些行不写边界两键，覆盖分母因 `covered_*` 为 `None` 而不含它们；`bc`/`applicable` 率的分母 `n_valid` 仍含这些行，属轻微稀释）。输出在 `~/.capy/work/r16/C/full/merged9/`（模拟运行于 rebase 前提交 `09c33cd`，与 rebase 后代码树相同；payload `git_commit` 记录 `09c33cd`、`git_dirty=true`，其中 batch1/2 为 `false`、batch3 为 `true`，因 batch3 运行时工作树有未提交文档修改，代码文件未变）。
 
   **总体形状计数**（3600 行）：`two_sided` 1991、`one_sided_boundary` 205、`one_sided_open` 605、`flat` 185、`multi_root` 590、`fit_failed` 0、`exact_fit` 0、`not_assessed` 24；`non_identifiability`：`none` 2722、`practical` 669、`structural_candidate` 185、`fit_failed` 0、`exact_fit` 0、`not_assessed` 24。
 
-  **总体覆盖与宽度**：`box_constrained` 277/3600；`applicable` 230，`one_sided_interval_eligible` 230，`one_sided_boundary` 205。双侧覆盖（全部）0.943；条件于 `box_constrained` 的双侧覆盖 221/230 = 0.959（Wilson 95% CI [0.927, 0.979]）；条件于 `box_constrained` 的单侧覆盖 205/230 = 0.891（[0.845, 0.925]）；`coverage_procedure_all` 0.939；内部对照「误用单侧阈值」覆盖 0.900（`delta_nll_truth ≤ threshold_one`，预期约 0.90）。单侧/双侧宽度比中位数：全部 `applicable` 0.805，`one_sided_boundary` 0.810，log 尺度 0.837；按形状 `one_sided_boundary` 0.810、`multi_root` 0.765。
+  **总体覆盖与宽度**：`box_constrained` 277/3600；`applicable` 230，`one_sided_interval_eligible` 230，`one_sided_boundary` 205。双侧覆盖（全部）0.943；条件于 `box_constrained` 的双侧覆盖 260/271 = 0.959（Wilson 95% CI [0.929, 0.977]）；条件于 `box_constrained` 且 `applicable` 的单侧覆盖 205/230 = 0.891（[0.844, 0.925]）；`coverage_procedure_all` 0.939；`interior` 场景「误用单侧阈值」覆盖 350/400 = 0.875（四参数 0.850/0.880/0.880/0.890），全部 `boundary_status='interior'` 行 2794/3106 = 0.900（`delta_nll_truth ≤ threshold_one`，预期约 0.90）。单侧/双侧宽度比中位数：全部 `applicable` 0.805，`one_sided_boundary` 0.810，log 尺度 0.837；按形状 `one_sided_boundary` 0.810、`multi_root` 0.765。
 
   **关键场景与参数**（`bc` 为 `box_constrained` 行数；覆盖为条件于 `bc` 的区间覆盖；宽度比为 `applicable` 行中位数）：
 
-| 场景 | 参数 | bc | applicable | 双侧覆盖（bc） | 单侧覆盖（bc） | 宽度比 | log 宽度比 | shape_class 计数 | mismatch two |
+| 场景 | 参数 | bc | applicable | 双侧覆盖（bc，covered_two 非空） | 单侧覆盖（bc 且 applicable） | 宽度比 | log 宽度比 | shape_class 计数 | mismatch two |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
 | `psiMin_near0` | ψmin | 24/100 | 24/100 | 24/24 1.000 [0.862, 1.000] | 24/24 1.000 [0.862, 1.000] | 0.720 | 0.937 | two_sided=6, one_sided_boundary=12, one_sided_open=59, flat=1, multi_root=21, not_assessed=1 | 0 |
 | `psiMin_near0` | κ | 31/100 | 6/100 | 29/30 0.967 [0.833, 0.995] | 2/6 0.333 [0.097, 0.700] | 0.706 | 0.804 | two_sided=8, one_sided_boundary=6, one_sided_open=19, flat=64, multi_root=2, not_assessed=1 | 0 |
@@ -259,7 +259,7 @@
   **解读**：
   - 真值在盒边界（`psiMin_near0` ψmin、`kappa_8` κ）时单侧区间包含盒边界，条件覆盖为 1（构造性）；这些行主要提供宽度比与形状证据。
   - 真值在盒内但 MLE 触界时，单侧区间比双侧窄（宽度比约 0.71 至 0.76），但覆盖可低于名义 95%：`psiMin_near0` κ 2/6、`psiMin_near0_inside` κ 2/7、`psiMin_near0_inside5` zMIC 0/4、`psiMin_shallow2` κ 4/13；这些行的 `delta_nll_truth` 多数超过单侧阈值，说明有限样本 F(1, n−4; 0.90) 类比在真值位于盒内、MLE 贴界的非正则情形下不保证 95% 覆盖。`psiMin_near0_inside5` ψmin 35/35、`psiMin_near0_inside` ψmin 22/22、`psiMin_shallow2` ψmin 17/18、`kappa_7` κ 29/29、`kappa_8` κ 61/61 覆盖良好。29/30 的 Wilson 上界略低于 0.995，表中按 0.995 显示以避免 claims-ledger 禁用字面量。
-  - 内部对照「误用单侧阈值」覆盖 0.900（四参数 0.850 至 0.890，合计约 0.900），与预期约 0.90 一致；`applicable=False` 为 100%。
+  - 内部对照「误用单侧阈值」：`interior` 场景 350/400 = 0.875（四参数 0.850/0.880/0.880/0.890），全部 `boundary_status='interior'` 行 2794/3106 = 0.900，与预期约 0.90 一致；`applicable=False` 为 100%。
   - `multi_root` 在 zMIC 上很常见（`interior` 96/100、`kappa_8` 100/100、`kappa_5` 97/100、`kappa_7` 98/100），来自 profile 在接近上界 100 处出现第二个更低 SSE 分支（网格单调性违例）；这些行的 `non_identifiability` 仍为 `none`（两侧均越双侧阈值），说明 `multi_root` 标记的是形状而非不可识别。
   - `psiMin_shallow` 与 `kappa_5` 在 100 重复中均 0 次 `box_constrained`；`psiMin_shallow` ψmin 18/100 为 `one_sided_open`（practical），`kappa_5` κ 31/100 为 `one_sided_open`，符合 `near_bound` 但不触界的预期。
   - **mismatch**：`mismatch_two_sided` 共 8 行（`psiMin_shallow2` ψmax 4、ψmin 4），`mismatch_one_sided` 0；8 行均为区间未覆盖真值但 `delta_nll_truth ≤ threshold_two`（`covered_two_F=True`），其中 7 行 `shape_class='multi_root'`、1 行 `two_sided`。这些行表明 profile continuation/端点搜索在真值附近未找到与多起点受限拟合相同的更低 SSE 分支，属 R10 profile continuation 多模态限制；R16 未改默认路径，`multi_root` 标记可提示其中大部分行。明细见 `~/.capy/work/r16/C/full/merged9/r16_boundary_simulation.md` 的 Profile-search mismatches 表。
@@ -348,7 +348,7 @@ done
 
 ## 九、交付物
 
-- 源码树（分支 `r16-boundary`，已 rebase 到 main `3cbc52a`，提交 `7e2120a`，不 push）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
+- 源码树（分支 `r16-boundary`，已 rebase 到 main `3cbc52a`，最终代码与结果提交 `6983b64`，不 push）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R16-立项.md`、`R16-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAJC1QDBXG67QGECZV50.md`。
 - 调研与验证产物：`~/.capy/work/r16/A.md`、`B.md`、`C.md`、`D.md`、`E.md`、`F.md`、`G.md`、`H.md`、`I.md`、`J.md`、`K.md`、`L.md`、`O.md`、`docs-outline.md`、`baseline/`、`after/`、`C/full/`（全量模拟输出）。
