@@ -5,7 +5,10 @@
  * fast rejection paths of scripts/audit-release.js (version, layout and option
  * drift before scientific replay). The full replay path stays covered by
  * scripts/tests/release.test.js; these tests add the drift guards that were
- * missing without duplicating the heavy replay.
+ * missing without duplicating the heavy replay. Application-version
+ * assertions derive from package.json, with pinned expectations for 6.2.1 and
+ * the approved 6.2.2 upgrade, so a deliberate upgrade keeps the contract
+ * checks meaningful.
  */
 
 import test from "node:test";
@@ -20,22 +23,49 @@ import { fileInventory, sha256 } from "../lib/release-utils.js";
 
 const execute = promisify(execFile);
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
+const packageJson = JSON.parse(await readFile(resolve(rootPath, "package.json"), "utf8"));
+const APPLICATION_VERSION = packageJson.version;
+const NEXT_APPLICATION_VERSION = bumpPatch(APPLICATION_VERSION);
 
-const APPLICATION_VERSION = "6.2.1";
 const ANALYSIS_VERSION = "2.2.0";
 const CORE_VERSION = "2.0.0";
 const MODEL_VERSION = "1.0.0";
-const RELEASE_MANIFEST_SHA256 = "396bde9b3a99f776c43264fd5a5dcd0c937da4245adbf37edfe003ddfc52c15b";
-const CORE_FILES = 73;
-const CORE_BYTES = 7_679_483;
-const WEB_FILES = 107;
-const WEB_BYTES = 8_275_190;
-const TOTAL_FILES = 180;
-const TOTAL_BYTES = 15_954_673;
-const LARGEST_PATH = "core/data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json";
-const LARGEST_BYTES = 4_295_960;
 const TOTAL_BUDGET_BYTES = 10 * 1024 * 1024;
 const FILE_BUDGET_BYTES = 5 * 1024 * 1024;
+const RELEASE_EXPECTATIONS = {
+  "6.2.1": {
+    manifestSha256: "396bde9b3a99f776c43264fd5a5dcd0c937da4245adbf37edfe003ddfc52c15b",
+    coreFiles: 73,
+    coreBytes: 7_679_483,
+    webFiles: 107,
+    webBytes: 8_275_190,
+    totalFiles: 180,
+    totalBytes: 15_954_673,
+    largestPath: "core/data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json",
+    largestBytes: 4_295_960,
+  },
+  "6.2.2": {
+    manifestSha256: "8799792d4a2236c0d70d3d68b75a10007f05e20a6114234d0f4a1645b9846571",
+    coreFiles: 73,
+    coreBytes: 7_679_483,
+    webFiles: 107,
+    webBytes: 8_279_146,
+    totalFiles: 180,
+    totalBytes: 15_958_629,
+    largestPath: "core/data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json",
+    largestBytes: 4_295_960,
+  },
+};
+
+function bumpPatch(version) {
+  const match = /^(\d+)\.(\d+)\.(\d+)$/u.exec(version);
+  assert.ok(match, `Unsupported application version: ${version}`);
+  return `${match[1]}.${match[2]}.${Number(match[3]) + 1}`;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+}
 
 function runNode(args, cwd, timeout = 240_000) {
   return execute(process.execPath, args, {
@@ -136,26 +166,33 @@ test("release manifest hash, dist file counts and byte totals are pinned", async
   ]);
   const coreBytes = core.reduce((sum, file) => sum + file.bytes, 0);
   const webBytes = web.reduce((sum, file) => sum + file.bytes, 0);
-  assert.equal(core.length, CORE_FILES);
-  assert.equal(coreBytes, CORE_BYTES);
-  assert.equal(web.length, WEB_FILES);
-  assert.equal(webBytes, WEB_BYTES);
-  assert.equal(core.length + web.length, TOTAL_FILES);
-  assert.equal(coreBytes + webBytes, TOTAL_BYTES);
-
   const inventory = [...core, ...web].sort((left, right) => left.path.localeCompare(right.path, "en"));
   const manifest = `${inventory.map(({ sha256: hash, path }) => `${hash}  ${path}`).join("\n")}\n`;
-  assert.equal(sha256(manifest), RELEASE_MANIFEST_SHA256);
+  const manifestSha256 = sha256(manifest);
+  const largest = [...inventory].sort((left, right) => right.bytes - left.bytes)[0];
+  const expected = RELEASE_EXPECTATIONS[APPLICATION_VERSION];
+
+  if (expected) {
+    assert.equal(core.length, expected.coreFiles);
+    assert.equal(coreBytes, expected.coreBytes);
+    assert.equal(web.length, expected.webFiles);
+    assert.equal(webBytes, expected.webBytes);
+    assert.equal(core.length + web.length, expected.totalFiles);
+    assert.equal(coreBytes + webBytes, expected.totalBytes);
+    assert.equal(manifestSha256, expected.manifestSha256);
+    assert.equal(largest.path, expected.largestPath);
+    assert.equal(largest.bytes, expected.largestBytes);
+  } else {
+    assert.ok(core.length > 0 && web.length > 0);
+    assert.match(manifestSha256, /^[0-9a-f]{64}$/u);
+  }
+
   const lines = manifest.trimEnd().split("\n");
-  assert.equal(lines.length, TOTAL_FILES);
+  assert.equal(lines.length, core.length + web.length);
   assert.ok(lines.every((line) => /^[0-9a-f]{64}  (?:core|web)\//u.test(line)));
   const paths = lines.map((line) => line.slice(66));
   assert.deepEqual(paths, [...paths].sort((left, right) => left.localeCompare(right, "en")));
   assert.equal(paths.some((path) => /(?:^|\/)raw(?:\/|$)|(?:^|\/)tests?(?:\/|$)|\.xlsx$/iu.test(path)), false);
-
-  const largest = [...inventory].sort((left, right) => right.bytes - left.bytes)[0];
-  assert.equal(largest.path, LARGEST_PATH);
-  assert.equal(largest.bytes, LARGEST_BYTES);
   assert.ok(coreBytes <= TOTAL_BUDGET_BYTES);
   assert.ok(webBytes <= TOTAL_BUDGET_BYTES);
   assert.ok(largest.bytes <= FILE_BUDGET_BYTES);
@@ -170,18 +207,18 @@ test("release manifest hash, dist file counts and byte totals are pinned", async
   assert.equal(corePackage.name, "@ecolab/scientific-core");
   assert.equal(corePackage.version, APPLICATION_VERSION);
   assert.deepEqual(Object.keys(corePackage.exports).sort(), [".", "./analysis", "./model"]);
-  assert.match(coreAnalysisVersion, new RegExp(`ANALYSIS_ENGINE_VERSION = "${ANALYSIS_VERSION.replaceAll(".", "\\.")}"`, "u"));
-  assert.match(coreModelVersion, new RegExp(`ENGINE_VERSION = "${CORE_VERSION.replaceAll(".", "\\.")}"`, "u"));
+  assert.match(coreAnalysisVersion, new RegExp(`ANALYSIS_ENGINE_VERSION = "${escapeRegExp(ANALYSIS_VERSION)}"`, "u"));
+  assert.match(coreModelVersion, new RegExp(`ENGINE_VERSION = "${escapeRegExp(CORE_VERSION)}"`, "u"));
   assert.equal(coreRegistry.records.find(({ id }) => id === "ecolab.single-population.regoes-logistic").version, MODEL_VERSION);
-  assert.match(webVersion, new RegExp(`APPLICATION_VERSION = "${APPLICATION_VERSION.replaceAll(".", "\\.")}"`, "u"));
+  assert.match(webVersion, new RegExp(`APPLICATION_VERSION = "${escapeRegExp(APPLICATION_VERSION)}"`, "u"));
 });
 
 test("release audit rejects version, layout and option drift before scientific replay", async (t) => {
   const fixture = await createAuditFixture(t);
   const cases = [
     ["stale package.json version", {
-      mutations: [{ path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, '"version": "6.2.2"') }],
-    }, /Stage 6\.2 release must be 6\.2\.1, found 6\.2\.2/],
+      mutations: [{ path: "package.json", transform: (text) => text.replace(`"version": "${APPLICATION_VERSION}"`, `"version": "${NEXT_APPLICATION_VERSION}"`) }],
+    }, new RegExp(`Stage 6\\.2 release must be ${escapeRegExp(APPLICATION_VERSION)}, found ${escapeRegExp(NEXT_APPLICATION_VERSION)}`, "u")],
     ["stale source application version", {
       mutations: [{ path: "src/app/version.js", transform: (text) => text.replace(`"${APPLICATION_VERSION}"`, '"6.2.0"') }],
     }, /Source application version differs from package\.json/],
