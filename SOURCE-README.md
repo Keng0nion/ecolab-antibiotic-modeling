@@ -1,9 +1,9 @@
 # EcoLab 6.2.1 源代码包
 
-本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升与 **R10** 算法与数值稳健性）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）。
+本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升与 **R10** 算法与数值稳健性）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）。
 
-- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`。
-- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.8.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0）。
+- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`。
+- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.8.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R13、R19 保持 1.8.0）。
 
 ## 目录
 
@@ -14,11 +14,48 @@
 | `validation/` | Python 独立验证程序与 R03–R10 研究模块（`models/two_stage_regoes.py`、`models/profile.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
 | `validation/datasets/foerster-2016-timekill-v1/` | R06 新增：Foerster et al. (2016) 23 个原始 time-kill 文件、规范化观测、R 一阶段斜率与 drc 参数、已发表参数映射（内容与校验和自 v1 起不变） |
 | `validation/research_replication/archive/` | R07 归档：`expanded_coverage.py` v1–v4 与 `README.md`（v5 留在上一级；结果文件未删） |
-| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R03-local-research.md`、`changelog.md`） |
+| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R11-optimization.md`、`R13-optimization.md`、`R19-optimization.md`、`R03-local-research.md`、`changelog.md`） |
 | `research-audit/` | 外部对照脚本（R `nls`、limma 稳健 EB、HC3/mHK、drc LL.4、metafor DL、censReg + drc 的 Foerster 复现） |
 | `package.json` `package-lock.json` | Node 依赖与脚本（`npm test`、`pytest validation/tests` 等） |
 
 不包含：`.venv/`、`node_modules/`、`dist/`、临时缓存与个人环境配置。
+
+## R11 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `validation/tests/test_r11_engine_properties.py` | 新增 23 项：`validation/models/*` 退化/边界/属性（`predict` 尺度不变、`tobit_slope` 全删失/常数 y、`_is_left_censored`、`_trigamma_inverse`/`_f_ppf`、`fit_f_dist*` 边界、`_winsorized_moments`、`_algebraic_starts`、`profile_f_statistics` sse=0、`_covariance` 秩亏、`_heterogeneity` 极小 SSE、`_variance_trend`/`_stage_one_summary` 空、`_diagnostics` 零响应、`analyze` 非法参数与精确边界 `box_constrained`、`profile_parameter` 状态机、`profile_grid` 夹取/等界、`observation` 四个 active constraint、`regoes_logistic` 错误分支、`curve_meta` 退化、`registry` 错误路径） |
+| `validation/tests/test_r11_accuracy_properties.py` | 新增 21 项：`validation/accuracy/*` 17 个模块（此前 0 测试）纯函数属性/边界 |
+| `validation/tests/test_r11_replication_scripts.py` | 新增 17 项：`validation/research_replication/*` 纯函数与小入口（r06_real_data、r07_evidence、r07_wild_hc2_diagnostic、r07_pd_extra_check、foerster_raw_check、real_stage1_sensitivity、recovery、run_validation、software_benchmark、paper_validation_sim、expanded_coverage_v5、expanded_recovery、summarize_paper_sim、paper_tables、interval_check、formal_coverage、r07_wild_bootstrap） |
+| `validation/tests/test_r11_regressions.py` | 新增 8 项：`_box` 嵌套/异常恢复、`_Profile` 失败缓存与 `_find_endpoint` inf 二分、`_profile_intervals` `extra_thresholds`、`paper_number_check` 辅助、`batch_resume`、`independent_recompute` 错误路径、r05/r06 `simulate`/`cell_path`/`flush_cells`、`convert_timekill` 错误路径 |
+| `scripts/tests/r11-benchmark-lib.test.js` | 新增 19 项：`scripts/benchmarks/lib/csv.js`、`time-weighted-band.js`、`prediction-coverage.js` 属性/边界（带种子 PRNG） |
+| `scripts/tests/r11-coverage-gate.test.js` | 新增 14 项：`scripts/coverage-gate.js` 解析/聚合/规则与 CLI 分支（临时 baseline/lcov/report） |
+| `scripts/tests/r11-scripts-contract.test.js` | 新增 22 项：`scripts/lib/release-utils.js`、`xlsx-reader.js`、`check-version.js`、`audit-release.js`、`clean-dist.js`、`check-syntax.js`、`licence-deadline.js`、`serve-static.js`、`generate-example-research.js`、`claims-ledger.js`、`build-core.js` |
+| `scripts/benchmarks/tests/r11-benchmarks.test.js` | 新增 14 项：`validate-bw25113-expanded.js`、7 个 benchmark 脚本 CLI 错误分支与报告不变量、`deposit-structure.js` 合成 XLSX 夹具与 `--check` |
+| `data/derived/coverage-baseline.json` | `expectedTests` 977 → 1061（R13 新增 11 项 + R11 新增 69 项；`--update-tests` 单独提交，只改该字段） |
+| `docs/R11-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` | R11 文档、索引/计数、变更记录、验证 README 同步（含 R13、R19 条目） |
+
+## R13 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `.github/workflows/python-reproduce.yml`、`deploy-pages.yml`、`coverage.yml` | `python-reproduce.yml` 固定 `ubuntu-24.04` + Python 3.12.7 + `requirements-lock.txt`；`deploy-pages.yml` 运行 `check:reproducible -- --out` 并上传 `release-provenance` artifact；`coverage.yml` 保存 `coverage-gate.log` artifact、记录 `npm -v`；`validate-python.yml` 按 Captain 回退方案保持 pre-R13 配置（`ubuntu-latest` + Python `"3.12"` + `requirements.txt`） |
+| `validation/tools/check_requirements_lock.py` | 新增：lock 与 requirements 一致性校验（纯标准库；`--check-installed`） |
+| `validation/paper_number_check.py` | 新增 `--self-check`（仓库侧 thresholds / archive layout / paper hygiene） |
+| `scripts/check-reproducible-build.js`、`scripts/audit-release.js` | 新增 `--out` / `--provenance-out` 写出 `ecolab.reproducible-build` 与 `ecolab.release-provenance` JSON；拒绝写入 `dist/core`/`dist/web` |
+| `scripts/coverage-gate.js` | 修复 `parseLcov` 的 `end_of_record`（双向 max 合并）、`normalize`/`directoryOf` 路径归一化、`parseTestSummary` 要求 `fail`/`cancelled`、`--allow-loss` 零损失拒绝与 `directories` 记录、`--update-tests` 下调守卫、`isMain` realpath 等 |
+| `validation/models/two_stage_regoes.py` | `tobit_slope` 在 `inv` 给出非有限/非正 `vb` 时回退 `pinv`，修复 Linux 与 macOS 的 `tobit_singular` 状态差异 |
+| `validation/research_replication/run_r07.sh` | `config.json` provenance 字段与输入清单补全 |
+| `scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`validation/tests/test_r13_tobit_boundary.py` | 新增 11 项 Node + 9 项 Python 测试（只新增） |
+| `docs/R13-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/deployment.md`、`docs/reproducibility-design.md` | R13 文档、索引与计数（80 份顶层文档含索引，含 R19）、变更记录、部署与复现设计更新 |
+
+## R19 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `validation/tests/test_r19_engine_fuzz.py` | 新增 29 项：`two_stage_regoes.py` 带固定种子的属性/模糊测试（不变量、JSON 严格序列化、默认路径确定性） |
+| `validation/tests/test_r19_models_fuzz.py` | 新增 23 项：`profile.py`、`observation.py`、`regoes_logistic.py`、`growth_curves.py`、`curve_meta.py`、`registry.py` 属性/模糊测试 |
+| `docs/R19-optimization.md` | R19 文档（记录 75 项缺陷/输入校验缺口，只记录不修；文档计数为 R19 分支口径） |
 
 ## R10 新增/变更摘要
 
@@ -81,7 +118,7 @@
 ```bash
 # Node 20.19.0 / npm 10.8.2
 npm ci
-npm test                      # Node 20.19.0: 979 passed, 0 failed, 2 skipped (unavailable source workbooks)
+npm test                      # Node 20.19.0: 1059 passed, 0 failed, 2 skipped (unavailable source workbooks)
 npm run check:version && npm run audit:data && npm run check:syntax
 npm run build:web
 
@@ -89,7 +126,7 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements.txt        # 兼容范围（CI）
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境
-pytest validation/tests -q    # 290 passed（R08 后 253 + R09 新增 8 + R10 新增 29）
+pytest validation/tests -q    # 420 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
@@ -120,9 +157,21 @@ pytest validation/tests/test_r09_optimization.py -q
 pytest validation/tests/test_r10_optimization.py -q
 python -m validation.models.two_stage_regoes validation/datasets/r02_synthetic.csv \
     --method OLS --out /tmp/r10-diag.json --diagnostics
+# R11 新增测试（只新增测试，不改实现；详见 docs/R11-optimization.md）
+pytest validation/tests/test_r11_engine_properties.py validation/tests/test_r11_accuracy_properties.py \
+  validation/tests/test_r11_replication_scripts.py validation/tests/test_r11_regressions.py -q
+node --test scripts/tests/r11-benchmark-lib.test.js scripts/tests/r11-coverage-gate.test.js \
+  scripts/tests/r11-scripts-contract.test.js scripts/benchmarks/tests/r11-benchmarks.test.js
+npm run test:coverage:lcov && node scripts/coverage-gate.js --lcov coverage.lcov --tests-report coverage-report.txt --report-only
+# R13 新增检查（不重跑大模拟）
+pytest validation/tests/test_r13_repro_infra.py validation/tests/test_r13_tobit_boundary.py -q
+node --test scripts/tests/r13-gate-hardening.test.js
+python validation/paper_number_check.py --self-check
+# R19 新增测试（只新增测试，不改实现；详见 docs/R19-optimization.md）
+pytest validation/tests/test_r19_engine_fuzz.py validation/tests/test_r19_models_fuzz.py -q
 ```
 
-种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子。各脚本按单元写 checkpoint，可断点续跑。
+种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子；R11 不新增模拟种子，新增测试全部使用固定种子（Python `default_rng`/`Xoshiro128SS`，JS mulberry32/`createRandom`）；R13 不新增模拟种子，provenance 记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`；R19 不新增模拟种子，随机循环使用固定种子（`np.random.default_rng`）。各脚本按单元写 checkpoint，可断点续跑。
 
 ## 科学论文
 

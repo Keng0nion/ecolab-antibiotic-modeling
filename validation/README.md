@@ -50,15 +50,15 @@ validation/
 ├── identifiability/        雅可比秩/条件数/相关性、轮廓区间、开发集独立拟合、残差自相关
 ├── external_validation/    独立研究的第二份 BW25113 数据：跨培养基拟合与留出评估
 ├── experimental_design/    剖面 Fisher 信息与 D-最优采样时刻
-├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）
-├── tests/                  pytest 套件（当前 290 项：R08 后 253 + R09 新增 8 + R10 新增 29）
+├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）；R13 新增 check_requirements_lock.py
+├── tests/                  pytest 套件（当前 420 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69）
 ├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.8.0）
 ├── requirements.txt        兼容版本范围（CI 使用）
 ├── requirements-lock.txt   基线环境精确版本（Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
 ```
 
-两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。
+两阶段 Regoes 引擎与 R03–R09 研究模块见 [`research_replication/README.md`](./research_replication/README.md)。R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），并恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断；详见 `docs/R09-optimization.md`。R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 诊断（opt-in `--diagnostics`）与数值守卫；详见 `docs/R10-optimization.md`。R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（`validation/tools/check_requirements_lock.py`、`paper_number_check.py --self-check`）并修复 `tobit_slope` 奇异信息矩阵回退（新增 9 项 Python 测试）；详见 `docs/R13-optimization.md`。R19 新增 52 项 Python 引擎属性/模糊测试（`test_r19_engine_fuzz.py`、`test_r19_models_fuzz.py`）；详见 `docs/R19-optimization.md`。R11 只新增测试（Python 69 项 + JS 69 项）与覆盖率基线计数对齐（`expectedTests` 977 → 1061），不改实现/版本；详见 `docs/R11-optimization.md`。
 
 ## 快速开始
 
