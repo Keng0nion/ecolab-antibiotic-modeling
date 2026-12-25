@@ -1,9 +1,9 @@
 # EcoLab 6.2.1 源代码包
 
-本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化与 **R09** 统计覆盖率提升）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档（不改 JS 应用/科学核心/论文数值）。
+本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升与 **R10** 算法与数值稳健性）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）。
 
-- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`。
-- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.7.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0）。
+- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`。
+- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.8.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0）。
 
 ## 目录
 
@@ -11,14 +11,24 @@
 | --- | --- |
 | `src/` `scripts/` `bin/` `index.html` `schemas/` | 应用源码（JS ES Modules、构建/检查脚本、CLI） |
 | `data/` | 数据注册表、示例、原始/派生数据集（应用运行与测试需要） |
-| `validation/` | Python 独立验证程序与 R03–R09 研究模块（`models/two_stage_regoes.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
+| `validation/` | Python 独立验证程序与 R03–R10 研究模块（`models/two_stage_regoes.py`、`models/profile.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
 | `validation/datasets/foerster-2016-timekill-v1/` | R06 新增：Foerster et al. (2016) 23 个原始 time-kill 文件、规范化观测、R 一阶段斜率与 drc 参数、已发表参数映射（内容与校验和自 v1 起不变） |
 | `validation/research_replication/archive/` | R07 归档：`expanded_coverage.py` v1–v4 与 `README.md`（v5 留在上一级；结果文件未删） |
-| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R09-optimization.md`、`R03-local-research.md`、`changelog.md`） |
+| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R03-local-research.md`、`changelog.md`） |
 | `research-audit/` | 外部对照脚本（R `nls`、limma 稳健 EB、HC3/mHK、drc LL.4、metafor DL、censReg + drc 的 Foerster 复现） |
 | `package.json` `package-lock.json` | Node 依赖与脚本（`npm test`、`pytest validation/tests` 等） |
 
 不包含：`.venv/`、`node_modules/`、`dist/`、临时缓存与个人环境配置。
+
+## R10 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `validation/models/two_stage_regoes.py` | `_Profile.eval` 重试与 `retries`/`retry_successes`；`_fit_success`；`_find_endpoint` 失败点重试/停滞上限/非单调细化/二分回退；`_bisect_crossing`；`_profile_shape`/`_grid_shape`/`_asymmetry_log`/`_profile_diagnostics`/`_identifiability_summary`/`_convergence_diagnostics`；`analyze(..., diagnostics=True)` 与 CLI `--diagnostics`；`_trigamma_inverse` 大 x 渐近、`_pooled_scale`、`fit_f_dist` 回退、`_winsorized_moments` 小 df2 钳制、`_safe_scale_and_fstat`、`fit_f_dist_robustly` 回退、`_heterogeneity` 溢出守卫、`_fit_weights` 权重归一化、`_is_exact_fit` 尺度不变判定、`_algebraic_starts` 提升不变量；默认路径输出逐字节不变 |
+| `validation/models/profile.py` | `latent_fractions_at` 在指数溢出时用饱和极限替代 NaN |
+| `validation/tests/test_r10_optimization.py` | 新增 29 项回归测试（只新增，不改既有测试） |
+| `docs/R10-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`validation/README.md` | R10 文档、索引与计数、变更记录、诊断/数值边界说明、验证 README 同步 |
+| `validation/__init__.py` | `__version__` 1.6.0 → 1.8.0（R09 为 1.7.0） |
 
 ## R09 新增/变更摘要
 
@@ -79,7 +89,7 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements.txt        # 兼容范围（CI）
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境
-pytest validation/tests -q    # 261 passed（R08 后 253 + R09 新增 8）
+pytest validation/tests -q    # 290 passed（R08 后 253 + R09 新增 8 + R10 新增 29）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
@@ -106,9 +116,13 @@ npm run check:syntax
 # R09 新增：可选 HC3 profile 区间与 Tobit LOD HC3 覆盖率诊断（seed 20261226，20 重复，800 数据集）
 python validation/research_replication/r07_tobit_lod.py --replicates 20 --workers 4 --include-hc3 --out <dir>
 pytest validation/tests/test_r09_optimization.py -q
+# R10 新增检查（不重跑大模拟）
+pytest validation/tests/test_r10_optimization.py -q
+python -m validation.models.two_stage_regoes validation/datasets/r02_synthetic.csv \
+    --method OLS --out /tmp/r10-diag.json --diagnostics
 ```
 
-种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）。各脚本按单元写 checkpoint，可断点续跑。
+种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子。各脚本按单元写 checkpoint，可断点续跑。
 
 ## 科学论文
 

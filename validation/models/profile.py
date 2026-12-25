@@ -134,9 +134,15 @@ def latent_fractions_at(
     fraction0 = 10.0 ** (initial_log10_population - carrying_capacity_log10)
     rate = LN10 * psi_max_log10_per_h
     exponent = rate * times
-    numerator = fraction0 * np.exp(exponent)
-    denominator = 1.0 + fraction0 * np.expm1(exponent)
-    return np.minimum(1.0, numerator / denominator)
+    with np.errstate(over='ignore', invalid='ignore', divide='ignore'):
+        numerator = fraction0 * np.exp(exponent)
+        denominator = 1.0 + fraction0 * np.expm1(exponent)
+        ratio = numerator / denominator
+    if not np.isfinite(ratio).all():
+        with np.errstate(divide='ignore', invalid='ignore'):
+            log_fraction = np.log(fraction0) + exponent
+        ratio = np.where(np.isfinite(ratio), ratio, np.where(log_fraction > 0, 1.0, 0.0))
+    return np.minimum(1.0, ratio)
 
 
 def _metrics(
