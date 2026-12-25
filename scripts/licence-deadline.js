@@ -16,6 +16,7 @@
  *   node scripts/licence-deadline.js --snapshot re-fetch registries and diff
  */
 
+import { realpathSync } from "node:fs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,7 +122,8 @@ async function snapshot() {
   console.log("Diff this against docs/provenance/2026-12-10/ by hand; do not auto-merge.");
 }
 
-const invokedDirectly = process.argv[1] === fileURLToPath(import.meta.url);
+const invokedDirectly = Boolean(process.argv[1])
+  && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (invokedDirectly) {
   const { scheduled } = await status();
   if (process.argv.includes("--snapshot")) {
