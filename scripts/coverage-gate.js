@@ -41,7 +41,7 @@
  */
 
 import { readFile, writeFile, readdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -136,7 +136,7 @@ export function parseLcov(text) {
       continue;
     }
     if (line.startsWith("SF:")) {
-      const name = line.slice(3);
+      const name = normalize(line.slice(3));
       duplicateOf = files.get(name) ?? null;
       current = { file: name, linesFound: 0, linesHit: 0, branchesFound: 0, branchesHit: 0, functionsFound: 0, functionsHit: 0 };
       files.set(name, current);
@@ -279,23 +279,88 @@ export function parseTestSummary(text) {
     const match = /^(?:#|\u2139)\s+(tests|pass|fail|cancelled|skipped)\s+(\d+)\s*$/.exec(line.trim());
     if (match) summary[match[1]] = Number(match[2]);
   }
+  // A summary without fail/cancelled cannot prove the run finished; treating
+  // the missing counts as zero would let a truncated report raise expectedTests.
+  if (summary.tests === null || summary.fail === null || summary.cancelled === null) return null;
   return summary;
 }
 
 function normalize(file) {
   const normalized = file.replaceAll("\\", "/");
   if (path.isAbsolute(normalized)) return path.relative(projectRoot, normalized).replaceAll("\\", "/");
-  return normalized.replace(/^\.\//u, "");
+  return normalized.replace(/^(?:\.\/)+/u, "");
+}
+
+function readErrorDetail(error) {
+  return error?.code ?? error?.message ?? String(error);
+}
+
+async function readInputFile(target, label) {
+  let stats;
+  try {
+    stats = statSync(target);
+  } catch (error) {
+    if (error?.code === "ENOENT") return { error: `${label} not found: ${target}` };
+    return { error: `${label} could not be read: ${target} (${readErrorDetail(error)})` };
+  }
+  if (!stats.isFile()) return { error: `${label} is not a regular file: ${target}` };
+  try {
+    return { text: await readFile(target, "utf8") };
+  } catch (error) {
+    return { error: `${label} could not be read: ${target} (${readErrorDetail(error)})` };
+  }
+}
+
+function parseNonNegativeNumber(raw) {
+  if (typeof raw === "number") return Number.isFinite(raw) && raw >= 0 ? raw : null;
+  if (typeof raw !== "string" || raw.trim() === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function baselineNumber(baseline, key, fallback) {
+  if (baseline !== null && Object.hasOwn(baseline, key)) return baseline[key];
+  return fallback;
 }
 
 async function loadBaseline(explicitPath = null) {
   const target = explicitPath ?? BASELINE_PATH;
-  if (!existsSync(target)) return null;
-  return JSON.parse(await readFile(target, "utf8"));
+  let stats;
+  try {
+    stats = statSync(target);
+  } catch (error) {
+    if (error?.code === "ENOENT") return { baseline: null, target };
+    return { error: `baseline could not be read: ${target} (${readErrorDetail(error)})`, target };
+  }
+  if (!stats.isFile()) return { error: `baseline is not a regular file: ${target}`, target };
+  let text;
+  try {
+    text = await readFile(target, "utf8");
+  } catch (error) {
+    return { error: `baseline could not be read: ${target} (${readErrorDetail(error)})`, target };
+  }
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { error: `baseline is not a JSON object: ${target}`, target };
+    }
+    return { baseline: parsed, target };
+  } catch (error) {
+    return { error: `baseline is not valid JSON: ${target} (${error.message})`, target };
+  }
+}
+
+async function writeBaselineFile(target, document) {
+  try {
+    await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+    return null;
+  } catch (error) {
+    return `could not write baseline ${target}: ${readErrorDetail(error)}`;
+  }
 }
 
 function floorFor(entry, { jitter, margin }) {
-  if (entry === null || entry.branch === null) return null;
+  if (entry === null || entry === undefined || entry.branch === null || entry.branch === undefined) return null;
   return round(entry.branch - jitter - margin);
 }
 
@@ -357,18 +422,20 @@ async function main() {
   const allowLossRaw = optionValue("allow-loss");
   const reason = optionValue("reason");
   const testsReportPath = optionValue("tests-report");
-  if (testsReportPath !== null && !existsSync(testsReportPath)) {
-    console.error(`coverage-gate: tests report not found: ${testsReportPath}`);
-    process.exitCode = 2;
-    return;
-  }
-  const runSummary = testsReportPath !== null
-    ? parseTestSummary(await readFile(testsReportPath, "utf8"))
-    : null;
-  if (testsReportPath !== null && (runSummary === null || runSummary.tests === null)) {
-    console.error(`coverage-gate: could not parse a test summary from ${testsReportPath}; expected the runner's spec or TAP output.`);
-    process.exitCode = 2;
-    return;
+  let runSummary = null;
+  if (testsReportPath !== null) {
+    const report = await readInputFile(testsReportPath, "tests report");
+    if (report.error) {
+      console.error(`coverage-gate: ${report.error}`);
+      process.exitCode = 2;
+      return;
+    }
+    runSummary = parseTestSummary(report.text);
+    if (runSummary === null) {
+      console.error(`coverage-gate: could not parse a test summary from ${testsReportPath}; expected tests, fail and cancelled counts from the runner's spec or TAP output.`);
+      process.exitCode = 2;
+      return;
+    }
   }
 
   // Baseline-writing operations must be explicit and must not ride along with
@@ -399,7 +466,13 @@ async function main() {
   // own commit. Rewriting it through --update would silently move every floor
   // at the same time, which is exactly the change nobody would review.
   if (updateTests) {
-    const baseline = await loadBaseline(baselinePath);
+    const baselineLoad = await loadBaseline(baselinePath);
+    if (baselineLoad.error) {
+      console.error(`coverage-gate: ${baselineLoad.error}`);
+      process.exitCode = 2;
+      return;
+    }
+    const baseline = baselineLoad.baseline;
     if (baseline === null) {
       console.error("coverage-gate: no baseline committed; nothing to raise.");
       process.exitCode = 2;
@@ -434,25 +507,44 @@ async function main() {
       baseline.testCountAllowances = allowances;
     }
     baseline.expectedTests = runSummary.tests;
-    const target = baselinePath ?? BASELINE_PATH;
-    await writeFile(target, `${JSON.stringify(baseline, null, 2)}\n`, "utf8");
+    const target = baselineLoad.target;
+    const writeError = await writeBaselineFile(target, baseline);
+    if (writeError) {
+      console.error(`coverage-gate: ${writeError}`);
+      process.exitCode = 2;
+      return;
+    }
     console.log(`coverage-gate: expectedTests ${previous ?? "unset"} -> ${runSummary.tests} in ${path.relative(projectRoot, target)}; coverage numbers untouched.`);
     return;
   }
 
-  if (!existsSync(lcovPath)) {
-    console.error(`coverage-gate: lcov report not found: ${lcovPath}`);
+  const lcov = await readInputFile(lcovPath, "lcov report");
+  if (lcov.error) {
+    console.error(`coverage-gate: ${lcov.error}`);
     process.exitCode = 2;
     return;
   }
-  const files = parseLcov(await readFile(lcovPath, "utf8"));
+  const files = parseLcov(lcov.text);
   const { directories, overall } = aggregate(files);
   const production = await listProductionFiles();
   const loaded = new Set([...files.keys()].map(normalize));
   const unloaded = production.filter((file) => !loaded.has(file));
 
   if (update) {
-    const baseline = await loadBaseline(baselinePath);
+    const baselineLoad = await loadBaseline(baselinePath);
+    if (baselineLoad.error) {
+      console.error(`coverage-gate: ${baselineLoad.error}`);
+      process.exitCode = 2;
+      return;
+    }
+    const baseline = baselineLoad.baseline;
+    const jitter = parseNonNegativeNumber(optionValue("jitter") ?? baselineNumber(baseline, "jitter", 0.2));
+    const margin = parseNonNegativeNumber(optionValue("margin") ?? baselineNumber(baseline, "margin", 0.5));
+    if (jitter === null || margin === null) {
+      console.error("coverage-gate: --jitter and --margin must be non-negative numbers.");
+      process.exitCode = 2;
+      return;
+    }
     if (runSummary !== null && ((runSummary.cancelled ?? 0) > 0 || (runSummary.fail ?? 0) > 0)) {
       console.error(`coverage-gate: refusing to record coverage from an incomplete run (fail=${runSummary.fail}, cancelled=${runSummary.cancelled}).`);
       process.exitCode = 2;
@@ -487,16 +579,21 @@ async function main() {
         + "Floors are baseline - jitter - margin and are now informational. Only rewrite with an explicit --update and a reviewed diff. "
         + "overall covers TRACKED_DIRECTORIES only, so it is not the runner's \"all files\" line: "
         + "bin/ and scripts/ outside benchmarks are excluded on purpose.",
-      jitter: Number(optionValue("jitter") ?? baseline?.jitter ?? 0.2),
-      margin: Number(optionValue("margin") ?? baseline?.margin ?? 0.5),
+      jitter,
+      margin,
       overall,
       directories,
       files: perFile,
       unloadedFiles: unloaded,
       ...(Array.isArray(baseline?.lossAllowances) && baseline.lossAllowances.length > 0 ? { lossAllowances: baseline.lossAllowances } : {}),
     };
-    const target = baselinePath ?? BASELINE_PATH;
-    await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+    const target = baselineLoad.target;
+    const writeError = await writeBaselineFile(target, document);
+    if (writeError) {
+      console.error(`coverage-gate: ${writeError}`);
+      process.exitCode = 2;
+      return;
+    }
     console.log(`coverage-gate: baseline written to ${path.relative(projectRoot, target)}`);
     return;
   }
@@ -524,7 +621,13 @@ async function main() {
       process.exitCode = 2;
       return;
     }
-    const baseline = await loadBaseline(baselinePath);
+    const baselineLoad = await loadBaseline(baselinePath);
+    if (baselineLoad.error) {
+      console.error(`coverage-gate: ${baselineLoad.error}`);
+      process.exitCode = 2;
+      return;
+    }
+    const baseline = baselineLoad.baseline;
     if (baseline === null) {
       console.error("coverage-gate: no baseline committed; there is nothing to lose against.");
       process.exitCode = 2;
@@ -609,8 +712,13 @@ async function main() {
       unloadedFiles: (baseline.unloadedFiles ?? []).filter((file) => unloaded.includes(file)),
       lossAllowances: allowances,
     };
-    const target = baselinePath ?? BASELINE_PATH;
-    await writeFile(target, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+    const target = baselineLoad.target;
+    const writeError = await writeBaselineFile(target, document);
+    if (writeError) {
+      console.error(`coverage-gate: ${writeError}`);
+      process.exitCode = 2;
+      return;
+    }
     console.log(`coverage-gate: accepted ${totalLost} lost branch hit(s) of ${allowLoss} allowed; reason recorded: ${reason.trim()}`);
     for (const entry of losses.sort((left, right) => right.lost - left.lost)) {
       console.log(`coverage-gate:   ${entry.file}: ${entry.previousBranchesHit} -> ${entry.branchesHit} (-${entry.lost})`);
@@ -618,7 +726,13 @@ async function main() {
     return;
   }
 
-  const baseline = await loadBaseline(baselinePath);
+  const baselineLoad = await loadBaseline(baselinePath);
+  if (baselineLoad.error) {
+    console.error(`coverage-gate: ${baselineLoad.error}`);
+    process.exitCode = 2;
+    return;
+  }
+  const baseline = baselineLoad.baseline;
   if (baseline === null) {
     if (reportOnly) {
       // Report-only must not turn a missing baseline into a red build: the
@@ -633,10 +747,10 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const jitter = Number(optionValue("jitter") ?? baseline.jitter ?? 0);
-  const margin = Number(optionValue("margin") ?? baseline.margin ?? 0.5);
+  const jitter = parseNonNegativeNumber(optionValue("jitter") ?? baselineNumber(baseline, "jitter", 0));
+  const margin = parseNonNegativeNumber(optionValue("margin") ?? baselineNumber(baseline, "margin", 0.5));
   const expectedTests = Number(optionValue("expected-tests") ?? baseline.expectedTests ?? 0);
-  if (!Number.isFinite(jitter) || jitter < 0 || !Number.isFinite(margin) || margin < 0) {
+  if (jitter === null || margin === null) {
     console.error("coverage-gate: --jitter and --margin must be non-negative numbers.");
     process.exitCode = 2;
     return;
@@ -879,6 +993,15 @@ async function main() {
   console.error("coverage-gate: report-only, not failing the build.");
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isMainModule() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMainModule()) {
   await main();
 }

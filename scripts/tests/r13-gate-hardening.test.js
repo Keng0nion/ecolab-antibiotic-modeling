@@ -10,7 +10,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,18 +43,22 @@ const TRACE = [
   "end_of_record",
 ].join("\n");
 
-async function spawnGate(args) {
+async function spawnScript(script, args) {
   const { spawn } = await import("node:child_process");
-  const gate = fileURLToPath(new URL("../coverage-gate.js", import.meta.url));
   const root = fileURLToPath(new URL("../../", import.meta.url));
   return new Promise((resolveRun) => {
-    const child = spawn(process.execPath, [gate, ...args], { cwd: root });
+    const child = spawn(process.execPath, [script, ...args], { cwd: root });
     let stdout = "";
     let stderr = "";
     child.stdout.on("data", (chunk) => { stdout += chunk; });
     child.stderr.on("data", (chunk) => { stderr += chunk; });
     child.on("close", (code) => resolveRun({ code, stdout, stderr }));
   });
+}
+
+async function spawnGate(args) {
+  const gate = fileURLToPath(new URL("../coverage-gate.js", import.meta.url));
+  return spawnScript(gate, args);
 }
 
 async function fixture(baselineOverrides = {}) {
@@ -235,4 +239,225 @@ test("incomplete runs skip zero-coverage and new-unloaded rules, and stale allow
   assert.equal(staleRun.code, 0);
   const staleSummary = JSON.parse(staleRun.stdout);
   assert.ok(staleSummary.warnings.some((entry) => entry.rule === "stale-unloaded-allowlist" && entry.file === "src/cli/replay.js"));
+});
+
+test("parseLcov deduplicates normalized paths and directoryOf strips repeated ./ prefixes", () => {
+  const trace = [
+    "SF:./src/analysis/metrics.js", "BRF:2", "BRH:1", "LF:2", "LH:1", "end_of_record",
+    "SF:src/analysis/metrics.js", "BRF:2", "BRH:1", "LF:2", "LH:1", "end_of_record",
+  ].join("\n");
+  const files = parseLcov(trace);
+  assert.equal(files.size, 1);
+  assert.ok(files.has("src/analysis/metrics.js"));
+  const { directories, overall } = aggregate(files);
+  assert.equal(directories["src/analysis"].files, 1);
+  assert.equal(directories["src/analysis"].branchesFound, 2);
+  assert.equal(directories["src/analysis"].branchesHit, 1);
+  assert.equal(overall.files, 1);
+  assert.equal(overall.branchesFound, 2);
+  assert.equal(overall.branchesHit, 1);
+
+  const highFirst = parseLcov([
+    "SF:./src/analysis/metrics.js", "BRF:2", "BRH:2", "LF:2", "LH:1", "end_of_record",
+    "SF:src/analysis/metrics.js", "BRF:2", "BRH:1", "LF:2", "LH:1", "end_of_record",
+  ].join("\n"));
+  assert.equal(highFirst.size, 1);
+  assert.equal(highFirst.get("src/analysis/metrics.js").branchesHit, 2);
+
+  const backslash = parseLcov([
+    "SF:src\\analysis\\metrics.js", "BRF:2", "BRH:1", "LF:2", "LH:1", "end_of_record",
+    "SF:src/analysis/metrics.js", "BRF:2", "BRH:2", "LF:2", "LH:1", "end_of_record",
+  ].join("\n"));
+  assert.equal(backslash.size, 1);
+  assert.equal(backslash.get("src/analysis/metrics.js").branchesHit, 2);
+
+  const absolute = fileURLToPath(new URL("../../src/cli/replay.js", import.meta.url));
+  const mixed = parseLcov([
+    "SF:././src/cli/replay.js", "BRF:4", "BRH:1", "LF:10", "LH:10", "end_of_record",
+    `SF:${absolute}`, "BRF:4", "BRH:3", "LF:10", "LH:10", "end_of_record",
+  ].join("\n"));
+  assert.equal(mixed.size, 1);
+  assert.equal(mixed.get("src/cli/replay.js").branchesHit, 3);
+
+  const reverse = parseLcov([
+    `SF:${absolute}`, "BRF:4", "BRH:3", "LF:10", "LH:10", "end_of_record",
+    "SF:././src/cli/replay.js", "BRF:4", "BRH:1", "LF:10", "LH:10", "end_of_record",
+  ].join("\n"));
+  assert.equal(reverse.size, 1);
+  assert.equal(reverse.get("src/cli/replay.js").branchesHit, 3);
+  assert.equal(directoryOf("././src/analysis/metrics.js"), "src/analysis");
+  assert.equal(directoryOf("./././src/cli/replay.js"), "src/cli");
+});
+
+test("unreadable, directory and malformed inputs exit 2 with clear messages", async (t) => {
+  const { directory, lcov, baseline } = await fixture();
+
+  const lcovDir = await spawnGate(["--lcov", directory, "--baseline", baseline]);
+  assert.equal(lcovDir.code, 2);
+  assert.match(lcovDir.stderr, /lcov report is not a regular file/u);
+  assert.doesNotMatch(lcovDir.stderr, /EISDIR/u);
+
+  const reportDir = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--tests-report", directory]);
+  assert.equal(reportDir.code, 2);
+  assert.match(reportDir.stderr, /tests report is not a regular file/u);
+
+  const baselineDir = await spawnGate(["--lcov", lcov, "--baseline", directory]);
+  assert.equal(baselineDir.code, 2);
+  assert.match(baselineDir.stderr, /baseline is not a regular file/u);
+
+  const badBaseline = join(directory, "bad-baseline.json");
+  await writeFile(badBaseline, "{ not json", "utf8");
+  const badJson = await spawnGate(["--lcov", lcov, "--baseline", badBaseline]);
+  assert.equal(badJson.code, 2);
+  assert.match(badJson.stderr, /baseline is not valid JSON/u);
+  assert.doesNotMatch(badJson.stderr, /SyntaxError/u);
+
+  const badUpdate = await spawnGate(["--lcov", lcov, "--baseline", badBaseline, "--update"]);
+  assert.equal(badUpdate.code, 2);
+  assert.match(badUpdate.stderr, /baseline is not valid JSON/u);
+
+  const arrayBaseline = join(directory, "array-baseline.json");
+  await writeFile(arrayBaseline, "[]", "utf8");
+  const badShape = await spawnGate(["--lcov", lcov, "--baseline", arrayBaseline]);
+  assert.equal(badShape.code, 2);
+  assert.match(badShape.stderr, /baseline is not a JSON object/u);
+
+  const emptyBaseline = join(directory, "empty-baseline.json");
+  await writeFile(emptyBaseline, "{}", "utf8");
+  const emptyRun = await spawnGate(["--lcov", lcov, "--baseline", emptyBaseline, "--report-only"]);
+  assert.equal(emptyRun.code, 0, emptyRun.stderr);
+  assert.doesNotMatch(emptyRun.stderr, /TypeError/u);
+  assert.equal(JSON.parse(emptyRun.stdout).kind, "ecolab.coverage-gate");
+
+  const missingLcov = await spawnGate(["--lcov", join(directory, "absent.lcov"), "--baseline", baseline]);
+  assert.equal(missingLcov.code, 2);
+  assert.match(missingLcov.stderr, /lcov report not found/u);
+
+  const writeDenied = await spawnGate(["--lcov", lcov, "--baseline", join(directory, "missing-dir", "baseline.json"), "--update"]);
+  assert.equal(writeDenied.code, 2);
+  assert.match(writeDenied.stderr, /could not write baseline/u);
+
+  const report = join(directory, "coverage-report.txt");
+  await writeFile(report, ["ℹ tests 725", "ℹ pass 725", "ℹ fail 0", "ℹ cancelled 0"].join("\n"), "utf8");
+  const badUpdateTests = await spawnGate(["--tests-report", report, "--baseline", directory, "--update-tests"]);
+  assert.equal(badUpdateTests.code, 2);
+  assert.match(badUpdateTests.stderr, /baseline is not a regular file/u);
+
+  if (process.getuid?.() === 0) {
+    t.diagnostic("running as root; skipping mode-000 readability checks");
+    return;
+  }
+  const unreadableLcov = join(directory, "unreadable.lcov");
+  const unreadableBaseline = join(directory, "unreadable.json");
+  const unreadableReport = join(directory, "unreadable-report.txt");
+  await writeFile(unreadableLcov, TRACE, "utf8");
+  await writeFile(unreadableBaseline, "{}", "utf8");
+  await writeFile(unreadableReport, ["ℹ tests 725", "ℹ pass 725", "ℹ fail 0", "ℹ cancelled 0"].join("\n"), "utf8");
+  await chmod(unreadableLcov, 0o000);
+  await chmod(unreadableBaseline, 0o000);
+  await chmod(unreadableReport, 0o000);
+  try {
+    const deniedLcov = await spawnGate(["--lcov", unreadableLcov, "--baseline", baseline]);
+    assert.equal(deniedLcov.code, 2);
+    assert.match(deniedLcov.stderr, /lcov report could not be read/u);
+
+    const deniedBaseline = await spawnGate(["--lcov", lcov, "--baseline", unreadableBaseline]);
+    assert.equal(deniedBaseline.code, 2);
+    assert.match(deniedBaseline.stderr, /baseline could not be read/u);
+
+    const deniedReport = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--tests-report", unreadableReport]);
+    assert.equal(deniedReport.code, 2);
+    assert.match(deniedReport.stderr, /tests report could not be read/u);
+  } finally {
+    await chmod(unreadableLcov, 0o600);
+    await chmod(unreadableBaseline, 0o600);
+    await chmod(unreadableReport, 0o600);
+  }
+});
+
+test("--update validates jitter and margin before writing the baseline", async () => {
+  const { directory, lcov, baseline } = await fixture();
+  const before = await readFile(baseline, "utf8");
+  for (const args of [
+    ["--jitter", "abc"],
+    ["--jitter=abc"],
+    ["--margin", "-1"],
+    ["--jitter", "-0.1"],
+    ["--margin", "Infinity"],
+  ]) {
+    const run = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--update", ...args]);
+    assert.equal(run.code, 2, `${args.join(" ")}: ${run.stderr}`);
+    assert.match(run.stderr, /--jitter and --margin must be non-negative numbers/u);
+    assert.equal(await readFile(baseline, "utf8"), before);
+  }
+
+  const badBaseline = join(directory, "bad-jitter.json");
+  await writeFile(badBaseline, JSON.stringify({ jitter: "abc", margin: 0.5 }), "utf8");
+  const fromBaseline = await spawnGate(["--lcov", lcov, "--baseline", badBaseline, "--update"]);
+  assert.equal(fromBaseline.code, 2);
+  assert.match(fromBaseline.stderr, /--jitter and --margin must be non-negative numbers/u);
+
+  const nullJitter = join(directory, "null-jitter.json");
+  await writeFile(nullJitter, JSON.stringify({ jitter: null, margin: 0.5 }), "utf8");
+  const fromNull = await spawnGate(["--lcov", lcov, "--baseline", nullJitter, "--update"]);
+  assert.equal(fromNull.code, 2);
+  assert.match(fromNull.stderr, /--jitter and --margin must be non-negative numbers/u);
+
+  const negativeMargin = join(directory, "negative-margin.json");
+  await writeFile(negativeMargin, JSON.stringify({ jitter: 0.2, margin: -1 }), "utf8");
+  const fromNegative = await spawnGate(["--lcov", lcov, "--baseline", negativeMargin, "--update"]);
+  assert.equal(fromNegative.code, 2);
+  assert.match(fromNegative.stderr, /--jitter and --margin must be non-negative numbers/u);
+
+  const ok = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--update", "--jitter", "0", "--margin", "0"]);
+  assert.equal(ok.code, 0, ok.stderr);
+  const written = JSON.parse(await readFile(baseline, "utf8"));
+  assert.equal(written.jitter, 0);
+  assert.equal(written.margin, 0);
+});
+
+test("parseTestSummary rejects reports missing fail or cancelled counts", async () => {
+  const { parseTestSummary } = await import("../coverage-gate.js");
+  assert.equal(parseTestSummary(["ℹ tests 725", "ℹ pass 725"].join("\n")), null);
+  assert.equal(parseTestSummary(["ℹ tests 725", "ℹ pass 725", "ℹ fail 0"].join("\n")), null);
+  assert.equal(parseTestSummary(["ℹ tests 725", "ℹ pass 725", "ℹ cancelled 0"].join("\n")), null);
+  assert.equal(parseTestSummary(["ℹ pass 725", "ℹ fail 0", "ℹ cancelled 0"].join("\n")), null);
+  assert.equal(parseTestSummary(["# tests 725", "# pass 725"].join("\n")), null);
+  assert.deepEqual(
+    parseTestSummary(["ℹ tests 725", "ℹ pass 725", "ℹ fail 0", "ℹ cancelled 0"].join("\n")),
+    { tests: 725, pass: 725, fail: 0, cancelled: 0, skipped: null },
+  );
+
+  const { directory, lcov, baseline } = await fixture({ expectedTests: 720 });
+  const report = join(directory, "truncated-report.txt");
+  await writeFile(report, ["ℹ tests 725", "ℹ pass 725"].join("\n"), "utf8");
+  const before = await readFile(baseline, "utf8");
+  const update = await spawnGate(["--tests-report", report, "--baseline", baseline, "--update-tests"]);
+  assert.equal(update.code, 2);
+  assert.match(update.stderr, /could not parse a test summary/u);
+  assert.equal(await readFile(baseline, "utf8"), before);
+
+  const gateRun = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--tests-report", report, "--report-only"]);
+  assert.equal(gateRun.code, 2);
+  assert.match(gateRun.stderr, /could not parse a test summary/u);
+
+  const updateRun = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--update", "--tests-report", report]);
+  assert.equal(updateRun.code, 2);
+  assert.match(updateRun.stderr, /could not parse a test summary/u);
+
+  const allowRun = await spawnGate(["--lcov", lcov, "--baseline", baseline, "--allow-loss=1", "--reason", "x", "--tests-report", report]);
+  assert.equal(allowRun.code, 2);
+  assert.match(allowRun.stderr, /could not parse a test summary/u);
+});
+
+test("coverage-gate runs when invoked through a symlink", async () => {
+  const { directory, lcov, baseline } = await fixture();
+  const gate = fileURLToPath(new URL("../coverage-gate.js", import.meta.url));
+  const link = join(directory, "coverage-gate-link.js");
+  await symlink(gate, link);
+  const run = await spawnScript(link, ["--lcov", lcov, "--baseline", baseline, "--report-only"]);
+  assert.equal(run.code, 0, run.stderr);
+  const summary = JSON.parse(run.stdout);
+  assert.equal(summary.kind, "ecolab.coverage-gate");
+  assert.equal(summary.mode, "report-only");
 });
