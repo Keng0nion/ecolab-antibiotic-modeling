@@ -3,7 +3,7 @@
 日期：2026-12-25（JST）　·　验证程序保持 `1.7.0`　·　应用版本保持 `6.2.1`
 输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（已用 `git ls-remote origin main` 复验）。
 范围：`scripts/` 与 `validation/`（不含 `src/`）的未使用导出、死代码、重复实现、过期注释与 docstring；安全清理并保持行为不变，补测试，记录不清理原因。
-约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；既有测试断言零改动；不引入新功能；不 push；本地分支提交。
+约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；既有测试断言零改动；不引入新功能；原任务要求不 push，Captain 计划变更后已 push 到 `origin/r28-cleanup`（未合并、未开 PR）。
 
 ---
 
@@ -253,7 +253,7 @@ rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q
 - 应用版本保持 `6.2.1`；验证程序保持 `1.7.0`。
 - `src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动（`git diff --name-only` 核对）。
 - 既有测试断言零改动；`scripts/benchmarks/tests/time-weighted-band.test.js` 仅修改文件头注释。
-- 未引入新功能；未 push；本地分支提交（见 `00-账本/R28-结果.md` §六）。
+- 未引入新功能；已 push 到 `origin/r28-cleanup`（未合并、未开 PR）；本地提交见 `00-账本/R28-结果.md` §六。
 - 未修改论文结论数值；未修改 Foerster v1 数据集与校验和。
 
 ---
