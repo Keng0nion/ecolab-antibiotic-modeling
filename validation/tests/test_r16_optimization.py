@@ -91,8 +91,8 @@ class _FailingProfile(_QuadraticProfile):
 class _FakeProfile:
     """Profile stub for shape diagnostics (same shape as the R10 test stub)."""
 
-    def __init__(self, recs=None, failed=0):
-        self.cache = {q: (1.0 + 0.01 * abs(q), np.zeros(4), True)
+    def __init__(self, recs=None, failed=0, center=0.0):
+        self.cache = {center + q: (1.0 + 0.01 * abs(q), np.zeros(4), True)
                       for q in np.linspace(-1.0, 1.0, 9)}
         self.sse_base = 1.0
         self.n = 10
@@ -123,7 +123,7 @@ def _shape_diag(intervals, recs=None, boundary=None, zbest=None, profiles_overri
         name: [dict(value=float(v), delta_nll=0.1) for v in np.linspace(0.1, 10.0, 9)]
         for name in NAMES
     }
-    profs = [_FakeProfile(recs) for _ in NAMES]
+    profs = [_FakeProfile(recs, center=float(z_best[j])) for j in range(4)]
     return _profile_diagnostics(profs, z_best, intervals, profiles, threshold,
                                 boundary or {}, "GRID_CONSISTENT")
 
@@ -150,6 +150,11 @@ def test_one_sided_thresholds_match_asymptotic_and_finite_sample_references():
     assert thr["confidence"] == 0.95
     assert _one_sided_thresholds(9)["threshold"] == pytest.approx(2.67514901234308)
     assert _one_sided_thresholds(12)["threshold"] == pytest.approx(2.1554373395788864)
+    for n in (4, 3):
+        small = _one_sided_thresholds(n)
+        assert small["threshold"] is None and small["threshold_lr"] is None
+        assert small["two_sided_threshold"] is None
+        assert small["threshold_chi2"] == pytest.approx(1.352771727047709)
 
 
 def test_boundary_status_and_natural_side_helpers():
@@ -157,6 +162,8 @@ def test_boundary_status_and_natural_side_helpers():
     assert _boundary_status(L[3] + 0.2, 3) == "near_bound"
     assert _boundary_status(L[3] + _NEAR_BOUND_TOL, 3) == "near_bound"
     assert _boundary_status(L[3] + _NEAR_BOUND_TOL + 0.01, 3) == "interior"
+    assert _boundary_status(L[3] + 1e-5 - 1e-12, 3) == "at_bound"
+    assert _boundary_status(L[3] + 1e-5 + 1e-12, 3) == "near_bound"
     assert _boundary_status(0.0, 3) == "interior"
     assert _boundary_status(None, 3) is None
     assert _boundary_status(0.0, 3, at_bound_flag=True) == "at_bound"
@@ -494,7 +501,7 @@ def test_shape_near_boundary_and_eligibility_flags():
     assert zmic["shape_class"] == "flat"
     assert zmic["one_sided_interval_eligible"] is False
 
-    # at_bound multi_root is not eligible.
+    # at_bound multi_root keeps the one-sided interval eligible (shape is flagged separately).
     multi_profiles = {
         name: [dict(value=float(v), delta_nll=d)
                for v, d in zip([1.0, 2.0, 3.0, 4.0, 5.0], [0.1, 1.5, 0.2, 1.5, 0.1])]
@@ -504,7 +511,7 @@ def test_shape_near_boundary_and_eligibility_flags():
                        profiles_override=multi_profiles)
     zmic = diag["parameters"]["zMIC"]
     assert zmic["shape_class"] == "multi_root"
-    assert zmic["one_sided_interval_eligible"] is False
+    assert zmic["one_sided_interval_eligible"] is True
 
     # at_bound fit_failed is not eligible.
     diag = _shape_diag(one_open, boundary={"zMIC": True}, zbest=zbest,
@@ -594,6 +601,8 @@ def test_boundary_intervals_is_opt_in_and_does_not_open_r10_keys(r16_runs):
     assert R10_KEYS <= set(r16_runs["both"])
     assert {k: v for k, v in r16_runs["both"].items()
             if k not in R10_KEYS | {BOUNDARY_KEY, "boundary_thresholds"}} == r16_runs["default"]
+    for key in R10_KEYS:
+        assert r16_runs["both"][key] == r16_runs["diag"][key]
 
 
 def test_boundary_profile_intervals_fields_and_strict_json(r16_runs):
@@ -693,6 +702,108 @@ def test_cli_boundary_intervals_flag(tmp_path):
     diag = json.loads(out_diag.read_text())
     assert BOUNDARY_KEY not in diag
     assert R10_KEYS <= set(diag)
+
+
+def test_boundary_intervals_handles_n_le_4_and_nonfinite_two_sided():
+    j = 3
+    profs, zbest = _quadratic_profs(j, L[j], scale=1.0, n=4)
+    small = _two_sided_intervals()
+    for value in small.values():
+        value["threshold"] = None
+    out = _boundary_profile_intervals(profs, zbest, small, 4,
+                                      np.full(4, 0.01), {}, 3.0)
+    entry = out["zMIC"]
+    assert entry["threshold"] is None and entry["threshold_lr"] is None
+    assert entry["two_sided_threshold"] is None
+    assert entry["applicable"] is False and entry["one_sided"] is False
+    assert entry["low"] is None and entry["high"] is None
+    assert "n <= 4" in entry["note"]
+    json.dumps(entry, allow_nan=False)
+
+    bad = _two_sided_intervals()
+    bad["zMIC"] = dict(low=float("nan"), high=float("inf"), threshold=float("nan"))
+    profs, zbest = _quadratic_profs(j, L[j], scale=1.0, n=21)
+    out = _boundary_profile_intervals(profs, zbest, bad, 21, np.full(4, 0.01), {}, 3.0)
+    entry = out["zMIC"]
+    assert entry["two_sided_low"] is None and entry["two_sided_high"] is None
+    assert entry["two_sided_threshold"] is None
+    assert entry["width_ratio"] is None
+    json.dumps(entry, allow_nan=False)
+
+
+def test_multi_root_from_non_monotone_cache():
+    class NonMonotoneProfile(_FakeProfile):
+        def __init__(self):
+            super().__init__()
+            self.cache = {
+                -1.0: (1.5, np.zeros(4), True),
+                -0.5: (1.1, np.zeros(4), True),
+                -0.25: (1.3, np.zeros(4), True),
+                0.0: (1.0, np.zeros(4), True),
+                0.25: (1.3, np.zeros(4), True),
+                0.5: (1.1, np.zeros(4), True),
+                1.0: (1.5, np.zeros(4), True),
+            }
+
+    closed = {n: dict(low=0.1, high=10.0, low_at_bound=False, high_at_bound=False) for n in NAMES}
+    profiles = {name: [dict(value=float(v), delta_nll=0.1)
+                       for v in np.linspace(0.1, 10.0, 9)] for name in NAMES}
+    profs = [NonMonotoneProfile() for _ in NAMES]
+    diag = _profile_diagnostics(profs, np.zeros(4), closed, profiles, 1.0, {}, "GRID_CONSISTENT")
+    assert all(v["monotone"] is False for v in diag["parameters"].values())
+    assert all(v["multi_root"] is True for v in diag["parameters"].values())
+    assert all(v["shape_class"] == "multi_root" for v in diag["parameters"].values())
+
+
+def test_applicable_and_eligible_consistency():
+    j = 3
+    intervals = _two_sided_intervals()
+    intervals["zMIC"] = dict(low=0.0001, high=100.0, low_at_bound=True, high_at_bound=False, threshold=3.0)
+    profs, zbest = _quadratic_profs(j, L[j], scale=1.0, n=21)
+    out = _boundary_profile_intervals(profs, zbest, intervals, 21, np.full(4, 0.01), {"zMIC": True}, 3.0)
+    assert out["zMIC"]["applicable"] is True
+    diag = _shape_diag(intervals, boundary={"zMIC": True}, zbest=zbest)
+    assert diag["parameters"]["zMIC"]["one_sided_interval_eligible"] is True
+
+    flat = dict(intervals)
+    flat["zMIC"] = dict(low=0.0001, high=100.0, low_at_bound=True, high_at_bound=True, threshold=3.0)
+    profs, zbest = _quadratic_profs(j, L[j], scale=1e-6, n=21)
+    out = _boundary_profile_intervals(profs, zbest, flat, 21, np.full(4, 0.01), {"zMIC": True}, 3.0)
+    assert out["zMIC"]["applicable"] is False and out["zMIC"]["open_internal"] is True
+    diag = _shape_diag(flat, boundary={"zMIC": True}, zbest=zbest)
+    assert diag["parameters"]["zMIC"]["one_sided_interval_eligible"] is False
+
+    multi_profiles = {
+        name: [dict(value=float(v), delta_nll=d)
+               for v, d in zip([1.0, 2.0, 3.0, 4.0, 5.0], [0.1, 1.5, 0.2, 1.5, 0.1])]
+        for name in NAMES
+    }
+    diag = _shape_diag(intervals, boundary={"zMIC": True}, zbest=zbest, profiles_override=multi_profiles)
+    assert diag["parameters"]["zMIC"]["shape_class"] == "multi_root"
+    assert diag["parameters"]["zMIC"]["one_sided_interval_eligible"] is True
+
+
+def test_cli_diagnostics_and_boundary_intervals_together(tmp_path):
+    csv_path = DATASETS / "r02_synthetic.csv"
+    out = tmp_path / "r02-both.json"
+    proc = subprocess.run(
+        [sys.executable, "-m", "validation.models.two_stage_regoes", str(csv_path),
+         "--method", "OLS", "--out", str(out), "--diagnostics", "--boundary-intervals"],
+        cwd=ROOT, capture_output=True, text=True, timeout=180)
+    assert proc.returncode == 0, proc.stderr
+    data = json.loads(out.read_text())
+    assert R10_KEYS <= set(data)
+    assert BOUNDARY_KEY in data and "boundary_thresholds" in data
+    json.dumps(data, allow_nan=False)
+
+    out_default = tmp_path / "r02-default.json"
+    proc = subprocess.run(
+        [sys.executable, "-m", "validation.models.two_stage_regoes", str(csv_path),
+         "--method", "OLS", "--out", str(out_default)],
+        cwd=ROOT, capture_output=True, text=True, timeout=180)
+    assert proc.returncode == 0, proc.stderr
+    default = json.loads(out_default.read_text())
+    assert BOUNDARY_KEY not in default and "boundary_thresholds" not in default
 
 
 # --------------------------------------------------------------------------- #
