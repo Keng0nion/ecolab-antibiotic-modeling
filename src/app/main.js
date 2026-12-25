@@ -69,6 +69,9 @@ window.addEventListener("hashchange", () => {
   if (nextRoute === state.route) return;
   stopPlayback(false);
   state.route = nextRoute;
+  if (nextRoute !== "research" && ["status.researchLoading", "status.researchFatal"].includes(state.status.key)) {
+    state.status = { key: "status.loaded", tone: "success", params: {} };
+  }
   pendingFocusKey = routeHeadingFocusKey(nextRoute);
   if (nextRoute === "research") void state.research?.enter();
   else render();
@@ -106,7 +109,23 @@ async function initialize() {
     state.repository = repository;
     state.project = newProject();
     state.research = createResearchPlaceholder();
-    if (state.route === "research") await ensureResearchController();
+    if (state.route === "research") {
+      try {
+        await ensureResearchController();
+      } catch (error) {
+        console.error(error);
+        if (state.route === "research") {
+          state.status = {
+            key: "status.researchFatal",
+            tone: "danger",
+            params: { message: errorMessage(error) },
+            headingKey: "fatal.researchHeading",
+          };
+          renderFatal();
+          return;
+        }
+      }
+    }
     state.status = { key: "status.loaded", tone: "success", params: {} };
     render();
   } catch (error) {
@@ -122,33 +141,42 @@ async function initialize() {
 
 let researchController = null;
 let researchControllerPromise = null;
+let researchEnterToken = 0;
 
 function createResearchPlaceholder() {
   return {
     isResearchPlaceholder: true,
-    state: null,
     async initialize() {},
     async enter() {
+      const token = ++researchEnterToken;
+      const focusKey = pendingFocusKey;
+      state.status = { key: "status.researchLoading", tone: "info", params: {} };
       render();
+      if (focusKey) pendingFocusKey = focusKey;
       try {
-        await ensureResearchController();
-        if (state.route !== "research") return;
-        await state.research.enter();
+        const controller = await ensureResearchController();
+        if (state.route !== "research" || token !== researchEnterToken) return;
+        if (state.research !== controller) return;
+        state.status = { key: "status.loaded", tone: "success", params: {} };
+        await controller.enter();
       } catch (error) {
         console.error(error);
+        if (state.route !== "research" || token !== researchEnterToken) return;
         state.status = {
-          key: "status.fatal",
+          key: "status.researchFatal",
           tone: "danger",
           params: { message: errorMessage(error) },
+          headingKey: "fatal.researchHeading",
         };
         renderFatal();
       }
     },
     render() {
       return `
-        <main class="workspace" id="main-content" role="tabpanel" aria-labelledby="research-route-tab" tabindex="0">
+        <main class="workspace" id="main-content" aria-labelledby="research-page-heading" tabindex="0">
+          <h1 class="visually-hidden" id="research-page-heading" tabindex="-1" data-focus-key="page-heading-research">${escapeHtml(i18n.t("nav.research"))}</h1>
           <section class="workspace-panel">
-            <p role="status" aria-live="polite">${escapeHtml(localText("正在加载研究工作区…", "Loading research workspace…"))}</p>
+            <p role="status" aria-live="polite">${escapeHtml(i18n.t("status.researchLoading"))}</p>
           </section>
         </main>
       `;
@@ -158,7 +186,7 @@ function createResearchPlaceholder() {
     async handleClick(action) {
       return ["save", "restore", "export-json", "export-csv", "export-svg"].includes(action);
     },
-    async handleChange() { return false; },
+    async handleChange() { return true; },
     save() {},
     restore() {},
     dispose() {},
@@ -203,14 +231,14 @@ function routeHeadingFocusKey(route) {
   return route === "research" ? "page-heading-research" : `page-heading-${route}`;
 }
 
-function syncDocumentMetadata(mode = "app") {
+function syncDocumentMetadata(mode = "app", headingKey = "fatal.heading") {
   document.documentElement.lang = i18n.locale;
   const skipLink = document.querySelector(".skip-link");
   if (skipLink) skipLink.textContent = i18n.t("app.skipToMain");
   const researchNav = document.querySelector("[data-nav-research]");
   if (researchNav) researchNav.textContent = localText("两阶段 Regoes 研究（本地）", "Two-stage Regoes (local)");
   const routeLabel = mode === "fatal"
-    ? i18n.t("fatal.heading")
+    ? i18n.t(headingKey)
     : i18n.t(state.route === "research" ? "nav.research" : state.route === "sandbox" ? "nav.sandbox" : "nav.learn");
   document.title = `${i18n.t("app.title")} · ${routeLabel}`;
 }
@@ -460,6 +488,7 @@ function renderResearchShell() {
 }
 
 function renderHeader() {
+  const researchLoading = state.route === "research" && state.research?.isResearchPlaceholder;
   return `
     <header class="topbar">
       <a class="brand" href="#/learn" aria-label="Ecolab" data-focus-key="brand">
@@ -477,8 +506,8 @@ function renderHeader() {
         <a href="#/research" data-focus-key="route-research" aria-current="${state.route === "research" ? "page" : "false"}">${escapeHtml(i18n.t("nav.research"))}</a>
       </nav>
       <div class="top-actions">
-        <button class="quiet-button" type="button" data-action="save" data-focus-key="action-save">${icon("save")}${escapeHtml(i18n.t("nav.save"))}</button>
-        <button class="quiet-button" type="button" data-action="restore" data-focus-key="action-restore">${icon("restore")}${escapeHtml(i18n.t("nav.restore"))}</button>
+        <button class="quiet-button" type="button" data-action="save" data-focus-key="action-save"${researchLoading ? " disabled" : ""}>${icon("save")}${escapeHtml(i18n.t("nav.save"))}</button>
+        <button class="quiet-button" type="button" data-action="restore" data-focus-key="action-restore"${researchLoading ? " disabled" : ""}>${icon("restore")}${escapeHtml(i18n.t("nav.restore"))}</button>
         ${state.route === "research" ? state.research.renderExportMenu() : `<details class="export-menu" ${state.exportOpen ? "open" : ""}>
           <summary>${icon("export")}${escapeHtml(i18n.t("nav.export"))}</summary>
           <div class="export-popover">
@@ -876,12 +905,14 @@ function renderMobileNavigation() {
 }
 
 function renderFatal() {
-  syncDocumentMetadata("fatal");
+  const headingKey = state.status.headingKey ?? "fatal.heading";
+  pendingFocusKey = "page-heading-fatal";
+  syncDocumentMetadata("fatal", headingKey);
   const restoreViewState = replaceAppHtml(`
     <main class="fatal-screen" id="main-content">
       <div class="brand-mark" aria-hidden="true">E</div>
       <p class="eyebrow">Ecolab</p>
-      <h1 tabindex="-1" data-focus-key="page-heading-fatal">${escapeHtml(i18n.t("fatal.heading"))}</h1>
+      <h1 tabindex="-1" data-focus-key="page-heading-fatal">${escapeHtml(i18n.t(headingKey))}</h1>
       <p>${escapeHtml(i18n.t(state.status.key, state.status.params))}</p>
       <button class="primary-button" type="button" data-action="reload" data-focus-key="fatal-reload">${escapeHtml(i18n.t("fatal.reload"))}</button>
     </main>
