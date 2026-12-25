@@ -335,10 +335,12 @@ def select(unit_ids, k, mode):
     """
     if mode == "first":
         return unit_ids[:k], unit_ids[k:]
+    if k <= 0 or not unit_ids:
+        return [], list(unit_ids)
     step = len(unit_ids) / k
     chosen = {min(len(unit_ids) - 1, int((index + 0.5) * step)) for index in range(k)}
     train = [unit_ids[index] for index in sorted(chosen)]
-    test = [unit_id for unit_id in unit_ids if unit_id not in chosen]
+    test = [unit_ids[index] for index in range(len(unit_ids)) if index not in chosen]
     return train, test
 
 

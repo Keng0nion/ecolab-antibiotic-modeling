@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createReadStream } from "node:fs";
-import { access, stat } from "node:fs/promises";
+import { access, realpath, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 
@@ -14,6 +14,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("Port must be an integer from 1 to 65535.");
 }
 await access(root);
+const realRoot = await realpath(root);
 
 const mimeTypes = new Map([
   [".css", "text/css; charset=utf-8"],
@@ -29,7 +30,13 @@ function sendError(response, statusCode, message) {
   response.end(message);
 }
 
-function safePath(pathname) {
+function isInside(base, candidate) {
+  if (candidate === base) return true;
+  const prefix = base.endsWith(sep) ? base : `${base}${sep}`;
+  return candidate.startsWith(prefix);
+}
+
+async function safePath(pathname) {
   let decoded;
   try {
     decoded = decodeURIComponent(pathname);
@@ -38,8 +45,15 @@ function safePath(pathname) {
   }
   const relative = decoded.replace(/^\/+/, "");
   const candidate = resolve(root, relative || "index.html");
-  if (candidate !== root && !candidate.startsWith(`${root}${sep}`)) return null;
-  return candidate;
+  if (!isInside(root, candidate)) return null;
+  let realCandidate;
+  try {
+    realCandidate = await realpath(candidate);
+  } catch {
+    return candidate;
+  }
+  if (!isInside(realRoot, realCandidate)) return null;
+  return realCandidate;
 }
 
 function openBrowser(url) {
@@ -71,7 +85,7 @@ const server = createServer(async (request, response) => {
   }
 
   const url = new URL(request.url ?? "/", "http://localhost");
-  let filename = safePath(url.pathname);
+  let filename = await safePath(url.pathname);
   if (!filename) {
     sendError(response, 400, "Invalid path");
     return;
@@ -79,7 +93,20 @@ const server = createServer(async (request, response) => {
 
   try {
     const metadata = await stat(filename);
-    if (metadata.isDirectory()) filename = resolve(filename, "index.html");
+    if (metadata.isDirectory()) {
+      const index = resolve(filename, "index.html");
+      let realIndex;
+      try {
+        realIndex = await realpath(index);
+      } catch {
+        throw new Error("Not found");
+      }
+      if (!isInside(realRoot, realIndex)) {
+        sendError(response, 400, "Invalid path");
+        return;
+      }
+      filename = realIndex;
+    }
     const fileMetadata = await stat(filename);
     if (!fileMetadata.isFile()) throw new Error("Not a file");
 

@@ -402,8 +402,9 @@ export function worksheetRecords(sheet, options = {}) {
     let hasValue = false;
     for (const { column, header } of headers) {
       const cell = sheet.getCell(`${columnNumberToName(column)}${row}`);
-      record[header] = cell?.value ?? null;
-      if (cell?.value !== null && cell?.value !== "") hasValue = true;
+      const value = cell?.value ?? null;
+      record[header] = value;
+      if (value !== null && value !== "") hasValue = true;
     }
     if (hasValue) records.push({ rowNumber: row, values: record });
   }
