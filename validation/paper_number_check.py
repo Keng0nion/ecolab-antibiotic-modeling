@@ -377,11 +377,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     ap.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
+    ap.add_argument(
+        "--self-check",
+        action="store_true",
+        help="run repository-side checks (thresholds, archive layout, paper hygiene) without the R07 evidence package",
+    )
     args = ap.parse_args()
     root = args.root.resolve()
     evidence = root / "evidence"
     paper = root / "paper"
     source = args.source_root.resolve()
+    if args.self_check:
+        try:
+            _thresholds()
+            _archive_layout(source)
+            _paper_hygiene(source / "paper")
+        except FileNotFoundError as exc:
+            print(f"ERROR {exc}", file=sys.stderr)
+            return 1
+        print("paper_number_check self-check passed: thresholds, archive layout, paper hygiene")
+        return 0
     try:
         _thresholds()
         _bound_counts(evidence)
