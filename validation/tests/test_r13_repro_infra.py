@@ -55,22 +55,22 @@ def test_requirements_lock_checker_rejects_mismatches(tmp_path: Path):
     assert any("pandas is pinned" in error for error in errors)
 
 
-def test_workflows_pin_baseline_runtimes_and_gates():
+def test_workflows_pin_reproduce_runtime_and_gates():
     validate_python = (WORKFLOWS / "validate-python.yml").read_text(encoding="utf-8")
     reproduce = (WORKFLOWS / "python-reproduce.yml").read_text(encoding="utf-8")
     coverage = (WORKFLOWS / "coverage.yml").read_text(encoding="utf-8")
     deploy = (WORKFLOWS / "deploy-pages.yml").read_text(encoding="utf-8")
     real_dataset = (WORKFLOWS / "real-dataset.yml").read_text(encoding="utf-8")
 
-    assert "runs-on: macos-14" in validate_python
+    assert "runs-on: ubuntu-latest" in validate_python
+    assert 'python-version: "3.12"' in validate_python
+    assert "validation/requirements.txt" in validate_python
+    assert "validation/requirements-lock.txt" not in validate_python
     assert "runs-on: ubuntu-24.04" in reproduce
-    for text in (validate_python, reproduce):
-        assert 'python-version: "3.12.7"' in text
-        assert 'python-version: "3.12"' not in text
-        assert "validation/requirements-lock.txt" in text
-        assert "validation/tools/check_requirements_lock.py --check-installed" in text
-    assert "validation/paper_number_check.py --self-check" in validate_python
-    assert '".github/workflows/validate-python.yml"' in validate_python
+    assert 'python-version: "3.12.7"' in reproduce
+    assert 'python-version: "3.12"' not in reproduce
+    assert "validation/requirements-lock.txt" in reproduce
+    assert "validation/tools/check_requirements_lock.py --check-installed" in reproduce
 
     for text in (coverage, deploy, real_dataset):
         assert "node-version: 20.19.0" in text

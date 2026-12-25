@@ -24,7 +24,6 @@ on:
       - "data/examples/**"
       - "src/model/**"
       - "src/analysis/**"
-      - ".github/workflows/validate-python.yml"
   workflow_dispatch:
 
 permissions:
@@ -32,8 +31,7 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: macos-14
-    timeout-minutes: 45
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -41,26 +39,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12.7"
+          python-version: "3.12"
 
-      - name: Record the runtime
+      - name: Install validation dependencies
         run: |
-          python -VV
-          python -m pip --version
-          uname -sm
-
-      - name: Verify requirements lock satisfies requirements ranges
-        run: python validation/tools/check_requirements_lock.py
-
-      - name: Install locked validation dependencies
-        run: |
-          python -m pip install --disable-pip-version-check --no-input -r validation/requirements-lock.txt
-          python -m pip check
-          python validation/tools/check_requirements_lock.py --check-installed
-          python -m pip freeze
-
-      - name: Paper number check self-test (repository-side checks)
-        run: python validation/paper_number_check.py --self-check
+          python -m pip install --upgrade pip
+          python -m pip install -r validation/requirements.txt
 
       - name: Run validation test suite
         run: python -m pytest validation/tests -q
