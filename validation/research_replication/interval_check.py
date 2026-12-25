@@ -74,9 +74,9 @@ def trial(task):
     except (ValueError,RuntimeError) as e:record(method,j,np.nan,np.nan,str(e))
   if name=='adaptive':
    mu=predict(X,np.exp(r.x)*SIGN);brng=np.random.default_rng(np.random.SeedSequence([SEED,999,s,c,i]));zs=[];failed=0
-   for b in range(B):
+   for _ in range(B):
     rawb=a[:,None]+mu[:,None]*t+brng.normal(size=(N,m))*np.sqrt(v*sxx)[:,None]
-    yb,ab,vb,lb=stats(rawb,t);rb,_,_=fit(yb,weight(vb,lb,'adaptive'),[r.x,(L+H)/2]);
+    yb,_,vb,lb=stats(rawb,t);rb,_,_=fit(yb,weight(vb,lb,'adaptive'),[r.x,(L+H)/2]);
     if rb.success:zs.append(rb.x)
     else:failed+=1
    for method in ['adaptive-percentile','adaptive-basic-log']:

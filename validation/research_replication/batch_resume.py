@@ -1,7 +1,7 @@
 """Batch checkpoints for the archived independent reference calculations."""
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
-import argparse, json, os
+import argparse, json
 import pandas as pd
 import numpy as np
 from scipy.stats import norm

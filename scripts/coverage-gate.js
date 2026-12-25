@@ -49,7 +49,7 @@ const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 const BASELINE_PATH = path.join(projectRoot, "data/derived/coverage-baseline.json");
 
 /** Directories that get their own floor, in reporting order. */
-export const TRACKED_DIRECTORIES = Object.freeze([
+const TRACKED_DIRECTORIES = Object.freeze([
   "src/analysis",
   "src/app",
   "src/app/research",
@@ -239,7 +239,7 @@ export function aggregate(files) {
 }
 
 /** Every production file on disk, relative to the project root. */
-export async function listProductionFiles() {
+async function listProductionFiles() {
   const found = [];
   async function walk(relative) {
     const absolute = path.join(projectRoot, relative);

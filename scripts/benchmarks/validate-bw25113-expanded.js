@@ -224,7 +224,7 @@ async function readVerifiedSource(sourceDirectory) {
 
 function observationsForCohort(cohort, trainingLabels) {
   const training = new Set(trainingLabels);
-  return cohort.curves.flatMap((curve) => curve.points.map(({ timeHours, value }, index) => ({
+  return cohort.curves.flatMap((curve) => curve.points.map(({ timeHours, value }) => ({
     observationId: `${curve.label}|${timeHours}`,
     seriesId: curve.label,
     independentUnitId: curve.label,
@@ -238,7 +238,6 @@ function observationsForCohort(cohort, trainingLabels) {
     censoringBounds: null,
     replicate: curve.label,
     conditions: { conditionId: cohort.conditionId },
-    pointIndex: index,
   })));
 }
 
@@ -253,7 +252,7 @@ async function normalizedCohort(cohort, trainingLabels, datasetId) {
       sourceIds: [SOURCE_METADATA.datasetDoi, SOURCE_METADATA.articleDoi],
       conditions: { conditionId: cohort.conditionId, measurementType: "raw OD600" },
     },
-    observations: observations.map(({ pointIndex, ...row }) => row),
+    observations,
   });
   const dataset = result.dataset ?? result;
   return { dataset, split: await createDatasetSplit(dataset), observations };
@@ -298,13 +297,12 @@ function summarizeRun(cohort, result) {
   const levelCoverage = Object.fromEntries(Object.entries(prediction.bands).map(([level, band]) => {
     if (band.status !== "available") return [level, { status: band.status, count: 0, coverage: null }];
     const byTime = new Map(band.predictions.map((row) => [row.timeHours, row]));
-    const developmentRows = result.development.selected.predictions;
-    const covered = developmentRows.filter((row) => {
+    const covered = selectedPredictions.filter((row) => {
       const interval = byTime.get(row.timeHours);
       return interval && row.observed >= interval.lower && row.observed <= interval.upper;
     }).length;
     const completeCurves = new Map();
-    for (const row of developmentRows) {
+    for (const row of selectedPredictions) {
       const interval = byTime.get(row.timeHours);
       if (!completeCurves.has(row.independentUnitId)) completeCurves.set(row.independentUnitId, true);
       if (!interval || row.observed < interval.lower || row.observed > interval.upper) completeCurves.set(row.independentUnitId, false);
@@ -312,8 +310,8 @@ function summarizeRun(cohort, result) {
     return [level, {
       status: band.status,
       radius: band.radius,
-      pointCount: developmentRows.length,
-      pointCoverage: covered / developmentRows.length,
+      pointCount: selectedPredictions.length,
+      pointCoverage: covered / selectedPredictions.length,
       completeTrajectoryCount: completeCurves.size,
       completeTrajectoryCoverage: [...completeCurves.values()].filter(Boolean).length / completeCurves.size,
       calibrationCount: prediction.calibration.calibrationUnitCount ?? 0,
@@ -376,7 +374,7 @@ function csv(rows, headers) {
 }
 
 function serializeRun(run, cohortKind, cohortIndex = "") {
-  return run.normalized.observations.map(({ pointIndex, ...row }) => ({
+  return run.normalized.observations.map((row) => ({
     cohortKind,
     cohortIndex,
     conditionId: run.summary.conditionId,
@@ -469,7 +467,7 @@ async function writeOutputs(outputDirectory, source, conditionRuns, largeRun) {
   return report;
 }
 
-export async function runExpandedBenchmark(options = {}) {
+async function runExpandedBenchmark(options = {}) {
   const sourceDirectory = path.resolve(options.sourceDirectory
     ?? path.join(projectRoot, "data/raw/figshare-bw25113-growth-v1"));
   const outputDirectory = path.resolve(options.outputDirectory ?? path.join(projectRoot, "tmp/bw25113-expanded-benchmark"));

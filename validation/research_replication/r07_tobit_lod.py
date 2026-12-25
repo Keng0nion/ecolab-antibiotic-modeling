@@ -131,12 +131,12 @@ def trial(task, include_hc3=False):
     for method in methods:
         try:
             if method == "eb-r04":
-                w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
+                w, *_ = _adaptive_eb_full(groups, robust=False)
             elif method == "adaptive-eb":
-                w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+                w, *_ = _adaptive_eb_full(groups, robust=True)
             else:
-                w, lam = weights(groups, method)
-        except ValueError as exc:
+                w, _ = weights(groups, method)
+        except ValueError:
             out.append(_invalid_row(scenario, m, i, method, "zero_variance", dropped, n, include_hc3))
             continue
         fit = fit_two_stage(c, y, w)

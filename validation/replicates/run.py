@@ -66,13 +66,6 @@ def load_replicates(path: Path | str | None = None) -> dict:
     return dataset
 
 
-def _rows_to_arrays(rows: list[dict]) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    times = np.asarray([row["timeHours"] for row in rows], dtype=float)
-    values = np.asarray([row["value"] for row in rows], dtype=float)
-    units = [row["independentUnitId"] for row in rows]
-    return times, values, units
-
-
 def per_curve_estimates(dataset: dict, parameters, max_curves: int | None = None) -> list[dict]:
     grouped: dict[str, list[dict]] = {}
     for row in dataset["observations"]:
@@ -85,7 +78,7 @@ def per_curve_estimates(dataset: dict, parameters, max_curves: int | None = None
     estimates = []
     for unit_id, rows in items:
         rows.sort(key=lambda row: row["timeHours"])
-        times, values, units = _rows_to_arrays(rows)
+        times, values, units = role_arrays(rows)
         fit = fit_latent_growth(times, values, units, parameters)
         rmse = float(fit["metrics"]["macroRmse"])
         observation_count = int(values.size)
@@ -154,7 +147,7 @@ def _summarise(estimates: list[dict], mask: np.ndarray) -> dict:
 
 
 def _pooled_fit(dataset: dict, parameters) -> dict:
-    times, values, units = _rows_to_arrays(dataset["observations"])
+    times, values, units = role_arrays(dataset["observations"])
     fit = fit_latent_growth(times, values, units, parameters)
     return {
         "psi": float(fit["parameters"][PSI_MAX]),

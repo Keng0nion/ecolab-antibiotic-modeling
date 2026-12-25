@@ -1,11 +1,11 @@
 """Expanded parameter-recovery benchmark for the R03.1 upgrade (validation program 1.1.0).
 
-Extends the delivered recovery design (4 designs x 2 noise levels x 300 replicates = 1200 fits)
+Extends the delivered recovery design (2 designs x 2 noise levels x 300 replicates = 1200 fits)
 to 6 designs x 3 noise levels x 400 replicates = 7200 fits:
 
 * designs : broad, narrow, very_narrow, wide, sparse (m=5), dense (m=20)
 * noise   : 0.03, 0.10, 0.15
-* seed    : 20261221 (per-cell SeedSequence([seed, design, noise]))
+* seed    : 20261221 (per-cell SeedSequence([SEED, design_index, noise_index]))
 
 The estimator is imported unchanged from ``recovery.py`` (4 starts, analytic Jacobian,
 bounds L/H). Outputs: expanded_recovery_trials.csv, expanded_recovery_summary.csv,

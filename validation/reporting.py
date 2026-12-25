@@ -1,4 +1,4 @@
-"""Small helpers for deterministic JSON/Markdown result files."""
+"""Small helpers for deterministic JSON result files and relative differences."""
 
 from __future__ import annotations
 

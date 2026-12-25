@@ -15,7 +15,7 @@ parameters out gives the Schur complement
 
 and ``I_prof / sigma^2`` is the profiled Fisher information. Designs are
 compared with the D-criterion ``det I_prof`` and reported as D-efficiencies
-relative to the full 44-point grid.
+relative to the full 45-point grid (0.0 to 22 h at 0.5 h cadence).
 
 Two honest limitations:
 
@@ -114,8 +114,8 @@ def design_information(
     feasible = bool(sign > 0)
     if feasible:
         covariance = np.linalg.inv(profiled)
-        standard_errors = np.sqrt(np.clip(np.diag(covariance), 0.0, None))
         diagonal = np.sqrt(np.clip(np.diag(covariance), 0.0, None))
+        standard_errors = diagonal
         correlation = covariance[0, 1] / (diagonal[0] * diagonal[1])
     else:
         standard_errors = np.array([math.nan, math.nan])

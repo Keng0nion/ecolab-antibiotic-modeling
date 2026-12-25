@@ -52,7 +52,6 @@ def curve(model: str, times_hours, parameters) -> np.ndarray:
 def jacobian(model: str, times_hours, parameters) -> np.ndarray:
     """Analytic ``d OD / d theta`` with columns in :data:`PARAMETER_NAMES` order."""
 
-    b = parameters["baselineOd"]
     amplitude = parameters["amplitudeOd"]
     rate = parameters["ratePerHour"]
     timing = parameters["timingHours"]

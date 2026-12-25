@@ -18,7 +18,7 @@ Three thresholds are compared on the same validation data:
 
 ``asymptotic``   0.5 * chi2(0.95, 1) = 1.9207 (the project's default)
 ``finite-sample`` 0.5 * F(0.95; 1, n - p), the exact Gaussian reference
-``calibrated``   0.5 * empirical 95th percentile of the likelihood ratio at truth
+``bartlett``     0.5 * moment-calibrated mean scaling of the likelihood ratio
 
 Coverage is counted with one-sided intervals handled correctly: a profile that
 is still below the threshold at a parameter bound is *open* on that side, and
