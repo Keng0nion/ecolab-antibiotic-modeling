@@ -140,7 +140,7 @@
 | `pytest validation -q` | **261 passed in 392.74s**（6m32s，负载 150–186；`~/.capy/work/r22/pytest.log`）。 |
 | `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`；`~/.capy/work/r22/paper-number-check.log`）。 |
 | `check:reproducible` | `Two clean temporary builds are byte-for-byte reproducible across 180 files.` |
-| 红线核对 | `git diff --name-only` 仅 7 个 `scripts/` 文件；未跟踪仅 3 个 `scripts/tests/r22-*.test.js` 与 `docs/R22-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`package.json`、既有测试零改动；无新依赖；未 push。 |
+| 红线核对 | 提交 `9317335` 仅含 7 个 `scripts/` 文件、3 个 `scripts/tests/r22-*.test.js` 与 `docs/R22-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`package.json`、既有测试零改动；无新依赖；未 push；工作树干净。 |
 
 ---
 
@@ -205,7 +205,7 @@ bash ~/.capy/work/r22/bench.sh after /Volumes/ボリューム/github任务/ecola
 
 ## 九、交付物
 
-- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r22`（分支 `r22-script-perf`，基于 `main @ cbd94d2`；本地提交，未 push）。
+- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r22`（分支 `r22-script-perf`，基于 `main @ cbd94d2`；本地提交 `9317335`，未 push；工作树干净）。
 - 改动文件：`scripts/check-syntax.js`、`scripts/build-core.js`、`scripts/build-web.js`、`scripts/audit-release.js`、`scripts/check-version.js`、`scripts/check-reproducible-build.js`、`scripts/lib/release-utils.js`；新增 `scripts/tests/r22-check-syntax.test.js`、`scripts/tests/r22-release-utils.test.js`、`scripts/tests/r22-check-version.test.js`、`docs/R22-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R22-立项.md`、`R22-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44ER5M4XS9ZF3E66ZPZ33.md`。
