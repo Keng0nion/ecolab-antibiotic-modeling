@@ -59,16 +59,20 @@ async function build(name) {
   const parent = resolve(temporaryRoot, name);
   const core = resolve(parent, "core");
   const web = resolve(parent, "web");
-  await execute(process.execPath, ["scripts/build-core.js", "--out-dir", core], {
-    cwd: rootPath,
-    timeout: 60_000,
-    maxBuffer: 1024 * 1024,
-  });
-  await execute(process.execPath, ["scripts/build-web.js", "--out-dir", web], {
-    cwd: rootPath,
-    timeout: 60_000,
-    maxBuffer: 1024 * 1024,
-  });
+  const [coreResult, webResult] = await Promise.allSettled([
+    execute(process.execPath, ["scripts/build-core.js", "--out-dir", core], {
+      cwd: rootPath,
+      timeout: 60_000,
+      maxBuffer: 1024 * 1024,
+    }),
+    execute(process.execPath, ["scripts/build-web.js", "--out-dir", web], {
+      cwd: rootPath,
+      timeout: 60_000,
+      maxBuffer: 1024 * 1024,
+    }),
+  ]);
+  if (coreResult.status === "rejected") throw coreResult.reason;
+  if (webResult.status === "rejected") throw webResult.reason;
   const inventory = [
     ...await fileInventory(core, "core"),
     ...await fileInventory(web, "web"),
@@ -78,8 +82,11 @@ async function build(name) {
 
 try {
   const { outPath } = parseArguments(process.argv.slice(2));
-  const first = await build("first");
-  const second = await build("second");
+  const [firstResult, secondResult] = await Promise.allSettled([build("first"), build("second")]);
+  if (firstResult.status === "rejected") throw firstResult.reason;
+  if (secondResult.status === "rejected") throw secondResult.reason;
+  const first = firstResult.value;
+  const second = secondResult.value;
   if (first.length === 0) {
     throw new Error("Clean builds produced no files; refusing to call them reproducible.");
   }
