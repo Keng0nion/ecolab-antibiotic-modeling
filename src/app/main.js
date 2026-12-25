@@ -26,7 +26,6 @@ import {
 } from "./export.js";
 import { createI18n } from "./i18n.js";
 import { createProjectRepository } from "./persistence.js?v=startup-fix-1";
-import { createResearchController } from "./research/controller.js";
 import { routeFromHashValue } from "./research/state.js";
 import { captureScrollPositions, restoreScrollPositions } from "./ui-state.js";
 import { APPLICATION_VERSION } from "./version.js";
@@ -106,23 +105,8 @@ async function initialize() {
     state.catalog = catalog;
     state.repository = repository;
     state.project = newProject();
-    state.research = createResearchController({
-      app,
-      catalog,
-      repository,
-      applicationVersion: APPLICATION_VERSION,
-      downloadText,
-      t: (...args) => i18n.t(...args),
-      getLocale: () => i18n.locale,
-      requestRender: render,
-      requestFocus(key) {
-        pendingFocusKey = key;
-      },
-      setStatus(status) {
-        state.status = status;
-      },
-    });
-    await state.research.initialize();
+    state.research = createResearchPlaceholder();
+    if (state.route === "research") await ensureResearchController();
     state.status = { key: "status.loaded", tone: "success", params: {} };
     render();
   } catch (error) {
@@ -134,6 +118,85 @@ async function initialize() {
     };
     renderFatal();
   }
+}
+
+let researchController = null;
+let researchControllerPromise = null;
+
+function createResearchPlaceholder() {
+  return {
+    isResearchPlaceholder: true,
+    state: null,
+    async initialize() {},
+    async enter() {
+      render();
+      try {
+        await ensureResearchController();
+        if (state.route !== "research") return;
+        await state.research.enter();
+      } catch (error) {
+        console.error(error);
+        state.status = {
+          key: "status.fatal",
+          tone: "danger",
+          params: { message: errorMessage(error) },
+        };
+        renderFatal();
+      }
+    },
+    render() {
+      return `
+        <main class="workspace" id="main-content" role="tabpanel" aria-labelledby="research-route-tab" tabindex="0">
+          <section class="workspace-panel">
+            <p role="status" aria-live="polite">${escapeHtml(localText("正在加载研究工作区…", "Loading research workspace…"))}</p>
+          </section>
+        </main>
+      `;
+    },
+    afterRender() {},
+    renderExportMenu() { return ""; },
+    async handleClick(action) {
+      return ["save", "restore", "export-json", "export-csv", "export-svg"].includes(action);
+    },
+    async handleChange() { return false; },
+    save() {},
+    restore() {},
+    dispose() {},
+    refreshRecords() {},
+    cancelAnalysis() {},
+  };
+}
+
+function ensureResearchController() {
+  if (researchController) return Promise.resolve(researchController);
+  if (!researchControllerPromise) {
+    researchControllerPromise = import("./research/controller.js").then(async ({ createResearchController }) => {
+      const controller = createResearchController({
+        app,
+        catalog: state.catalog,
+        repository: state.repository,
+        applicationVersion: APPLICATION_VERSION,
+        downloadText,
+        t: (...args) => i18n.t(...args),
+        getLocale: () => i18n.locale,
+        requestRender: render,
+        requestFocus(key) {
+          pendingFocusKey = key;
+        },
+        setStatus(status) {
+          state.status = status;
+        },
+      });
+      await controller.initialize();
+      researchController = controller;
+      state.research = controller;
+      return controller;
+    }).catch((error) => {
+      researchControllerPromise = null;
+      throw error;
+    });
+  }
+  return researchControllerPromise;
 }
 
 function routeHeadingFocusKey(route) {
