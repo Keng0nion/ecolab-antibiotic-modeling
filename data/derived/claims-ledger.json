@@ -202,8 +202,7 @@
       "supersededBy": "b2a-504-sigma0.3",
       "citedIn": [
         "docs/n0-information.md",
-        "docs/accuracy-report.md",
-        "docs/accuracy-roadmap.md"
+        "docs/accuracy-report.md"
       ]
     },
     {
@@ -222,7 +221,7 @@
       "status": "verified",
       "statusNote": "Reproduces to three decimals (0.468). It is the n = 1 end of the corrected curve, not the answer for a 504-curve experiment.",
       "citedIn": [
-        "docs/n0-information.md"
+        "docs/sigma-audit-design.md"
       ]
     },
     {
@@ -332,8 +331,7 @@
       "status": "verified",
       "statusNote": "In-pool by construction: the bridges are the same conditions used to estimate the shift. The pre-registered median robustness check drops the direction fraction to 13/17, below the 0.80 line, so no correction is applied.",
       "citedIn": [
-        "docs/bridging-correction.md",
-        "docs/accuracy-report.md"
+        "docs/bridging-correction.md"
       ]
     },
     {
@@ -352,8 +350,7 @@
       "status": "verified",
       "statusNote": "The pre-registered pass line was <= 0.5, so the model does not extrapolate to a new round. The reason is measured: maximum distance to training 4.690 versus 0.799 for leave-condition-out.",
       "citedIn": [
-        "validation/reports/composition-parameter-model.md",
-        "docs/accuracy-report.md"
+        "validation/reports/composition-parameter-model.md"
       ]
     },
     {
@@ -372,8 +369,7 @@
       "status": "verified",
       "statusNote": "Dropping the component column entirely changes the RMSE only from 0.1557 to 0.1530, so the model is not learning compound identity; that makes the 0.560 a stronger negative, not a weaker one.",
       "citedIn": [
-        "validation/reports/composition-parameter-model.md",
-        "docs/accuracy-report.md"
+        "validation/reports/composition-parameter-model.md"
       ]
     },
     {
@@ -417,7 +413,6 @@
       "statusNote": "Negative: the parametric shape is worse than a parameter-free per-time mean at the interval the product actually runs at (12 curves split 8/4). The smoothing baseline gains +0.1%, so neither is needed.",
       "citedIn": [
         "docs/w2-smoothing-vs-shape.md",
-        "docs/shape-model-proposal.md",
         "docs/precision-closing-report.md"
       ]
     },
@@ -445,7 +440,11 @@
         "docs/project-overview.md",
         "docs/research-workspace.md",
         "docs/release-notes-6.0.0.md",
-        "data/examples/*.json"
+        "data/examples/ecolab-stage5-small-research-5.0.0.json",
+        "data/examples/ecolab-stage6-research-6.0.0.json",
+        "data/examples/ecolab-stage6-research-6.1.0.json",
+        "data/examples/ecolab-stage6-research-6.2.0.json",
+        "data/examples/ecolab-stage6-research-6.2.1.json"
       ]
     },
     {
@@ -467,8 +466,7 @@
       "status": "verified",
       "statusNote": "3.86x the development macro and 5.22x the development pooled. The built-in block covers 12 of 504 curves (2.4%) and sits in one contiguous run of curve ids; the other 300 are spread across the round.",
       "citedIn": [
-        "docs/builtin-generalisation.md",
-        "docs/precision-closing-report.md"
+        "docs/builtin-generalisation.md"
       ]
     }
   ],
