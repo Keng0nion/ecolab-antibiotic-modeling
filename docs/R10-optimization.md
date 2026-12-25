@@ -125,8 +125,8 @@
 
 ## 五、验证与验收
 
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：`pytest validation -q` → **290 passed**（基线 261 + R10 新增 29；最终复跑时间待填）；`pytest validation/tests/test_r10_optimization.py -q` → 29 passed。
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 passed + 2 skipped**（981 tests，669.7 s / 11m49.7s，与 R08 基线一致）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 90 文件；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Core 7.32 MiB / Web 7.89 MiB）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：`pytest validation -q` → **290 passed**（基线 261 + R10 新增 29；rebase 后复跑 201.27 s）；`pytest validation/tests/test_r10_optimization.py -q` → 29 passed。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 passed + 2 skipped**（981 tests，rebase 后 486.2 s / 8m8.9s，与 R08 基线一致）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 91 文件；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Core 7.32 MiB / Web 7.89 MiB）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root <R07 报告证据包 inspection 根>` → 通过（exit 0）。
 - **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `cmp` 全部 IDENTICAL；`r10_bench.py --compare` 对 r02 五方法与 Foerster `19_3_2015_WT_CX.txt` 五方法的指纹（status、SSE、参数、边界、区间端点、异质性、诊断、推断）全部 `exact=True`（JSON 值相等）。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/foerster-2016-timekill-v1/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；`validation/__init__.py` `1.6.0 → 1.8.0`。
@@ -154,9 +154,9 @@
 
 | 指标 | 改动前（main @ 1221907） | 改动后（r10-optimization） | 说明 |
 | --- | --- | --- | --- |
-| `pytest validation -q` | 261 passed（R09 基线） | **290 passed**，时间待填 | 新增 29 项；耗时受设备负载影响 |
+| `pytest validation -q` | 261 passed（R09 基线） | **290 passed**，201.27 s（rebase 后） | 新增 29 项；耗时受设备负载影响 |
 | `pytest validation/tests/test_r10_optimization.py -q` | — | 29 passed | 新增测试文件 |
-| `npm test`（Node 20.19.0） | 979 passed + 2 skipped | **979 passed + 2 skipped**，669.7 s | 测试计数契约不变 |
+| `npm test`（Node 20.19.0） | 979 passed + 2 skipped | **979 passed + 2 skipped**，486.2 s（rebase 后） | 测试计数契约不变 |
 | `paper_number_check.py` | 通过 | 通过 | 论文数值门禁 |
 | CLI 五方法 JSON | 基线文件 | 全部 IDENTICAL | `cmp` 逐字节 |
 | 引擎指纹（r02 + Foerster 各五方法） | 基线 | 全部 exact | `r10_bench.py --compare` |
