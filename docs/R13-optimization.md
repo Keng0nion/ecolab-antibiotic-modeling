@@ -1,7 +1,7 @@
 # R13：可复现基础设施与 CI 门禁（不新增功能）
 
-日期：2026-12-25（JST）　·　验证程序 `1.7.0`（R09 合并后不变）　·　应用版本保持 `6.2.1`
-输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 合并提交）；工作树 `worktrees/r13`，分支 `r13-repro`。
+日期：2026-12-25（JST）　·　验证程序 `1.8.0`（R10 合并后保持）　·　应用版本保持 `6.2.1`
+输入：main @ `3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 合并提交）；工作树 `worktrees/r13`，分支 `r13-repro`。
 范围：CI 工作流与环境锁定（A）、种子/校验和/provenance（B）、覆盖率门禁加固（C）、测试与文档（D）；不改 JS 应用/科学核心。
 约束：应用版本保持 `6.2.1`；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；既有测试文件零改动；默认路径输出与发布哈希不变；不修改论文结论数值；不引入新功能。
 
@@ -18,9 +18,9 @@
 | B1 `run_r07.sh` provenance | `config.json` 新增 `python_implementation`、`pytest`、`platform`、`machine`、`git_commit`、`git_dirty`、`missing_inputs`、`launcher_sha256`；`EXTRA_CONFIG_JSON` 只追加字段、不能覆盖基础 provenance；补全输入清单（`MODEL_INPUTS` 五个模型文件、`r06_validation.py`、`r06_real_data.py`、Foerster CSV）；结构化记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`。 |
 | B2 构建/发布 provenance | `check-reproducible-build.js` 新增 `--out <path>`，写出 `ecolab.reproducible-build` JSON（node/platform/arch、files/bytes、aggregate SHA-256、core/web 汇总）；空构建/缺关键文件拒绝；拒绝写入 `dist/core`、`dist/web`。`audit-release.js` 新增 `--provenance-out`（默认 `dirname(manifest)/release-provenance.json`），写出 `ecolab.release-provenance` JSON（应用版本、node/platform/arch、manifest SHA-256、core/web 聚合哈希、示例 preset/scientific SHA-256、Markdown 计数）；manifest 格式不变。 |
 | C 覆盖率门禁加固 | 修复 `parseLcov` 的 `end_of_record` 永不匹配导致重复记录被覆盖（改为双向 max 合并）；`normalize`/`directoryOf` 支持 `./` 与绝对路径；参数校验（未知选项/缺值/空值退出 2）；`--tests-report` 缺失/不可解析退出 2；`--report-only` 与写基线选项互斥；`--allow-loss` 保留 `expectedTests`、`unloadedFiles` 只缩不增、拒绝 `tests < expectedTests`、损失上限计入目录损失、拒绝零损失；`--update` 保留 `expectedTests`/`lossAllowances`、拒绝未完成/缩水运行；`--update-tests` 拒绝下调（需 `--allow-lower-tests --reason` 并记录 `testCountAllowances`）；`stale-unloaded-allowlist` 警告；未完成运行跳过 `zero-coverage-file`/`new-unloaded-file`。R14 §二 F 剩余 5 项已修：`parseLcov` 去重键归一化（含 `././` 与绝对路径）、输入文件目录/不可读/坏 JSON 退出 2、`--update` 校验 `jitter`/`margin`、`parseTestSummary` 要求 `fail`/`cancelled`、`isMain` realpath（符号链接调用）。复核补充：baseline 非 JSON 对象退出 2、`floorFor` 对缺失 `overall` 不崩溃、写基线失败退出 2、baseline `jitter`/`margin` 为 null 或负数时 `--update` 拒绝。 |
-| D 测试 | 新增 `scripts/tests/r13-gate-hardening.test.js` **11 项**（6 项初版 + 5 项 R14 §二 F 剩余问题回归；只新增）；新增 `validation/tests/test_r13_repro_infra.py` **7 项**（只新增）；既有测试文件零改动。Node 981 → **992 tests**（990 pass + 2 skipped）；Python 253 → **268 passed**（含 R09 新增 8 项）。 |
-| 文档 | 新增本文档；更新 `docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文；`docs/INDEX.md` 加 R13 条目（78 份顶层文档）、`docs/changelog.md` 加 R13 条目；`docs/maintenance.md`、`docs/coverage-report.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 由 R12 统一同步（R12 分支已更新并标 R13 待合并，合并后由 R12 带入）。 |
-| 版本契约 | 应用版本保持 `6.2.1`；验证程序 `1.7.0`（R09 合并后不变）；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单逐字节相同；`audit:release` scientific SHA-256 `0d246a8d…` 不变。 |
+| D 测试 | 新增 `scripts/tests/r13-gate-hardening.test.js` **11 项**（6 项初版 + 5 项 R14 §二 F 剩余问题回归；只新增）；新增 `validation/tests/test_r13_repro_infra.py` **7 项**（只新增）；既有测试文件零改动。Node 981 → **992 tests**（990 pass + 2 skipped）；Python 253 → **297 passed**（含 R09 新增 8 项、R10 新增 29 项、R13 新增 7 项）。 |
+| 文档 | 新增本文档；更新 `docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文；`docs/INDEX.md` 加 R13 条目（79 份顶层文档，编号 1–77 顺延）、`docs/changelog.md` 加 R13 条目（R13 在上、R10 在下）；保留 R10 的 `docs/R10-optimization.md`、`validation/__init__.py` 1.8.0、`validation/README.md` 290 项与 `SOURCE-README.md`；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。 |
+| 版本契约 | 应用版本保持 `6.2.1`；验证程序 `1.8.0`（R10 合并后保持）；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单逐字节相同；`audit:release` scientific SHA-256 `0d246a8d…` 不变。 |
 | 未落地（记录） | `aggregate` 排除测试文件（需重记基线，独立轮次）；`data/derived/coverage-baseline.json` 的 `expectedTests` 更新（data/ 红线，需 Captain 批准；R13 新增 11 项 Node 测试后预期 992，含 R11 新增测试后以实际为准）；`audit-release` Markdown 链接根扩展（C-13，会破坏 `release.test.js` fixture）；action SHA pinning；lock 传递依赖/哈希；完整 R07 证据包重跑。 |
 
 ---
@@ -123,8 +123,8 @@
 ### 文档
 
 - 新增本文档；更新 `docs/reproducibility-design.md` §5（Python 3.12.7 + lock + `--self-check`；逐字节步骤在同一 workflow）与 §6（R13 注记）；更新 `docs/deployment.md` 中英文（`check:reproducible -- --out`、release provenance artifact、`audit:release`/`check:reproducible` 的 provenance 输出与发布树保护）。
-- `docs/INDEX.md` 加 R13 条目（78 份顶层文档，编号顺延）；`docs/changelog.md` 加 R13 条目。
-- 由 R12 统一同步：`docs/maintenance.md`、`docs/coverage-report.md`、`docs/release-checklist.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`（R12 分支已更新并标 R13 待合并；合并后由 R12 带入当前计数）。
+- `docs/INDEX.md` 加 R13 条目（79 份顶层文档，编号 1–77 顺延）；`docs/changelog.md` 加 R13 条目（保留 R10 段）。
+- 由 R12 统一同步：`docs/maintenance.md`、`docs/coverage-report.md`、`docs/release-checklist.md`、`validation/research_replication/README.md`（R12 分支已更新并标 R13 待合并；合并后由 R12 带入当前计数）；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。
 
 ---
 
@@ -147,21 +147,21 @@
 1. **R08 文档「CI 使用 requirements.txt」过期**（`docs/R08-optimization.md` §C-01/C-02、`validation/README.md`、`SOURCE-README.md`、`validation/research_replication/README.md`）：R13 起 CI 安装 `validation/requirements-lock.txt`；R08 文档为历史记录保留，由 R12 加 R13 注记。
 2. **`docs/reproducibility-design.md` §5 写 Python 3.12**：已改为 Python 3.12.7 + lock；§7 首次 Linux 运行记录（Python 3.12.16）保留为历史。
 3. **`docs/deployment.md` 未描述 provenance 与显式 `check:reproducible` 步骤**：已更新中英文。
-4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：由 R12 统一修正（5 vs 10 次、expectedTests 977/1050、旧 742/954/965 等）；R13 文档记录当前实际计数（Node 992 tests、Python 268 passed、Markdown 91）。
-5. **`docs/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 268 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 91。
-6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R14 §二 F 五项剩余问题已在后续提交修复。
+4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：由 R12 统一修正（5 vs 10 次、expectedTests 977/1050、旧 742/954/965 等）；R13 文档记录当前实际计数（Node 992 tests、Python 297 passed、Markdown 92）。
+5. **`docs/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 297 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 92。
+6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R10 合并后再次 rebase 到 `3cbc52a`，验证程序为 `1.8.0`，Python 计数含 R09 新增 8 项、R10 新增 29 项与 R13 新增 7 项；R14 §二 F 五项剩余问题已在后续提交修复。
 7. **R11 测试与 R13 语义冲突**：R11 的 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 且 `lossAllowances[1]` 不含 `directories`；Captain 已裁定以 R13 语义为准（`--allow-loss=0` 无损失 exit 2，allowance 记录 `directories`），R11 合并前更新自己的测试。另：R11 的 `r11-coverage-gate.test.js:194-195` 期望 `parseTestSummary` 对缺 `fail`/`cancelled` 的部分报告返回 `{fail:null,cancelled:null}`，而 R14 §二 F 要求缺失即不可解析；R13 按 R14 返回 `null`，R11 合并前需同步更新该断言。
 
 ---
 
 ## 八、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，481.2 s / 8.0 min；`~/.capy/work/r13/followup-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`followup-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **268 passed**（117.17 s；基线 261（R09）+ R13 新增 7；`followup-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
-- **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `followup-dist.sha256`）；`audit:release` scientific SHA-256 不变。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，409.8 s / 6.8 min；`~/.capy/work/r13/r10-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r10-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **297 passed**（109.86 s；基线 290（R10）+ R13 新增 7；`r10-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
+- **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `r10-dist.sha256`）；`audit:release` scientific SHA-256 不变。
 - **其他检查**：`bash -n validation/research_replication/run_r07.sh` 通过；5 个 workflow 全部 `yaml.safe_load` 通过。
-- **全量重跑说明**：R14 §二 F 五项修复后的全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，481.2 s，`followup-npm-test.log`）。追加复核补充修复（baseline 非对象/写失败/null jitter）后，聚焦 coverage-gate 测试 38 项通过（`followup-targeted.log`）；全量重跑（`followup-npm-test-2.log`）在共享设备负载 131 下 `release.test.js` Stage 6 触发 600 s 超时（980 pass / 8 fail / 2 cancelled / 2 skipped，8 项均为该超时及其取消子测试），非 coverage-gate 回归；低负载下需再跑一次全量确认。
-- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；验证程序版本 1.7.0（R09 合并后不变）。
+- **全量重跑说明**：R10 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，409.8 s，`r10-npm-test.log`）；此前追加复核补充修复后的全量重跑在共享设备负载 131 下 `release.test.js` Stage 6 触发 600 s 超时（非 coverage-gate 回归），本次低负载重跑已确认全绿。
+- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
 
 ---
 
@@ -169,13 +169,13 @@
 
 同一设备、同一 Node 20.19.0 / Python 3.12.7；设备为共享 8GB MacBook Air，负载波动大，耗时仅作参考，**通过计数与逐字节一致性是契约**。
 
-| 指标 | 改动前（main @ `cbd94d2`） | 改动后（`r13-repro`） | 说明 |
+| 指标 | 改动前（main @ `3cbc52a`） | 改动后（`r13-repro`） | 说明 |
 | --- | --- | --- | --- |
-| `pytest validation -q` | 261 passed（R09） | **268 passed**，117.17 s | 新增 7 项；耗时受共享负载影响 |
-| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **990 pass / 0 fail / 2 skipped**（992 tests），481.2 s（8.0 min） | 新增 11 项 Node 测试 |
+| `pytest validation -q` | 290 passed（R10） | **297 passed**，109.86 s | 新增 7 项；耗时受共享负载影响 |
+| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests） | **990 pass / 0 fail / 2 skipped**（992 tests），409.8 s（6.8 min） | 新增 11 项 Node 测试 |
 | `coverage-gate.test.js` + `r13-gate-hardening.test.js` + `unloaded-files.test.js` | 21 + 0 + 6 | 21 + 11 + 6 = 38 passed | 既有 21 项零改动 |
 | `npm run check:syntax` | 225 个 JS 文件 | 226 个 JS 文件 | 新增 1 个测试文件 |
-| `npm run audit:release` | 通过；Markdown 90；scientific `0d246a8d…` | 通过；Markdown 91；scientific `0d246a8d…` 不变；新增 `dist/release-provenance.json` | manifest 格式不变 |
+| `npm run audit:release` | 通过；Markdown 91；scientific `0d246a8d…` | 通过；Markdown 92；scientific `0d246a8d…` 不变；新增 `dist/release-provenance.json` | manifest 格式不变 |
 | `npm run check:reproducible` | 通过（180 文件） | 通过（180 文件，aggregate `396bde9b…`）；`--out` 可写 provenance JSON | 默认行为不变 |
 | `paper_number_check.py` | `--root <证据包>` 通过 | `--self-check` 通过；`--root <证据包>` 通过 | 新增仓库侧 CI 入口 |
 | `dist/core` / `dist/web` | 73 文件 / 7,679,483 B；107 文件 / 8,275,190 B | 相同（SHA-256 清单逐字节相同） | 未改 `src/`/`data/`/构建脚本 |
@@ -217,7 +217,7 @@ bash -n validation/research_replication/run_r07.sh
 
 ## 十一、交付物
 
-- 源码树（分支 `r13-repro`，本地提交，未 push；基于 main @ `cbd94d2`；rebase 后提交 `0d62c12` + `9c9224b` + R14 §二 F 后续提交）：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
+- 源码树（分支 `r13-repro`，本地提交，未 push；基于 main @ `3cbc52a`；rebase 后提交 `8c2ab84` + `3782173` + `d5ecc96` + 验证记录提交（R14 §二 F 后续提交与 R10 合并后计数更新））：上述修改文件 + 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`docs/R13-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R13-立项.md`、`R13-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMS2MYQ8N94WVYZA4EWJQ72.md`。
 - 基准日志：`~/.capy/work/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、子代理报告）。
