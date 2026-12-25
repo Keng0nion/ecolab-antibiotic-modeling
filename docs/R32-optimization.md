@@ -143,7 +143,7 @@
 - **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **版本检查**：`npm run check:version` → 通过（应用 6.2.1、分析 2.2.0、核心 2.0.0、模型 1.0.0）。
 - **发布审计**：`npm run build:core && npm run build:web && npm run audit:release` → 通过（`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件）。
-- **红线核对**：`git diff --name-only` 与 `git status --short` 只包含 4 个新增 `validation/tests/test_r32_accuracy_*.py` 与 `docs/R32-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；应用版本 6.2.1、验证程序 1.8.0 不变；未 push。
+- **红线核对**：`git diff --name-only` 与 `git status --short` 只包含 4 个新增 `validation/tests/test_r32_accuracy_*.py` 与 `docs/R32-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；应用版本 6.2.1、验证程序 1.8.0 不变；已按 Captain 指示 push 并开 PR #16（未合并）。
 
 ## 六、前后基准对比
 
@@ -204,7 +204,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 九、交付物
 
-- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r32`（分支 `r32-accuracy-tests`，本地提交，未 push）。
+- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r32`（分支 `r32-accuracy-tests`，提交 `f3ce063`，已 push；PR #16：`https://github.com/Keng0nion/ecolab-antibiotic-modeling/pull/16`，未合并）。
 - 新增测试：`validation/tests/test_r32_accuracy_fit.py`、`test_r32_accuracy_n0.py`、`test_r32_accuracy_info.py`、`test_r32_accuracy_misc.py`。
 - 文档：`docs/R32-optimization.md`（本文件）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R32-立项.md`、`R32-结果.md`。
