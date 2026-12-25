@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -28,12 +27,10 @@ sys.path.insert(0, str(ROOT / "validation" / "accuracy"))
 import shape_models  # noqa: E402
 
 OUT = ROOT / "data" / "derived" / "accuracy-peak-decline.json"
-DATASETS = ROOT / "validation" / "datasets"
 
 # Transcribed from the protocol, section 4.2.
 DROP_THRESHOLD = 0.005
 SENSITIVITY_THRESHOLD = 0.002
-PEAK_BANDS = ("low", "mid", "high")
 
 
 def curve_decline(curve: dict) -> dict:

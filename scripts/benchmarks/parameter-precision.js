@@ -48,14 +48,14 @@ const base = {
   identifiabilityProfilePoints: 3,
   returnedMonteCarloSamples: 4,
 };
-const budgets = [
-  ["small", { restarts: 1, populationSize: 8, differentialEvolutionMaxEvaluations: 80, nelderMeadMaxEvaluations: 80 }],
-  ["standard", { restarts: 1, populationSize: 12, differentialEvolutionMaxEvaluations: 300, nelderMeadMaxEvaluations: 200 }],
-  ["large", { restarts: 3, populationSize: 20, differentialEvolutionMaxEvaluations: 2000, nelderMeadMaxEvaluations: 2000 }],
-];
 const standardOptimizer = {
   restarts: 1, populationSize: 12, differentialEvolutionMaxEvaluations: 300, nelderMeadMaxEvaluations: 200,
 };
+const budgets = [
+  ["small", { restarts: 1, populationSize: 8, differentialEvolutionMaxEvaluations: 80, nelderMeadMaxEvaluations: 80 }],
+  ["standard", standardOptimizer],
+  ["large", { restarts: 3, populationSize: 20, differentialEvolutionMaxEvaluations: 2000, nelderMeadMaxEvaluations: 2000 }],
+];
 const resolutionRuns = [
   ["grid-5", { optimizer: standardOptimizer, profileLikelihoodPoints: 5 }],
   ["grid-9", { optimizer: standardOptimizer, profileLikelihoodPoints: 9 }],

@@ -12,17 +12,12 @@ import {
   simulateCalibrationStudy,
   simulateCoverage,
 } from "./lib/prediction-coverage.js";
+import { optionValueFor } from "./lib/cli.js";
 
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
 assertKnownOptions(args, ["--replicates", "--calibration-replicates", "--future-replicates", "--json-out"]);
-const optionValue = (name) => {
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const value = args[index + 1];
-  if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
-  return value;
-};
+const optionValue = optionValueFor(args);
 const legacyReplicates = Number(optionValue("--replicates") ?? 20_000);
 if (!Number.isInteger(legacyReplicates) || legacyReplicates <= 0) throw new Error("--replicates must be a positive integer.");
 const calibrationReplicates = Number(optionValue("--calibration-replicates") ?? 2_000);

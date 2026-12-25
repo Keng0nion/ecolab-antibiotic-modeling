@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
+import { access, readFile, readdir } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 
 function optionValue(args, name) {
@@ -103,4 +103,18 @@ export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KiB`;
   return `${(bytes / 1024 ** 2).toFixed(2)} MiB`;
+}
+
+export function excludeTests(source) {
+  return !String(source).split(/[\\/]/u).includes("tests");
+}
+
+export async function assertMissing(url, label, context) {
+  try {
+    await access(url);
+  } catch (error) {
+    if (error?.code === "ENOENT") return;
+    throw error;
+  }
+  throw new Error(`${label} must not be included in the ${context}.`);
 }

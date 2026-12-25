@@ -1,6 +1,6 @@
 import { access, cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertKnownOptions, resolveDirectoryOption } from "./lib/release-utils.js";
+import { assertKnownOptions, assertMissing, excludeTests, resolveDirectoryOption } from "./lib/release-utils.js";
 
 const rootUrl = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(rootUrl);
@@ -8,20 +8,6 @@ const args = process.argv.slice(2);
 assertKnownOptions(args, ["--out-dir"]);
 const webPath = resolveDirectoryOption(args, "--out-dir", "dist/web", rootPath);
 const web = pathToFileURL(`${webPath}/`);
-
-function excludeTests(source) {
-  return !String(source).split(/[\\/]/u).includes("tests");
-}
-
-async function assertMissing(url, label) {
-  try {
-    await access(url);
-  } catch (error) {
-    if (error?.code === "ENOENT") return;
-    throw error;
-  }
-  throw new Error(`${label} must not be included in the static web build.`);
-}
 
 await rm(webPath, { recursive: true, force: true });
 await mkdir(webPath, { recursive: true });
@@ -96,7 +82,7 @@ await Promise.all([
   access(new URL("schemas/analysis-plan.schema.json", web)),
   access(new URL("schemas/research-package.schema.json", web)),
 ]);
-await assertMissing(new URL("data/raw/", web), "Raw source data");
+await assertMissing(new URL("data/raw/", web), "Raw source data", "static web build");
 
 const emittedPaths = await readdir(webPath, { recursive: true });
 const forbiddenPath = emittedPaths.find((entry) =>

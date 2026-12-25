@@ -27,15 +27,13 @@ Usage:
     python3 validation/accuracy/bridging_correction.py            # write the JSON
     python3 validation/accuracy/bridging_correction.py --check    # compare only
 
---check exists because this file has no automated guard: pytest is listed in
-validation/requirements.txt but is not installed in this environment, so nothing
-under validation/tests runs in CI. Rather than pretend the numbers are pinned,
-the recompute-and-compare is one command away and the report says so.
+--check exists as a standalone guard: CI runs pytest validation/tests, but this
+script is not covered by an automated test, so the recompute-and-compare is one
+command away and the report says so.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import math
 import statistics
@@ -71,7 +69,7 @@ def load_curves() -> list[dict]:
     rows = read_first_sheet(WORKBOOK)
     header = [None if name is None else str(name).strip() for name in rows[0]]
     index = {name: position for position, name in enumerate(header)}
-    for key, name in HEADER.items():
+    for name in HEADER.values():
         if name not in index:
             raise SystemExit(f"{WORKBOOK.name} has no {name!r} column; the sheet layout changed.")
 

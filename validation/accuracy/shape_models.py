@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "validation" / "accuracy"))
 
 from k_shot_prediction import nelder_mead  # noqa: E402
+from shared_n0 import linear_fit  # noqa: E402
 
 OUT = ROOT / "data" / "derived" / "accuracy-shape-models.json"
 DATASETS = ROOT / "validation" / "datasets"
@@ -34,7 +35,6 @@ SIGMA_AUDIT = ROOT / "data" / "derived" / "accuracy-sigma-audit.json"
 
 LOG10_K = 9.0
 K = 10.0 ** LOG10_K
-LN10 = math.log(10.0)
 
 # Transcribed from the protocol, section 2. Do not extend after a run.
 FORMS = {
@@ -162,23 +162,6 @@ def shape(name: str, parameters: dict, times: list[float]) -> list[float] | None
     except (ValueError, OverflowError, ZeroDivisionError):
         return None
     raise ValueError(f"unknown shape {name!r}")
-
-
-def linear_fit(values: list[float], fractions: list[float]) -> tuple[float, float, float]:
-    count = len(values)
-    sum_f = sum(fractions)
-    sum_ff = sum(f * f for f in fractions)
-    sum_y = sum(values)
-    sum_fy = sum(f * y for f, y in zip(fractions, values))
-    sum_yy = sum(y * y for y in values)
-    denominator = count * sum_ff - sum_f * sum_f
-    if denominator <= 1e-12:
-        mean = sum_y / count
-        return sum((y - mean) ** 2 for y in values), mean, 0.0
-    scale = (count * sum_fy - sum_f * sum_y) / denominator
-    baseline = (sum_y - scale * sum_f) / count
-    sse = sum_yy - baseline * sum_y - scale * sum_fy
-    return max(sse, 0.0), baseline, scale
 
 
 def sse_for(name: str, parameters: dict, times: list[float], values: list[float]) -> float:

@@ -23,7 +23,7 @@ Normalisation rules (identical to the paper's scripts):
   * all rows of the raw files are kept, including the pre-culture ``hours = -4``
     rows; the analysis window (0-6 h) is applied by the consumer.
 
-Outputs (next to this script's dataset directory):
+Outputs (in ``validation/datasets/foerster-2016-timekill-v1``):
   * ``foerster-2016-timekill-v1.csv`` -- long table of all raw observations;
   * ``published-parameter-mapping.json`` -- the 20 informative published rows of
     Tables S1/S2 (from ``data/fixtures/foerster-2016-identifiable-parameter-references.json``)

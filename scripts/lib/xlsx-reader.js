@@ -166,7 +166,7 @@ function parseZip(buffer) {
   return { entries, readEntry };
 }
 
-export function decodeXmlEntities(text) {
+function decodeXmlEntities(text) {
   return text.replace(/&(#(?:x[0-9A-Fa-f]+|[0-9]+)|[A-Za-z][A-Za-z0-9]*);/g, (entity, body) => {
     if (body === "amp") return "&";
     if (body === "lt") return "<";
@@ -257,7 +257,7 @@ function parseWorkbookSheets(xml, relationships) {
   return sheets;
 }
 
-export function columnNameToNumber(name) {
+function columnNameToNumber(name) {
   if (!/^[A-Z]+$/.test(name)) throw new Error(`Invalid XLSX column name: ${name}`);
   let number = 0;
   for (const character of name) number = number * 26 + character.charCodeAt(0) - 64;
@@ -285,8 +285,7 @@ function parseCellReference(reference) {
 }
 
 function firstElementText(xml, localName) {
-  const match = new RegExp(`<${localName}\\b[^>]*>([\\s\\S]*?)<\\/${localName}>`).exec(xml);
-  return match ? decodeXmlEntities(match[1]) : null;
+  return textElements(xml, localName)[0] ?? null;
 }
 
 function parseWorksheet(xml, sharedStrings, metadata) {

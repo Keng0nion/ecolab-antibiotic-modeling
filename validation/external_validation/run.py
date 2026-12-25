@@ -2,7 +2,7 @@
 
 The in-repository dataset comes from one study and one set of media. This stage
 refits the same latent model to a second, independently published BW25113
-dataset (Figshare 31239436, CC BY 4.0) in four chemically defined media, with a
+dataset (Figshare 31239436, CC BY 4.0) in five chemically defined media, with a
 different laboratory plate layout and a different medium chemistry.
 
 Two questions are answered, and they are deliberately kept apart:
@@ -11,7 +11,7 @@ Two questions are answered, and they are deliberately kept apart:
    same residual scale, and does an independent fit on held-out curves land on
    the same parameters? A large disagreement here would mean the in-repository
    calibration is study-specific rather than strain-specific.
-2. **Robustness across conditions.** Four media give four parameter pairs. The
+2. **Robustness across conditions.** Five media give five parameter pairs. The
    spread of ``psiMax`` across media is a property of the media, not an error;
    it is reported so the single in-repository estimate is not mistaken for a
    strain constant.
@@ -20,13 +20,12 @@ Two questions are answered, and they are deliberately kept apart:
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import numpy as np
 
+from ..datasets.canonical import role_arrays
 from ..models.curve_meta import pool_curves
-from ..models.observation import profile_od_layer
 from ..models.profile import (
     DEFAULT_LATENT_BOUNDS,
     LATENT_PARAMETER_NAMES,
@@ -73,13 +72,6 @@ def load_external_dataset(path: Path | str | None = None) -> dict:
         if not np.isfinite(row["timeHours"]) or not np.isfinite(row["value"]):
             raise ValueError("Observation time/value must be finite.")
     return dataset
-
-
-def _arrays(rows: list[dict]) -> tuple[np.ndarray, np.ndarray, list[str]]:
-    times = np.asarray([row["timeHours"] for row in rows], dtype=float)
-    values = np.asarray([row["value"] for row in rows], dtype=float)
-    units = [row["independentUnitId"] for row in rows]
-    return times, values, units
 
 
 def _predict(times: np.ndarray, parameters: GrowthModelParameters, fit: dict) -> np.ndarray:
@@ -142,7 +134,7 @@ def _per_curve_diagnostic(
     psi_values = []
     for unit in sorted(grouped):
         unit_rows = grouped[unit]
-        times, values, units = _arrays(unit_rows)
+        times, values, units = role_arrays(unit_rows)
         fit = fit_latent_growth(times, values, units, parameters)
         rmses.append(fit["metrics"]["macroRmse"])
         psi_values.append(fit["parameters"][PSI_MAX])
@@ -179,8 +171,8 @@ def run_external_validation(
         if not training or not development:
             raise ValueError(f"{medium} needs both training and development rows")
 
-        train_times, train_values, train_units = _arrays(training)
-        dev_times, dev_values, dev_units = _arrays(development)
+        train_times, train_values, train_units = role_arrays(training)
+        dev_times, dev_values, dev_units = role_arrays(development)
 
         train_fit = fit_latent_growth(train_times, train_values, train_units, parameters)
         dev_fit = fit_latent_growth(dev_times, dev_values, dev_units, parameters)

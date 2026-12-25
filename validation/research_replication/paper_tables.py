@@ -1,7 +1,6 @@
 """Build manuscript tables/figures and paired comparisons from simulation cells."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -16,8 +15,6 @@ import numpy as np
 import pandas as pd
 from scipy.stats import f as f_dist
 
-from validation.research_replication.independent_recompute import coverage_counts, joint_coverage, wilson_interval
-
 
 def paired_joint(cells: Path, kind: str, out: Path):
     files = sorted(Path(cells).glob(f"{kind}_*.csv"))
@@ -26,7 +23,6 @@ def paired_joint(cells: Path, kind: str, out: Path):
     rows = []
     for (s, m, regime), g in d.groupby(["scenario", "m", "regime"]):
         p = g.pivot_table(index="replicate", columns=["method", "parameter"], values="covered", aggfunc="first")
-        v = g.pivot_table(index="replicate", columns=["method", "parameter"], values="valid", aggfunc="first")
         methods = sorted({x[0] for x in p.columns})
         joint = {}
         for meth in methods:

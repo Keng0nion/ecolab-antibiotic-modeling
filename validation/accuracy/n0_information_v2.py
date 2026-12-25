@@ -81,7 +81,7 @@ def run_arm(points_by_count: dict[int, list[tuple[float, float]]], sigma: float)
     """One sigma arm: fit each curve-count mean, charge it sigma/sqrt(n)."""
     result = {}
     for count, points in points_by_count.items():
-        parameters, sse = n0_information.fit(points)
+        parameters, _ = n0_information.fit(points)
         sigma_n = sigma / math.sqrt(count)
         analysis = n0_information.analyse(
             points,
@@ -139,8 +139,6 @@ def build() -> dict:
     read_upper = audit["summary"]["readNoiseUpperBound"]
     misfit = audit["datasets"]["figshare-cond00007-cross-round-v1"]["mismatchResidual"]["pooledRmse"]
 
-    curves = n0_information.load_mean_curve("Round04")[0]
-    del curves
     raw = {}
     document = json.loads(n0_information.CROSS_ROUND.read_text(encoding="utf-8"))
     for row in document["observations"]:

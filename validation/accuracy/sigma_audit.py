@@ -37,11 +37,11 @@ sys.path.insert(0, str(ROOT))
 
 import n0_information  # noqa: E402  (same fitter as B2a, per the protocol)
 from k_shot_prediction import nelder_mead  # noqa: E402
+from shape_models import load_curves  # noqa: E402
 from validation.tools.rng import Xoshiro128SS  # noqa: E402
 from validation.tools.reproduce import check_frozen, runtime_stamp  # noqa: E402
 
 OUT = ROOT / "data" / "derived" / "accuracy-sigma-audit.json"
-DATASETS = ROOT / "validation" / "datasets"
 
 # Transcribed from docs/sigma-audit-design.md, section 2.
 RISE_FRACTION = 0.10
@@ -58,33 +58,6 @@ COVERAGE_FRACTION = 0.90
 REPORTING_RESOLUTION = 0.001
 
 
-def load_curves(name: str) -> list[dict]:
-    path = DATASETS / name / f"{name}.json"
-    document = json.loads(path.read_text(encoding="utf-8"))
-    grouped: dict[tuple, dict[float, float]] = {}
-    for row in document["observations"]:
-        key = (
-            row.get("roundId", "single"),
-            row.get("conditionId", document["metadata"].get("conditionId", "single")),
-            row["independentUnitId"],
-        )
-        grouped.setdefault(key, {})[float(row["timeHours"])] = float(row["value"])
-    curves = []
-    for (round_id, condition_id, unit_id), series in grouped.items():
-        times = sorted(series)
-        curves.append(
-            {
-                "round": round_id,
-                "condition": condition_id,
-                "unit": unit_id,
-                "times": times,
-                "values": [series[t] for t in times],
-            }
-        )
-    curves.sort(key=lambda curve: (curve["round"], curve["condition"], curve["unit"]))
-    return curves
-
-
 def lag_window(times: list[float], values: list[float]) -> list[float]:
     """The flat stretch at the start of a curve, per the pre-registered rule."""
     reference = statistics.median(values[:REFERENCE_POINTS])
@@ -93,7 +66,7 @@ def lag_window(times: list[float], values: list[float]) -> list[float]:
         return []
     limit = reference + RISE_FRACTION * rise
     window = []
-    for time, value in zip(times, values):
+    for _, value in zip(times, values):
         if value >= limit:
             break
         window.append(value)
