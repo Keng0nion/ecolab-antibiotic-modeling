@@ -1441,11 +1441,47 @@ def _familywise_intervals(profs, z_best, n, h0_by_param, confidence=0.95, family
     return out, thresholds
 
 
+def _hc3_intervals(profs, z_best, n, h0_by_param, hc3_factors):
+    """Per-parameter HC3-inflated profile intervals (opt-in calibration).
+
+    Uses the same profile cache as the marginal intervals.  The threshold for
+    parameter ``j`` is ``0.5 * n * log1p(q_j * F(1, n - 4; 0.95) / (n - 4))``
+    with ``q_j = max(1, hc3_factor_j)``; a non-finite factor uses ``1e9`` so the
+    interval reaches the parameter-box bound.  Intervals are never narrower than
+    the marginal F intervals.
+    """
+    fcrit = float(f_dist.ppf(0.95, 1, n - 4))
+    thresholds = {}
+    out = {}
+    for j, name in enumerate(NAMES):
+        q = float(hc3_factors[j])
+        if not np.isfinite(q):
+            q = 1e9
+        q = max(1.0, q)
+        thr = float(0.5 * n * np.log1p(q * fcrit / (n - 4)))
+        thresholds[name] = thr
+        prof = profs[j]
+        h0 = h0_by_param[j]
+        q_lo, lo_b, d_lo = _find_endpoint(prof, thr, -1, h0)
+        q_hi, hi_b, d_hi = _find_endpoint(prof, thr, +1, h0)
+        v_lo, v_hi = float(np.exp(q_lo) * SIGN[j]), float(np.exp(q_hi) * SIGN[j])
+        if v_lo <= v_hi:
+            low_val, high_val, low_b, high_b, dl, dh = v_lo, v_hi, lo_b, hi_b, d_lo, d_hi
+        else:
+            low_val, high_val, low_b, high_b, dl, dh = v_hi, v_lo, hi_b, lo_b, d_hi, d_lo
+        out[name] = dict(low=low_val, high=high_val, low_at_bound=bool(low_b), high_at_bound=bool(high_b),
+                         delta_nll_low=float(dl), delta_nll_high=float(dh), threshold=float(thr),
+                         threshold_factor=float(q), hc3_factor=float(q), confidence=0.95,
+                         type='profile_F_hc3', method='continuation_brent')
+    return out, thresholds
+
+
 # --------------------------------------------------------------------------- #
 # Main analysis
 # --------------------------------------------------------------------------- #
 
-def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols', on_unbounded='raise'):
+def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols', on_unbounded='raise',
+            hc3_intervals=False):
     """Run the two-stage analysis with profile intervals and diagnostics.
 
     The returned dict keeps every R03/R04 key.  Additive keys are:
@@ -1454,6 +1490,9 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
       than ``profile_intervals``);
     * ``familywise_profile_intervals`` -- Scheffe and Bonferroni profile intervals for
       simultaneous coverage of all four parameters;
+    * ``hc3_profile_intervals`` / ``hc3_thresholds`` -- only when
+      ``hc3_intervals=True``: per-parameter HC3-inflated profile intervals using
+      ``max(1, HC3 factor)`` (never narrower than ``profile_intervals``);
     * ``stage_one_diagnostics`` -- per-trajectory autocorrelation, Durbin-Watson,
       curvature, HC3 variance ratio and repeated-minimum (possible detection-limit)
       flags, aggregated;
@@ -1473,13 +1512,15 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
         groups = stage_one(rows, censoring='tobit', on_unbounded=on_unbounded)
     else:
         raise ValueError("censoring must be 'ols' or 'tobit'")
-    result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart, censoring=censoring)
+    result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart,
+                             censoring=censoring, hc3_intervals=hc3_intervals)
     if censoring == 'tobit':
         result['stage_one_censoring'] = 'tobit'
     return result
 
 
-def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols'):
+def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols',
+                    hc3_intervals=False):
     """Stage-two analysis on a prepared stage-one table (the body of ``analyze``).
 
     ``groups`` is the list returned by ``stage_one`` or any table with the same keys
@@ -1549,6 +1590,8 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
     robust_intervals = {}
     familywise_intervals = {}
     familywise_thresholds = None
+    hc3_profile_intervals = {}
+    hc3_thresholds = None
     if status == 'GRID_CONSISTENT':
         for j, name in enumerate(NAMES):
             prof = profs[j]
@@ -1569,6 +1612,8 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
             if robust is not None:
                 robust_intervals[name] = robust
         familywise_intervals, familywise_thresholds = _familywise_intervals(profs, r.x, n, h0)
+        if hc3_intervals:
+            hc3_profile_intervals, hc3_thresholds = _hc3_intervals(profs, r.x, n, h0, q_hc3)
 
     inference = dict(
         covariance=[[float(v) for v in row] for row in cov['cov_z']],
@@ -1607,6 +1652,11 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
                   stage_one_diagnostics=_stage_one_summary(groups),
                   inference=inference, diagnostics=diag, heterogeneity=het,
                   limitations=('Profile intervals are connected profile components at the finite-sample F(1, n-4) threshold, conditional on the model, bounds and weights; approximate for nonlinear regression and estimated weights. robust_profile_intervals inflate the threshold by max(1, HKSJ factor) and are never narrower. familywise_profile_intervals give Scheffe and Bonferroni intervals for simultaneous coverage of the four parameters. ' + ('Stage one uses a Tobit censored normal likelihood; all-censored groups raise an actionable error unless on_unbounded=drop;' if censoring == 'tobit' else 'Independent uncensored linear log10 trajectories required;') + ' stage_one_diagnostics reports autocorrelation, curvature and repeated-minimum flags without changing the fit.'))
+    if hc3_intervals:
+        result['hc3_profile_intervals'] = hc3_profile_intervals
+        result['hc3_thresholds'] = hc3_thresholds
+        result['limitations'] += (' hc3_profile_intervals inflate each parameter threshold by max(1, HC3 factor) '
+                                  'and are never narrower than profile_intervals.')
     if method == 'adaptive-eb':
         result['prior_df'] = prior_df
         result['prior_variance'] = prior_variance
@@ -1640,9 +1690,12 @@ def main():
     p.add_argument('csv'); p.add_argument('--method', choices=METHODS, default='OLS'); p.add_argument('--out', required=True)
     p.add_argument('--censoring', choices=('ols', 'tobit'), default='ols')
     p.add_argument('--on-unbounded', choices=('raise', 'drop'), default='raise')
+    p.add_argument('--hc3-intervals', action='store_true',
+                   help='add per-parameter HC3-inflated profile intervals (opt-in; default output unchanged)')
     a = p.parse_args()
     with open(a.csv, newline='') as f:
-        result = analyze(list(csv.DictReader(f)), a.method, censoring=a.censoring, on_unbounded=a.on_unbounded)
+        result = analyze(list(csv.DictReader(f)), a.method, censoring=a.censoring,
+                         on_unbounded=a.on_unbounded, hc3_intervals=a.hc3_intervals)
     with open(a.out, 'w') as f:
         json.dump(result, f, indent=2, allow_nan=False)
     if result.get('box_constrained'):
