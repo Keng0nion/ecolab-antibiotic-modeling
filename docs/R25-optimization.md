@@ -19,7 +19,7 @@
 | 语义不变 | 5 个 workflow 的 `on:` 触发条件、`paths` 过滤、矩阵、`env`、`run` 脚本、`if` 条件、`continue-on-error`、`shell`、上传路径、artifact 名称、`environment`、`needs`、Node 20.19.0 与 Python `"3.12"` 版本声明均与 `cbd94d2` 一致；diff 仅包含 SHA 替换与上述加固字段。 |
 | 验证 | 5 个 YAML 均通过 PyYAML 6.0.1 解析；`npm run check:version` 通过（应用 6.2.1、分析 2.2.0、核心 2.0.0、模型 1.0.0）；`npm run build:core` 与 `npm run build:web` 后 `npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown files checked: 91；Core 7.32 MiB / Web 7.89 MiB）。 |
 | 红线 | `git diff --name-only` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/R25-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试零改动；未 push。 |
-| 未落地（记录） | `validate-python.yml` 的 `pip install --upgrade pip`、`validation/requirements.txt` 未启用 `--require-hashes`、`python-version: "3.12"` 浮动补丁版本、`validate-python.yml` 的 `pull_request.paths` 未包含 workflow 文件本身、`ubuntu-latest` 浮动镜像、GitHub 工作流依赖锁文件（`actions.lock`）方案；均因会改变运行环境或触发条件，本轮只记录不修改。详见 §十一。 |
+| 未落地（记录） | `validate-python.yml` 的 `pip install --upgrade pip`、`validation/requirements.txt` 未启用 `--require-hashes`、`python-version: "3.12"` 浮动补丁版本、`validate-python.yml` 的 `pull_request.paths` 未包含 workflow 文件本身、`ubuntu-latest` 浮动镜像、GitHub 工作流依赖锁文件（`actions.lock`）方案；均因会改变运行环境或触发条件，本轮只记录不修改。详见 §十二。 |
 
 ---
 
@@ -42,7 +42,7 @@
 - `git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag> refs/tags/<tag>^{}`：7 个标签均只返回一行，无 `^{}` 解引用行，说明均为轻量标签，直接指向 commit。
 - GitHub API `repos/<owner>/<repo>/git/ref/tags/<tag>`：`object.type=commit`，`object.sha` 与上表一致；主版本标签与对应补丁标签（如 `v7` 与 `v7.0.1`）当前指向同一 commit（2026-12-25 由线D与复核D核实；未认证 API 额度受限时以 `git ls-remote` 与 `raw action.yml` 为准）。
 - `raw.githubusercontent.com/<owner>/<repo>/<sha>/action.yml`：7 个 SHA 均返回 HTTP 200，确认 commit 存在且 `action.yml` 可读；同时核对输入名与默认值（`checkout` 的 `persist-credentials` 默认 `true`、`setup-node` 的 `node-version`、`upload-artifact` 的 `name`/`path`/`if-no-files-found`、`configure-pages` 的 `token`/`enablement`、`upload-pages-artifact` 的 `path`、`deploy-pages` 的 `artifact_name`、`setup-python` 的 `python-version`）。
-- 7 个 action 的发布工作流会移动主版本标签（如 `git tag -f` 或 `actions/publish-action`），因此固定到 SHA 才能锁定实际运行代码；`uses: owner/repo@<40位SHA> # vX` 是 GitHub Actions 合法语法，官方 `upload-pages-artifact@v5` 的 `action.yml` 自身即使用该写法。
+- 7 个 action 的发布流程会移动主版本标签（如 `git tag -f` 或 `actions/publish-action`），因此固定到 SHA 才能锁定实际运行代码；复核D指出 `actions/checkout` 的 `update-main-version.yml` 选项列表只列 v5 至 v2、未列 v7，v7 的移动机制待查，但主版本标签可变这一结论仍成立。`uses: owner/repo@<40位SHA> # vX` 是 GitHub Actions 合法语法，官方 `upload-pages-artifact@v5` 的 `action.yml` 自身即使用该写法。
 - 线D与复核D于 2026-12-25 查询 GitHub Advisory Database、7 个仓库的 security-advisories 与 OSV，未发现这 7 个 action 的已知安全公告（未穷尽第三方安全扫描器）。
 
 ### A3 示例
@@ -164,7 +164,7 @@ jobs:
 | `uses:` 固定检查 | 18/18 处均为 `owner/repo@<40位十六进制SHA> # vX`，0 处浮动标签 |
 | `npm run check:version`（Node 20.19.0） | 通过：`Application version 6.2.1 is consistent; package.json is authoritative. Analysis 2.2.0 (ecolab-research-analysis-v2); core 2.0.0; model 1.0.0.` |
 | `npm run build:core`、`npm run build:web`（Node 20.19.0） | 通过：Core 6.2.1 与 Browser application 构建成功（实测各约 1 秒） |
-| `npm run audit:release`（Node 20.19.0） | **通过**：`Release audit passed for application 6.2.1.`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91.`；Core 7.32 MiB / Web 7.89 MiB；实测耗时约 62.6 秒 |
+| `npm run audit:release`（Node 20.19.0） | **通过**：`Release audit passed for application 6.2.1.`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91.`；Core 7.32 MiB / Web 7.89 MiB；两次实测耗时约 62.6 秒与 56.6 秒 |
 | 语义 diff 核对 | 5 个 workflow 的 `on`、`jobs` 结构、`run` 脚本、`env`、矩阵、`if`、上传路径与 `cbd94d2` 一致；仅新增 SHA 替换、`persist-credentials: false`、`timeout-minutes`、`concurrency`、job 级 `permissions` |
 | 独立复核 | 4 条只读线（子代理 1 至 4）与 4 个独立复核（子代理 5 至 8）逐条核实；实现 diff 由子代理 9 复核，文档与红线由子代理 10 复核；记录保存在 `~/.capy/work/r25/drafts/` 与 `~/.capy/work/r25/reviews/`。复核发现 `validate-python` 原定 30 分钟偏紧（实测最长 28m02s），已提高到 40 分钟并复跑语义检查 |
 
@@ -221,7 +221,7 @@ git diff --name-only cbd94d2
 
 ## 十、交付物
 
-- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r25`（分支 `r25-ci-hardening`，基于 `cbd94d2`，本地提交（提交哈希见 `00-账本/R25-结果.md`），未 push）。
+- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r25`（分支 `r25-ci-hardening`，基于 `cbd94d2`，本地提交 `0681b88` 与文档修订提交（提交哈希见 `00-账本/R25-结果.md`），未 push）。
 - Workflow 改动：`.github/workflows/coverage.yml`、`.github/workflows/deploy-pages.yml`、`.github/workflows/python-reproduce.yml`、`.github/workflows/real-dataset.yml`、`.github/workflows/validate-python.yml`。
 - 文档：`docs/R25-optimization.md`（本文件）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R25-立项.md`、`R25-结果.md`。
