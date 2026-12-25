@@ -2,8 +2,10 @@
 
 Compares the engine's ``tobit_slope`` (used by ``stage_one(..., censoring='tobit')``)
 against the reference R ``censReg`` / ``lm`` table ``stage1-slopes-r.csv`` on all 246
-concentration groups with a finite R slope and SE, in log10 CFU/mL per hour units
-(both the engine input and the R table are log10-based; no ln 10 conversion is applied).
+concentration groups with a finite R slope and SE, in natural-log units
+(the R table is ln-based; the parity loop passes ``paper_stage_rows`` ln
+values to ``tobit_slope``, so no unit conversion is applied; ``rows_for_file``
+converts to log10 only for ``stage_one``/``analyze``).
 
 Also verifies the three all-censored groups with no finite MLE are flagged
 ``unbounded`` by Python and that ``stage_one(..., censoring='tobit')`` raises an

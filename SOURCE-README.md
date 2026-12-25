@@ -1,8 +1,8 @@
 # EcoLab 6.2.1 源代码包
 
-本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升与 **R10** 算法与数值稳健性）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）。
+本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升、**R10** 算法与数值稳健性与 **R12** 文档/证据一致性修正）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）；R12 只改文档/注释，修正 H1–H9、M1–M30 的证据一致性（不改代码逻辑、论文数值、版本号）。
 
-- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`。
+- 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R12-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`。
 - 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.8.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R13、R19 保持 1.8.0）。
 
 ## 目录
@@ -12,13 +12,27 @@
 | `src/` `scripts/` `bin/` `index.html` `schemas/` | 应用源码（JS ES Modules、构建/检查脚本、CLI） |
 | `data/` | 数据注册表、示例、原始/派生数据集（应用运行与测试需要） |
 | `validation/` | Python 独立验证程序与 R03–R10 研究模块（`models/two_stage_regoes.py`、`models/profile.py`、`research_replication/`、`tests/`、`datasets/`、`requirements-lock.txt`） |
-| `validation/datasets/foerster-2016-timekill-v1/` | R06 新增：Foerster et al. (2016) 23 个原始 time-kill 文件、规范化观测、R 一阶段斜率与 drc 参数、已发表参数映射（内容与校验和自 v1 起不变） |
+| `validation/datasets/foerster-2016-timekill-v1/` | R06 新增：Foerster et al. (2016) 23 个原始 time-kill 数据文件 + 2 个样本名清单（`raw/` 共 25 个 `.txt`）、规范化观测、R 一阶段斜率与 drc 参数、已发表参数映射（内容与校验和自 v1 起不变） |
 | `validation/research_replication/archive/` | R07 归档：`expanded_coverage.py` v1–v4 与 `README.md`（v5 留在上一级；结果文件未删） |
-| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R11-optimization.md`、`R13-optimization.md`、`R19-optimization.md`、`R03-local-research.md`、`changelog.md`） |
+| `docs/` | 文档（含 `INDEX.md` 阅读索引、`R03.1/2/3/4-upgrade.md`、`R04–R10-optimization.md`、`R11-optimization.md`、`R12-optimization.md`、`R13-optimization.md`、`R19-optimization.md`、`R03-local-research.md`、`changelog.md`） |
 | `research-audit/` | 外部对照脚本（R `nls`、limma 稳健 EB、HC3/mHK、drc LL.4、metafor DL、censReg + drc 的 Foerster 复现） |
-| `package.json` `package-lock.json` | Node 依赖与脚本（`npm test`、`pytest validation/tests` 等） |
+| `package.json` `package-lock.json` | Node 依赖与脚本（`npm test` 等）；Python 测试命令见下 |
 
 不包含：`.venv/`、`node_modules/`、`dist/`、临时缓存与个人环境配置。
+
+## R12 新增/变更摘要
+
+| 文件 | 变更 |
+| --- | --- |
+| `docs/R12-optimization.md` | 新增：H1–H9、M1–M30 文档/证据一致性修正记录、与审计建议的差异（M2 不成立、M10 在 rebase 后单独提交）、验证与红线核对 |
+| `docs/R07-optimization.md`、`docs/R08-optimization.md`、`validation/README.md`、`validation/research_replication/README.md`、`docs/changelog.md` | R07 证据包环境 provenance 更正为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4 / Node 20.19.0；3.13.12 栈归为 archived primary simulation / earlier validation manifest 与预同步基线检查环境 |
+| `validation/README.md`、`validation/datasets/figshare-ecoli-bw25113-defined-media-v1/README.md`、`docs/data-license-note.md`、`docs/changelog.md` | 外部数据集 43 曲线 / 1,733 观测、10+2/10+2/5+2/4+2/4+2、7.5–14.2x、1.17–1.56、0.1793–0.6628/中位 0.4419/跨度 1.09；作者改为 Zhang、Sawamura 与 Ying（数据集文件仍记 Aida 与 Ying）；补 31239436 的 Figshare null / DataCite cc-by-4.0 记录 |
+| `docs/coverage-report.md`、`docs/maintenance.md`、`docs/release-checklist.md`、`.github/workflows/coverage.yml` | 顶部新增当前基线快照（run `51646160910` 981 tests / 979 pass / 2 skipped；gate overall 93.44/88.16/95.54；基线 expectedTests 977 → R11 后 1061）；保留 2026-12-09 历史快照；5 vs 6 统一为 5；晋升条件统一为连续 10 次完整运行、0 次 `branches-hit-loss`；R11/R13 已合并（测试 420/1061、JS 226） |
+| `README.md`、`README.en.md`、`README.ja.md`、`docs/limitations.md`、`docs/portfolio-case-study.md` | 明确 small 预设（6.0.0/6.1.0）与当前 6.2.1 precision 示例（8 条 Morris 轨迹、64 个 Sobol 基础样本、`psiMax` `μ*≈0.22295`、`log10(N0)` `0.14053`、legacy macro RMSE `0.00833389`、`converged=true`）；补 calibration-branch 句、§5 数字、§10.2 Python 验证段、树状图 split-conformal 步、§2.1 链接、M19 误译、20.7% / `Cond00007` / 0.0111→0.0627；limitations 适用版本补教学核心 2.0.0 / 验证程序 1.6.0（当前 1.8.0）；同时覆盖改 80.8% → 80.7% |
+| `docs/R03-local-research.md`、`docs/R03.1–R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/INDEX.md`、`SOURCE-README.md` | 过期状态/旧路径/后续轮次注记；INDEX 编号与计数（82 份顶层文档含索引）、现行汇总补 `deviations`、`coverage-change-design` 单列设计（未实现）；SOURCE-README 细节（23 数据文件 + 2 清单、`package.json` 无 pytest、71 份索引为 R07 当时、种子列表补 20261221/20261240/20261250、`r07_wild_hc2_diagnostic.py` 注记）；R05 重算注记（Captain 提供） |
+| `validation/research_replication/r07_tobit.py` | 仅 docstring：单位说明更正为 natural-log units（R 表与 parity 循环均为 ln；`rows_for_file` 的 `/ LN10` 仅用于 `stage_one`/`analyze`） |
+| `validation/research_replication/README.md`、`validation/requirements.txt` | 标题统一为 `# R03–R09 research replication`；requirements 头注释改 R03–R09；`python-reproduce` 安装 `requirements-lock.txt`、`validate-python` 使用 `requirements.txt` |
+| `docs/R12-optimization.md` | 记录 M10（claims-ledger citedIn 7+1 处错配）在 rebase 后单独提交处理；R11/R13 协调口径 |
 
 ## R11 新增/变更摘要
 
@@ -86,11 +100,11 @@
 | `validation/research_replication/r07_evidence.py` | 新增正确键 `n_improved_gt_1e-6`（保留旧键兼容）；边界/scenario 常量替代硬编码；`profile_intervals` 状态保护；`fit_failed` 分支补 `__all__` 行 |
 | `validation/research_replication/r07_box_relaxation.py` | `_box` context manager 保存/恢复模块全局 `L/H`，避免同进程污染 |
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` | Mammen 乘子改为 `r=√5`（方差 1）；抽出 `two_point_multiplier`；新增 `--out` 与 `main()` |
-| `validation/research_replication/r07_tobit_lod.py`、`r07_tobit.py` | 导入 `L/H` 替代硬编码；修正 `r07_tobit.py` 单位 docstring；清理未使用导入 |
-| `validation/research_replication/run_r07.sh`、`README.md` | box-relaxation config 记录 `simulation_seed=20261226` 与 `stress_seed=20261229`；补 `real-r06` 与 `wild-hc2-diagnostic` 步骤；环境说明区分 R07 证据环境与基线验证环境 |
+| `validation/research_replication/r07_tobit_lod.py`、`r07_tobit.py` | 导入 `L/H` 替代硬编码；修正 `r07_tobit.py` docstring 的单位说明（parity 比较为 ln 单位）；清理未使用导入 |
+| `validation/research_replication/run_r07.sh`、`README.md` | box-relaxation config 记录 `simulation_seed=20261226` 与 `stress_seed=20261229`；补 `real-r06` 与 `wild-hc2-diagnostic` 步骤；环境说明区分 R07 证据环境与基线验证环境（R08 当时误记 R07 为 3.13.12 栈；R12 核实 zip 后更正为同一套 Python 3.12.7 栈，3.13.12 属 archived primary simulation / earlier validation manifest 与预同步基线检查环境） |
 | `validation/paper_number_check.py` | mHK 检查改为独立数值参考；新增 `box_constrained` 触发清单与归档布局检查；兼容新旧 refit 键 |
 | `validation/requirements-lock.txt` | 基线环境精确锁定（Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4） |
-| `scripts/check-syntax.js`、`package.json` | `check:syntax` 改为遍历 `bin/`、`src/`、`scripts/` 全部 225 个 JS 文件 |
+| `scripts/check-syntax.js`、`package.json` | `check:syntax` 改为遍历 `bin/`、`src/`、`scripts/` 全部 226 个 JS 文件（R13 新增后） |
 | `validation/tests/test_r08_optimization.py` | 新增 20 项回归测试（只新增，不改既有测试） |
 | `docs/R08-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/R05-optimization.md`、`docs/R07-optimization.md`、`validation/README.md` | R08 文档、索引补全与计数修正、R05 勘误、R07 基线/环境/数据集 README 注记、验证 README 更新 |
 | `validation/__init__.py` | `__version__` 1.5.0 → 1.6.0 |
@@ -104,13 +118,13 @@
 | `validation/research_replication/r07_box_relaxation.py` | C3 放宽参数盒实验（240 压力题、960 覆盖数据集、23 真实文件），不改默认盒 |
 | `validation/research_replication/r07_tobit.py`、`r07_tobit_lod.py` | D3 246 组 R censReg 对照；D4 全删失报错/标记；D5 lod 模拟（20 重复） |
 | `validation/research_replication/r07_wild_bootstrap.py` | E wild bootstrap 原型评估（m∈{12,40}、tau/contam、B=19、10 重复） |
-| `validation/research_replication/r07_wild_hc2_diagnostic.py` | HC2 Rademacher/Mammen 探索诊断；保留无稳定改善的结果 |
+| `validation/research_replication/r07_wild_hc2_diagnostic.py` | HC2 Rademacher/Mammen 探索诊断；保留无稳定改善的结果（R07 文档未单列，见 `validation/research_replication/README.md`） |
 | `validation/research_replication/r07_pd_extra_check.py` | F PDfunction 额外数据哈希核对与 CX2 一致性检查 |
 | `validation/research_replication/run_r07.sh`、`README.md` | R07 统一入口和每阶段命令、默认值、环境、证据路径说明 |
 | `validation/paper_number_check.py` | 从底层证据复算稿件数值；缺文件或数值不一致时失败 |
 | `validation/tests/test_paper_number_check.py` | 覆盖成功路径、缺失证据及篡改预期值的失败路径 |
 | `src/app/research/two-stage-ui.js`、`scripts/static/two-stage.html` | 参数盒限制提示行 |
-| `docs/R07-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`docs/R03-local-research.md` | R07 文档、71 份文档索引、变更记录、验证范围声明与 B3 措辞修正 |
+| `docs/R07-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`docs/R03-local-research.md` | R07 文档、71 份文档索引（R07 当时；当前见 `docs/INDEX.md`）、变更记录、验证范围声明与 B3 措辞修正 |
 | `validation/__init__.py` | `__version__` 1.4.0 → 1.5.0 |
 
 ## 如何构建与测试（macOS / Linux）
@@ -124,14 +138,14 @@ npm run build:web
 
 # Python 3.12.7 / NumPy 1.26.4 / SciPy 1.13.1 / pandas 2.2.2 / pytest 7.4.4
 python3.12 -m venv .venv && . .venv/bin/activate
-pip install -r validation/requirements.txt        # 兼容范围（CI）
-pip install -r validation/requirements-lock.txt   # 精确锁定基线环境
+pip install -r validation/requirements-lock.txt   # 精确锁定基线环境（python-reproduce 使用）
+pip install -r validation/requirements.txt        # 兼容范围（validate-python 使用）
 pytest validation/tests -q    # 420 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
 
-## 复现 R03.1–R07 研究输出
+## 复现 R03.1–R19 研究输出
 
 ```bash
 # R06 生产对齐模拟与真实数据（见 docs/R06-optimization.md §七）
@@ -171,7 +185,7 @@ python validation/paper_number_check.py --self-check
 pytest validation/tests/test_r19_engine_fuzz.py validation/tests/test_r19_models_fuzz.py -q
 ```
 
-种子：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子；R11 不新增模拟种子，新增测试全部使用固定种子（Python `default_rng`/`Xoshiro128SS`，JS mulberry32/`createRandom`）；R13 不新增模拟种子，provenance 记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`；R19 不新增模拟种子，随机循环使用固定种子（`np.random.default_rng`）。各脚本按单元写 checkpoint，可断点续跑。
+种子（仅列主模拟种子；另有 20261221、20261240、20261250 等脚本内种子，见各脚本）：R03.1 20261220；R03.2 20261222；R03.3 20261223；R03.4 20261224；R03.5 20261225；R05 20261226；R06 20261226（模拟）/ 20261229（优化器压力）；R07 20261226（宽度/机制/lod 复用 R06 数据集种子）、20261229（压力）、20261231（wild bootstrap 重抽）；R08 不新增模拟种子，沿用 R07 种子（Mammen 修正仍用 bootstrap seed 20261231）；R09 不新增模拟种子，沿用 R07 的 20261226（Tobit LOD 基线/确认性/独立块）；R10 不新增模拟种子，沿用既有夹具与种子；R11 不新增模拟种子，新增测试全部使用固定种子（Python `default_rng`/`Xoshiro128SS`，JS mulberry32/`createRandom`）；R13 不新增模拟种子，provenance 记录 `refit_seed=20261240`、`boot_seed=20261231`、`B=19/99`、`stress_problems=240`；R19 不新增模拟种子，随机循环使用固定种子（`np.random.default_rng`）。各脚本按单元写 checkpoint，可断点续跑。
 
 ## 科学论文
 

@@ -1,6 +1,6 @@
 # R05：全代码复审与两阶段引擎强度优化（不新增功能）
 
-> **R08 勘误（2026-12-25）**：本文件 §五 的覆盖率表由 `validation/research_replication/r05_validation.py` 的 `merge()` 计算，当时误用 `F(1, m−4)`（m 为时间点数）作为阈值自由度，而非 `F(1, n_groups−4)=F(1,17)`；m=5 时用了 `F(1,1)=161.45`（正确 `F(1,17)=4.4513`）。同时 `tau2_dl` 分母为截距式 `Σa−Σa²/Σa`，与生产 `_heterogeneity` 的回归式 `Σ a_i(1−h_ii)` 不一致。R08 已修正脚本（`_fcrit()`、`_dl_denominator()`），但未重跑 8,000 数据集；本文件历史表保留不改写，覆盖率结论请以 R06/R07 修正后的结果为准（`docs/R07-optimization.md` §B1、§D5）。DL τ² 的现行口径见 `docs/R06-optimization.md` 与 `validation/models/two_stage_regoes.py` 的 `_heterogeneity`。
+> **R08 勘误（2026-12-25）**：本文件 §五 的覆盖率表由 `validation/research_replication/r05_validation.py` 的 `merge()` 计算，当时误用 `F(1, m−4)`（m 为时间点数）作为阈值自由度，而非 `F(1, n_groups−4)=F(1,17)`；m=5 时用了 `F(1,1)=161.45`（正确 `F(1,17)=4.4513`）。同时 `tau2_dl` 分母为截距式 `Σa−Σa²/Σa`，与生产 `_heterogeneity` 的回归式 `Σ a_i(1−h_ii)` 不一致。R08 已修正脚本（`_fcrit()`、`_dl_denominator()`），但未重跑 8,000 数据集；本文件历史表保留不改写，覆盖率结论请以 R06/R07 修正后的结果为准（`docs/R07-optimization.md` §B1、§D5）。R08 修正脚本重算结果见 `00-账本/R05-重算-2026-12-25.md`（只读台账，不在仓库）：adaptive-eb 整体 F 0.9499、mHK 0.9684、tau F 0.9267、联合 F 0.7925–0.8750；DL 分母修正后 tau2_dl 均值 0.006966→0.008452（+21.3%）。DL τ² 的现行口径见 `docs/R06-optimization.md` 与 `validation/models/two_stage_regoes.py` 的 `_heterogeneity`。
 
 日期：2026-12-20　·　验证程序 `1.2.0 → 1.3.0`　·　应用版本保持 `6.2.1`
 范围：`validation/models/two_stage_regoes.py`（核心引擎）、`validation/tests/test_r05_optimization.py`、
@@ -24,7 +24,7 @@
 | 4 | 同上 | `adaptive-eb` 用非稳健 `fitFDist`（Smyth 2004）；一个方差离群组会被过度收缩到先验，权重被高估 | 中高 | **已修**：limma 稳健超参数 `fitFDistRobustly`（Phipson et al. 2016），带"无离群则退化为 R04"守卫 |
 | 5 | 同上 | 区间只有模型内 F 参考；权重估计误差、残差异方差或组间额外变异下覆盖率不足（R03.4：`WLS_estimated` 在 m=5 仅 0.86） | 中高 | **已修**：HKSJ 标量膨胀的 `robust_profile_intervals`（灵敏度区间，永不更窄）+ HC3 因子诊断 |
 | 6 | 同上 | 无协方差/标准误/相关矩阵、无 Jacobian 条件数、无失拟检验、无影响诊断、无异质性统计量 | 中 | **已修**：`inference`、`diagnostics`、`heterogeneity`（加性字段） |
-| 7 | `validation/research_replication/recovery.py`、`expanded_coverage_v2–v5.py` | 模拟脚本自行复制 `model_jac`/`predict` 与受限拟合逻辑（v5 仅权重共享），与生产 `analyze` 存在漂移风险 | 中 | **已修（新研究）**：引擎导出 `fit_two_stage`/`profile_f_statistics`，`r05_validation.py` 全部调用生产函数；旧脚本保留用于历史复现 |
+| 7 | `validation/research_replication/recovery.py`、`expanded_coverage_v2–v5.py`（R07 已把 v1–v4 归档到 `validation/research_replication/archive/`，v5 留在上一级；见 `docs/R07-optimization.md` §A4） | 模拟脚本自行复制 `model_jac`/`predict` 与受限拟合逻辑（v5 仅权重共享），与生产 `analyze` 存在漂移风险 | 中 | **已修（新研究）**：引擎导出 `fit_two_stage`/`profile_f_statistics`，`r05_validation.py` 全部调用生产函数；旧脚本保留用于历史复现 |
 | 8 | `src/analysis/optimizers.js` `optimizeBounded` | 仅 DE + Nelder–Mead 无导数优化；研究预设每个拟合 1 400–2 800 次评价；`small` 预设 160 次预算直接 `FIT_NOT_CONVERGED`；`precision` 预设 9.3 s（8 曲线） | 高（冻结） | 记录，未改：改动会改变 6.2.1 科学哈希与黄金示例；建议下一应用版本改用带解析/数值 Jacobian 的箱约束 Gauss–Newton / LM（Moré 1978；Branch et al. 1999） |
 | 9 | `src/analysis/identifiability.js` `numericalJacobian` | 固定相对步长 `1e-4 × 参数界宽`（第 99、125 行）；协方差为"未标度局部几何"（第 492 行），无噪声标度 SE | 中（冻结） | 记录，未改：建议步长按 eps^(1/3) 标度并做中心差分；本引擎已用解析 Jacobian 与 `s²(J'J)⁻¹` |
 | 10 | `src/analysis/research-workflow.js` 第 568 行 | 轮廓阈值硬编码为渐近 `0.5·χ²₁(0.95)=1.9207`，与 Python 引擎的有限样本 F 参考不一致（n=352 时差异很小） | 低（冻结） | 记录，未改 |
@@ -203,7 +203,7 @@
 
 - `analyze` 单方法在 r02 夹具上约 **0.19–0.22 s**（R04 约 0.20–0.24 s；含 16 起点、完整轮廓+HKSJ 区间、留一影响诊断与 REML 异质性）。
   轮廓/诊断全部复用缓存；相比 R04 未增加数量级开销。
-- 既有 160 项 Python 测试全部通过；新增 23 项 R05 测试（合计 183 项，32.7 s）。Node 全量 **988 通过 / 0 失败**（修正交付包 `docs/R04-optimization.md` 既有的 claims-ledger 字面量告警后重跑；见 §一 #16）。`METHODS`、输出既有键、`profiles`/`grid_compatible` 语义不变。
+- 既有 160 项 Python 测试全部通过；新增 23 项 R05 测试（合计 183 项，32.7 s）。Node 全量 **988 通过 / 0 失败**（修正交付包 `docs/R04-optimization.md` 既有的 claims-ledger 字面量告警后重跑；见 §一 #16）。`METHODS`、输出既有键、`profiles`/`grid_compatible` 语义不变。（以上为 R05 当时测试口径；当前基线见 `validation/README.md` 与 `docs/R08-optimization.md`。）
 - 界面导出的 JSON 为加性字段；`local_research_server.py` 无需改动。
 
 ## 九、局限与后续
