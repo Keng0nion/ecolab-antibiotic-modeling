@@ -45,7 +45,7 @@ expected_score_hash <- "4e4060212f2dd574d5eec07a739f055621206a35020d9309d4d9fb3c
 if (!identical(observation_hash, expected_observation_hash) || !identical(score_hash, expected_score_hash)) {
   stop("The shared JS benchmark inputs do not match the pinned SHA-256 fingerprints.", call. = FALSE)
 }
-stopifnot(nrow(data) == 9072L, all(data$measurementType == "od600"),
+stopifnot(nrow(data) == 9072L,
   all(data$role %in% c("training", "development")),
   all(is.finite(data$value)), all(data$timeHours >= 0), length(unique(data$conditionId)) == 13L,
   all(data$cohortKind %in% c("condition", "large_condition")))

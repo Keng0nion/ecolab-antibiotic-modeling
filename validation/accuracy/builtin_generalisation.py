@@ -23,7 +23,6 @@ import argparse
 import json
 import math
 import statistics
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]

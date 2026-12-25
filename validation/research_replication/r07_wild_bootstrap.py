@@ -42,7 +42,7 @@ M_LIST = (12, 40)
 BOOT_SEED = 20261231
 
 
-def _boot_f(c, y, w, z_hat, sse_hat, rng):
+def _boot_f(c, y, w, z_hat, rng):
     """One wild-bootstrap replicate: return F_j* at z_hat (null = fitted curve)."""
     n = len(y)
     mu = predict(c, z_hat)
@@ -70,12 +70,12 @@ def _boot_f(c, y, w, z_hat, sse_hat, rng):
 
 def trial(task):
     scenario, m, regime, rep, B = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, rep)
+    rows, _, z_true, _ = simulate(scenario, m, regime, rep)
     groups = stage_one(rows)
     c = np.array([g["concentration"] for g in groups])
     y = np.array([g["slope"] for g in groups])
     n = len(y)
-    w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+    w, *_ = _adaptive_eb_full(groups, robust=True)
     t0 = time.perf_counter()
     fit = fit_two_stage(c, y, w)
     if fit is None:
@@ -90,7 +90,7 @@ def trial(task):
     t1 = time.perf_counter()
     Fstar = []
     for _ in range(B):
-        fb = _boot_f(c, y, w, fit["z"], fit["sse"], rng)
+        fb = _boot_f(c, y, w, fit["z"], rng)
         if fb is not None:
             Fstar.append(fb)
     t_boot = time.perf_counter() - t1

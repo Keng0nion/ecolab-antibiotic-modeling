@@ -2,8 +2,9 @@
 
 Compares the production ``fit_two_stage`` (OLS stage two) against a separate
 ``scipy.optimize.least_squares`` implementation written directly from Eq. (1) in
-natural-log parameter space, with deterministic multi-start.  No engine fitting code
-is imported except ``stage_one`` for the shared stage-one slopes.
+natural-log parameter space, with deterministic multi-start.  The production
+``stage_one`` and ``fit_two_stage`` are imported for the shared stage-one slopes and
+the engine timing comparison; the reference fit itself is independent.
 """
 from __future__ import annotations
 

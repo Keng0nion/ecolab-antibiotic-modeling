@@ -39,11 +39,10 @@ if str(_ROOT) not in sys.path:
 import numpy as np
 
 from validation.models.two_stage_regoes import (
-    NAMES, _analyze_groups, _stage_one_summary, _variance_trend, predict, stage_one, tobit_slope,
+    NAMES, _analyze_groups, _stage_one_summary, stage_one, tobit_slope,
 )
 
 LOD = 100.0
-LOG_LOD = math.log(LOD)
 LN10 = math.log(10.0)  # the engine works in log10 CFU/mL per hour; the paper's rates are ln-based
 
 
@@ -161,10 +160,8 @@ def main():
     files = sorted({r["file"] for r in obs})
 
     r_slopes = defaultdict(dict)
-    r_method = {}
     if a.r_slopes and a.r_slopes.exists():
         for r in csv.DictReader(a.r_slopes.open()):
-            r_method[(r["file"], float(r["dose"]))] = r["method"]
             try:
                 sl = float(r["slope"])
             except ValueError:

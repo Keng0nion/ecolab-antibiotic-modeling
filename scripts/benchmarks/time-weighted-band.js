@@ -6,6 +6,7 @@ import { createRandom } from "../../src/analysis/random.js";
 import { assertKnownOptions, resolveFileOption } from "../lib/release-utils.js";
 import { conformalOrderStatistic, wilsonInterval } from "./lib/prediction-coverage.js";
 import { weightsFor } from "./lib/time-weighted-band.js";
+import { optionValueFor } from "./lib/cli.js";
 
 // Time-weighted prediction band, evaluation only.
 //
@@ -26,20 +27,7 @@ import { weightsFor } from "./lib/time-weighted-band.js";
 const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
 assertKnownOptions(args, ["--replicates", "--json-out"]);
-const optionValue = (name) => {
-  const prefix = `${name}=`;
-  const inline = args.find((argument) => argument.startsWith(prefix));
-  if (inline !== undefined) {
-    const value = inline.slice(prefix.length);
-    if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
-    return value;
-  }
-  const index = args.indexOf(name);
-  if (index === -1) return null;
-  const value = args[index + 1];
-  if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
-  return value;
-};
+const optionValue = optionValueFor(args);
 const replicates = Number(optionValue("--replicates") ?? 2_000);
 if (!Number.isInteger(replicates) || replicates < 2) throw new Error("--replicates must be an integer of at least two.");
 const jsonPath = resolveFileOption(args, "--json-out", "data/derived/time-weighted-band.json", rootPath);

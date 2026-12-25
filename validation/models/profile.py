@@ -29,7 +29,7 @@ from typing import Callable, Mapping, Sequence
 import numpy as np
 from scipy.optimize import brentq, minimize
 
-from .observation import latent_fraction, profile_od_layer
+from .observation import profile_od_layer
 from .regoes_logistic import LN10
 from .registry import GrowthModelParameters
 
