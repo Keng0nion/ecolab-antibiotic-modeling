@@ -63,6 +63,7 @@ def test_workflows_pin_baseline_runtimes_and_gates():
     real_dataset = (WORKFLOWS / "real-dataset.yml").read_text(encoding="utf-8")
 
     for text in (validate_python, reproduce):
+        assert "runs-on: ubuntu-24.04" in text
         assert 'python-version: "3.12.7"' in text
         assert 'python-version: "3.12"' not in text
         assert "validation/requirements-lock.txt" in text
