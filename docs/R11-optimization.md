@@ -1,7 +1,7 @@
 # R11：测试强度与代码覆盖率（只新增测试，不改实现）
 
-日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.7.0`（R09 后；本轮不改版本号）
-工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r11`（分支 `r11-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`，R09 合并后已 rebase）
+日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.8.0`（R10 后；本轮不改版本号）
+工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r11`（分支 `r11-tests`，基于 `main @ 3cbc52af610cdf02a2936043d2cadedc376c97b5`，R10 合并后已 rebase）
 输入：`docs/coverage-report.md`、`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`00-账本/覆盖率审计-2026-12-25.md`、R11 调研（`~/.capy/work/r11/A-coverage.md`、`B-python-gaps.md`、`C-js-gaps.md`）。
 范围：只新增测试文件（Python 4 个、JS 4 个，共 **138 项**），补 Python 验证引擎与 JS 脚本的边界/属性/回归测试；按 Captain 批准用既有 `--update-tests` 把 `data/derived/coverage-baseline.json` 的 `expectedTests` 977 → 1050（单独提交，只改该字段）；同步文档。
 约束：不改 `src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；`data/` 仅 `coverage-baseline.json` 的 `expectedTests` 一个字段；不引入新依赖（本机无 hypothesis / fast-check / coverage / pytest-cov，属性测试用带种子随机循环）；不改论文结论数值。
@@ -15,10 +15,10 @@
 | A Python 验证引擎测试 | 新增 4 个文件 **69 项**：`test_r11_engine_properties.py`（23）、`test_r11_accuracy_properties.py`（21）、`test_r11_replication_scripts.py`（17）、`test_r11_regressions.py`（8）。覆盖 `validation/models/*` 退化/边界、`validation/accuracy/*`（此前 17 个模块 0 测试）、`validation/research_replication/*` 纯函数与小入口、R08 修复点相邻回归。 |
 | B JS 脚本测试 | 新增 4 个文件 **69 项**：`scripts/tests/r11-benchmark-lib.test.js`（19）、`scripts/tests/r11-coverage-gate.test.js`（14）、`scripts/tests/r11-scripts-contract.test.js`（22）、`scripts/benchmarks/tests/r11-benchmarks.test.js`（14）。覆盖 `scripts/benchmarks/lib/*` 属性/边界、`scripts/benchmarks/*` 报告不变量与 CLI 错误分支、`scripts/coverage-gate.js` 规则与 CLI、`scripts/lib/release-utils.js` / `xlsx-reader.js`、`check-version.js` / `audit-release.js` / `clean-dist.js` / `check-syntax.js` / `licence-deadline.js` / `serve-static.js` / `claims-ledger.js` / `build-core.js`。 |
 | C 覆盖率基线计数 | `data/derived/coverage-baseline.json` 的 `expectedTests` 977 → **1050**（`--update-tests`，单独提交，只改该字段）；`unloadedFiles` 与覆盖率数字未改。 |
-| 测试计数 | Node 20.19.0 `npm test`：**1048 passed / 0 failed / 2 skipped**（1050 tests，667.4 s，rebase 后；基线 979 passed + 2 skipped）；Python `pytest validation -q`：**330 passed**（R09 后 261 + R11 新增 69，200.26 s）。 |
+| 测试计数 | Node 20.19.0 `npm test`：**1048 passed / 0 failed / 2 skipped**（1050 tests，525.1 s，R10 合并后 rebase；基线 979 passed + 2 skipped）；Python `pytest validation -q`：**359 passed**（R10 后 290 + R11 新增 69，196.46 s）。 |
 | 覆盖率（Node） | 基线（`coverage-baseline.json`）：overall 行 94.39% / 分支 88.12% / 函数 95.75%，`branchesHit 10432/11838`。本轮全量 `test:coverage:lcov`（Node 20.19.0，并发 4，1050 tests / 1048 pass / 0 fail / 2 skipped，599.7 s）实测：overall 行 **93.69%** / 分支 **88.78%** / 函数 **95.67%**，`branchesHit 10806/12171`（**+374 hits**，分支 **+0.66pp**）；runner `all files` 行 **93.08%** / 分支 **88.90%** / 函数 **95.32%**（R09 前同树 CI runner all files 91.81 / 87.88 / 94.61，PR #1 run 51638380516）。行/函数百分比略降是分母增长（新计入 `claims-ledger.js` 391 行、`deposit-structure.js` 480 行、新测试文件 1055 行）；排除这 3 个新文件后行 94.50%（+0.11pp）、分支 88.68%（+0.56pp）。`scripts/benchmarks` 分支 86.86% → **92.23%**（1018 → 1330 hits）；`scripts/lib/xlsx-reader.js` 行 11.68% → **97.32%**、`release-utils.js` 分支 67.74% → **98.21%**、`coverage-gate.js` 分支 68.06% → **77.27%**。 |
-| 覆盖率（Python） | 改动前（16 个测试文件 / 181 项，`pycover.py`，R09 前代码）：目标 55 文件 **1774/10252 = 17.30%**；`two_stage_regoes.py` 89.00%；`accuracy/*` 0.00%；`research_replication/*` 17.63%（顶层）。改动后（同 16 文件 + 4 个新文件 / 250 项，rebase 后 R09 代码）：目标 55 文件 **4376/10359 = 42.24%**（+24.94pp）；`two_stage_regoes.py` **89.02%**（1094/1229）；`accuracy/*` **36.96%**（1669/4516）；`research_replication/*` **40.82%**（1561/3824，顶层）；`archive/*` 6.58% 不变。分母 10252 → 10359 是 R09 在 `two_stage_regoes.py` 与 `r07_tobit_lod.py` 新增 107 个可执行行。 |
-| 契约 | `paper_number_check.py --root <R07 证据包 inspection>` 通过；`check:version` 通过；`audit:release` 通过（scientific SHA-256 不变）；`src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用 6.2.1、验证程序 1.7.0 不变。 |
+| 覆盖率（Python） | 改动前（18 个既有测试文件 / 218 项，`pycover.py`，R10 代码）：目标 55 文件 **2353/10867 = 21.65%**；`two_stage_regoes.py` 90.50%；`accuracy/*` 0.00%；`research_replication/*` 19.06%（顶层）。改动后（同 18 文件 + 4 个新文件 / 287 项，R10 代码）：目标 55 文件 **4923/10867 = 45.30%**（+23.65pp）；`two_stage_regoes.py` **91.19%**（1584/1737）；`accuracy/*` **36.96%**（1669/4516）；`research_replication/*` **42.31%**（1618/3824，顶层）；`archive/*` 6.58% 不变。分母 10867 含 R09 新增 107 与 R10 在 `two_stage_regoes.py` 新增 508 个可执行行（R09 前为 10252）。 |
+| 契约 | `paper_number_check.py --root <R07 证据包 inspection>` 通过；`check:version` 通过；`audit:release` 通过（scientific SHA-256 不变）；`src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用 6.2.1、验证程序 1.8.0 不变。 |
 | 发现但未修复（记录） | 测试探索与代码审阅发现 2 个 `scripts/coverage-gate.js` 真实缺陷与若干验证脚本边界问题（见 §五）；本轮按「只新增测试」约束不改实现，除 §五 明确标注的钉住用例（`profile_od_layer_scipy` 负 OD、benchmark 库非有限输入 documented risk）外不把缺陷写成应然断言，留待后续轮次修复。 |
 
 ---
@@ -91,16 +91,16 @@
 4. **`scripts/licence-deadline.js:124`、`scripts/benchmarks/claims-ledger.js:387`、`scripts/benchmarks/deposit-structure.js` 的 `isMain` 判断**：直接比较 `process.argv[1] === fileURLToPath(import.meta.url)`，未做 realpath；macOS 经 `/tmp` 或 `/var` 符号链接绝对路径调用时静默不执行（退出 0、无输出）。建议比较前 `realpathSync`。
 5. **`scripts/benchmarks/*.js` 数值选项等号形式被静默忽略**：`--replicates=20` 等被 `assertKnownOptions` 接受但本地 `optionValue` 只认空格形式，回退默认值（2000/20000 等）。新测试一律用空格形式。
 6. **`scripts/benchmarks/lib/prediction-coverage.js` 非有限输入**：`weightsFor([0, NaN])` 静默落到 epsilon 下限、`weightsFor([0, Infinity])` 返回 NaN、`ar1Residuals(rng, 0, ...)` 返回长度 1、`simulateCoverage({phi: -1})` 按 IID 处理、`betaReference(Infinity, 1)` 返回 NaN；`scripts/serve-static.js` 的 `safePath` 只做词法校验（root 内符号链接可指向 root 外）。测试只钉住当前行为并标注风险（修复时需同步更新 `scripts/tests/r11-benchmark-lib.test.js` 的对应断言），未断言漏洞为正确。
-7. **Python 验证脚本边界**：`validation/accuracy/k_shot_prediction.py:341` `select(..., "spread")` 用字符串 id 与整数下标集合比较，`test` 恒等于全部 `unit_ids`（训练曲线留在测试集）；`validation/models/profile.py` `latent_fractions_at` 大 t 溢出 nan；`regoes_logistic.advance_population_log_odds` 负时长不校验；`simulate_piecewise` 未排序 `sample_times` 不报错；`no_drug_growth_curve` 大 t `OverflowError`；`growth_curves.maximum_od_slope` 未知模型静默；`fit_direct_od([])` 除零；`profile_grid` 等界报错晦涩；`fit_latent_growth([], ...)` TypeError；`_analyze_groups([])` 除零；`_heterogeneity(sse=0)` 崩溃；`ridge_profile.profile` 完美曲线除零；`select(..., k=0, "spread")` 除零；`partial_pooling_n0._sd` 单值除零；`builtin_generalisation.percentile_nearest_rank([])` IndexError；`observation.profile_od_layer_scipy` 不校验负 OD；`r06_real_data.paper_stage_rows` 多条 h=0 不折叠；`formal_coverage.trial` 返回 `numpy.bool_`。除 `profile_od_layer_scipy` 负 OD 用例记录当前返回（`baseline_od=0.0`、`active_constraint="baselineOd_lower_bound"`）外，测试未把上述崩溃/错误行为写成应然断言；修复负 OD 校验时需同步更新 `validation/tests/test_r11_engine_properties.py` 的该断言。
+7. **Python 验证脚本边界**：`validation/accuracy/k_shot_prediction.py:341` `select(..., "spread")` 用字符串 id 与整数下标集合比较，`test` 恒等于全部 `unit_ids`（训练曲线留在测试集）；`validation/models/profile.py` `latent_fractions_at` 大 t 溢出 nan（R10 已修复为饱和极限）；`regoes_logistic.advance_population_log_odds` 负时长不校验；`simulate_piecewise` 未排序 `sample_times` 不报错；`no_drug_growth_curve` 大 t `OverflowError`；`growth_curves.maximum_od_slope` 未知模型静默；`fit_direct_od([])` 除零；`profile_grid` 等界报错晦涩；`fit_latent_growth([], ...)` TypeError；`_analyze_groups([])` 除零；`_heterogeneity(sse=0)` 崩溃；`ridge_profile.profile` 完美曲线除零；`select(..., k=0, "spread")` 除零；`partial_pooling_n0._sd` 单值除零；`builtin_generalisation.percentile_nearest_rank([])` IndexError；`observation.profile_od_layer_scipy` 不校验负 OD；`r06_real_data.paper_stage_rows` 多条 h=0 不折叠；`formal_coverage.trial` 返回 `numpy.bool_`。除 `profile_od_layer_scipy` 负 OD 用例记录当前返回（`baseline_od=0.0`、`active_constraint="baselineOd_lower_bound"`）外，测试未把上述崩溃/错误行为写成应然断言；修复负 OD 校验时需同步更新 `validation/tests/test_r11_engine_properties.py` 的该断言。
 
 ---
 
 ## 六、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **1048 pass / 0 fail / 2 skipped**（1050 tests，667.4 s，rebase 后；基线 979 pass + 2 skipped）；新增 4 个 JS 测试文件单独运行 **69 pass / 0 fail**（13.1 s）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，见 §七）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **330 passed**（R09 后 261 + R11 新增 69；200.26 s，rebase 后）；新增 4 个 Python 测试文件单独运行 **69 passed**（23.75 s，rebase 后）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **1048 pass / 0 fail / 2 skipped**（1050 tests，525.1 s，R10 合并后 rebase；基线 979 pass + 2 skipped）；新增 4 个 JS 测试文件单独运行 **69 pass / 0 fail**（13.1 s）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，见 §七）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **359 passed**（R10 后 290 + R11 新增 69；196.46 s，R10 合并后 rebase）；新增 4 个 Python 测试文件单独运行 **69 passed**（10.05 s，R10 合并后 rebase；其中 `test_r11_regressions.py` 的 `_Profile` 重试与 `_find_endpoint` 非有限回退断言已按 R10 语义更新）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
-- **红线核对**：`git diff --name-only` 无 `src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动；既有测试文件零改动；`data/` 仅 `data/derived/coverage-baseline.json` 的 `expectedTests`（单独提交）；应用版本 6.2.1、验证程序 1.7.0 不变。
+- **红线核对**：`git diff --name-only` 无 `src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动；既有测试文件零改动；`data/` 仅 `data/derived/coverage-baseline.json` 的 `expectedTests`（单独提交）；应用版本 6.2.1、验证程序 1.8.0 不变。
 
 ---
 
@@ -108,13 +108,13 @@
 
 同一设备、同一命令、同一 Node 20.19.0 / Python 3.12.7；设备为共享 8GB MacBook Air，负载波动大，耗时仅作参考，**通过计数与逐字节一致性是契约**。
 
-| 指标 | 改动前（main @ cbd94d2，R09 后） | 改动后（r11-tests） | 说明 |
+| 指标 | 改动前（main @ 3cbc52a，R10 后） | 改动后（r11-tests） | 说明 |
 | --- | --- | --- | --- |
-| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests；R09 589.5 s，R08 707.1 s） | **1048 pass / 0 fail / 2 skipped**（1050 tests，667.4 s，rebase 后） | 新增 69 项 JS 测试；耗时差异主要来自设备负载 |
-| `pytest validation -q` | 261 passed（R09 后） | **330 passed**（200.26 s，rebase 后） | 新增 69 项 Python 测试；耗时差异主要来自设备负载 |
+| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（981 tests；R09 589.5 s，R08 707.1 s） | **1048 pass / 0 fail / 2 skipped**（1050 tests，525.1 s，R10 合并后 rebase） | 新增 69 项 JS 测试；耗时差异主要来自设备负载 |
+| `pytest validation -q` | 290 passed（R10 后） | **359 passed**（196.46 s，R10 合并后 rebase） | 新增 69 项 Python 测试；耗时差异主要来自设备负载 |
 | 新增测试文件 | 0 | 8（Python 4 + JS 4） | 138 项 |
 | Node 覆盖率（`test:coverage:lcov` + `coverage:gate`） | 基线：overall 行 94.39 / 分支 88.12 / 函数 95.75，`branchesHit 10432/11838`；R09 前 CI（run 51646160910）：93.44 / 88.16 / 95.54，`10577/11997` | **overall 行 93.69 / 分支 88.78 / 函数 95.67，`branchesHit 10806/12171`**（+374 hits，分支 +0.66pp）；runner `all files` 93.08 / 88.90 / 95.32（R09 前同树 CI runner all files 91.81 / 87.88 / 94.61，PR #1 run 51638380516） | 见 §七注；`coverage:gate --report-only` 无 `branches-hit-loss`，仅剩已知 `new-unloaded-file` ×2 |
-| Python 行覆盖率（`pycover.py`） | 55 文件 1774/10252 = 17.30%；two_stage 89.00%；accuracy 0.00%；research_replication 17.63%（顶层） | 55 文件 **4376/10359 = 42.24%**；two_stage **89.02%**；accuracy **36.96%**；research_replication **40.82%**（顶层）；archive 6.58% | 同口径 20 个测试文件 / 250 项（pycover 98.9 s，rebase 后 R09 代码；分母 10252 → 10359 为 R09 新增 107 个可执行行） |
+| Python 行覆盖率（`pycover.py`） | 55 文件 2353/10867 = 21.65%；two_stage 90.50%；accuracy 0.00%；research_replication 19.06%（顶层） | 55 文件 **4923/10867 = 45.30%**；two_stage **91.19%**；accuracy **36.96%**；research_replication **42.31%**（顶层）；archive 6.58% | 同口径 18 个既有测试文件（218 项）+ 4 个新文件（287 项），R10 代码（pycover 235.6 s / 222.2 s）；分母 10867 含 R09 新增 107 与 R10 新增 508 个可执行行 |
 | `paper_number_check.py` | 通过（exit 0） | 通过（exit 0） | 论文数值未改 |
 | `check:version` | 通过 | 通过 | 应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0 |
 | `audit:release` | 通过（scientific SHA-256 `0d246a8d…`） | 通过（scientific SHA-256 不变） | 见 §六 |
@@ -162,17 +162,17 @@
 | `scripts/benchmarks/deposit-structure.js` | 13.96 | 66.67（2/3） | 11.11 | 合成夹具跑副本（同 clean-dist 限制） |
 | `scripts/check-version.js` | 65.85 | 30.77 | 100.00 | 错误路径跑夹具副本 |
 
-### 7.3 Python 行覆盖率（`pycover.py`，同口径 20 个测试文件 / 250 项）
+### 7.3 Python 行覆盖率（`pycover.py`，R10 代码：18 个既有测试文件 218 项 → 加 4 个新文件 287 项）
 
 | 范围 | 文件数 | 改动前 | 改动后 | 变化 |
 | --- | ---: | --- | --- | --- |
-| `validation/models/two_stage_regoes.py` | 1 | 1060/1191 = 89.00% | **1094/1229 = 89.02%** | +0.02pp（R09 新增 38 个可执行行） |
+| `validation/models/two_stage_regoes.py` | 1 | 1572/1737 = 90.50% | **1584/1737 = 91.19%** | +0.69pp（R10 新增 508 个可执行行） |
 | `validation/accuracy/*.py` | 17 | 0/4516 = 0.00% | **1669/4516 = 36.96%** | +36.96pp |
-| `validation/research_replication/*.py`（顶层） | 32 | 662/3755 = 17.63% | **1561/3824 = 40.82%** | +23.19pp（R09 在 `r07_tobit_lod.py` 新增 69 个可执行行） |
+| `validation/research_replication/*.py`（顶层） | 32 | 729/3824 = 19.06% | **1618/3824 = 42.31%** | +23.25pp |
 | `validation/research_replication/archive/*.py` | 5 | 52/790 = 6.58% | 52/790 = 6.58% | 0 |
-| **目标合计** | **55** | **1774/10252 = 17.30%** | **4376/10359 = 42.24%** | **+24.94pp** |
+| **目标合计** | **55** | **2353/10867 = 21.65%** | **4923/10867 = 45.30%** | **+23.65pp** |
 
-> **覆盖率口径注**：Node 覆盖率以 `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=4 --test-reporter=spec --test-reporter=lcov`（Node 20.19.0，安静时段单跑）实测为准：1050 tests / 1048 pass / 0 fail / 2 skipped，599.7 s，`coverage.lcov` 1.7 MB；`package.json` 的 `test:coverage:lcov` 默认并发 8 在本机共享负载下曾使 `release.test.js`、`kill-workflow.test.js`、`research-replay.test.js` 撞 600 s 预算（与 `docs/coverage-report.md` 记录一致），并发 4 安静时段完整通过。`coverage:gate` 的 `overall` 只统计 10 个受跟踪目录（`src/analysis`、`src/app`、`src/app/research`、`src/app/workers`、`src/cli`、`src/model`、`src/registry`、`src/experiment`、`src`、`scripts/benchmarks`），`scripts/lib/*`、`scripts/coverage-gate.js` 等不计入 `overall`，其提升体现在 runner 的 `all files` 与逐文件数字。Python 行覆盖率用 `~/.capy/work/r11/pycover.py`（仅标准库 `sys.settrace`，可执行行由 `co_lines()` 推导），与 coverage.py 口径可能有 1–2 行差异；改动前后使用同一组 16 个既有测试文件 + 4 个新测试文件（250 项）；改动前数字测于 R09 前代码（pycover 178.1 s），改动后数字测于 rebase 后 R09 代码（pycover 98.9 s，250 passed）。
+> **覆盖率口径注**：Node 覆盖率以 `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=4 --test-reporter=spec --test-reporter=lcov`（Node 20.19.0，安静时段单跑）实测为准：1050 tests / 1048 pass / 0 fail / 2 skipped，599.7 s，`coverage.lcov` 1.7 MB；`package.json` 的 `test:coverage:lcov` 默认并发 8 在本机共享负载下曾使 `release.test.js`、`kill-workflow.test.js`、`research-replay.test.js` 撞 600 s 预算（与 `docs/coverage-report.md` 记录一致），并发 4 安静时段完整通过。`coverage:gate` 的 `overall` 只统计 10 个受跟踪目录（`src/analysis`、`src/app`、`src/app/research`、`src/app/workers`、`src/cli`、`src/model`、`src/registry`、`src/experiment`、`src`、`scripts/benchmarks`），`scripts/lib/*`、`scripts/coverage-gate.js` 等不计入 `overall`，其提升体现在 runner 的 `all files` 与逐文件数字。Python 行覆盖率用 `~/.capy/work/r11/pycover.py`（仅标准库 `sys.settrace`，可执行行由 `co_lines()` 推导），与 coverage.py 口径可能有 1–2 行差异；R10 合并后重测：改动前用 18 个既有测试文件（含 R09 8 项与 R10 29 项，共 218 项，pycover 235.6 s），改动后用同 18 文件 + 4 个新文件（287 项，pycover 222.2 s），均测于 R10 代码；R09 合并后（R09 代码、20 文件 / 250 项）的旧口径为 1774/10252 = 17.30% → 4376/10359 = 42.24%，因 R10 在 `two_stage_regoes.py` 新增 508 个可执行行而更新为上表。
 
 ---
 
@@ -220,14 +220,16 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 九、交付物
 
-- 源码树（分支 `r11-tests`，worktree `worktrees/r11`）：新增 8 个测试文件、`docs/R11-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`data/derived/coverage-baseline.json`（仅 `expectedTests`）；rebase 后提交 `6abb10c`（测试+文档）、`c5d751d`（`expectedTests` 1050，单独提交），文档同步提交位于 `c5d751d` 之后（HEAD），见 §十。
+- 源码树（分支 `r11-tests`，worktree `worktrees/r11`）：新增 8 个测试文件、`docs/R11-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`data/derived/coverage-baseline.json`（仅 `expectedTests`）；R10 合并后提交 `f5b85ab`（测试+文档）、`3a7b2d8`（`expectedTests` 1050，单独提交）、`9806e0a`（R09 合并后文档同步）、R10 语义测试适配与文档同步提交（HEAD），见 §十。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R11-立项.md`、`R11-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
 - 调研与基准日志：`~/.capy/work/r11/`（`A-coverage.md`、`B-python-gaps.md`、`C-js-gaps.md`、`pycover.py`、`after-npm-test.log`、`after-coverage.log`、`after-build-audit.log`、`py-coverage-after.json` 等）。
 
 ---
 
-## 十、R09 合并后 rebase 记录
+## 十、合并后 rebase 记录
+
+### 10.1 R09 合并后 rebase（2026-12-25）
 
 - **基线**：R09 合并后 `origin/main` = `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（PR #2 merge commit）；`git fetch origin main` 确认后执行 `git rebase origin/main`。
 - **冲突文件（4 个）与解决**：
@@ -244,4 +246,25 @@ npm run build:core && npm run build:web && npm run audit:release
   - `npm run audit:release` → 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件，R09 后 90 + R11 文档 1）。
   - Python 行覆盖率（`pycover.py`，同口径 20 个测试文件 / 250 项，rebase 后 R09 代码）：250 passed（98.35 s）；目标 55 文件 **4376/10359 = 42.24%**；`two_stage_regoes.py` 1094/1229 = 89.02%；`accuracy/*` 1669/4516 = 36.96%；`research_replication/*` 顶层 1561/3824 = 40.82%；`archive/*` 52/790 = 6.58%。
 - **红线核对**：`git diff --name-only cbd94d2..HEAD` 共 14 个文件（8 个新测试 + 6 个文档/基线），无 `src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、`package.json`、`validation/__init__.py` 改动；既有测试零改动；`data/` 仅 `data/derived/coverage-baseline.json` 的 `expectedTests`（`c5d751d` 单独提交，只改该字段）。
-- **R13 合并后再次 rebase 的待办**：按 Captain 通知，R13 先于 R11 合并，其语义为准：`--allow-loss=0` 且无损失时应 exit 2、stderr 含 `no branch hits were lost`（不是 exit 0 记录零损失 allowance）；`lossAllowances` 条目应含 `directories: []`。届时需更新 `scripts/tests/r11-coverage-gate.test.js` 的对应断言（零损失用例、allowance 期望对象）；审阅 R13 工作树另发现 `parseTestSummary` 缺 `fail`/`cancelled` 返回 `null`（待 R13 合并后核实并同步该用例）。R13 新增 Node 测试后实际测试数将高于 1050，需按实际重新对齐 `expectedTests`（需 Captain 批准 data/ 改动）并更新文档计数。
+### 10.2 R10 合并后 rebase（2026-12-25）
+
+- **基线**：R10 合并后 `origin/main` = `3cbc52af610cdf02a2936043d2cadedc376c97b5`（PR #4 merge commit）；`git fetch origin main` 确认后执行 `git rebase origin/main`。
+- **冲突文件（4 个）与解决**：
+  - `docs/INDEX.md`：以 R10 版为基（78 份文档、编号 1–76），插入 R11 行 16，R10→17、R09→18、…、deviations→77；R10 行改「历史记录（R10 轮）」，R11 行「**R11 本轮**」现行；顶部 79 份、版本行「验证程序 `1.8.0`（R10；R11 测试与覆盖率轮不改版本）」；注「上表 1–77 行…78 份…共 79 份」；changelog 描述 R03–R11；现行列表 R11-optimization、R10-optimization、…、deviations；历史记录 R04–R10；`ls docs/*.md` = 79。
+  - `docs/changelog.md`：R11 条目在前、R10 条目居中、R09 条目在后；R11 标题「验证程序保持 1.8.0（R10 后）」；Python 计数「基线 290（R10 后）→ **359 passed**」；INDEX 79 份；验证行 `pytest validation -q` 359 passed。
+  - `SOURCE-README.md`：以 R10 版为基合并 R11：intro 加 R11 句子；docs 列表加 `R11-optimization.md`；版本 `1.0.0 → 1.8.0`（R10 1.8.0；R11 保持 1.8.0）；docs 行 `R04–R10-optimization.md`、`R11-optimization.md`；R11 摘要表在 R10 摘要前；`pytest` 行改「359 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R11 新增 69）」；R10 命令块后追加 R11 命令块；种子行合并 R10 与 R11 说明。
+  - `validation/README.md`：tests 行「当前 359 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R11 新增 69」；results 行「当前验证程序 1.8.0」；R09 说明后补 R10 说明与 R11 说明。
+- **测试适配（R10 语义为准）**：R10 改变 `_Profile.eval`（失败后从 `z_best`/盒中点重试）与 `_find_endpoint`（非有限 delta 视为失败拟合，返回最后一个可信 inside 点并记录 `fit_failed=True`，不再返回 inf）；`validation/tests/test_r11_regressions.py::test_profile_failed_cache_and_endpoint_inf_bisection` 已按 R10 语义更新（失败重试 2 次调用、`retries=1`、`retry_successes=0`；StepProfile 返回 `0 < q < 0.1`、`delta=0.0`、`fit_failed=True`），其余 68 项无需改动。
+- **rebase 后提交**：`f5b85ab`（R11: add Python and JS test coverage for validation engine and scripts，含冲突解决）、`3a7b2d8`（R11: raise coverage baseline expectedTests to 1050，单独提交只改该字段）、`9806e0a`（R11: sync docs with R09 merge）、R10 语义测试适配与文档同步提交（HEAD）。
+- **rebase 后验证（亲自复跑）**：
+  - Python 3.12.7 `pytest validation -q` → **359 passed**（R10 后 290 + R11 新增 69；196.46 s）；R11 4 个 Python 测试文件单独 **69 passed**（10.05 s）。
+  - Node 20.19.0 `npm test`（共享锁 `/tmp/ecolab-heavy.lock` 串行）→ **1048 pass / 0 fail / 2 skipped**（1050 tests，525.1 s）。
+  - `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
+  - `npm run check:version` → 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）。
+  - `npm run audit:release` → 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件，R10 后 91 + R11 文档 1）。
+  - Python 行覆盖率（`pycover.py`，R10 代码）：改动前 18 个既有测试文件 / 218 项（235.6 s）→ 改动后同 18 文件 + 4 个新文件 / 287 项（222.2 s）；目标 55 文件 **2353/10867 = 21.65% → 4923/10867 = 45.30%**；`two_stage_regoes.py` 90.50% → 91.19%；`accuracy/*` 0.00% → 36.96%；`research_replication/*` 顶层 19.06% → 42.31%；`archive/*` 6.58% 不变。
+- **红线核对**：`git diff --name-only 3cbc52a..HEAD` 共 14 个文件（8 个新测试 + 6 个文档/基线），无 `src/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、`package.json`、`validation/__init__.py` 改动；既有测试零改动；`data/` 仅 `data/derived/coverage-baseline.json` 的 `expectedTests`（`3a7b2d8` 单独提交，只改该字段）。
+
+### 10.3 R13 合并后待办
+
+- 按 Captain 通知，R13 先于 R11 合并，其语义为准：`--allow-loss=0` 且无损失时应 exit 2、stderr 含 `no branch hits were lost`（不是 exit 0 记录零损失 allowance）；`lossAllowances` 条目应含 `directories: []`。届时需更新 `scripts/tests/r11-coverage-gate.test.js` 的对应断言（零损失用例、allowance 期望对象）；审阅 R13 工作树另发现 `parseTestSummary` 缺 `fail`/`cancelled` 返回 `null`（待 R13 合并后核实并同步该用例）。R13 新增 Node 测试后实际测试数将高于 1050，需按实际重新对齐 `expectedTests`（需 Captain 批准 data/ 改动）并更新文档计数。

@@ -55,7 +55,7 @@ def test_box_context_nested_and_exception_restores():
 
 
 # --------------------------------------------------------------------------- #
-# D2: failed profile cache and infinite-jump endpoint bisection
+# D2: failed profile retry cache and non-finite endpoint fallback
 # --------------------------------------------------------------------------- #
 
 def test_profile_failed_cache_and_endpoint_inf_bisection(monkeypatch):
@@ -78,21 +78,27 @@ def test_profile_failed_cache_and_endpoint_inf_bisection(monkeypatch):
         assert profile.failed == 1
         assert profile.eval(0.5) == (np.inf, None, False)
         assert profile.failed == 1
-        assert len(calls) == 1
+        assert profile.retries == 1
+        assert profile.retry_successes == 0
+        assert len(calls) == 2
     assert ts._restricted_fit is original
 
     class StepProfile:
         j = 0
         z_best = np.zeros(4)
 
+        def __init__(self):
+            self.endpoint_records = {}
+
         def delta(self, q):
             return 0.0 if q < 0.1 else float("inf")
 
-    q, at_bound, delta = ts._find_endpoint(StepProfile(), 0.5, 1, 0.0)
-    assert q == pytest.approx(0.10000028, abs=1e-6)
-    assert q > 0.1
+    step = StepProfile()
+    q, at_bound, delta = ts._find_endpoint(step, 0.5, 1, 0.0)
+    assert 0.0 < q < 0.1
     assert at_bound is False
-    assert math.isinf(delta)
+    assert delta == 0.0
+    assert step.endpoint_records[(1, 0.5)]["fit_failed"] is True
 
 
 # --------------------------------------------------------------------------- #
