@@ -101,7 +101,7 @@
 
 ### C-01/C-02 环境说明与锁定
 
-- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（本地兼容；R13 起 CI 改为安装 `validation/requirements-lock.txt`，见 R13 分支文档）。
+- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（本地兼容；R13 起 `python-reproduce` 安装 `validation/requirements-lock.txt`，`validate-python` 使用 `validation/requirements.txt`，见 `docs/R13-optimization.md`）。
 - 环境说明（R08 当时记录 + R12 更正）：R08 当时把 R07 证据包记为 Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4，把当前基线验证环境记为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，两套分别记录（`docs/R07-optimization.md` §十、`validation/research_replication/README.md`、`validation/README.md`、`SOURCE-README.md`、lock 文件）。**R12 核实 zip 后更正**：R07 证据包实际为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4 / Node 20.19.0（`launcher.json`、11 个阶段 `config.json`、`inspection/README-REPORT.md` 第 15–20 行；`acceptance-ledger` L28–L44），与当前基线同一套 Python 栈；3.13.12 / 2.5.5 / 1.18.1 / 3.1.2 / 8.4.2 / 22.23.4 是预同步基线检查环境（`inspection/evidence/baseline-state.md` 第 5–6 行；`acceptance-ledger` L01–L08、L11–L27）与 archived validation-all 运行（`inspection/evidence/validation-all/run_manifest.json`；论文 §4a 所称 earlier validation manifest）的记录，不是 R07 证据包环境。
 - `docs/R07-optimization.md` §十 注明 `matplotlib` 仅 `paper_tables.py` 需要，为可选依赖。
 

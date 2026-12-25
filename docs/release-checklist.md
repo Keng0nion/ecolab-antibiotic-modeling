@@ -1,6 +1,6 @@
 # Ecolab release checklist / 发布检查表
 
-> **2026-12-25 注记（R12）**：本文件顶部「未发布」节是 **2026-12-09 的快照**（650 项 / 90.10% / 83.42% / 93.96%），保留作历史记录。当前 main @ 1221907 基线为 981 tests（979 pass + 2 skipped），`data/derived/coverage-baseline.json` 的 `expectedTests` 为 977（R11 已获 Captain 批准、合并后对齐到当前实际测试数）；最新 CI run `51646160910` gate overall 行 93.44% / 分支 88.16% / 函数 95.54%。当前覆盖率口径见 [代码覆盖率报告](./coverage-report.md) 的「当前基线快照」。
+> **2026-12-25 注记（R12）**：本文件顶部「未发布」节是 **2026-12-09 的快照**（650 项 / 90.10% / 83.42% / 93.96%），保留作历史记录。R11/R13 已合并（`origin/r11-tests` @ `b62f1bf`）：`data/derived/coverage-baseline.json` 的 `expectedTests` 为 **1061**，Node **1061 tests（1059 pass + 2 skipped）**、pytest **420 passed**、JS **226** 文件。R11/R13 合并前 main @ 1221907 基线为 981 tests（979 pass + 2 skipped）、`expectedTests` 977；该快照 CI run `51646160910` gate overall 行 93.44% / 分支 88.16% / 函数 95.54%。当前覆盖率口径见 [代码覆盖率报告](./coverage-report.md) 的「当前基线快照」。
 
 ## 未发布：预测带覆盖率口径修正（2026-12-09 快照）/ Unreleased: prediction-band coverage semantics (2026-12-09 snapshot)
 
