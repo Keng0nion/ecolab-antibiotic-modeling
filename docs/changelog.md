@@ -1,5 +1,16 @@
 # Changelog
 
+## R11（测试强度与代码覆盖率，2026-12-25）
+
+### 只新增测试与覆盖率基线计数对齐（应用版本保持 6.2.1；验证程序保持 1.8.0（R10 后；R13、R19 保持）；不改实现）
+
+- **Python 验证引擎测试**：新增 `validation/tests/test_r11_engine_properties.py`（23 项，models 退化/边界/属性）、`test_r11_accuracy_properties.py`（21 项，`validation/accuracy/*` 17 个模块此前 0 测试）、`test_r11_replication_scripts.py`（17 项，`research_replication/*` 纯函数与小入口）、`test_r11_regressions.py`（8 项，状态恢复/错误路径/回归）。Python 基线 351（R13 后：R10 后 290 + R19 新增 52 + R13 新增 9）→ **420 passed**。
+- **JS 脚本测试**：新增 `scripts/tests/r11-benchmark-lib.test.js`（19 项，benchmarks 库属性/边界）、`scripts/tests/r11-coverage-gate.test.js`（14 项，门禁规则与 CLI）、`scripts/tests/r11-scripts-contract.test.js`（22 项，`release-utils`/`xlsx-reader`/`check-version`/`audit-release`/`clean-dist`/`check-syntax`/`licence-deadline`/`serve-static`/`generate-example-research`/`claims-ledger`/`build-core`）、`scripts/benchmarks/tests/r11-benchmarks.test.js`（14 项，benchmark 报告不变量/CLI 错误分支/deposit-structure 合成夹具）。Node 20.19.0 基线 990 passed + 2 skipped（992 tests，R13 后）→ **1059 passed + 2 skipped**（1061 tests）。
+- **覆盖率基线计数**：按 Captain 批准用既有 `--update-tests` 单独提交 `data/derived/coverage-baseline.json` 的 `expectedTests` 977 → 1061（R13 新增 11 项 + R11 新增 69 项；只改该字段，不改 `unloadedFiles`/覆盖率数字）。
+- **文档**：新增 `docs/R11-optimization.md`；`docs/INDEX.md` 加入 R11 并重排编号（81 份顶层文档含索引，含 R13、R19）；`docs/changelog.md` 加 R11 条目并补 R19 条目；`SOURCE-README.md`、`validation/README.md` 同步测试计数与 R11 摘要。
+- **发现未修复**：新测试暴露 `scripts/coverage-gate.js` 的 `end_of_record` 解析与 `--allow-loss`/`--update-tests` 组合守卫缺陷等（见 `docs/R11-optimization.md` §五）；R13 已修复 `end_of_record`、组合守卫、`parseTestSummary` 缺字段与 `isMain`，R11 测试已按 R13 语义同步；其余按「只新增测试」约束不改实现。
+- **验证**（R13 合并后 rebase 到新 main，保留 R10 的 1.8.0 与 R13/R19 文档/计数）：Node 20.19.0 `npm test` 1059 pass / 0 fail / 2 skipped（1061 tests）；`pytest validation -q` 420 passed；`paper_number_check.py` 通过；`check:version`、`audit:release` 通过；`src/`、`paper/`、`index.html`、`schemas/`、既有测试零改动。详见 `docs/R11-optimization.md`。
+
 ## R13（可复现基础设施与 CI 门禁，2026-12-25）
 
 ### 可复现基础设施与 CI 门禁（应用版本保持 6.2.1；验证程序 1.8.0（R10 合并后保持）；不改 JS 应用/科学核心）
@@ -14,6 +25,15 @@
 - **测试**：新增 `scripts/tests/r13-gate-hardening.test.js` 11 项、`validation/tests/test_r13_repro_infra.py` 7 项、`validation/tests/test_r13_tobit_boundary.py` 2 项；既有测试零改动；Node 981 → **992 tests**（990 pass + 2 skipped），Python 253 → **351 passed**（含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项、R13 新增 9 项）。
 - **文档/版本**：新增 `docs/R13-optimization.md`；`docs/INDEX.md` 加 R13 并补 R19 行（80 份顶层文档，编号 1–78 顺延）、`docs/changelog.md` 加 R13 条目；`docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文更新；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步；验证程序保持 `1.8.0`（R10），应用 6.2.1 与发布哈希不变。
 - **验证**：Node 20.19.0 `npm test` 990 passed + 2 skipped（992 tests）；Python `pytest validation -q` 351 passed；`paper_number_check.py --self-check` 与 `--root <R07 报告证据包>` 通过；`check:version`、`check:syntax`（226 个 JS 文件）、`audit:release`（Markdown 93；scientific `0d246a8d…` 不变）、`check:reproducible`（180 文件，aggregate `396bde9b…`）通过；`dist/core`/`dist/web` SHA-256 清单与改动前逐字节相同；CI 首次 `ubuntu-latest` 无 Python 3.12.7 构建；`ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 4 项跨平台数值差异失败；`macos-14` runner 不可用，已按 Captain 回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`。详见 `docs/R13-optimization.md` §八。
+
+## R19（Python 引擎属性与模糊测试，2026-12-25）
+
+### 只新增测试（应用版本保持 6.2.1；验证程序保持 1.8.0（R10 合并后；R19 分支基于 R09 合并后 main，文档中的 1.7.0 为当时口径）；不改实现）
+
+- **Python 属性/模糊测试**：新增 `validation/tests/test_r19_engine_fuzz.py`（29 项，`two_stage_regoes.py`）与 `validation/tests/test_r19_models_fuzz.py`（23 项，`profile.py`、`observation.py`、`regoes_logistic.py`、`growth_curves.py`、`curve_meta.py`、`registry.py`），共 **52 项**；固定种子随机循环与不变量断言；无新依赖。
+- **发现的缺陷（只记录不修）**：在 main 上确认 75 项缺陷/输入校验缺口（A 组 12 项由 R10 修复；B 组 63 项记录在 `docs/R19-optimization.md` §四）。
+- **测试结果**：新增 52 项单跑 52 passed；全量 `pytest validation -q` 313 passed（R19 分支基线 261 + 52）；Node 20.19.0 `npm test` 979 passed + 2 skipped（981 tests，本轮不改 JS）。
+- **文档**：新增 `docs/R19-optimization.md`；`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 未改（由 R11、R12 统一同步）。
 
 ## R10（验证程序 1.8.0，2026-12-25）
 
