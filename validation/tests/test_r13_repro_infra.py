@@ -37,8 +37,19 @@ def test_requirements_lock_satisfies_requirements_ranges():
     assert locked == {"numpy": "1.26.4", "scipy": "1.13.1", "pandas": "2.2.2", "pytest": "7.4.4"}
 
 
-def test_requirements_lock_matches_installed_baseline():
+def test_requirements_lock_matches_installed_baseline(monkeypatch):
+    from validation.tools import check_requirements_lock
+
+    locked = load_lock()
+    monkeypatch.setattr(check_requirements_lock.metadata, "version", lambda name: locked[name])
     assert check_installed() == []
+    monkeypatch.setattr(
+        check_requirements_lock.metadata,
+        "version",
+        lambda name: "0.0.0" if name == "numpy" else locked[name],
+    )
+    errors = check_installed()
+    assert any("numpy is installed at 0.0.0" in error for error in errors)
 
 
 def test_requirements_lock_checker_rejects_mismatches(tmp_path: Path):
