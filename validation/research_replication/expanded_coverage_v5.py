@@ -114,7 +114,7 @@ def weights_for(v, m, sxx, name):
 
 
 def trial(task):
-    scenario, m, regime, i = task
+    scenario, m, regime, i, replicates = task
     truth = TRUTHS[scenario]
     t = np.linspace(0, 1, m)
     tc = t - t.mean()
@@ -201,14 +201,14 @@ def run_pending(out: Path, truths, replicates: int, workers: int):
             for g in REGIMES:
                 if cell_path(out, s, m, g).exists():
                     continue
-                tasks.extend((s, m, g, i) for i in range(replicates))
+                tasks.extend((s, m, g, i, replicates) for i in range(replicates))
     if not tasks:
         print("no pending tasks", flush=True)
         return
     t0 = time.time()
     buffers = {}
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for k, ((s, m, g, i), rows) in enumerate(zip(tasks, pool.map(trial, tasks, chunksize=2)), 1):
+        for k, ((s, m, g, i, _), rows) in enumerate(zip(tasks, pool.map(trial, tasks, chunksize=2)), 1):
             buffers.setdefault((s, m, g), []).extend(rows)
             if k % 300 == 0:
                 flush_cells(out, buffers)
