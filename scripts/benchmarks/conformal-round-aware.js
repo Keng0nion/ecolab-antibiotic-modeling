@@ -23,6 +23,13 @@ const rootPath = fileURLToPath(new URL("../../", import.meta.url));
 const args = process.argv.slice(2);
 assertKnownOptions(args, ["--replicates", "--json-out"]);
 const optionValue = (name) => {
+  const prefix = `${name}=`;
+  const inline = args.find((argument) => argument.startsWith(prefix));
+  if (inline !== undefined) {
+    const value = inline.slice(prefix.length);
+    if (!value || value.startsWith("--")) throw new Error(`${name} requires a value.`);
+    return value;
+  }
   const index = args.indexOf(name);
   if (index === -1) return null;
   const value = args[index + 1];
