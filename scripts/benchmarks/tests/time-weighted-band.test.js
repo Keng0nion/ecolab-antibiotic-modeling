@@ -2,7 +2,8 @@
  * Tests for the pre-registered time-weighted band weights.
  *
  * These are the four regression tests drafted in
- * docs/coverage-change-design.md, section "回归测试草案". They pin the
+ * docs/coverage-change-design.md, section "回归测试草案", plus two additional
+ * tests (the weight floor and study-script determinism). They pin the
  * properties that make the weight admissible at all: it must be deterministic,
  * it must depend on the mean curve and nothing else, it must collapse to the
  * constant band when the weights are one, and raising epsilon must never make

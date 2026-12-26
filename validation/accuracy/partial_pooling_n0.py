@@ -286,7 +286,6 @@ def build() -> dict:
     primary = {}
     sensitivity = {}
     loro = {}
-    loro_sensitivity = {}
     halves = {}
     for tau in TAU_GRID:
         key = "inf" if math.isinf(tau) else f"{tau:g}"
@@ -302,7 +301,6 @@ def build() -> dict:
             },
         }
         loro[key] = leave_one_round_out(rounds, tau, sigma)
-        loro_sensitivity[key] = leave_one_round_out(rounds, tau, sigma)
         halves[key] = half_split_validation(rounds, tau, sigma)
 
     # The pre-registered rule is monotone by construction; say so with the numbers.
@@ -315,7 +313,6 @@ def build() -> dict:
     )
     loro_best = min(ordered, key=lambda key: loro[key]["meanRmse"])
 
-    half_values = [halves[key]["meanRmse"] for key in ordered]
     best_half = min(ordered, key=lambda key: halves[key]["meanRmse"])
     psi_sd_free = primary["inf"]["psiSd"]
     psi_sd_shared = primary["0"]["psiSd"]

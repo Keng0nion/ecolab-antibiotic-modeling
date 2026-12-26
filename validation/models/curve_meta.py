@@ -29,7 +29,6 @@ from .observation import profile_od_layer
 from .profile import (
     DEFAULT_LATENT_BOUNDS,
     LATENT_PARAMETER_NAMES,
-    LOG10_N0,
     PSI_MAX,
     fit_latent_growth,
     latent_fractions_at,

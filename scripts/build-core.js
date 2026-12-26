@@ -1,7 +1,7 @@
 import { access, cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertKnownOptions, resolveDirectoryOption } from "./lib/release-utils.js";
+import { assertKnownOptions, assertMissing, excludeTests, resolveDirectoryOption } from "./lib/release-utils.js";
 
 const rootUrl = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(rootUrl);
@@ -14,20 +14,6 @@ const rootPackage = JSON.parse(await readFile(new URL("package.json", rootUrl), 
 const packageVersion = rootPackage.version;
 if (typeof packageVersion !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u.test(packageVersion)) {
   throw new Error("The root package.json version must be a valid semantic version.");
-}
-
-function excludeTests(source) {
-  return !String(source).split(/[\\/]/u).includes("tests");
-}
-
-async function assertMissing(url, label) {
-  try {
-    await access(url);
-  } catch (error) {
-    if (error?.code === "ENOENT") return;
-    throw error;
-  }
-  throw new Error(`${label} must not be included in the scientific core package.`);
 }
 
 await rm(distPath, { recursive: true, force: true });
@@ -94,10 +80,9 @@ await Promise.all([
   access(new URL("data/datasets/figshare-bw25113-growth-v1/checksums.json", dist)),
   access(new URL("schemas/research-package.schema.json", dist)),
 ]);
-await assertMissing(new URL("data/raw/", dist), "Raw source data");
+await assertMissing(new URL("data/raw/", dist), "Raw source data", "scientific core package");
 
 const verificationPath = resolve(distPath, ".verify-package-entries.mjs");
-await mkdir(dirname(verificationPath), { recursive: true });
 await writeFile(
   verificationPath,
   `const [rootEntry, modelEntry, analysisEntry] = await Promise.all([\n`

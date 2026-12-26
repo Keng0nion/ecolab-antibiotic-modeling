@@ -28,7 +28,7 @@ function options(overrides = {}) {
   return {
     runId: "run-1",
     createdAt: "2026-12-10T00:00:00.000Z",
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     model: {
       id: "ecolab.single-population.regoes-logistic",
       version: "1.0.0",
@@ -151,7 +151,7 @@ test("resolvedModel is a complete substitute for the explicit reference options"
   const resolved = createAnalysisManifest({
     runId: "run-1",
     createdAt: "2026-12-10T00:00:00.000Z",
-    applicationVersion: "6.2.1",
+    applicationVersion: "6.2.2",
     resolvedModel: {
       ref: {
         id: "ecolab.single-population.regoes-logistic",
@@ -373,7 +373,7 @@ test("reference aliases and object forms resolve to the same manifest", () => {
   const aliased = createAnalysisManifest({
     analysisRunId: "run-1",
     createdAt: "2026-12-10T00:00:00.000Z",
-    appVersion: "6.2.1",
+    appVersion: "6.2.2",
     modelRef: options().model,
     baseParameterRef: options().baseParameterSet,
     resolvedParameters: { psiMaxLog10PerHour: 0.3 },

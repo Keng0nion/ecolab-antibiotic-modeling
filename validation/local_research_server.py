@@ -26,7 +26,7 @@ class Handler(SimpleHTTPRequestHandler):
         return self.headers.get('Host')==f'127.0.0.1:{self.server.server_port}'
     def do_GET(self):
         if not self.allowed(): return self.reply(403,{'error':'Loopback host required'})
-        if self.path=='/api/two-stage/health': return self.reply(200,{'version':'6.2.1','local':True})
+        if self.path=='/api/two-stage/health': return self.reply(200,{'version':'6.2.2','local':True})
         return super().do_GET()
     def do_POST(self):
         if not self.allowed() or self.headers.get('Origin')!=f'http://127.0.0.1:{self.server.server_port}': return self.reply(403,{'error':'Same-origin loopback required'})

@@ -11,7 +11,7 @@ Start designs compared:
   * ``sobol16`` -- midpoint + 15 scrambled-Sobol starts (R05 default);
   * ``sobol32`` -- midpoint + 31 scrambled-Sobol starts.
 
-Usage: python validation/research_replication/r05_optimizer_stress.py [--problems 600] [--out DIR] [--workers 4]
+Usage: python validation/research_replication/r05_optimizer_stress.py [--problems 240] [--out DIR] [--workers 4]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ if str(_ROOT) not in sys.path:
 import numpy as np
 from scipy.stats import qmc
 
-from validation.models.two_stage_regoes import H, L, SIGN, _fit_full, _sobol_starts, fit_two_stage, predict
+from validation.models.two_stage_regoes import H, L, _fit_full, _sobol_starts, fit_two_stage, predict
 
 SEED = 20261229
 X = np.r_[0, np.geomspace(.03, 30, 20)]
@@ -45,7 +45,7 @@ def problem(seed: int):
 
 
 def one(seed: int):
-    z_true, noise, y = problem(seed)
+    _, noise, y = problem(seed)
     w = np.ones(len(X))
     ref = fit_two_stage(X, y, w, starts=[L + u * (H - L) for u in qmc.Sobol(d=4, scramble=True, seed=seed + 999).random(32)])
     sse_ref = ref['sse']

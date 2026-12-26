@@ -1,7 +1,6 @@
 """Summarise simulation cells with the independent recomputation route."""
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -31,7 +30,6 @@ def summarise(cells_dir: Path, out: Path, kind: str):
         covered_hk = valid & (g["F"].to_numpy(float) <= np.maximum(1.0, g["hksj"].to_numpy(float)) * f_dist.ppf(0.95, 1, 17))
         cnt = coverage_counts(covered, valid)
         lo, hi, _, _ = wilson_interval(cnt["C"], cnt["V"])
-        lo_n, hi_n, _, _ = wilson_interval(cnt["C"], cnt["N"])
         err = est[valid] - truth[valid]
         rel = err / np.abs(truth[valid]) if np.any(truth[valid] != 0) else np.full(len(err), np.nan)
         rows.append(dict(scenario=int(s), m=int(m), regime=regime, method=method, parameter=param,

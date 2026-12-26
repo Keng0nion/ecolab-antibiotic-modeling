@@ -32,6 +32,8 @@ const historicalPaths = [
   "data/examples/ecolab-stage6-research-6.1.0.md",
   "data/examples/ecolab-stage6-research-6.2.0.json",
   "data/examples/ecolab-stage6-research-6.2.0.md",
+  "data/examples/ecolab-stage6-research-6.2.1.json",
+  "data/examples/ecolab-stage6-research-6.2.1.md",
 ];
 
 function historicalArtifactVersion(path) {

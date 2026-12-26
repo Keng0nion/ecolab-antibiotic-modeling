@@ -19,9 +19,10 @@ Extends the delivered formal coverage design (3 truths x 2 sample sizes x 300 re
                   calibrated q99 (coverage_cal99, the high-coverage mode) evaluated out of sample
 * comparison    : the production weights() for adaptive-eb (R04) versus the R03.1 formula
 
-Weights for OLS / fixed / adaptive / adaptive-eb are taken from the production module
+Weights for adaptive / adaptive-eb are taken from the production module
 ``validation.models.two_stage_regoes.weights`` so the simulation cannot drift from the
-shipped implementation. The F reference uses the same finite-sample threshold as the
+shipped implementation; OLS, WLS_known, WLS_estimated, shrink50 and adaptive-eb-v1 are
+computed inline. The F reference uses the same finite-sample threshold as the
 delivered study: LR = N log(1 + F/df) with F ~ F(1, N-4).
 
 Each cell is checkpointed to ``expanded5_cells/expanded5_s{S}_m{M}_g{G}.csv`` so the study
@@ -72,10 +73,8 @@ M_LIST = (5, 8, 12, 20, 30, 40)
 REGIMES = ("design", "hetero", "hetero+", "hetero++")
 REGIME_SD = {"design": 0.0, "hetero": 0.35, "hetero+": 0.70, "hetero++": 1.00}
 METHODS = ("OLS", "WLS_known", "WLS_estimated", "shrink50", "adaptive", "adaptive-eb", "adaptive-eb-v1")
-PROD_NAME = {"OLS": "OLS", "shrink50": "fixed", "adaptive": "adaptive", "adaptive-eb": "adaptive-eb"}
 LR = chi2.ppf(.95, 1)
 FC = f.ppf(.95, 1, DF)
-F_LR = N * np.log1p(FC / DF)
 X = np.r_[0, np.geomspace(.03, 30, 20)]
 
 

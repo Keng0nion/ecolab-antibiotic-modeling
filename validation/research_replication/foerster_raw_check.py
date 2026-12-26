@@ -6,7 +6,7 @@ growth-rate slope is recomputed from the raw counts:
   * ordinary least squares on ln(CFU) over the same window (no censoring)
 and compared with the derived rates in validation/research_replication/inputs.csv (F: groups).
 
-Usage: python validation/research_replication/foerster_raw_check.py --pd-root ../../pd-input/PDfunction-Reproduce --out DIR
+Usage: python validation/research_replication/foerster_raw_check.py --pd-root <path-to-PDfunction-Reproduce> --out DIR
 """
 from __future__ import annotations
 

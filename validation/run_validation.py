@@ -16,6 +16,9 @@ identifiability  local geometry, profile-likelihood intervals, residual dependen
 recovery       simulated parameter recovery with known truth
 coverage       finite-sample coverage calibration of the 95% profile interval
 design         profiled-information experimental design
+external       external validation on an independent BW25113 dataset
+replicates     per-curve estimates and pooled fit on the replicate dataset
+batch          between-round variance for a single defined medium
 
 Results are written to ``validation/results`` as JSON plus a Markdown summary.
 Nothing in this program writes to ``src/``, ``data/`` or the web build.

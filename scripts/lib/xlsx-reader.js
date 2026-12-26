@@ -285,8 +285,7 @@ function parseCellReference(reference) {
 }
 
 function firstElementText(xml, localName) {
-  const match = new RegExp(`<${localName}\\b[^>]*>([\\s\\S]*?)<\\/${localName}>`).exec(xml);
-  return match ? decodeXmlEntities(match[1]) : null;
+  return textElements(xml, localName)[0] ?? null;
 }
 
 function parseWorksheet(xml, sharedStrings, metadata) {

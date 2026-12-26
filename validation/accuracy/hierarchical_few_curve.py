@@ -55,6 +55,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from k_shot_prediction import logistic, nelder_mead  # noqa: E402
+from n0_information import invert  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 PANEL = ROOT / "validation" / "datasets" / "figshare-cross-condition-panel-v1" / "figshare-cross-condition-panel-v1.json"
@@ -77,27 +78,6 @@ def load_panel():
         ordered = [curves[unit] for unit in sorted(curves)]
         conditions[condition_id] = [[(t, curve[t]) for t in times] for curve in ordered]
     return times, conditions
-
-
-def invert(matrix):
-    """Gauss-Jordan with partial pivoting; 4x4, so this is exact enough."""
-    n = len(matrix)
-    augmented = [row[:] + [1.0 if i == j else 0.0 for j in range(n)] for i, row in enumerate(matrix)]
-    for column in range(n):
-        pivot = max(range(column, n), key=lambda r: abs(augmented[r][column]))
-        if abs(augmented[pivot][column]) < 1e-300:
-            return None
-        augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
-        divisor = augmented[column][column]
-        augmented[column] = [value / divisor for value in augmented[column]]
-        for row in range(n):
-            if row == column:
-                continue
-            factor = augmented[row][column]
-            if factor == 0.0:
-                continue
-            augmented[row] = [a - factor * b for a, b in zip(augmented[row], augmented[column])]
-    return [row[n:] for row in augmented]
 
 
 def quadratic(matrix, vector):

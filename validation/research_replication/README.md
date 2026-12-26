@@ -8,7 +8,7 @@ From the code root, run with Python dependencies installed:
 PYTHON=python3.12 bash validation/research_replication/run_r07.sh --out /path/to/report/evidence/r07 --workers 8
 ```
 
-The output path is resolved before the launcher changes into the code root. Set `PYTHON=python3.12` to match the recorded Python 3.12.7 environment; the launcher otherwise uses `python3`. The individual commands below use the same absolute output layout.
+The output path is resolved before the launcher changes into the code root. Set `PYTHON=python3.12` to match the repository baseline validation environment (Python 3.12.7); the launcher otherwise uses `python3`. The recorded R07 evidence package used Python 3.13.12 (see below). The individual commands below use the same absolute output layout.
 
 The launcher runs the experiments sequentially. Each experiment directory receives a `config.json` and `run.log`; the result JSON also embeds the same run configuration. Timestamps are UTC and hashes cover the listed input files. The launcher stops on the first nonzero exit code. Use the following commands to reproduce a single experiment.
 

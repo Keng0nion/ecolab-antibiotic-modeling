@@ -70,3 +70,14 @@ test("main does not embed Stage 4 view implementation or alter Stage 3 chart del
   assert.match(mainSource, /renderLinkedCharts\(chartContainer/);
   assert.match(mainSource, /serializeChartDashboard\(chartContainer, payload\.manifest\)/);
 });
+
+test("Research controller is lazy-loaded with a placeholder, loading status, and fatal fallback", () => {
+  assert.match(mainSource, /function createResearchPlaceholder\(\)/);
+  assert.match(mainSource, /function ensureResearchController\(\)/);
+  assert.match(mainSource, /import\("\.\/research\/controller\.js"\)/);
+  assert.match(mainSource, /status\.researchLoading/);
+  assert.match(mainSource, /status\.researchFatal/);
+  assert.match(mainSource, /fatal\.researchHeading/);
+  assert.match(mainSource, /pendingFocusKey = "page-heading-fatal"/);
+  assert.match(mainSource, /if \(state\.route !== "research" \|\| token !== researchEnterToken\) return;/);
+});

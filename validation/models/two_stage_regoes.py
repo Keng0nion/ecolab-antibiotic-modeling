@@ -69,7 +69,6 @@ METHODS = ('OLS', 'WLS', 'fixed', 'adaptive', 'adaptive-eb')
 # Optimiser settings shared by the full and restricted fits.
 _FIT_KW = dict(max_nfev=1500, ftol=1e-10, xtol=1e-10, gtol=1e-10)
 _FULL_STARTS = 16
-_PROFILE_TOL = 5e-4
 _INTERVAL_TOL = 1e-6
 _AT_BOUND_TOL = 1e-5
 _NEAR_BOUND_TOL = 0.5
@@ -412,7 +411,6 @@ def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4
         if opt_in:
             out.update(se_method=se_method, se_observed=None, sigma_at_bound=False, se_fallback=True)
         return out
-    unc = ~cens
     A = np.column_stack([np.ones_like(t), t])
     coef = np.linalg.lstsq(A, np.where(cens, lod, y), rcond=None)[0]
     starts = [(coef[0], coef[1], np.log(0.4)), (coef[0], -0.5, np.log(0.4)),
@@ -1566,8 +1564,6 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
     n = len(y)
     p = 4
     df = max(n - p, 1)
-    fitted = predict(c, z)
-    r = y - fitted
     # weighted R^2 (weights are precisions)
     prec = w * w
     ybar = float(np.sum(prec * y) / np.sum(prec))

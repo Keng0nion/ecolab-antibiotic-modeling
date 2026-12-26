@@ -93,7 +93,7 @@ def lag_window(times: list[float], values: list[float]) -> list[float]:
         return []
     limit = reference + RISE_FRACTION * rise
     window = []
-    for time, value in zip(times, values):
+    for _, value in zip(times, values):
         if value >= limit:
             break
         window.append(value)

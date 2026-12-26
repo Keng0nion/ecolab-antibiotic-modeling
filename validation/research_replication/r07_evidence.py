@@ -58,10 +58,10 @@ _SCENARIO_INDEX = next(i for i, truth in enumerate(TRUTHS)
 
 def _weights_for(groups, method):
     if method == "eb-r04":
-        w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
+        w, *_ = _adaptive_eb_full(groups, robust=False)
         return w
     if method == "adaptive-eb":
-        w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+        w, *_ = _adaptive_eb_full(groups, robust=True)
         return w
     w, _ = weights(groups, method)
     return w
@@ -77,7 +77,7 @@ def _log_width(low, high):
 
 def width_trial(task):
     scenario, m, regime, rep = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, rep)
+    rows, truth, _, _ = simulate(scenario, m, regime, rep)
     groups = stage_one(rows)
     c = np.array([g["concentration"] for g in groups])
     y = np.array([g["slope"] for g in groups])
@@ -86,7 +86,7 @@ def width_trial(task):
     for method in METHODS:
         try:
             w = _weights_for(groups, method)
-        except ValueError as exc:
+        except ValueError:
             for pname in (*NAMES, "__all__"):
                 out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep,
                                 method=method, parameter=pname, valid=False,
@@ -108,7 +108,7 @@ def width_trial(task):
             for q in sorted(set([float(q) for q in np.linspace(L[j], H[j], 9)] + [float(fit["z"][j])])):
                 prof.eval(q)
             profs.append(prof)
-        ivs, thr = _profile_intervals(profs, fit["z"], n, h0, None)
+        ivs, _ = _profile_intervals(profs, fit["z"], n, h0, None)
         covered_any = True
         for j, name in enumerate(NAMES):
             iv = ivs[name]
@@ -124,7 +124,7 @@ def width_trial(task):
                             coverage_f=float(inside), log_width=lw, box_fraction=box_frac,
                             touch_bound=float(touch), covered=float(inside)))
         # one dataset-level record for joint coverage / any boundary touch
-        for pname, val in (("__all__", 1.0),):
+        for pname in ("__all__",):
             rec = dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, method=method,
                        parameter=pname, valid=True, reason="", coverage_f=float(covered_any),
                        log_width=np.nan, box_fraction=np.nan,
@@ -206,7 +206,7 @@ def run_width(out: Path, replicates: int, workers: int):
 
 
 def _refit_check(scenario_idx, m, regime, rep, n_random=200, seed=20261240):
-    rows, truth, z_true, meta = simulate(scenario_idx, m, regime, rep)
+    rows, truth, z_true, _ = simulate(scenario_idx, m, regime, rep)
     groups = stage_one(rows)
     c = np.array([g["concentration"] for g in groups])
     y = np.array([g["slope"] for g in groups])
@@ -215,7 +215,7 @@ def _refit_check(scenario_idx, m, regime, rep, n_random=200, seed=20261240):
     rng = np.random.default_rng(seed)
     starts = [(L + H) / 2] + [rng.uniform(L, H) for _ in range(n_random)]
     best = _fit_full(c, y, w, starts)
-    F, ok = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
+    F, _ = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
     n = len(y)
     from scipy.stats import f as f_dist
     fcrit = float(f_dist.ppf(0.95, 1, n - 4))

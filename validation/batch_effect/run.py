@@ -7,9 +7,9 @@ error of psiMax to about 0.0012. That number is easy to misread as the precision
 of the parameter. It is not: curves from one round share a batch offset, and the
 offset does not shrink with more curves.
 
-``Cond00007`` is the one medium in the release measured in two rounds (12 curves
-in Round01, 504 in Round04). Comparing the two round-level estimates separates
-the two variance components:
+``Cond00007`` is the one medium in the release measured in three rounds (12 curves
+in Round01, 48 in Round03, 504 in Round04). Comparing the round-level estimates
+separates the two variance components:
 
 - **within-round**: how well the mean of one round is pinned down;
 - **between-round**: how far the round means sit from each other.
@@ -109,7 +109,7 @@ def run_batch_effect(parameters=None, max_curves_per_round: int | None = None) -
 
     # Three-level variance decomposition. The levels are nested, so each one
     # answers a different question:
-    #   within-curve  : how well one curve pins down its own parameters
+    #   within-round  : how well the mean of one round is pinned down
     #   between-curve : how far curves inside one round sit from each other
     #   between-round : how far round means sit from each other
     means = np.array([entry["randomEffects"]["estimate"] for _, entry in ordered], dtype=float)

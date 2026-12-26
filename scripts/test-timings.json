@@ -1,0 +1,423 @@
+{
+  "generatedAt": "2026-12-25T10:26:46.813562Z",
+  "nodeVersion": "v20.19.0",
+  "note": "Scheduling hints measured on the shared 8 GB device; correctness does not depend on these numbers. weight_ms is the sum of top-level test durations; tests maps top-level test names for sharded files.",
+  "files": {
+    "scripts/benchmarks/external-model-test.js": {
+      "weight_ms": 7396.2
+    },
+    "scripts/benchmarks/tests/conformal-cross-condition.test.js": {
+      "weight_ms": 880.2
+    },
+    "scripts/benchmarks/tests/conformal-marginal-coverage.test.js": {
+      "weight_ms": 1247.9
+    },
+    "scripts/benchmarks/tests/conformal-round-aware.test.js": {
+      "weight_ms": 1137.1
+    },
+    "scripts/benchmarks/tests/conformal-round-transfer.test.js": {
+      "weight_ms": 1115.1
+    },
+    "scripts/benchmarks/tests/conformal-selection-transfer.test.js": {
+      "weight_ms": 1474.7
+    },
+    "scripts/benchmarks/tests/csv.test.js": {
+      "weight_ms": 3.9
+    },
+    "scripts/benchmarks/tests/parameter-precision.test.js": {
+      "weight_ms": 144593.8
+    },
+    "scripts/benchmarks/tests/prediction-band-coverage.test.js": {
+      "weight_ms": 25551.5
+    },
+    "scripts/benchmarks/tests/prediction-coverage.test.js": {
+      "weight_ms": 25277.7
+    },
+    "scripts/benchmarks/tests/time-weighted-band.test.js": {
+      "weight_ms": 1730.8
+    },
+    "scripts/benchmarks/tests/validate-bw25113-expanded.test.js": {
+      "weight_ms": 83.3
+    },
+    "scripts/tests/accuracy-baseline.test.js": {
+      "weight_ms": 5.9
+    },
+    "scripts/tests/build.test.js": {
+      "weight_ms": 960.7
+    },
+    "scripts/tests/claims-ledger.test.js": {
+      "weight_ms": 518.1
+    },
+    "scripts/tests/clean-dist.test.js": {
+      "weight_ms": 252.1
+    },
+    "scripts/tests/coverage-gate.test.js": {
+      "weight_ms": 1518.8
+    },
+    "scripts/tests/deposit-structure.test.js": {
+      "weight_ms": 3.5
+    },
+    "scripts/tests/generate-example-research.test.js": {
+      "weight_ms": 240875.1
+    },
+    "scripts/tests/licence-deadline.test.js": {
+      "weight_ms": 4.2
+    },
+    "scripts/tests/pd-parameters.test.js": {
+      "weight_ms": 4.8
+    },
+    "scripts/tests/release.test.js": {
+      "weight_ms": 574042.1
+    },
+    "scripts/tests/serve-static.test.js": {
+      "weight_ms": 1935.2
+    },
+    "scripts/tests/unloaded-files.test.js": {
+      "weight_ms": 11.8
+    },
+    "scripts/tests/version.test.js": {
+      "weight_ms": 456.2
+    },
+    "src/analysis/tests/analysis-index-public.test.js": {
+      "weight_ms": 13.2
+    },
+    "src/analysis/tests/analysis-manifest-contract.test.js": {
+      "weight_ms": 50.7
+    },
+    "src/analysis/tests/analysis-manifest-public.test.js": {
+      "weight_ms": 109.0
+    },
+    "src/analysis/tests/analysis-plan-public.test.js": {
+      "weight_ms": 21.1
+    },
+    "src/analysis/tests/capability-assessment.test.js": {
+      "weight_ms": 9.1
+    },
+    "src/analysis/tests/condition-match.test.js": {
+      "weight_ms": 5.9
+    },
+    "src/analysis/tests/dataset-import.test.js": {
+      "weight_ms": 16.2
+    },
+    "src/analysis/tests/dataset-quality.test.js": {
+      "weight_ms": 8.0
+    },
+    "src/analysis/tests/distribution-validation.test.js": {
+      "weight_ms": 14.1
+    },
+    "src/analysis/tests/fingerprint-foundation.test.js": {
+      "weight_ms": 16.6
+    },
+    "src/analysis/tests/fitting-recovery.test.js": {
+      "weight_ms": 77.4
+    },
+    "src/analysis/tests/growth-comparison.test.js": {
+      "weight_ms": 10420.3
+    },
+    "src/analysis/tests/identifiability-warnings.test.js": {
+      "weight_ms": 14.0
+    },
+    "src/analysis/tests/kill-profile-restart.test.js": {
+      "weight_ms": 2.5
+    },
+    "src/analysis/tests/kill-workflow.test.js": {
+      "weight_ms": 601516.4
+    },
+    "src/analysis/tests/likelihood-tails.test.js": {
+      "weight_ms": 3.2
+    },
+    "src/analysis/tests/metrics-exact.test.js": {
+      "weight_ms": 2.6
+    },
+    "src/analysis/tests/metrics-vocabulary.test.js": {
+      "weight_ms": 8.9
+    },
+    "src/analysis/tests/model-evaluator-public.test.js": {
+      "weight_ms": 19.6
+    },
+    "src/analysis/tests/monte-carlo-contract.test.js": {
+      "weight_ms": 159.8
+    },
+    "src/analysis/tests/monte-carlo-foundation.test.js": {
+      "weight_ms": 96.3
+    },
+    "src/analysis/tests/od-observation-model-workflow.test.js": {
+      "weight_ms": 102261.9
+    },
+    "src/analysis/tests/od-observation-refusals.test.js": {
+      "weight_ms": 5.3
+    },
+    "src/analysis/tests/optimizer-recovery.test.js": {
+      "weight_ms": 34.5
+    },
+    "src/analysis/tests/parameter-scan-contract.test.js": {
+      "weight_ms": 82.1
+    },
+    "src/analysis/tests/parameter-space-foundation.test.js": {
+      "weight_ms": 4.0
+    },
+    "src/analysis/tests/predictive-diagnostics.test.js": {
+      "weight_ms": 25.1
+    },
+    "src/analysis/tests/published-regression.test.js": {
+      "weight_ms": 4.4
+    },
+    "src/analysis/tests/random-foundation.test.js": {
+      "weight_ms": 6.1
+    },
+    "src/analysis/tests/replay-warning-equivalence.test.js": {
+      "weight_ms": 4.3
+    },
+    "src/analysis/tests/research-replay.test.js": {
+      "weight_ms": 699055.0
+    },
+    "src/analysis/tests/research-upgrade.test.js": {
+      "weight_ms": 218419.5
+    },
+    "src/analysis/tests/residual-convention.test.js": {
+      "weight_ms": 17.1
+    },
+    "src/analysis/tests/residual-dependence-exact.test.js": {
+      "weight_ms": 6.9
+    },
+    "src/analysis/tests/residual-dependence.test.js": {
+      "weight_ms": 8.0
+    },
+    "src/analysis/tests/scan-foundation.test.js": {
+      "weight_ms": 4.4
+    },
+    "src/analysis/tests/sensitivity-local-contract.test.js": {
+      "weight_ms": 12.8
+    },
+    "src/analysis/tests/sensitivity-local.test.js": {
+      "weight_ms": 3.5
+    },
+    "src/analysis/tests/sensitivity-morris.test.js": {
+      "weight_ms": 13.3
+    },
+    "src/analysis/tests/sensitivity-sobol.test.js": {
+      "weight_ms": 4102.2
+    },
+    "src/analysis/tests/split-foundation.test.js": {
+      "weight_ms": 81.6
+    },
+    "src/analysis/tests/validation-contract.test.js": {
+      "weight_ms": 17.6
+    },
+    "src/analysis/tests/validation-lock.test.js": {
+      "weight_ms": 10.9
+    },
+    "src/app/tests/catalog-loader.test.js": {
+      "weight_ms": 260.3
+    },
+    "src/app/tests/course.test.js": {
+      "weight_ms": 12.2
+    },
+    "src/app/tests/experiment.test.js": {
+      "weight_ms": 32.7
+    },
+    "src/app/tests/export.test.js": {
+      "weight_ms": 14.6
+    },
+    "src/app/tests/i18n.test.js": {
+      "weight_ms": 430.0
+    },
+    "src/app/tests/persistence.test.js": {
+      "weight_ms": 101.2
+    },
+    "src/app/tests/research-api-integration.test.js": {
+      "weight_ms": 82491.2
+    },
+    "src/app/tests/research-charts.test.js": {
+      "weight_ms": 25.6
+    },
+    "src/app/tests/research-controller.test.js": {
+      "weight_ms": 193.9
+    },
+    "src/app/tests/research-dataset-loader.test.js": {
+      "weight_ms": 10.1
+    },
+    "src/app/tests/research-export.test.js": {
+      "weight_ms": 126.3
+    },
+    "src/app/tests/research-route.test.js": {
+      "weight_ms": 4.5
+    },
+    "src/app/tests/research-state.test.js": {
+      "weight_ms": 23.1
+    },
+    "src/app/tests/research-view.test.js": {
+      "weight_ms": 230.8
+    },
+    "src/app/tests/research-worker.test.js": {
+      "weight_ms": 2.4
+    },
+    "src/app/tests/ui-state.test.js": {
+      "weight_ms": 4.7
+    },
+    "src/app/tests/web-build.test.js": {
+      "weight_ms": 744.5
+    },
+    "src/app/tests/worker-client.test.js": {
+      "weight_ms": 81.9
+    },
+    "src/app/tests/worker-contract.test.js": {
+      "weight_ms": 12.5
+    },
+    "src/app/tests/worker-dispatch.test.js": {
+      "weight_ms": 76.1
+    },
+    "src/app/tests/worker-protocol.test.js": {
+      "weight_ms": 7.9
+    },
+    "src/app/tests/xlsx-import.test.js": {
+      "weight_ms": 194.4
+    },
+    "src/cli/tests/cli.test.js": {
+      "weight_ms": 127894.3
+    },
+    "src/cli/tests/info-degenerate-catalog.test.js": {
+      "weight_ms": 110.8
+    },
+    "src/cli/tests/io-contract.test.js": {
+      "weight_ms": 304.8
+    },
+    "src/cli/tests/qc-input-contract.test.js": {
+      "weight_ms": 47884.3
+    },
+    "src/cli/tests/qc-paths.test.js": {
+      "weight_ms": 4502.5
+    },
+    "src/cli/tests/replay-inspect.test.js": {
+      "weight_ms": 23854.3
+    },
+    "src/cli/tests/research-rejections.test.js": {
+      "weight_ms": 18885.1
+    },
+    "src/cli/tests/simulate-plan-contract.test.js": {
+      "weight_ms": 358.6
+    },
+    "src/tests/analysis-entry.test.js": {
+      "weight_ms": 74.0
+    },
+    "src/tests/browser-boundary.test.js": {
+      "weight_ms": 11.9
+    },
+    "src/tests/dataset-registry.test.js": {
+      "weight_ms": 11.1
+    },
+    "src/tests/model.test.js": {
+      "weight_ms": 31.3
+    },
+    "src/tests/real-dataset.test.js": {
+      "weight_ms": 7.1
+    },
+    "src/tests/registry.test.js": {
+      "weight_ms": 15.8
+    },
+    "src/tests/reproducibility.test.js": {
+      "weight_ms": 9.2
+    },
+    "src/tests/units.test.js": {
+      "weight_ms": 3.8
+    }
+  },
+  "shards": {
+    "src/analysis/tests/research-replay.test.js": 5,
+    "src/analysis/tests/kill-workflow.test.js": 4,
+    "scripts/tests/generate-example-research.test.js": 3,
+    "src/analysis/tests/research-upgrade.test.js": 3,
+    "src/analysis/tests/od-observation-model-workflow.test.js": 2,
+    "scripts/tests/release.test.js": 2
+  },
+  "tests": {
+    "scripts/tests/generate-example-research.test.js": {
+      "default generation creates only the new Stage 6 paths and preserves both historical files": 55902.1,
+      "both explicit output flags support absolute paths and produce a versioned exact-input package": 44512.1,
+      "generated provenance contains actual byte hashes, canonical hashes, seeds, attribution and frozen history references": 873.5,
+      "actual sensitivity, training-only CV, development, paired bootstrap and convergence diagnostics are retained without winner assertions": 2.7,
+      "relative equals-form paths resolve from the project and the companion link works across directories": 49601.6,
+      "either output flag refuses either historical path, including normalized relative aliases, before writing its companion": 2373.9,
+      "historical output protection covers symlink files, symlink parents and hard links": 424.7,
+      "colliding output destinations and malformed CLI flags are rejected before generation": 562.8,
+      "the committed example is exactly what the repository's own script produces": 86621.7
+    },
+    "scripts/tests/release.test.js": {
+      "application version is consistent with the root package source of truth": 73.6,
+      "Stage 6.2 advances application and analysis versions without renaming the stable engine or teaching core": 3.9,
+      "dark semantic colors meet WCAG AA contrast for release-critical text": 0.8,
+      "release audit checks temporary products and writes a sorted SHA-256 manifest": 65898.6,
+      "Stage 6 release audit verifies actual replay science and rejects rehashed claims without requiring a winner": 505759.4,
+      "two clean temporary builds are reproducible and leave formal dist content untouched": 2267.2,
+      "frozen Stage 5 example retains its historical L3, failed L4 gate, and negative result byte-for-byte": 38.6
+    },
+    "src/analysis/tests/kill-workflow.test.js": {
+      "kill gates accept a valid kill-curve dataset and report per-strain units": 10.4,
+      "kill gates allow one interior gap per unit and report it as incomplete": 4.7,
+      "kill gates reject units missing t=0 or the strain's last observation": 4.0,
+      "kill gates allow separate treatments across separately labeled strains": 3.8,
+      "kill gates still reject role leakage, duplicate times, incomplete trajectories and inconstant units": 5.5,
+      "kill gates reject non-CFU measurements, non-left censoring, single dose level and missing validation": 12.7,
+      "end-to-end kill workflow recovers the generating parameters per strain and reports bootstrap CIs": 159659.7,
+      "kill workflow leaves SE null at a psiMax boundary without probing invalid values": 48390.2,
+      "optional profile likelihood reports parameter support across the fitted bounds": 85630.5,
+      "profile identifiability follows profile monotonicity and interior minima": 0.7,
+      "profile selection defaults to every strain and oracle fits all declared roles": 70845.7,
+      "a concentration group that never rises above the detection limit cannot identify its growth rate": 53828.1,
+      "a concentration group with fewer than two informative exact post-baseline points returns no rate or bound": 47139.0,
+      "kill strain with too few exact training observations returns status and no parameter values": 21.2,
+      "ordinary concentration groups keep a finite growth-rate estimate and a two-sided support range": 50643.6,
+      "psiMin reports its -5 lower boundary without presenting an unidentified point estimate": 46057.2,
+      "the kill workflow result satisfies the published schema": 39259.4
+    },
+    "src/analysis/tests/od-observation-model-workflow.test.js": {
+      "OD600 observation-layer profiling recovers synthetic nuisance parameters": 2.6,
+      "public analysis index exports the OD model and real-data workflow": 0.4,
+      "real bundled import, training fit, lock, and held-out validation are deterministic and leakage-free": 62451.6,
+      "OD least-squares workflow returns status and withholds estimates when local rank is deficient": 768.5,
+      "OD least-squares workflow reports an assessed or explicitly unassessed profile likelihood": 5070.2,
+      "root refinement widens the grid-only crossing and AR(1) dependence is reported as a sensitivity interval": 26534.9,
+      "real workflow retains OD semantics in names and warnings": 6663.7,
+      "workflow rejects non-OD data, exposure, missing conditions, role leakage, incomplete roles, and inserted source t0": 770.0
+    },
+    "src/analysis/tests/research-replay.test.js": {
+      "inspector synchronously verifies a genuine legacy inventory but never claims replayability": 13157.7,
+      "packages using the prior OD comparison implementation remain inspectable but cannot be replayed as current": 18249.5,
+      "all inventory bytes use UTF-8 for strings and canonical JSON for object artifacts": 193.9,
+      "strict package and manifest required/extra fields are rejected, even after manifest rehash": 7431.8,
+      "inventory requires a one-to-one content mapping including both reserved artifacts": 7903.9,
+      "every artifact is hashed, including methods text and unrelated additional content": 8769.6,
+      "rehashing dataset/split/plan/model/manifest does not bypass cross-association checks": 18806.2,
+      "unsafe artifact IDs and paths are rejected rather than decoded or accessed": 5593.4,
+      "untrusted JSON rejects duplicate keys, unsafe keys, nonfinite numbers, and trailing content": 1.5,
+      "object input never invokes accessors/toJSON and rejects non-JSON structures": 20.4,
+      "package size, artifact count, nesting depth and node limits are enforced": 701.2,
+      "genuine v2 workflow package replays from object and JSON with the full scientific projection": 38534.4,
+      "rehashed manifest science cannot claim a match while disagreeing with recomputed output": 150911.6,
+      "legacy packages are refused without starting numerical computation": 1236.5,
+      "unknown but internally consistent software is inspect-only; no imported code or dependency is resolved": 58693.5,
+      "v2 rehashed source, metadata, model, version, seeds and fixed settings cannot bypass association checks": 45915.8,
+      "new replay input is complete and strictly shaped; every required new artifact must be present and declared": 61505.7,
+      "plan fingerprint uses the exported validator's normalization, not the raw artifact body": 1385.0,
+      "comparison applies abs plus relative tolerances to numeric leaves, with no metric whitelist": 43095.9,
+      "canonical numeric warning text tolerates runtime roundoff in science and complete manifests only": 19978.2,
+      "numeric warning exemptions cannot hide rehashed message, field or structural tampering": 151408.3,
+      "comparison reports exact structural, array-order, type and missing/extra-key differences with bounded paths": 7998.7,
+      "invalid numeric tolerances are rejected before replay": 1.7,
+      "replay cancellation is honored before inspection, across yields, after progress and at completion": 37181.8,
+      "hidden/symbol/accessor properties, exotic arrays and escaped duplicate keys cannot evade safe cloning": 378.7
+    },
+    "src/analysis/tests/research-upgrade.test.js": {
+      "v2 public API and implementation identity exist": 1.7,
+      "development mode reaches legacy snapshots, capability and methods before package construction": 5874.0,
+      "new wrapper builds strict replay artifacts and deterministic scientific projection roundtrip": 86741.6,
+      "development OD changes cannot alter any fitted training/growth/bootstrap or sensitivity computation": 15594.3,
+      "object input is canonical source text with a new verified hash, never an old unverified byte-hash claim": 9222.5,
+      "metadata, ignored settings, incompatible versions and replay settings are rejected before work": 10235.4,
+      "cooperative cancellation stops at legacy bounded phases and within growth before building replay artifacts": 73417.0,
+      "app defaults and fixed growth rules are explicit, detached and reject contradictory replay settings": 17161.1,
+      "single-time training support is not identifiable and returns a status-only result without estimates or comparison": 171.1,
+      "scientific projection includes only declared scientific fields and recursively omits timestamps": 0.8
+    }
+  }
+}

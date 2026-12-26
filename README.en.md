@@ -6,7 +6,7 @@
 - [English](README.en.md)
 - [Japanese](README.ja.md)
 
-# Ecolab 6.2.1
+# Ecolab 6.2.2
 
 ![Screenshot of the Ecolab learning interface](./docs/screenshot.png)
 
@@ -43,14 +43,14 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 
 ## Version contract
 
-- App: `6.2.1`
+- App: `6.2.2`
 - Scientific core: `2.0.0` (teaching dynamics unchanged)
 - Analysis engine: `2.2.0` (fit-identifiability gates, profile diagnostics, root-refined endpoints, and dependence sensitivity)
 - Model: `ecolab.single-population.regoes-logistic@1.0.0`
 
-The root `package.json` is the authoritative source for the app release version. The new release keeps the teaching Regoes/Logistic model and adds direct OD-scale Logistic/Gompertz, whole-curve cross-validation on training data, joint whole-curve bootstrap, an independent whole-trajectory split-conformal prediction band, and checksum-verified same-version replay of research packages. The previously held-out data has been viewed; new results are explicitly labeled as development-set comparisons, not an untouched test set or external validation.
+The root `package.json` is the authoritative source for the app release version. 6.2.2 is an application-level release: the first-screen JS closure drops from 66 to 23 modules (raw -76.0%), and the research controller is loaded on demand on the first visit to `#/research`; scientific core `2.0.0`, analysis engine `2.2.0`, and model `1.0.0` are unchanged. The release keeps the teaching Regoes/Logistic model and adds direct OD-scale Logistic/Gompertz, whole-curve cross-validation on training data, joint whole-curve bootstrap, an independent whole-trajectory split-conformal prediction band, and checksum-verified same-version replay of research packages. The previously held-out data has been viewed; new results are explicitly labeled as development-set comparisons, not an untouched test set or external validation.
 
-In the actual `small` example (6.0.0/6.1.0 examples; the current 6.2.1 example uses the `precision` preset), training cross-validation selected the mean-per-time baseline, with a development macro RMSE of `0.00304756`; the original latent population model scored `0.00833386`, still worse than the baseline. Warnings that the parameter model did not converge, and that identifiability and statistical precision are insufficient, are all preserved. Unprocessed OD600 data cannot validate the efficacy of the five antibiotics, nor identify absolute CFU.
+In the actual `small` example (6.0.0/6.1.0 examples; the current 6.2.2 example uses the `precision` preset), training cross-validation selected the mean-per-time baseline, with a development macro RMSE of `0.00304756`; the original latent population model scored `0.00833386`, still worse than the baseline. Warnings that the parameter model did not converge, and that identifiability and statistical precision are insufficient, are all preserved. Unprocessed OD600 data cannot validate the efficacy of the five antibiotics, nor identify absolute CFU.
 
 ## Commands
 
@@ -77,7 +77,7 @@ Press `Ctrl+C` in the terminal to stop the server. Default outputs are `dist/cor
 
 ## How the code works
 
-The following explains the actual data flow, mathematical computation, and engineering constraints of the current `6.2.1` source. Links point to concrete implementations; the papers explain the methodological basis and cannot replace this project's condition-matched experimental validation. The app does not depend on React, third-party optimizers, or remote compute services — it uses native JavaScript ES Modules, DOM/SVG, Web Workers, and IndexedDB.
+The following explains the actual data flow, mathematical computation, and engineering constraints of the current `6.2.2` source. Links point to concrete implementations; the papers explain the methodological basis and cannot replace this project's condition-matched experimental validation. The app does not depend on React, third-party optimizers, or remote compute services — it uses native JavaScript ES Modules, DOM/SVG, Web Workers, and IndexedDB.
 
 ### 1. Layered structure and call chain
 
@@ -318,9 +318,9 @@ Model selection uses the macro RMSE of all out-of-fold trajectories, not an unwe
 
 After the frozen selection, candidates are refit on all training trajectories; the selected model gets a bootstrap, and finally development data is evaluated together with the training mean baseline. The source keeps the historical `validation` role field, but current results are explicitly `previously_viewed_development_only`, not an untouched test set.
 
-Actual record for fixed `small` (6.0.0/6.1.0 examples; the current 6.2.1 example uses the `precision` preset), seed `123456789`: CV selected the mean baseline; development macro RMSE **0.00304756 OD**, MAE **0.00239205 OD**; the original latent model's macro RMSE was **0.00833386 OD**, non-converged. Direct Logistic/Gompertz also did not converge in each CV fold, so this is not evidence of the new models improving prediction accuracy.
+Actual record for fixed `small` (6.0.0/6.1.0 examples; the current 6.2.2 example uses the `precision` preset), seed `123456789`: CV selected the mean baseline; development macro RMSE **0.00304756 OD**, MAE **0.00239205 OD**; the original latent model's macro RMSE was **0.00833386 OD**, non-converged. Direct Logistic/Gompertz also did not converge in each CV fold, so this is not evidence of the new models improving prediction accuracy.
 
-Source: [CV and frozen comparison](./src/analysis/growth-comparison.js), [metric aggregation](./src/analysis/metrics.js), [versioned actual results](./data/examples/ecolab-stage6-research-6.2.1.md).
+Source: [CV and frozen comparison](./src/analysis/growth-comparison.js), [metric aggregation](./src/analysis/metrics.js), [versioned actual results](./data/examples/ecolab-stage6-research-6.2.2.md).
 
 #### 4.4 Fit status and refusal conditions
 
@@ -346,7 +346,7 @@ S1i = 1 - Σj [f(Bj) - f(A_Bi,j)]² / (2nV)
 
 Sobol rejects correlated inputs; pseudo-random sampling is used here, not Sobol low-discrepancy sequences. Paired-row bootstrap uses the same row indices for the A/B/fully-mixed matrices, re-estimating the indices without calling the model again. Output keeps negative indices, `S1>ST`, interval widths, and tail-sample warnings, does not clip results into surface plausibility, and does not auto-append samples due to insufficient precision.
 
-The workflow's Morris covers the full parameter bounds, while MC/Sobol use independent triangular engineering ranges near the fitted point; rankings from different ranges cannot be combined into a general biological conclusion. The `small` preset (6.0.0/6.1.0 examples) has only 2 Morris trajectories and 8 Sobol base samples: Morris observes the largest `μ*≈0.11151688` for `log10(N0)`, but this does not support a robust ranking. The current 6.2.1 versioned example uses the `precision` preset (8 Morris trajectories, 64 Sobol base samples), with the largest Morris `μ*` at `psiMax` `0.22295` and `log10(N0)` `0.14053`, and legacy macro RMSE `0.00833389`.
+The workflow's Morris covers the full parameter bounds, while MC/Sobol use independent triangular engineering ranges near the fitted point; rankings from different ranges cannot be combined into a general biological conclusion. The `small` preset (6.0.0/6.1.0 examples) has only 2 Morris trajectories and 8 Sobol base samples: Morris observes the largest `μ*≈0.11151688` for `log10(N0)`, but this does not support a robust ranking. The current 6.2.2 versioned example uses the `precision` preset (8 Morris trajectories, 64 Sobol base samples), with the largest Morris `μ*` at `psiMax` `0.22295` and `log10(N0)` `0.14053`, and legacy macro RMSE `0.00833389`.
 
 Resource checks apply at different layers: e.g. the public Sobol API limits bootstrap to at most 2000 repetitions and checks `2×B×n×parameters×outputs ≤ 100,000,000`; the workflow separately limits sweep, MC, and trajectory budgets. These are compute constraints, not wall-clock guarantees.
 
@@ -475,7 +475,7 @@ The cross-runtime patch only handles duplicate numeric text for closed warning t
 
 Therefore the distinctions are mandatory: **integrity passing ≠ provenance real; replayable ≠ replay matched; replay matched ≠ scientifically valid or parameters identified.** `replayable` only means it can be attempted; `matched` means the results agree under the specified comparison rules.
 
-When importing a versioned example in the browser, use the `researchPackage` inside the [6.2.1 example JSON](./data/examples/ecolab-stage6-research-6.2.1.json), not the outer example wrapper; research packages exported by the browser itself can be imported directly.
+When importing a versioned example in the browser, use the `researchPackage` inside the [6.2.2 example JSON](./data/examples/ecolab-stage6-research-6.2.2.json), not the outer example wrapper; research packages exported by the browser itself can be imported directly.
 
 Source: [strict checks, compatibility decisions, and replay comparison](./src/analysis/research-replay.js), [closed numeric warning templates](./src/analysis/replay-warning-equivalence.js).
 
@@ -517,7 +517,8 @@ Suggested reading order for first-time readers:
 
 ## Documentation
 
-- [Detailed update notes for this release](./docs/release-notes-6.2.1.md)
+- [Detailed update notes for this release](./docs/release-notes-6.2.2.md)
+- [6.2.1 historical release notes](./docs/release-notes-6.2.1.md)
 - [6.0.0 historical release notes](./docs/release-notes-6.0.0.md)
 - [Changelog](./docs/changelog.md)
 - [Prediction-band coverage study](./docs/prediction-band-coverage.md)
@@ -544,8 +545,10 @@ Ecolab's own code is released under the [MIT License](./LICENSE), copyright © 2
 
 Versioned generated examples:
 
-- [Current 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
-- [Current 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
+- [Current 6.2.2 Markdown](./data/examples/ecolab-stage6-research-6.2.2.md)
+- [Current 6.2.2 JSON](./data/examples/ecolab-stage6-research-6.2.2.json)
+- [Historical 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
+- [Historical 6.2.1 JSON](./data/examples/ecolab-stage6-research-6.2.1.json)
 - [Historical 6.0.0 Markdown](./data/examples/ecolab-stage6-research-6.0.0.md)
 - [Historical 6.0.0 JSON](./data/examples/ecolab-stage6-research-6.0.0.json)
 - [Frozen historical 5.0.0 Markdown](./data/examples/ecolab-stage5-small-research-5.0.0.md)
