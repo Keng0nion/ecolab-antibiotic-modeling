@@ -4,12 +4,12 @@
 Why this exists
 ---------------
 ``Cond00007`` is the only medium in the release with hundreds of curves in more
-than one experimental round: 12 in Round01 and 528 in Round04. That makes it the
-one place where the **between-round** component of the psiMax uncertainty can be
-measured instead of assumed away.
+than one experimental round: 12 in Round01, 48 in Round03 and 504 in Round04.
+That makes it the one place where the **between-round** component of the psiMax
+uncertainty can be measured instead of assumed away.
 
-The build keeps the two rounds separate on purpose. Merging them would hide the
-very effect this dataset exists to expose.
+The build keeps the rounds separate on purpose. Merging them would hide the very
+effect this dataset exists to expose.
 
 Usage
 -----

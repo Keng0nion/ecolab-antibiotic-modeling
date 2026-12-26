@@ -57,9 +57,10 @@ from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
     L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor,
-    _stage_one_summary, _variance_trend, fit_two_stage, model_jac, predict,
+    _stage_one_summary, _variance_trend, fit_two_stage, predict,
     profile_f_statistics, stage_one, weights,
 )
+from validation.research_replication.r05_validation import _dl_denominator, _fcrit
 
 SEED = 20261226
 TRUTHS = np.array([
@@ -149,30 +150,29 @@ def _stage_one_meta(groups, fitted):
 
 def trial(task):
     scenario, m, regime, i = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, i)
+    rows, truth, z_true, _ = simulate(scenario, m, regime, i)
     groups = stage_one(rows)
     c = np.array([g["concentration"] for g in groups])
     y = np.array([g["slope"] for g in groups])
     n = len(y)
     df = n - 4
-    fcrit = float(f_dist.ppf(0.95, 1, df))
     out = []
     s1_meta = _stage_one_meta(groups, np.zeros(n))
     for method in METHODS:
         try:
             if method == "adaptive-eb":
-                w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+                w, _, d0, _, extras = _adaptive_eb_full(groups, robust=True)
                 robust_eb = bool(extras["robust_used"])
                 prior_df = np.nan if d0 is None else float(d0)
             elif method == "eb-r04":
-                w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=False)
+                w, _, d0, _, _ = _adaptive_eb_full(groups, robust=False)
                 robust_eb = False
                 prior_df = np.nan if d0 is None else float(d0)
             else:
-                w, lam = weights(groups, method)
+                w, _ = weights(groups, method)
                 robust_eb = False
                 prior_df = np.nan
-        except ValueError as exc:
+        except ValueError:
             # weighted methods refuse zero-variance trajectories (e.g. all observations at the LOD)
             for j in range(4):
                 out.append(dict(scenario=scenario + 1, truth=float(truth[j]), m=m, regime=regime, replicate=i,
@@ -197,14 +197,7 @@ def trial(task):
         boundary = bool(np.any(np.minimum(z_best - L, H - z_best) < 1e-5))
         qstat = float(sse)
         i2 = max(0.0, (qstat - df) / qstat) if qstat > 0 else 0.0
-        a = w * w
-        Jw = w[:, None] * model_jac(c, z_best)
-        A = Jw.T @ Jw
-        try:
-            h = np.einsum("ij,jk,ik->i", Jw, np.linalg.inv(A), Jw)
-        except np.linalg.LinAlgError:
-            h = np.einsum("ij,jk,ik->i", Jw, np.linalg.pinv(A), Jw)
-        denom = float(np.sum(a * (1.0 - h)))
+        denom = _dl_denominator(c, y, w, z_best)
         tau2_dl = max(0.0, (qstat - df) / denom) if denom > 0 else 0.0
         s1 = _stage_one_meta(groups, predict(c, z_best))
         for j in range(4):
@@ -355,7 +348,7 @@ def merge(out: Path, replicates: int):
 
 def profile_f_critical_value(_m: int):
     """95% F threshold from the group-level residual df, independent of time points m."""
-    return float(f_dist.ppf(0.95, 1, len(X) - 4))
+    return _fcrit()
 
 
 def e2e(out: Path, n: int):
@@ -376,7 +369,7 @@ def e2e(out: Path, n: int):
     cov_f = []
     t0 = time.time()
     for scenario, m, regime, i in tasks:
-        rows, truth, z_true, meta = simulate(scenario, m, regime, i)
+        rows, truth, z_true, _ = simulate(scenario, m, regime, i)
         try:
             r = analyze(rows, "adaptive-eb")
         except ValueError:
@@ -387,9 +380,9 @@ def e2e(out: Path, n: int):
             continue
         groups = stage_one(rows)
         c = np.array([g["concentration"] for g in groups]); y = np.array([g["slope"] for g in groups])
-        w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+        w, *_ = _adaptive_eb_full(groups, robust=True)
         fit = fit_two_stage(c, y, w)
-        F, ok = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
+        F, _ = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
         fc = float(f_dist.ppf(0.95, 1, len(y) - 4))
         for j, name in enumerate(NAMES):
             iv = r["profile_intervals"][name]

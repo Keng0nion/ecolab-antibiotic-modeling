@@ -1,11 +1,10 @@
 """Minimal read-only XLSX table reader, standard library only.
 
-validation/requirements.txt lists numpy and scipy but neither is installed in
-this environment, and the deposit's workbooks have to be readable anyway. Rather
-than add a dependency for one flat table, this module reads the OOXML package
-directly: an XLSX is a ZIP of XML, and the parts needed for a rectangular sheet
-are workbook.xml (sheet order), its rels (sheet file names), sharedStrings.xml
-and the sheet XML itself.
+validation/requirements.txt lists numpy, scipy, pandas and pytest, but the
+deposit's workbooks have to be readable without adding a spreadsheet dependency.
+This module reads the OOXML package directly: an XLSX is a ZIP of XML, and the
+parts needed for a rectangular sheet are workbook.xml (sheet order), its rels
+(sheet file names), sharedStrings.xml and the sheet XML itself.
 
 Deliberately narrow:
 
@@ -139,7 +138,7 @@ def rows_as_dicts(rows: list[list[object]]) -> list[dict[str, object]]:
     """Header row plus data rows, with whitespace and newlines flattened.
 
     The composition workbook's headers contain literal newlines
-    ("K2HPO4\\r\\n(mM)"), so a caller keying on the raw string never matches.
+    ("K2HPO4\r\n(mM)"), so a caller keying on the raw string never matches.
 
     Unnamed and duplicated headers are disambiguated rather than allowed to
     overwrite each other: the evaluation workbook has three blank header cells

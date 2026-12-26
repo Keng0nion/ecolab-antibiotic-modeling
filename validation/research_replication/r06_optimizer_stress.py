@@ -50,7 +50,7 @@ def problem(seed: int):
 
 
 def one(seed: int):
-    z_true, noise, y = problem(seed)
+    _, noise, y = problem(seed)
     w = np.ones(len(X))
     mid = (L + H) / 2
     alg = _algebraic_starts(X, y, w)

@@ -1,8 +1,51 @@
 # Ecolab release checklist / 发布检查表
 
-> **2026-12-25 注记（R12）**：本文件顶部「未发布」节是 **2026-12-09 的快照**（650 项 / 90.10% / 83.42% / 93.96%），保留作历史记录。R11/R13 已合并（`origin/r11-tests` @ `b62f1bf`）：`data/derived/coverage-baseline.json` 的 `expectedTests` 为 **1061**，Node **1061 tests（1059 pass + 2 skipped）**、pytest **420 passed**、JS **226** 文件。R11/R13 合并前 main @ 1221907 基线为 981 tests（979 pass + 2 skipped）、`expectedTests` 977；该快照 CI run `51646160910` gate overall 行 93.44% / 分支 88.16% / 函数 95.54%。当前覆盖率口径见 [代码覆盖率报告](./coverage-report.md) 的「当前基线快照」。
+## 6.2.2 发布记录 / 6.2.2 release record
 
-## 未发布：预测带覆盖率口径修正（2026-12-09 快照）/ Unreleased: prediction-band coverage semantics (2026-12-09 snapshot)
+更新：2026-12-25；应用 `6.2.2`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.2.md](./release-notes-6.2.2.md)。
+
+本轮是应用层发布：方程、参数默认值、优化器、数据集与分析结果均未改变；应用版本号、回放契约、版本化示例、首屏 JS 加载与文档随之更新。`paper/` 未改。
+
+### 版本与契约
+
+- [x] 应用 `6.2.1` → `6.2.2`：`package.json`、`package-lock.json`、`src/app/version.js`、`scripts/check-version.js`、`scripts/audit-release.js`、回放契约（`research-upgrade.js` / `research-replay.js`）、`two-stage-ui.js`、`validation/local_research_server.py`、`validation/research_replication/http_check.py` 与全部相关测试同步。
+- [x] 回放契约现要求应用 `6.2.2` + 分析 `2.2.0`；`6.2.1` 生成的研究包在本构建下为 inspect-only，返回 `UNSUPPORTED_SOFTWARE_VERSION`。
+- [x] 当前示例改为 `data/examples/ecolab-stage6-research-6.2.2.{json,md}`（`precision` 预设、分析 `2.2.0`）。
+- [x] `6.2.1` 示例加入字节冻结集合（JSON `49767b0f…`、MD `0f97c872…`），`scripts/audit-release.js` 与生成脚本的冻结列表同步为 10 个历史文件；`5.0.0` / `6.0.0` / `6.1.0` / `6.2.0` 八个历史文件字节未变。
+- [x] B4 直接导入：`src/app/research/controller.js` 与 `dataset-loader.js` 改从 `analysis/dataset-import.js`、`analysis/fingerprint.js` 直接导入；首屏闭包 66 → 33 模块（raw -55.4%）。
+- [x] 可选懒加载 controller：`src/app/main.js` 首次进入 `#/research` 动态导入；占位加载态、独立错误文案、焦点恢复、失败路由竞态守卫、enter token 去重、加载中禁用保存/恢复；首屏闭包 23 模块（raw -76.0%）。
+- [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（101 份顶层文档含索引，编号 1–100，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
+
+### 本轮验证
+
+本机 macOS（Darwin arm64，Node `v20.19.0`，Python 3.12.7）。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `npm run check:syntax` | 通过，225 个 JS 文件。 |
+| `npm run check:version` | 通过：应用 `6.2.2`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
+| `npm test` | rebase 前实跑：**987 项：980 通过 / 3 失败 / 2 取消 / 2 跳过**（Node 20.19.0，约 1117 秒）；3 失败与 2 取消均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时。 |
+| `npm run test:release` | **92/92 通过**，0 失败（含 `release.test.js`，在 `build:public` 内运行）。 |
+| `pytest validation/tests -q`（numpy 2.5.5 venv / scipy 1.18.1） | **706 passed / 1 failed / 4 skipped**（571.43 秒；唯一失败为 R15 `test_tobit_slope_sandwich_matches_numerical_score_formula`，macOS + scipy 1.18.1 下局部 L-BFGS-B 返回 ABNORMAL；Linux CI 通过）。 |
+| `pytest validation/tests -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | **711 passed，0 failed**（264.28 秒；rebase 到 `main @ efc75b9` 后；含 R10/R13/R19/R14/R15/R18/R20/R22/R23/R24/R25/R26/R27/R28/R29/R30/R31/R32/R33 等已合并轮次）。 |
+| `paper_number_check.py --root <R07 证据包>` | 通过（all manuscript number checks passed）。 |
+| `build-core.js` + `build-web.js` + `audit:release` | rebase 前实跑：发布审计通过（application 6.2.2）；`preset=precision`，科学回放匹配；scientific SHA-256 `c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337`；Markdown 链接检查 94 个文件；manifest 180 文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
+| `npm run check:reproducible` | 通过；两个干净临时构建 180 文件逐字节一致。 |
+| headless Chrome 懒加载 smoke | 6 检查项通过；初始 `#/learn` 24 个 JS 请求且未请求 controller；导航 `#/research` 额外 10 个；深链 34 个；无 console/page 错误。 |
+| `scripts/smoke-startup-chrome.js` | rebase 前实跑：断言通过（normal、withoutStorage、watchdog）；脚本清理临时 profile 时 ENOTEMPTY，非产品失败。 |
+| `npm run audit:data` | 未运行；本轮不改数据注册表/原始数据，`build:public` 不包含该命令。 |
+
+> 注：rebase 到 `main @ efc75b9` 后按 Captain 指示复跑 `pytest validation/tests -q`：numpy 2.5.5 venv / scipy 1.18.1 为 706 passed / 1 failed / 4 skipped（唯一失败为 R15 `test_tobit_slope_sandwich_matches_numerical_score_formula`，macOS + scipy 1.18.1 特有，Linux CI 通过）；系统 Python numpy 1.26.4 / scipy 1.13.1 为 711 passed，0 failed。其余验证为 rebase 前实跑结果，最终合并前会在新 main 上重跑。
+
+### 分发
+
+- 离线压缩包 `ecolab-6.2.2-dist.zip` 作为资产附加到 GitHub Release；内容为 `core/`、`web/` 与 `release-manifest.sha256`，由 `build-core` / `build-web` / `audit-release` 生成并校验。
+- Pages 继续从 `main` 自动部署 `dist/web/`。
+
+## 历史未发布记录（2026-12-09）：预测带覆盖率口径修正 / Historical unreleased: prediction-band coverage semantics
+
+> **2026-12-25 注记（R12）**：本文件「历史未发布记录」节是 **2026-12-09 的快照**（650 项 / 90.10% / 83.42% / 93.96%），保留作历史记录。R11/R13 已合并（`origin/r11-tests` @ `b62f1bf`）：`data/derived/coverage-baseline.json` 的 `expectedTests` 为 **1061**，Node **1061 tests（1059 pass + 2 skipped）**、pytest **420 passed**、JS **226** 文件。R11/R13 合并前 main @ 1221907 基线为 981 tests（979 pass + 2 skipped）、`expectedTests` 977；该快照 CI run `51646160910` gate overall 行 93.44% / 分支 88.16% / 函数 95.54%。当前覆盖率口径见 [代码覆盖率报告](./coverage-report.md) 的「当前基线快照」。
 
 更新：2026-12-09。应用 `6.2.1`、分析 `2.2.0`、教学核心 `2.0.0`、教学模型 `1.0.0` 均未变。本轮只改证据工具与文档：`src/` 未改动，预测带半径与全部已发布数值不变，示例未重生成。
 

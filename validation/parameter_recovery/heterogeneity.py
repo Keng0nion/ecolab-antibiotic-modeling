@@ -29,7 +29,6 @@ from ..datasets.synthetic import generate_latent_od_dataset
 from ..models.curve_meta import pool_curves
 from ..models.profile import (
     DEFAULT_LATENT_BOUNDS,
-    LATENT_PARAMETER_NAMES,
     LOG10_N0,
     PSI_MAX,
     fit_latent_growth,

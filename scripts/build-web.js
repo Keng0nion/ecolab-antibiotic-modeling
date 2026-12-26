@@ -1,6 +1,6 @@
 import { access, cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertKnownOptions, resolveDirectoryOption } from "./lib/release-utils.js";
+import { assertKnownOptions, assertMissing, excludeTests, resolveDirectoryOption } from "./lib/release-utils.js";
 
 const rootUrl = new URL("../", import.meta.url);
 const rootPath = fileURLToPath(rootUrl);
@@ -9,27 +9,8 @@ assertKnownOptions(args, ["--out-dir"]);
 const webPath = resolveDirectoryOption(args, "--out-dir", "dist/web", rootPath);
 const web = pathToFileURL(`${webPath}/`);
 
-function excludeTests(source) {
-  return !String(source).split(/[\\/]/u).includes("tests");
-}
-
-async function assertMissing(url, label) {
-  try {
-    await access(url);
-  } catch (error) {
-    if (error?.code === "ENOENT") return;
-    throw error;
-  }
-  throw new Error(`${label} must not be included in the static web build.`);
-}
-
 await rm(webPath, { recursive: true, force: true });
-await Promise.all([
-  mkdir(new URL("src/app/", web), { recursive: true }),
-  mkdir(new URL("src/", web), { recursive: true }),
-  mkdir(new URL("data/", web), { recursive: true }),
-  mkdir(new URL("schemas/", web), { recursive: true }),
-]);
+await mkdir(webPath, { recursive: true });
 
 const sourceIndex = await readFile(new URL("index.html", rootUrl), "utf8");
 await writeFile(new URL("index.html", web), sourceIndex);
@@ -66,11 +47,10 @@ await Promise.all([
   cp(new URL("scripts/static/", rootUrl), web, { recursive: true }),
 ]);
 
-const index = await readFile(new URL("index.html", web), "utf8");
-if (/\b(?:src|href)=["']\//u.test(index)) {
+if (/\b(?:src|href)=["']\//u.test(sourceIndex)) {
   throw new Error("Web build contains a root-absolute asset URL.");
 }
-if (!index.includes('./src/app/main.js') || !index.includes('./src/app/styles/app.css')) {
+if (!sourceIndex.includes('./src/app/main.js') || !sourceIndex.includes('./src/app/styles/app.css')) {
   throw new Error("Web entry does not reference the expected relative application assets.");
 }
 
@@ -102,7 +82,7 @@ await Promise.all([
   access(new URL("schemas/analysis-plan.schema.json", web)),
   access(new URL("schemas/research-package.schema.json", web)),
 ]);
-await assertMissing(new URL("data/raw/", web), "Raw source data");
+await assertMissing(new URL("data/raw/", web), "Raw source data", "static web build");
 
 const emittedPaths = await readdir(webPath, { recursive: true });
 const forbiddenPath = emittedPaths.find((entry) =>
@@ -121,16 +101,15 @@ if (dataset.metadata?.datasetId !== "figshare-bw25113-growth-v1") {
   throw new Error("The normalized Stage 4 dataset is missing or has the wrong identity.");
 }
 
-const buildId = Date.now();
 const [modelApi, analysisApi, researchApi, workerApi, taskClientApi, growthApi, upgradeApi, replayApi] = await Promise.all([
-  import(`${new URL("src/model.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/analysis.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/analysis/research-workflow.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/app/workers/analysis-worker.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/app/workers/task-client.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/analysis/growth-comparison.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/analysis/research-upgrade.js", web).href}?build=${buildId}`),
-  import(`${new URL("src/analysis/research-replay.js", web).href}?build=${buildId}`),
+  import(new URL("src/model.js", web).href),
+  import(new URL("src/analysis.js", web).href),
+  import(new URL("src/analysis/research-workflow.js", web).href),
+  import(new URL("src/app/workers/analysis-worker.js", web).href),
+  import(new URL("src/app/workers/task-client.js", web).href),
+  import(new URL("src/analysis/growth-comparison.js", web).href),
+  import(new URL("src/analysis/research-upgrade.js", web).href),
+  import(new URL("src/analysis/research-replay.js", web).href),
 ]);
 if (typeof modelApi.simulatePiecewise !== "function") {
   throw new Error("The web model entry is not importable.");

@@ -9,7 +9,6 @@ fit_two_stage / profile_f_statistics.  No fitting code is re-implemented.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -21,10 +20,9 @@ if str(_ROOT) not in sys.path:
 
 import numpy as np
 import pandas as pd
-from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    L, H, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor,
+    L, H, NAMES, SIGN, _adaptive_eb_full, _hksj_factor,
     fit_two_stage, predict, profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import REGIMES, TRUTHS, X, simulate
@@ -83,7 +81,7 @@ def _simulate_custom(scenario, m, regime, rep, n_reps):
 
 def trial(task):
     scenario, m, regime, rep, n_reps, width_reps = task
-    rows, truth, z_true, meta = _simulate_custom(scenario, m, regime, rep, n_reps)
+    rows, truth, z_true, _ = _simulate_custom(scenario, m, regime, rep, n_reps)
     censoring = "tobit" if regime == "lod_tobit" else "ols"
     dropped = 0
     try:
@@ -99,15 +97,14 @@ def trial(task):
                      log_width=np.nan, touch_bound=np.nan, dropped_groups=dropped)
                 for meth in METHODS for j in range(4)]
     c = np.array([g["concentration"] for g in groups]); y = np.array([g["slope"] for g in groups])
-    n = len(y); df = n - 4
-    fcrit = float(f_dist.ppf(0.95, 1, df)) if df > 0 else np.nan
+    n = len(y)
     out = []
     for method in METHODS:
         try:
             if method == "adaptive-eb":
-                w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+                w, *_ = _adaptive_eb_full(groups, robust=True)
             else:
-                w, lam = weights(groups, method)
+                w, _ = weights(groups, method)
         except ValueError as exc:
             for j in range(4):
                 out.append(dict(scenario=scenario + 1, m=m, regime=regime, replicate=rep, method=method,

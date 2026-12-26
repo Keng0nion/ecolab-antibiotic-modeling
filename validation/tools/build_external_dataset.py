@@ -18,10 +18,11 @@ Only *Escherichia coli* BW25113 (abbreviation ``Ec``) is kept. Media are chosen
 by *observed growth*, not by replicate count alone: several media in this
 workbook carry dozens of curves that stay flat for 24 h, and fitting those would
 produce a small residual for a curve that never grew. A medium is kept only if
-its median 0.5 h -> 24 h OD600 rise is at least 0.3 and it carries at least six
-curves. Five media pass. Six curves per medium are split into four training and
-two held-out development curves. The time window is 0.5-24 h at the source 0.5 h
-cadence, matching the window used by the in-repository dataset.
+its median 0.5 h -> 24 h OD600 rise is at least 0.3 and it carries at least five
+curves. Five media pass. Up to twelve curves per medium are split into ten
+training and two held-out development curves (the smaller media have 5, 4 and 4
+training curves). The time window is 0.5-24 h at the source 0.5 h cadence,
+matching the window used by the in-repository dataset.
 
 Usage
 -----

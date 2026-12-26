@@ -4,8 +4,11 @@ import { ENGINE_VERSION, IMPLEMENTATION_ID, MODEL_ID } from "../src/model/versio
 
 
 const root = new URL("../", import.meta.url);
-const packageJson = JSON.parse(await readFile(new URL("package.json", root), "utf8"));
-const versionSource = await readFile(new URL("src/app/version.js", root), "utf8");
+const [packageJson, versionSource, models] = await Promise.all([
+  readFile(new URL("package.json", root), "utf8").then(JSON.parse),
+  readFile(new URL("src/app/version.js", root), "utf8"),
+  readFile(new URL("data/registry/model-definitions.json", root), "utf8").then(JSON.parse),
+]);
 const match = versionSource.match(/export\s+const\s+APPLICATION_VERSION\s*=\s*["']([^"']+)["']\s*;/u);
 
 if (typeof packageJson.version !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/u.test(packageJson.version)) {
@@ -15,8 +18,8 @@ if (!match) throw new Error("src/app/version.js must export a literal APPLICATIO
 if (match[1] !== packageJson.version) {
   throw new Error(`Application version mismatch: package.json=${packageJson.version}, src/app/version.js=${match[1]}.`);
 }
-if (packageJson.version !== "6.2.1") {
-  throw new Error(`Stage 6.2 requires application version 6.2.1; found ${packageJson.version}.`);
+if (packageJson.version !== "6.2.2") {
+  throw new Error(`Stage 6.2 requires application version 6.2.2; found ${packageJson.version}.`);
 }
 
 if (analysis.ANALYSIS_ENGINE_VERSION !== "2.2.0") {
@@ -31,7 +34,6 @@ if ([analysis.ANALYSIS_IMPLEMENTATION_ID, analysis.ANALYSIS_ENGINE_IMPLEMENTATIO
   throw new Error("Stage 6 requires analysis implementation ecolab-research-analysis-v2 and matching aliases.");
 }
 if (ENGINE_VERSION !== "2.0.0") throw new Error("The teaching scientific core must remain 2.0.0.");
-const models = JSON.parse(await readFile(new URL("data/registry/model-definitions.json", root), "utf8"));
 const teachingModel = models.records.find(({ id }) => id === MODEL_ID);
 if (MODEL_ID !== "ecolab.single-population.regoes-logistic" || teachingModel?.version !== "1.0.0"
   || IMPLEMENTATION_ID !== "regoes-logistic-piecewise-analytic-v1" || teachingModel.implementationId !== IMPLEMENTATION_ID) {

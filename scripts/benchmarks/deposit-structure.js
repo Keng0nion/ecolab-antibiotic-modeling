@@ -15,8 +15,8 @@
  *   node scripts/benchmarks/deposit-structure.js            # write the JSON
  *   node scripts/benchmarks/deposit-structure.js --check    # compare, do not write
  *
- * The --check mode exists so the guard test can assert the frozen numbers still
- * match the workbooks without rewriting them on every run.
+ * The --check mode compares the frozen numbers with a fresh recomputation without
+ * rewriting the file; the guard test calls computeStructure() directly.
  */
 
 import { realpathSync } from "node:fs";
@@ -150,11 +150,10 @@ export async function computeStructure() {
   // legend would keep lying.
   let legendSection = null;
   for (const row of evaluation.rows.slice(1)) {
-    const name = row[8];
     const code = row[8];
     const description = row[9];
-    if (name === "K_info" || name === "r_info") {
-      legendSection = name;
+    if (code === "K_info" || code === "r_info") {
+      legendSection = code;
       continue;
     }
     if (legendSection && code !== undefined && code !== "" && description) {

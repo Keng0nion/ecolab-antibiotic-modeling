@@ -25,7 +25,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runReplayCommand } from "../replay.js";
 
-const exampleUrl = new URL("../../../data/examples/ecolab-stage6-research-6.2.1.json", import.meta.url);
+const exampleUrl = new URL("../../../data/examples/ecolab-stage6-research-6.2.2.json", import.meta.url);
 
 async function withPackage(t, value) {
   const directory = await mkdtemp(join(tmpdir(), "ecolab-replay-"));

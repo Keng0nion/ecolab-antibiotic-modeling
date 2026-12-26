@@ -98,7 +98,7 @@ def main():
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     v1_raw = {sha256(p): p.name for p in (a.dataset / "raw").glob("*.txt")}
-    checksums = json.loads((a.dataset / "checksums.json").read_text())
+    json.loads((a.dataset / "checksums.json").read_text())
     files = sorted(a.pd.rglob("*.txt"))
     records = []
     for p in files:

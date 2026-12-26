@@ -54,7 +54,7 @@ CROSS_ROUND = ROOT / "validation" / "datasets" / "figshare-cond00007-cross-round
 # From data/legacy/model-parameters.v1.json: the carrying capacity is a fixed model
 # assumption, not a fitted quantity, so it does not enter the information matrix.
 LOG10_K = 9.0
-# B0's within-curve measurement SD, docs/current-precision-status.md section 1.2.
+# Legacy value: weighted mean of per-round psiMax SE (log10-fold/h), not OD noise; see docs/sigma-audit.md.
 MEASUREMENT_SD = 0.002475
 # B2a's three scenarios, fixed before the run.
 SIGMA_LOG10_N0 = (0.05, 0.1, 0.3)

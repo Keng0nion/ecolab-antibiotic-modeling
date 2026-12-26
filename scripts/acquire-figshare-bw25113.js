@@ -106,7 +106,7 @@ async function atomicWrite(filePath, contents) {
   }
 }
 
-export function acquisitionManifest() {
+function acquisitionManifest() {
   return {
     schemaVersion: "1.0.0",
     datasetId: SOURCE_METADATA.id,
@@ -134,7 +134,7 @@ export function acquisitionManifest() {
   };
 }
 
-export async function acquireFigshareDataset(options = {}) {
+async function acquireFigshareDataset(options = {}) {
   const outputDirectory = path.resolve(
     options.outputDirectory ?? path.join(projectRoot, "data/raw/figshare-bw25113-growth-v1"),
   );

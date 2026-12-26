@@ -92,8 +92,9 @@ async function auditMarkdownLinks() {
   }
   const broken = [];
   const pattern = /!?\[[^\]]*\]\(([^)]+)\)/gu;
-  for (const markdownPath of markdownFiles.sort()) {
+  const perFile = await Promise.all(markdownFiles.sort().map(async (markdownPath) => {
     const text = await readFile(markdownPath, "utf8");
+    const missing = [];
     for (const match of text.matchAll(pattern)) {
       let target = match[1].trim();
       if (target.startsWith("<") && target.endsWith(">")) target = target.slice(1, -1);
@@ -106,10 +107,12 @@ async function auditMarkdownLinks() {
         await access(resolvedTarget);
       } catch (error) {
         if (error?.code !== "ENOENT") throw error;
-        broken.push(`${slashPath(relative(rootPath, markdownPath))} -> ${target}`);
+        missing.push(`${slashPath(relative(rootPath, markdownPath))} -> ${target}`);
       }
     }
-  }
+    return missing;
+  }));
+  broken.push(...perFile.flat());
   assert(broken.length === 0, `Broken local Markdown links:\n${broken.join("\n")}`);
   return markdownFiles.length;
 }
@@ -171,26 +174,41 @@ function assertPresetResolution(options, preset) {
   }
 }
 
+function inspectExamplePackage(pkg) {
+  try {
+    return inspectResearchPackage(pkg);
+  } catch (error) {
+    throw new Error(`Example strict package inspection failed: ${error.code} at ${error.path}: ${error.message}`, { cause: error });
+  }
+}
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
 async function auditPortfolioExample(packageVersion) {
   const path = resolve(rootPath, `data/examples/ecolab-stage6-research-${packageVersion}.json`);
   const artifact = JSON.parse(await readFile(path, "utf8"));
   assert(artifact.schemaVersion === "1.0.0" && artifact.kind === "ecolab-stage6-research-example",
     "Example must use the Stage 6 example wrapper schema.");
   assertSame(artifact.artifactVersion, packageVersion, "Example provenance artifactVersion");
-  let inspected;
-  try {
-    inspected = inspectResearchPackage(artifact.researchPackage);
-  } catch (error) {
-    throw new Error(`Example strict package inspection failed: ${error.code} at ${error.path}: ${error.message}`, { cause: error });
+  const pkg = artifact.researchPackage;
+  const contents = pkg?.contents;
+  const artifacts = contents?.artifacts;
+  const manifest = contents?.analysisManifest;
+  const input = artifacts?.["research-replay-input"];
+  const options = input?.options;
+  const result = artifacts?.["scientific-result"];
+  const dataset = artifacts?.["normalized-observation-dataset"];
+  const scientificReference = Array.isArray(pkg?.artifactInventory)
+    ? pkg.artifactInventory.find(({ artifactId }) => artifactId === "scientific-result")
+    : undefined;
+  if (!isPlainObject(pkg) || !isPlainObject(manifest) || !isPlainObject(artifacts)
+    || !isPlainObject(options) || !isPlainObject(result) || !isPlainObject(dataset)
+    || !Array.isArray(dataset.observations) || !scientificReference || !isPlainObject(pkg.replay)) {
+    const inspected = inspectExamplePackage(pkg);
+    assert(inspected.replayable, `Example is not replayable: ${inspected.reasons.map(({ code, message }) => `${code}: ${message}`).join("; ")}`);
   }
-  assert(inspected.replayable, `Example is not replayable: ${inspected.reasons.map(({ code, message }) => `${code}: ${message}`).join("; ")}`);
-  const pkg = inspected.researchPackage;
-  const { analysisManifest: manifest, artifacts } = pkg.contents;
-  const input = artifacts["research-replay-input"];
-  const options = input.options;
-  const result = artifacts["scientific-result"];
-  const dataset = artifacts["normalized-observation-dataset"];
-  const scientificReference = pkg.artifactInventory.find(({ artifactId }) => artifactId === "scientific-result");
   assertSame(artifact.scientificResultRef, { artifactId: scientificReference.artifactId, sha256: scientificReference.sha256 },
     "Example scientific-result reference");
 
@@ -246,11 +264,18 @@ async function auditPortfolioExample(packageVersion) {
     ["data/examples/ecolab-stage6-research-6.1.0.md", "7ec7127cb2df9fc8a658a4824cf48fee1739f0d93a83081ef3312502b3796bcd"],
     ["data/examples/ecolab-stage6-research-6.2.0.json", "4648e4ce83fa1d9d22a25a7e85c16bd787c9f040fe60f81591fd47056ce29d7d"],
     ["data/examples/ecolab-stage6-research-6.2.0.md", "833a081630135c14f02b41f662778b8c8520383d2401814ebed2f68822ba4811"],
+    ["data/examples/ecolab-stage6-research-6.2.1.json", "49767b0f09d2ed7ce7505be447f269e2f9ebc92009b1a24faa6a93a535cac010"],
+    ["data/examples/ecolab-stage6-research-6.2.1.md", "0f97c872f5bac36d9b8552aa7085a2c22ed868ba51fbfd6ccced7ca36f9afcc0"],
   ];
   assert(Array.isArray(artifact.historicalArtifacts) && artifact.historicalArtifacts.length === historical.length,
     "Example historical references must retain every frozen historical artifact.");
-  for (const [historicalPath, expectedHash] of historical) {
-    const actualHash = sha256(await readFile(resolve(rootPath, historicalPath)));
+  const historicalHashes = await Promise.allSettled(
+    historical.map(([historicalPath]) => readFile(resolve(rootPath, historicalPath)).then(sha256)),
+  );
+  for (const [index, [historicalPath, expectedHash]] of historical.entries()) {
+    const hashResult = historicalHashes[index];
+    if (hashResult.status === "rejected") throw hashResult.reason;
+    const actualHash = hashResult.value;
     assertSame(actualHash, expectedHash, `Example historical bytes ${historicalPath}`);
     assertSame(artifact.historicalArtifacts.find((entry) => entry.path === historicalPath), {
       path: historicalPath,
@@ -271,7 +296,19 @@ async function auditPortfolioExample(packageVersion) {
 
   // Matching rehashed artifacts is not scientific validation: execute the embedded
   // settings and compare every scientific field, including failed/imprecise results.
-  const replay = await replayResearchPackage(pkg, { absoluteTolerance: 1e-10, relativeTolerance: 1e-8 });
+  let replay;
+  try {
+    replay = await replayResearchPackage(pkg, { absoluteTolerance: 1e-10, relativeTolerance: 1e-8 });
+  } catch (error) {
+    if (error?.code === "RESEARCH_PACKAGE_NOT_REPLAYABLE") {
+      const inspected = inspectExamplePackage(pkg);
+      assert(inspected.replayable, `Example is not replayable: ${inspected.reasons.map(({ code, message }) => `${code}: ${message}`).join("; ")}`);
+    }
+    if (typeof error?.code === "string" && error.code.startsWith("RESEARCH_PACKAGE_")) {
+      throw new Error(`Example strict package inspection failed: ${error.code} at ${error.path}: ${error.message}`, { cause: error });
+    }
+    throw error;
+  }
   assert(replay.matched, `Scientific replay mismatch (${replay.comparison.mismatchCount}): ${replay.comparison.mismatchPaths.join(", ")}`);
   return { preset: artifact.generatedFrom.preset, presetFingerprint: sha256(canonicalJson(preset)), scientificSha256: scientificReference.sha256 };
 }
@@ -290,12 +327,11 @@ async function auditInlineHandlers() {
     .map(({ absolutePath }) => absolutePath));
   const violations = [];
   const pattern = /<[^>]*\s(on[a-z][a-z0-9_-]*)\s*=/giu;
-  for (const path of sourceFiles) {
+  const perFile = await Promise.all(sourceFiles.map(async (path) => {
     const text = await readFile(path, "utf8");
-    for (const match of text.matchAll(pattern)) {
-      violations.push(`${slashPath(relative(rootPath, path))}: ${match[1]}`);
-    }
-  }
+    return [...text.matchAll(pattern)].map((match) => `${slashPath(relative(rootPath, path))}: ${match[1]}`);
+  }));
+  violations.push(...perFile.flat());
   assert(violations.length === 0, `Inline event handlers are forbidden:\n${violations.join("\n")}`);
 }
 
@@ -339,7 +375,7 @@ const [packageJson, corePackageJson, sourceVersion, builtVersion, headers, markd
   auditMarkdownLinks(),
   auditInlineHandlers(),
 ]);
-assert(packageJson.version === "6.2.1", `Stage 6.2 release must be 6.2.1, found ${packageJson.version}.`);
+assert(packageJson.version === "6.2.2", `Stage 6.2 release must be 6.2.2, found ${packageJson.version}.`);
 assert(sourceVersion.APPLICATION_VERSION === packageJson.version, "Source application version differs from package.json.");
 assert(builtVersion.APPLICATION_VERSION === packageJson.version, "Built application version differs from package.json.");
 assert(corePackageJson.version === packageJson.version, "Built core package version differs from package.json.");
@@ -354,9 +390,9 @@ const [modelVersion, analysisVersion] = await Promise.all([
   import(`${pathToFileURL(resolve(webPath, "src/analysis/version.js")).href}?audit=${Date.now()}`),
 ]);
 assert(ENGINE_VERSION === "2.0.0" && modelVersion.ENGINE_VERSION === ENGINE_VERSION, "Scientific core engine must remain at 2.0.0 in Stage 6.");
-assert(ANALYSIS_ENGINE_VERSION === "2.2.0" && analysisVersion.ANALYSIS_ENGINE_VERSION === ANALYSIS_ENGINE_VERSION, "Stage 6.1 analysis engine must be 2.2.0.");
+assert(ANALYSIS_ENGINE_VERSION === "2.2.0" && analysisVersion.ANALYSIS_ENGINE_VERSION === ANALYSIS_ENGINE_VERSION, "Stage 6.2 analysis engine must be 2.2.0.");
 assert(ANALYSIS_ENGINE_ID === "ecolab.stage4.analysis" && analysisVersion.ANALYSIS_ENGINE_ID === ANALYSIS_ENGINE_ID, "The stable analysis engine ID must remain ecolab.stage4.analysis.");
-assert(ANALYSIS_IMPLEMENTATION_ID === "ecolab-research-analysis-v2" && analysisVersion.ANALYSIS_IMPLEMENTATION_ID === ANALYSIS_IMPLEMENTATION_ID, "Stage 6.1 must use the ecolab-research-analysis-v2 implementation.");
+assert(ANALYSIS_IMPLEMENTATION_ID === "ecolab-research-analysis-v2" && analysisVersion.ANALYSIS_IMPLEMENTATION_ID === ANALYSIS_IMPLEMENTATION_ID, "Stage 6.2 must use the ecolab-research-analysis-v2 implementation.");
 
 const [coreInventory, webInventory] = await Promise.all([
   fileInventory(corePath, "core"),

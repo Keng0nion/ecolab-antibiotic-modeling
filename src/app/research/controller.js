@@ -1,4 +1,5 @@
-import { DATASET_IMPORT_LIMITS, sha256Hex } from "../../analysis/index.js";
+import { DATASET_IMPORT_LIMITS } from "../../analysis/dataset-import.js";
+import { sha256Hex } from "../../analysis/fingerprint.js";
 import { TaskClient } from "../workers/task-client.js";
 import {
   assessWorkflowEligibility,

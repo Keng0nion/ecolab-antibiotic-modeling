@@ -130,13 +130,10 @@ def nelder_mead(objective, start, steps, max_iterations=4000):
     return simplex[0], values[0], converged
 
 
-def hessian(objective, point, scale):
-    """Central-difference Hessian; scale sets the step per parameter."""
+def hessian(objective, point, scale=None):
+    """Central-difference Hessian; scale is accepted for backward compatibility."""
     n = len(point)
     h = [max(1e-6, abs(point[i]) * 1e-4) for i in range(n)]
-    for i in range(n):
-        if h[i] == 0.0:
-            h[i] = 1e-6
     matrix = [[0.0] * n for _ in range(n)]
     f0 = objective(point)
     for i in range(n):
@@ -291,7 +288,7 @@ def fit(model, points, objective=None):
         if best is None or value < best[1]:
             best = (point, value, converged)
     point, value, converged = best
-    matrix = hessian(objective, point, None)
+    matrix = hessian(objective, point)
     precision = positive_definite(matrix)
     condition = identifiability(matrix) if precision else None
     identified = bool(precision and condition is not None and condition < IDENTIFIED_MAX_CONDITION)

@@ -70,12 +70,12 @@ def _boot_f(c, y, w, z_hat, sse_hat, rng):
 
 def trial(task):
     scenario, m, regime, rep, B = task
-    rows, truth, z_true, meta = simulate(scenario, m, regime, rep)
+    rows, _, z_true, _ = simulate(scenario, m, regime, rep)
     groups = stage_one(rows)
     c = np.array([g["concentration"] for g in groups])
     y = np.array([g["slope"] for g in groups])
     n = len(y)
-    w, lam, d0, s0, extras = _adaptive_eb_full(groups, robust=True)
+    w, *_ = _adaptive_eb_full(groups, robust=True)
     t0 = time.perf_counter()
     fit = fit_two_stage(c, y, w)
     if fit is None:

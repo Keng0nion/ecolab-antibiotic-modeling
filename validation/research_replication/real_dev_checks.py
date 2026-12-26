@@ -73,7 +73,7 @@ def pair_compatibility(by):
                 continue
             for direction, src, dst in (("A_in_B", a, b), ("B_in_A", b, a)):
                 ivs = fits[dst].get("profile_intervals", {})
-                for j, name in enumerate(NAMES):
+                for name in NAMES:
                     iv = ivs.get(name)
                     if not iv:
                         continue
@@ -93,7 +93,7 @@ def main(out):
     err = np.array([r["error"] for r in loo if r["valid"]], float)
     summary_loo = dict(n=int(len(err)), rmse=float(np.sqrt(np.mean(err ** 2))),
                        mae=float(np.mean(np.abs(err))), median_abs=float(np.median(np.abs(err))))
-    pairs, fits = pair_compatibility(by)
+    pairs, _ = pair_compatibility(by)
     with (out / "real_pair_compatibility.csv").open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(pairs[0])); w.writeheader(); w.writerows(pairs)
     summary_pair = dict(n=int(len(pairs)), inside=int(sum(p["inside"] for p in pairs)),
