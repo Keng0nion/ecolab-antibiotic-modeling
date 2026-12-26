@@ -1,7 +1,7 @@
 # R15：Tobit 一阶段 SE 校准与退化拟合守卫（opt-in，不改默认路径）
 
 日期：2026-12-25（JST）　·　验证程序 `1.9.0`（R14 已升 1.9.0，R15 保持 1.9.0；R11/R12/R13 保持 1.8.0）　·　应用版本保持 `6.2.1`
-输入：R09 源码与证据（main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`）、R10 合并后的 main（`3cbc52a`）、当前 main（`0ff541a`）、r14-fixes 堆叠基线（`0608fe6e92fa28367a8bee7dacdd7f95edcd125d`，含 R11/R12/R13/R14/R19 等）、`00-账本/Tobit-校准预研-2026-12-25.md`、`00-账本/R15-立项.md`、R07/R09 报告证据包。
+输入：R09 源码与证据（main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`）、R10 合并后的 main（`3cbc52a`）、当前 main（`a3c37de789313a91a79d814cc0241216aada0075`，含 R12/R14 合并）、r14-fixes 堆叠基线（`0608fe6e92fa28367a8bee7dacdd7f95edcd125d`，含 R11/R12/R13/R14/R19 等）、`00-账本/Tobit-校准预研-2026-12-25.md`、`00-账本/R15-立项.md`、R07/R09 报告证据包。
 范围：Tobit 一阶段可选稳健 SE（sandwich/HC1/HC2/HC3/BHHH 型）、σ 下界与退化拟合守卫、800 数据集覆盖率/宽度/耗时对比、测试与文档；不改 JS 应用/科学核心，不改默认路径输出，不改论文数值。
 约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；Foerster 数据集 v1 内容与校验和不变；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新功能；不改论文结论数值。
 
@@ -18,7 +18,7 @@
 | 宽度代价 | 候选 `drop_sigma_bound_or_high_cens_0.80` 实际 profile 宽度比（B 原型，80 数据集子集 320 个参数区间，z 空间）中位数 **1.060**、p90 **4.124**、均值 **2.474**；共同非触界子集（153 区间）中位数 1.050、p90 1.866；per-dataset mean 中位数 1.153、p90 5.138。同一 80 子集 R09 HC3 的 per-interval 中位数 1.963、p90 24.94（per-dataset mean 2.215/60.3）；全 800 数据集 R09 HC3 per-dataset mean 中位数 2.121、p90 51.07、均值 36,189。守卫平均丢弃 8.24 组（其中 guard 2.575、unusable 5.6675），保留 12.76 组；估计对象改变。 |
 | 耗时 | 稳健 SE 复用同一 MLE 的逐观测 score/Hessian，B 原型单变体总耗时 0.65–0.72 s/数据集（stage-one 0.36 s + 二阶段 0.29–0.36 s；baseline 0.685 s）；12 变体共享 stage-one 的 800 数据集运行 1232.1 s（1.54 s/数据集，3 workers，负载 6.2–156.4（结束 17.8））；生产基线 5 方法 + HC3 运行 750.2 s（3 workers）；生产候选 80 数据集复现 338.1 s（见 §三.D）。 |
 | 默认路径与论文数值 | 默认 `tobit_slope`/`stage_one(censoring='tobit')`/`analyze(censoring='tobit')` 输出无新键、数值与 R09 基线逐字节一致；默认 CLI 五方法 JSON `cmp` 全 IDENTICAL；`paper/`、`docs/claims-ledger.md`、R07 证据包、`paper_number_check.py` 期望值不改；论文报告的 Tobit F 覆盖 0.841–0.897 / 0.817–0.896 与“默认 F 区间仍低于 0.95”的结论仍由默认路径复现。 |
-| 测试与文档 | 新增 `validation/tests/test_r15_optimization.py` **24 项**（只新增，不改既有测试）；Python 基线 425（r14-fixes 后）→ **449 passed**。新增本文档；`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升）。 |
+| 测试与文档 | 新增 `validation/tests/test_r15_optimization.py` **24 项**（只新增，不改既有测试）；Python 基线 645（main 后）→ **669 passed**。新增本文档；`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升）。 |
 | 未落地（调研记录） | 见 §五：bootstrap 校准（组级/观测级/BCa/bootstrap-t）、固定全局乘数 c、per-m 校准、profile-likelihood SE、删失比例权重、se floor、winsorized 权重、放宽参数盒等；本轮只落地 opt-in 稳健 SE/σ floor/守卫与证据，不替换默认 Tobit 行为。 |
 
 ---
@@ -201,23 +201,23 @@
 3. **R09 文档“Tobit 退化拟合守卫未落地”**：R15 以 opt-in `tobit_guard` 落地，默认 `none` 不变；`analyze` 仅在 opt-in 时新增 `stage_one_tobit` 元数据。
 4. **R09 文档“HC3 宽度均值 36,189”**：R15 宽度报告以中位数/p90 为主，均值仅作参考；实际 profile 宽度比 `sqrt(thr)` 在 z 空间高约 14%（预研 B1 宽度核对）。
 5. **`stage_one` OLS 路径 `hc3_variance` 与 `tobit_slope` OLS HC3**：既有 `stage_one` 的 `hc3_variance = Σ tc²(e/(1−h_ii))²/Sxx²` 与 `tobit_slope(..., se_method='hc3')` 的 OLS 分支 `Σ (tc·e/(1−h_ii))²/Sxx²` 是同一 HC3 公式（R06 测试锁定）；R15 初稿曾把 OLS HC3 误写为 `(tc·e/(1−h_ii)²)²`（权重 `1/(1−h)^4`），D 审查发现后已修正并加测试。OLS 分支 `hc2` 初稿也误用了 HC3 公式，E/F/G/H 复核发现后已修正为 `Σ (tc·e)²/(1−h_ii)/Sxx²` 并加测试。
-6. **版本协调**：R15 立项时 R10 已用验证程序 1.8.0，R13 保持 1.8.0，R14 已升 1.9.0，R15 保持 1.9.0；已 rebase 到 r14-fixes（`0608fe6`，含 R11/R12/R13/R14/R19 等），`validation/__init__.py` 为 1.9.0，`docs/INDEX.md` 84 份（含索引，补 R14 行），R13 的 Tobit `pinv` 回退、R14 脚本修复、R10 的 profile 诊断/数值守卫与 R15 的 Tobit SE/守卫并存。
+6. **版本协调**：R15 立项时 R10 已用验证程序 1.8.0，R13 保持 1.8.0，R14 已升 1.9.0，R15 保持 1.9.0；已 rebase 到 main（`a3c37de`，含 R12/R14 合并；此前基于 r14-fixes `0608fe6`），`validation/__init__.py` 为 1.9.0，`docs/INDEX.md` 93 份（含索引，补 R14 行与 R18/R20/R23/R24/R29/R30/R31/R32/R33 行），R13 的 Tobit `pinv` 回退、R14 脚本修复、R10 的 profile 诊断/数值守卫与 R15 的 Tobit SE/守卫并存。
 7. **D 审查：σ 边界是 MLE 不存在，不是 SE 公式选错**：边界组 `n_unc=1/2`（m=5、3–4 个删失）时 `H` 奇异/不定，observed SE 仅 `5e-5`/`5.66e-4`；sandwich/HC1/HC2/HC3 可给出 `8.9e-15`–`8.9e-7` 的极小 SE（修正前 `bhhh_hc3` 可达 `177.6`；hii>1 回退后回退 observed），且因“有限且为正”不触发 `se_fallback`。稳健 SE 必须与 `drop_sigma_bound`/边界回退一起用；单独使用可能让极端组权重更极端（sandwich SE `8.9e-15` → 权重约 `1e28`）。
 8. **D 审查与 E/F/G/H 复核：OLS HC3/HC2、guard-only、r07 异常、hii 回退**：初稿 OLS HC3 `(tc·e/(1−h_ii)²)²` 实际权重 `1/(1−h)^4`，影响 1,727 个 `status='ols'` 组（占保留组 14.1%）；OLS HC2 初稿误用 HC3 公式；仅 guard opt-in 时 `se_observed=None`；`r07_tobit_lod.py` 在 guard 后 ≤4 组时抛错；OLS 组在 `sigma_floor>1e-4` 时被误判 `sigma_at_bound`；hii>1 时 clamp 产生 1e8/1e16 权重。均已修正 `two_stage_regoes.py`、`r07_tobit_lod.py`、B 原型与测试，并重跑 `hc3_hess` 两个变体（hii>1 回退后；见 §三）。
 9. **其他与预研/R09 数字不一致处**：预研 `drop_rv1e-4_maxiter` 的“且/或”修正已在 §六.2 说明；800 数据集 `observed` 复现 R09 基线 0.8609/0.6312（逐 m 0.8969/0.8781/0.8453/0.8438/0.8406），无其他不一致。
 10. **已知限制（未改默认路径契约）**：σ 边界组 `n_unc<=2` 时 H 奇异/不定，`status` 仍可能为 `tobit`（默认路径逐字节契约不改；用 `drop_sigma_bound` 守卫处理）；`sigma_floor` 边界测试对 x0 精度敏感；`r07_tobit_lod.trial` 的 `except ValueError` 仅捕获 `stage_one` 的“至少五组”错误并标 `too_few_groups`，其他 ValueError 继续抛出；`bhhh_hc3` 在 n_unc=1 时修正前可达 177.6，hii>1 回退后回退 observed；四舍五入口径未完全统一：原始值恰为 x.xxxx5 时，部分数值按 half-up（如 0.83875→0.8388、0.93875→0.9388），部分按 Python round（如 0.98125→0.9812、0.63125→0.6312），末位差 0.0001，均以原始 CSV 为准，不影响结论。
-11. **R24 测试兼容（rebase 到 main/r14-fixes 后）**：`validation/tests/test_r24_replication_r07.py` 将 `stage_one` monkeypatch 为只接受 `(rows, censoring, on_unbounded)` 的 lambda；R15 初版 `trial` 在默认路径也传 5 个 Tobit kwargs，导致 `TypeError`。已改为仅 opt-in 时传 kwargs，默认路径调用签名与 R09/R10 完全一致；修复后 main 上全量 595 passed；r14-fixes 上 449 passed。
+11. **R24 测试兼容（rebase 到 main/r14-fixes 后）**：`validation/tests/test_r24_replication_r07.py` 将 `stage_one` monkeypatch 为只接受 `(rows, censoring, on_unbounded)` 的 lambda；R15 初版 `trial` 在默认路径也传 5 个 Tobit kwargs，导致 `TypeError`。已改为仅 opt-in 时传 kwargs，默认路径调用签名与 R09/R10 完全一致；修复后 main（`a3c37de`）上全量 669 passed；r14-fixes 上 449 passed。
 
 ---
 
 ## 七、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：r14-fixes 基线含 R11/R13/R14 测试（R11/R13 1061 tests + R14 新增 6 项 JS）；本轮未改 JS；rebase 后按 Captain 指示只跑 pytest，`npm test` / `check:version` / `audit:release` 由 CI 运行（R10 合并后曾通过：979/2 skipped、Markdown 92、scientific SHA-256 不变）。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **449 passed**（r14-fixes 基线 425 + R15 新增 24；rebase 后耗时 75.60 s，负载 2.21–3.91，`pytest-r14-rebase2.log`；main 后 595 passed / 76.99 s；R10 合并后 314 passed / 267.50 s）；`pytest validation/tests/test_r15_optimization.py -q` → 24 passed（rebase 前 30.07 s；rebase 后全量 449 passed 已含）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次测试；本轮未改 JS；rebase 后按 Captain 指示只跑 pytest，`npm test` / `audit:release` 由 CI 运行（`check:version` 通过；R10 合并后曾通过：979/2 skipped、Markdown 92、scientific SHA-256 不变）。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **669 passed**（main 基线 645 + R15 新增 24；rebase 后耗时 80.97 s，`pytest-main-a3c37de.log`；r14-fixes 上 449 passed / 75.60 s；R10 合并后 314 passed / 267.50 s）；`pytest validation/tests/test_r15_optimization.py -q` → 24 passed（rebase 前 30.07 s；rebase 后全量 669 passed 已含）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root <R07 报告证据包 inspection>` → 通过（exit 0）。
-- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r15/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `tobit_slope`/`stage_one(censoring='tobit')`/`analyze(censoring='tobit')` 无新键、数值与 `~/.capy/work/r15/baseline-tobit/` 一致。
-- **红线核对**：`git diff --name-only 0608fe6` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/foerster-2016-timekill-v1/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；`validation/__init__.py` 1.9.0（R14 已升，R15 保持）。
-- **rebase 后复验**：rebase 到 r14-fixes（`0608fe6`）后按 Captain 指示只跑 `pytest validation -q`：**449 passed**（75.60 s）；R24 兼容修复保留（`trial` 默认路径不再向 `stage_one` 传额外 kwargs，见 §六.11）；CLI 五方法 JSON 与默认 Tobit 输出在 main 后已 `cmp` 全 IDENTICAL；`npm test` / `check:version` / `audit:release` 由 CI 运行。
+- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r15/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `tobit_slope`/`stage_one(censoring='tobit')`/`analyze(censoring='tobit')` 无新键、数值与 `~/.capy/work/r15/baseline-tobit/` 一致（main `a3c37de` 上重跑：`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）。
+- **红线核对**：`git diff --name-only origin/main`（`a3c37de`）仅 9 个 R15 文件，无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/foerster-2016-timekill-v1/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；`validation/__init__.py` 1.9.0（R14 已升，R15 保持）。
+- **rebase 后复验**：rebase 到 main（`a3c37de`）后按 Captain 指示只跑 `pytest validation -q`：**669 passed**（80.97 s，`pytest-main-a3c37de.log`）；R24 兼容修复保留（`trial` 默认路径不再向 `stage_one` 传额外 kwargs，见 §六.11）；CLI 五方法 JSON 与默认 Tobit 输出与基线 `cmp` 全 IDENTICAL（`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）；`paper_number_check.py` 通过；`check:version` 通过；`npm test` / `audit:release` 由 CI 运行。
 
 ---
 
@@ -225,11 +225,11 @@
 
 同一设备、同一命令、同一 Node 20.19.0 / Python 3.12.7；设备为共享 8GB MacBook Air，负载波动大，耗时仅作参考，**通过计数与逐字节一致性是契约**。
 
-| 指标 | 改动前（r14-fixes @ `0608fe6`，含 R11/R12/R13/R14/R19 等） | 改动后（r15-tobit-se） | 说明 |
+| 指标 | 改动前（main @ `a3c37de`，含 R12/R14 合并） | 改动后（r15-tobit-se） | 说明 |
 | --- | --- | --- | --- |
-| `pytest validation -q` | 425 passed（r14-fixes 基线） | **449 passed**，75.60 s（负载 2.21–3.91） | 新增 24 项 |
+| `pytest validation -q` | 645 passed（main 基线） | **669 passed**，80.97 s | 新增 24 项 |
 | `pytest validation/tests/test_r15_optimization.py -q` | — | 24 passed（30.07 s，rebase 前） | 新增测试文件 |
-| `npm test`（Node 20.19.0） | r14-fixes 基线含 R11/R13/R14 测试 | 未改 JS；rebase 后由 CI 运行 | 测试计数契约不变；本轮只改 Python/文档 |
+| `npm test`（Node 20.19.0） | main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次测试 | 未改 JS；rebase 后由 CI 运行 | 测试计数契约不变；本轮只改 Python/文档 |
 | `paper_number_check.py --root <R07 报告证据包>` | 通过（exit 0） | 通过（exit 0） | 期望值/证据未改 |
 | CLI 五方法 JSON | 基线 `~/.capy/work/r15/baseline-cli/` | 全部 IDENTICAL | `cmp` 逐字节 |
 | 默认 Tobit 输出 | 基线 `~/.capy/work/r15/baseline-tobit/` | 一致 | `tobit_slope`/`stage_one`/`analyze` 无新键 |
@@ -283,7 +283,7 @@ done
 
 ## 十、交付物
 
-- 源码树（分支 `r15-tobit-se`，基于 r14-fixes @ `0608fe6`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r15_optimization.py`、`validation/__init__.py`、`docs/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
+- 源码树（分支 `r15-tobit-se`，基于 main @ `a3c37de`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r15_optimization.py`、`docs/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`（`validation/__init__.py` 保持 1.9.0，未改）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R15-立项.md`、`R15-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAB378HQ03BV4A63X55C.md`。
 - 基准/证据日志：`~/.capy/work/r15/`（`baseline-cli/`、`baseline-tobit/`、`A/`、`B/`、`C/`、`D/`、`main/` 等）。

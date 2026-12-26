@@ -1,7 +1,7 @@
 # 文档索引 / Documentation index
 
 适用版本：应用 `6.2.1` / 分析 `2.2.0` / 教学核心 `2.0.0` / 验证程序 `1.9.0`（R14 已升 1.9.0，R15 保持 1.9.0；R11/R12/R13 保持 1.8.0）。
-本索引覆盖 `docs/` 下 84 份顶层 Markdown 文档（含本索引），以及 `docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
+本索引覆盖 `docs/` 下 93 份顶层 Markdown 文档（含本索引），以及 `docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
 
 ## 推荐阅读顺序
 
@@ -106,9 +106,18 @@
 | 80 | [release-notes-analysis-2.2.0.md](./release-notes-analysis-2.2.0.md) | 分析引擎 2.2.0 发布说明（轮廓端点求根与依赖敏感区间）。 | 历史记录（发布说明） |
 | 81 | [analysis-plan.md](./analysis-plan.md) | 两阶段 Regoes 引擎统计性能与边界的冻结分析计划（2026-12-21，非外部预注册）。 | 预注册（分析计划） |
 | 82 | [deviations.md](./deviations.md) | 冻结后偏差与勘误记录（D-01 起，含 R06 朴素 LOD 基线更正）。 | 现行 |
+| 83 | [R18-optimization.md](./R18-optimization.md) | R18（已合并轮）：`src/analysis` 与 `src/app/research` 分支覆盖补强（只新增 158 项 JS 测试，不改实现/版本）。 | 历史记录（R18 轮） |
+| 84 | [R20-optimization.md](./R20-optimization.md) | R20（已合并轮）：`src/cli`/`src/model`/`src/experiment`/`src/registry`/`src/app/export.js` 测试补强（只新增 147 项 JS 测试）。 | 历史记录（R20 轮） |
+| 85 | [R23-optimization.md](./R23-optimization.md) | R23（已合并轮）：覆盖率门禁晋升准备（report-only → blocking 差距清单与步骤，未应用 blocking 改动）。 | 历史记录（R23 轮） |
+| 86 | [R24-optimization.md](./R24-optimization.md) | R24（已合并轮）：Python 验证脚本测试补强（只新增 97 项测试，不改实现/版本）。 | 历史记录（R24 轮） |
+| 87 | [R29-optimization.md](./R29-optimization.md) | R29（已合并轮）：文档命令与示例可运行性验证（只读审计 + 17 项冒烟测试）。 | 历史记录（R29 轮） |
+| 88 | [R30-optimization.md](./R30-optimization.md) | R30（已合并轮）：`src/app` 与 `src/app/workers` 分支覆盖补强（只新增 56 项 JS 测试）。 | 历史记录（R30 轮） |
+| 89 | [R31-optimization.md](./R31-optimization.md) | R31（已合并轮）：`scripts/lib` 与 `scripts/benchmarks` 剩余分支覆盖补强（只新增 46 项测试）。 | 历史记录（R31 轮） |
+| 90 | [R32-optimization.md](./R32-optimization.md) | R32（已合并轮）：`validation/accuracy/*` 未覆盖行与分支补强（只新增 99 项测试，不改实现/版本）。 | 历史记录（R32 轮） |
+| 91 | [R33-optimization.md](./R33-optimization.md) | R33（已合并轮）：`validation/models` 其余模块分支覆盖补强（只新增 24 项测试）。 | 历史记录（R33 轮） |
 | — | [release-notes-6.0.0.md](./release-notes-6.0.0.md) | 6.0.0 发布说明（分层升级、研究工作区与证据表达）。 | 历史记录（发布说明） |
 
-> 注：上表 1–82 行加末行 `release-notes-6.0.0.md` 覆盖 `docs/` 下 83 份顶层文档（不含本索引）；加上本索引共 84 份。`docs/` 下另有：
+> 注：上表 1–91 行加末行 `release-notes-6.0.0.md` 覆盖 `docs/` 下 92 份顶层文档（不含本索引）；加上本索引共 93 份。`docs/` 下另有：
 > - [research/2026-11-26-bw25113-expanded-real-data-validation.md](./research/2026-11-26-bw25113-expanded-real-data-validation.md) — 2026-11-26 BW25113 扩展真实数据验证记录（历史）。
 > - [research/2026-11-26-bw25113-growth-r-crosscheck.md](./research/2026-11-26-bw25113-growth-r-crosscheck.md) — 2026-11-26 BW25113 生长曲线 R 交叉核对记录（历史）。
 > - [provenance/README.md](./provenance/README.md) — 数据许可与来源取证（2026-12-10 原始响应与 MANIFEST）。
@@ -116,6 +125,6 @@
 ## 按状态汇总
 
 - **现行**：project-overview、architecture、scientific-core、limitations、interactive-app、cli、research-workspace、research-method-evidence、R03-local-research、parameter-precision、external-model-test、prediction-band-coverage、portfolio-case-study、data-intake-checklist、deployment、R15-optimization、R14-optimization、R12-optimization、R11-optimization、changelog、claims-ledger、coverage-report、reproducibility-design、data-license-note、kill-workflow-v6-contract、maintenance、release-checklist、deviations。
-- **历史记录**：R03.1–R03.4、R04–R10、R13、R19 优化文档、各发布说明、B/T/V/W/X 线结果与预注册、运行笔记、6.2.1 早期状态快照等（上表已逐行标注）。
+- **历史记录**：R03.1–R03.4、R04–R10、R13、R18、R19、R20、R23、R24、R29、R30、R31、R32、R33 优化文档、各发布说明、B/T/V/W/X 线结果与预注册、运行笔记、6.2.1 早期状态快照等（上表已逐行标注）。
 - **预注册**：analysis-plan、sigma-audit-design、bridging-correction-design、composition-model-design、w1-w3-design、shared-n0-design、shape-model-design、ridge-profile-design。
 - **草稿/未执行**：author-licence-request、data-request-letters、option-b-runbook、coverage-change-design。

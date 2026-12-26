@@ -26,7 +26,7 @@
 | --- | --- |
 | `validation/models/two_stage_regoes.py` | `tobit_slope(..., se_method='observed'/'sandwich'/'hc1'/'hc2'/'hc3'/'bhhh'/'bhhh_hc1'/'bhhh_hc3', sigma_floor=1e-4)`：opt-in 稳健 SE 与 σ 下界，默认输出逐字节不变；`stage_one(..., tobit_se=..., tobit_guard=..., sigma_floor=..., max_censored_fraction=0.8, rv_threshold=1e-4)`：透传、退化守卫与 `_StageOneGroups.meta` 丢弃元数据；`analyze(..., censoring='tobit', tobit_se=..., tobit_guard=..., sigma_floor=...)`：默认无新键，opt-in 新增 `stage_one_tobit` 元数据与 `limitations` 说明；CLI 新增 `--tobit-se`/`--tobit-guard`/`--sigma-floor`/`--max-censored-fraction`/`--rv-threshold`；保留 R13 的 `np.linalg.pinv` 回退 |
 | `validation/research_replication/r07_tobit_lod.py` | `trial` 默认 13 键不变；`_tasks` 默认 5 元组、opt-in 10 元组透传；CLI 新增 `--tobit-se`/`--tobit-guard`/`--sigma-floor`/`--max-censored-fraction`/`--rv-threshold`；默认输出与 R09 基线一致，默认路径调用 `stage_one` 不传额外 kwargs（兼容 R24 测试），opt-in 时 note/JSON 记录选项 |
-| `validation/tests/test_r15_optimization.py` | 新增 24 项测试（默认路径不变、稳健 SE 公式/有限性/严格 JSON、sandwich 与 OLS HC2/HC3 对照、σ floor、guard 丢弃与元数据、CLI 默认 JSON、`r07_tobit_lod` 默认/opt-in 字段）；Python 基线 425（r14-fixes 后）→ **449 passed** |
+| `validation/tests/test_r15_optimization.py` | 新增 24 项测试（默认路径不变、稳健 SE 公式/有限性/严格 JSON、sandwich 与 OLS HC2/HC3 对照、σ floor、guard 丢弃与元数据、CLI 默认 JSON、`r07_tobit_lod` 默认/opt-in 字段）；Python 基线 645（main 后）→ **669 passed** |
 | `docs/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` | R15 文档、索引/计数/版本同步、800 数据集覆盖率/宽度/耗时证据、复现命令 |
 | `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R11/R12/R13 保持 1.8.0） |
 
@@ -156,7 +156,7 @@
 ```bash
 # Node 20.19.0 / npm 10.8.2
 npm ci
-npm test                      # Node 20.19.0: 1067 tests（R11/R13 1061 + R14 新增 6；本轮未改 JS，CI 运行）
+npm test                      # Node 20.19.0: 由 CI 运行（main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次；本轮未改 JS）
 npm run check:version && npm run audit:data && npm run check:syntax
 npm run build:web
 
@@ -164,7 +164,7 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境（python-reproduce 使用）
 pip install -r validation/requirements.txt        # 兼容范围（validate-python 使用）
-pytest validation/tests -q    # 449 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69 + R14 新增 5 + R15 新增 24）
+pytest validation/tests -q    # 669 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69 + R14 新增 5 + R24 新增 97 + R32 新增 99 + R33 新增 24 + R15 新增 24）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
