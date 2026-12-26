@@ -30,7 +30,7 @@ def two_point_multiplier(rng, n, r):
     return np.where(rng.random(n) < (r + 1) / (2 * r), (1 - r) / 2, (1 + r) / 2)
 
 
-def boot(c, y, w, z, rng, kind):
+def boot(c, y, w, z, sse, rng, kind):
     n = len(y)
     mu = predict(c, z)
     resid = y - mu
@@ -76,7 +76,7 @@ def run(out=None):
                     rng0 = np.random.SeedSequence([BOOT_SEED, s, m, ('tau', 'contam').index(regime), rep])
                     for kind in ('rademacher-hc2', 'mammen-hc2'):
                         rng = np.random.default_rng(rng0.spawn(2)[0])
-                        fs = [boot(c, y, w, fit['z'], rng, kind) for _ in range(B)]
+                        fs = [boot(c, y, w, fit['z'], fit['sse'], rng, kind) for _ in range(B)]
                         fs = np.array([x for x in fs if x is not None])
                         q = np.quantile(fs, .95, axis=0)
                         qm = np.quantile(fs.max(axis=1), .95)

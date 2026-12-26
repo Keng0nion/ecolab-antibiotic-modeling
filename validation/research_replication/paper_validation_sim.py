@@ -37,7 +37,7 @@ EXPL_M = (12,)
 EXPL_REGIMES = ("design", "hetero", "biphasic", "regrowth", "heavy_t")
 
 
-def _simulate_custom(scenario, m, regime, rep):
+def _simulate_custom(scenario, m, regime, rep, n_reps):
     """Confirmation / exploratory simulator with deterministic SeedSequence children."""
     if regime in REGIMES or regime in ("lod_naive", "lod_tobit"):
         base = "lod" if regime.startswith("lod") else regime
@@ -80,8 +80,8 @@ def _simulate_custom(scenario, m, regime, rep):
 
 
 def trial(task):
-    scenario, m, regime, rep, _, width_reps = task
-    rows, truth, z_true, _ = _simulate_custom(scenario, m, regime, rep)
+    scenario, m, regime, rep, n_reps, width_reps = task
+    rows, truth, z_true, _ = _simulate_custom(scenario, m, regime, rep, n_reps)
     censoring = "tobit" if regime == "lod_tobit" else "ols"
     dropped = 0
     try:
