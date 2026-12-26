@@ -58,7 +58,7 @@ validation/
 ├── research_replication/   R03–R09 研究复现脚本与归档（README 聚焦 R07 证据包与 R08/R09 更新）
 ├── tools/                  数据规范化工具（生成时需要 openpyxl，运行时不依赖）；R13 新增 check_requirements_lock.py
 ├── tests/                  pytest 套件（当前 694 项：R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69 + R14 新增 5 + R24 新增 97 + R32 新增 99 + R33 新增 24 + R15 新增 24 + R16 新增 25）
-├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.10.0）
+├── results/                1.0.0 历史基线运行的 JSON 与 Markdown 报告（当前验证程序 1.9.0）
 ├── requirements.txt        兼容版本范围（validate-python 使用）
 ├── requirements-lock.txt   基线环境精确版本（python-reproduce 使用；Python 3.12.7：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 └── run_validation.py       统一入口
