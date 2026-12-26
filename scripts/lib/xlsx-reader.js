@@ -166,7 +166,7 @@ function parseZip(buffer) {
   return { entries, readEntry };
 }
 
-function decodeXmlEntities(text) {
+export function decodeXmlEntities(text) {
   return text.replace(/&(#(?:x[0-9A-Fa-f]+|[0-9]+)|[A-Za-z][A-Za-z0-9]*);/g, (entity, body) => {
     if (body === "amp") return "&";
     if (body === "lt") return "<";
@@ -257,7 +257,7 @@ function parseWorkbookSheets(xml, relationships) {
   return sheets;
 }
 
-function columnNameToNumber(name) {
+export function columnNameToNumber(name) {
   if (!/^[A-Z]+$/.test(name)) throw new Error(`Invalid XLSX column name: ${name}`);
   let number = 0;
   for (const character of name) number = number * 26 + character.charCodeAt(0) - 64;

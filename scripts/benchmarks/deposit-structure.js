@@ -21,9 +21,9 @@
 
 import { realpathSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { xlsxToCsv } from "../../src/app/research/xlsx-import.js";
-import { sha256 } from "../lib/release-utils.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const RAW = `${ROOT}data/raw/figshare-bw25113-growth-v1/`;
@@ -89,6 +89,10 @@ function quantile(sorted, p) {
 function roundKey(assayId) {
   // "Round01_0001" -> "R01"
   return assayId.split("_")[0].replace(/^Round/u, "R");
+}
+
+function sha256(bytes) {
+  return createHash("sha256").update(bytes).digest("hex");
 }
 
 async function readWorkbook(file) {

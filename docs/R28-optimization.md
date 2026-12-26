@@ -11,9 +11,9 @@
 
 | 项 | 结论 |
 | --- | --- |
-| JS 未使用导出 | 移除 **14** 处未使用 `export`（`acquire-figshare-bw25113.js` 2、`extract-figshare-bw25113.js` 7、`coverage-gate.js` 2、`lib/xlsx-reader.js` 2、`validate-bw25113-expanded.js` 1）；全仓库无外部导入，内部调用保留。 |
+| JS 未使用导出 | 移除 **12** 处未使用 `export`（`acquire-figshare-bw25113.js` 2、`extract-figshare-bw25113.js` 7、`coverage-gate.js` 2、`validate-bw25113-expanded.js` 1）；`lib/xlsx-reader.js` 的 `columnNameToNumber`、`decodeXmlEntities` 因 R11 contract 测试导入而恢复导出（见 §五）。 |
 | JS 死代码 | 删除 `validate-bw25113-expanded.js` 的 `pointIndex` 与 `developmentRows` 别名、`conformal-selection-transfer.js` 的 `completeOnly`/`completeCount`/`totalUnits`、`deposit-structure.js` 的 `name`/`code` 重复变量、`claims-ledger.js` 的未使用 `LEDGER` 常量、`validate-bw25113-expanded.R` 的恒真断言 `all(data$measurementType == "od600")`。 |
-| JS 重复实现 | `optionValue` 7 份抽取到 `scripts/benchmarks/lib/cli.js`（`optionValueFor`，保持仅空格分隔与 `requires a value.` 文案）；`sha256` 统一到 `scripts/lib/release-utils.js`（`deposit-structure.js`、`extract-figshare-bw25113.js`）；`excludeTests`/`assertMissing` 统一到 `release-utils.js`（`build-core.js`、`build-web.js`）；`build-cross-condition-panel.js` 的 `columnName` 改用 `columnNumberToName`；`xlsx-reader.js` 的 `firstElementText` 复用 `textElements`。 |
+| JS 重复实现 | `optionValue` 7 份抽取到 `scripts/benchmarks/lib/cli.js`（`optionValueFor`，支持 `--name=value` 与空格分隔，保持 `requires a value.` 文案）；`sha256` 统一到 `scripts/lib/release-utils.js`（`extract-figshare-bw25113.js`；`deposit-structure.js` 保留本地实现以兼容 R11/R14 fixture，见 §五）；`excludeTests`/`assertMissing` 统一到 `release-utils.js`（`build-core.js`、`build-web.js`）；`build-cross-condition-panel.js` 的 `columnName` 改用 `columnNumberToName`；`xlsx-reader.js` 的 `firstElementText` 复用 `textElements`。 |
 | Python 未使用导入与局部变量 | 非测试文件 `pyflakes` 告警 **37 → 0**；清理 11 组未使用导入与 20 余处未使用局部变量/死赋值（含 `partial_pooling_n0.py` 重复 `leave_one_round_out` 调用）。 |
 | Python 未使用常量与死函数 | 删除 `PEAK_BANDS`、`peak_decline.DATASETS`、`shape_models.LN10`、`LOG_LOD`、`PROD_NAME`、`F_LR`、`_PROFILE_TOL`；`_f_cdf`、`rows_as_dicts`、`sigma_audit.DATASETS` 因 R19/R24/R32 测试依赖而保留/恢复（见 §五）。 |
 | Python 重复实现 | 合并 `linear_fit`（`shape_models` ← `shared_n0`）、`invert`（`hierarchical_few_curve` ← `n0_information`）、`profile_f_critical_value` ← `r05_validation._fcrit`、`r06_validation` 内联 DL 分母 ← `r05_validation._dl_denominator`、`external_validation._arrays` 与 `replicates._rows_to_arrays` ← `datasets.canonical.role_arrays`、`experimental_design` 重复 `diag(covariance)` 赋值；`sigma_audit.load_curves` 合并已撤回（R24/R32 测试 monkeypatch `sigma_audit.DATASETS`）。 |
@@ -26,7 +26,7 @@
 
 ## 二、JS 清理（`scripts/`）
 
-### 2.1 未使用导出（14 处）
+### 2.1 未使用导出（12 处）
 
 全仓库（`scripts/`、`validation/`、`src/`、`bin/`、`docs/`、`package.json`、测试）搜索确认无外部导入后，仅移除 `export` 关键字，保留函数与常量本身及其内部调用：
 
@@ -35,8 +35,9 @@
 | `scripts/acquire-figshare-bw25113.js` | `acquisitionManifest`、`acquireFigshareDataset` |
 | `scripts/extract-figshare-bw25113.js` | `DATASET_ID`、`DATASET_VERSION`、`OUTPUT_FILES`、`SELECTED_LABELS`、`TRAINING_LABELS`、`VALIDATION_LABELS`、`SELECTED_TIMES` |
 | `scripts/coverage-gate.js` | `TRACKED_DIRECTORIES`、`listProductionFiles` |
-| `scripts/lib/xlsx-reader.js` | `columnNameToNumber`、`decodeXmlEntities` |
 | `scripts/benchmarks/validate-bw25113-expanded.js` | `runExpandedBenchmark` |
+
+说明：`scripts/lib/xlsx-reader.js` 的 `columnNameToNumber`、`decodeXmlEntities` 初稿移除导出，但 R11 contract 测试直接导入，已恢复导出（见 §五）。
 
 说明：`runExpandedBenchmark` 是脚本主入口，初稿曾建议保留导出；复核确认仓库内无导入方，移除导出不改变运行行为，但属于模块导出面变化，已在 §五 记录。
 
@@ -51,8 +52,8 @@
 
 ### 2.3 重复实现合并
 
-- `optionValue`：7 个 benchmark 脚本逐字复制的 7 行实现抽取到 `scripts/benchmarks/lib/cli.js` 的 `optionValueFor(args)`；7 个脚本改为 `const optionValue = optionValueFor(args);`。保持仅支持空格分隔与 `requires a value.` 错误文案，未修复 `--name=value` 被静默忽略的既有边界行为（见 §五）。
-- `sha256`：`deposit-structure.js` 与 `extract-figshare-bw25113.js` 的本地实现改用 `scripts/lib/release-utils.js` 导出的 `sha256`。
+- `optionValue`：7 个 benchmark 脚本逐字复制的实现抽取到 `scripts/benchmarks/lib/cli.js` 的 `optionValueFor(args)`；7 个脚本改为 `const optionValue = optionValueFor(args);`。支持 `--name=value` 与空格分隔，保持 `requires a value.` 错误文案（R14 测试要求内联选项被解析并校验，见 §五）。
+- `sha256`：`extract-figshare-bw25113.js` 改用 `scripts/lib/release-utils.js` 导出的 `sha256`；`deposit-structure.js` 保留本地实现（R11/R14 fixture 只复制脚本与 `xlsx-import.js`，见 §五）。
 - `excludeTests`/`assertMissing`：`build-core.js` 与 `build-web.js` 的重复实现抽到 `scripts/lib/release-utils.js`；`assertMissing` 增加 `context` 参数保留两条错误文案。
 - `columnName`：`build-cross-condition-panel.js` 改用 `scripts/lib/xlsx-reader.js` 的 `columnNumberToName`。
 - `firstElementText`：`scripts/lib/xlsx-reader.js` 改为 `textElements(xml, localName)[0] ?? null`。
@@ -140,7 +141,7 @@
 
 ### 4.2 `scripts/benchmarks/tests/cli.test.js`（4 项）
 
-覆盖 `optionValueFor`：缺省返回 `null`、空格分隔取值、缺值抛 `requires a value.`、下一参数以 `--` 开头时抛错。
+覆盖 `optionValueFor`：缺省返回 `null`、空格分隔与 `--name=value` 取值、缺值抛 `requires a value.`、下一参数以 `--` 开头时抛错。
 
 ---
 
@@ -172,7 +173,7 @@
 | `r05_optimizer_stress.py` 与 `r06_optimizer_stress.py` 的 `problem` | 逐字相同，但两个脚本是独立压力测试入口；合并会引入跨脚本耦合，记录待后续。 |
 | `r05_validation.py`、`r06_validation.py`、`expanded_coverage_v5.py` 的 `flush_cells`/`run_pending` | `flush_cells` 逐字相同，但 `run_pending` 的 flush 间隔与任务元组形状不同；合并需参数化并回归 `--merge-only` 路径。 |
 | `scripts/acquire-figshare-bw25113.js` 与 `extract-figshare-bw25113.js` 的 `parseArguments`、`audit-data.js`/`acquire` 的通用 `digest` | 选项名、错误文案与算法（MD5/SHA256）不同；合并需参数化并补 CLI 测试，记录待后续。 |
-| `scripts/coverage-gate.js`、`scripts/lib/release-utils.js`、`scripts/benchmarks/lib/cli.js` 三处 `optionValue` | 语义不同：`coverage-gate` 支持 `--name=value` 且缺值返回 `null`；`release-utils` 缺值抛 `requires a path.`；`cli.js` 仅空格分隔且抛 `requires a value.`。合并会改变 CLI 边界行为。 |
+| `scripts/coverage-gate.js`、`scripts/lib/release-utils.js`、`scripts/benchmarks/lib/cli.js` 三处 `optionValue` | 语义不同：`coverage-gate` 支持 `--name=value` 且缺值返回 `null`；`release-utils` 缺值抛 `requires a path.`；`cli.js` 支持 `--name=value` 与空格分隔且缺值抛 `requires a value.`。合并会改变 CLI 边界行为。 |
 | `scripts/lib/xlsx-reader.js` 与 `src/app/research/xlsx-import.js` 的 `decodeXmlEntities` | Node 版对未知实体抛错，浏览器版返回原实体；跨构建层，合并会改变错误行为。 |
 | `scripts/static/_headers` 的 CSP 哈希与 `sitemap.xml` 的 `lastmod` | 属于静态配置/行为修复（CSP 哈希不匹配、日期过期），不是死代码清理；需单独轮次验证浏览器与托管行为。 |
 | `scripts/static/two-stage.html` 与 `two-stage-en.html` 的 R05/R06 标签 | 用户可见文案，且 R06 确实修改 adaptive-eb；保留。 |
@@ -200,8 +201,11 @@
 | `validation/research_replication/r07_wild_bootstrap.py` 的 `_boot_f(..., sse_hat, rng)` | R24 测试 monkeypatch lambda 期望 6 参数；恢复 `sse_hat`。 |
 | `validation/research_replication/expanded_coverage_v5.py` 的 `trial`/`run_pending` 5 元组任务 | R24 测试传 5 元组；恢复 `replicates` 字段。 |
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(..., sse, rng, kind)` | R24 测试传 7 参数；恢复 `sse`。 |
+| `scripts/lib/xlsx-reader.js` 的 `columnNameToNumber`、`decodeXmlEntities` 导出 | R11 `r11-scripts-contract.test.js` 直接导入；恢复导出。 |
+| `scripts/benchmarks/deposit-structure.js` 的本地 `sha256` | R11/R14 fixture 只复制 `deposit-structure.js` 与 `xlsx-import.js`，从 `release-utils.js` 导入会 `ERR_MODULE_NOT_FOUND`；恢复本地实现。 |
+| `scripts/benchmarks/lib/cli.js` 的 `optionValueFor` 支持 `--name=value` | R14 `benchmarkEqualsCases` 要求 `--replicates=1` 等内联选项被解析并校验；恢复内联解析。 |
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(c, y, w, z, sse, rng, kind)` 保留 `sse` 参数 | R24 测试传 7 个位置参数；恢复 `sse` 参数（未使用但保留签名）。 |
-| `scripts/` 下 14 处未使用导出移除（见 §2.1） | 仓库内无导入方；属模块导出面变化，若外部调用方需要可恢复 `export`。 |
+| `scripts/` 下 12 处未使用导出移除（见 §2.1） | 仓库内无导入方；属模块导出面变化，若外部调用方需要可恢复 `export`。`xlsx-reader.js` 的 2 处导出已因 R11 测试恢复。 |
 | `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/figshare-ecoli-bw25113-defined-media-v1.json` 的 metadata description 仍写 “Six replicate microplate curves per medium” | 已提交数据集与 `checksums.json` 契约；修改会破坏校验和，保留。 |
 | `docs/R08-optimization.md` 中 `r07_tobit.py` 单位错误表述 | 历史报告不重写；在本文档 §3.4 记录更正。 |
 
@@ -231,6 +235,8 @@ rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q
 
 PR #5（R21，堆叠在 `r28-cleanup` 上）CI 在 Linux 失败 7 项，均为 R24/R32 已合并测试依赖的 API 被移除或签名变化。已恢复 `rows_as_dicts`、`sigma_audit.DATASETS`/`load_curves`、`_simulate_custom(..., n_reps)`、`boot(..., sse, ...)`、`_boot_f(..., sse_hat, ...)`、`expanded_coverage_v5` 5 元组任务（不改测试）。恢复后：本分支 `pytest validation -q` **362 passed**（72.39 s）；临时运行 R24/R32 测试 **196 passed**；在 PR #5 merge（`de09008`）上应用同一补丁后 `pytest validation -q` **582 passed**（74.13 s）。日志：`~/.capy/work/r28/after-api-restore-pytest.log`、`r24-r32-tests.log`、`pr5-merge-pytest.log`。
 
+PR #5 coverage job 在 Linux 失败 5 项后，恢复 R11/R14 兼容：`xlsx-reader.js` 导出 `columnNameToNumber`/`decodeXmlEntities`、`deposit-structure.js` 本地 `sha256`、`lib/cli.js` 的 `optionValueFor` 支持 `--name=value`。在 PR #5 merge（`5f27e57`）临时 worktree 上应用修复后运行 `node --test scripts/tests/r11-scripts-contract.test.js scripts/tests/r14-script-fixes.test.js scripts/benchmarks/tests/r11-benchmarks.test.js`：**41 passed / 1 failed**；唯一失败为 `check-version` 测试期望 6.2.1 而 R21 将应用版本升到 6.2.2（与 R28 无关）；R28 相关的 `xlsx-reader`、`deposit-structure`、`benchmark scripts: --name=value` 测试全部通过。日志：`~/.capy/work/r28/r11-r14-node-tests.log`。
+
 ---
 
 ## 七、前后基准对比
@@ -241,9 +247,9 @@ PR #5（R21，堆叠在 `r28-cleanup` 上）CI 在 Linux 失败 7 项，均为 R
 | `validation/` 非测试 Python 行数 | 22,456 | 22,306 |
 | `pyflakes validation` 总告警 | 57 | 20（全部在既有测试文件） |
 | `pyflakes validation` 非测试告警 | 37 | **0** |
-| JS 未使用导出 | 14 | **0** |
+| JS 未使用导出（仓库内无导入方） | 14 | **0**（移除 12，恢复 2 处供 R11 测试导入） |
 | `optionValue` 实现份数 | 7 | **1**（`scripts/benchmarks/lib/cli.js`） |
-| `sha256` 本地实现（deposit/extract） | 2 | **0**（统一 `release-utils.js`） |
+| `sha256` 本地实现（deposit/extract） | 2 | **1**（`deposit-structure.js` 保留本地实现；`extract-figshare-bw25113.js` 用 `release-utils.js`） |
 | `excludeTests`/`assertMissing` 实现份数 | 2 | **1**（`release-utils.js`） |
 | Python 重复实现合并 | 0 | **6 组**（`linear_fit`、`invert`、`_fcrit`、`_dl_denominator`、`role_arrays`、`experimental_design` 重复赋值；`load_curves` 合并已撤回） |
 | 新增测试 | 0 | **15**（Python 11 + JS 4） |
