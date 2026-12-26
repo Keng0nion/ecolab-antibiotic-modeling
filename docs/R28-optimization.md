@@ -15,8 +15,8 @@
 | JS 死代码 | 删除 `validate-bw25113-expanded.js` 的 `pointIndex` 与 `developmentRows` 别名、`conformal-selection-transfer.js` 的 `completeOnly`/`completeCount`/`totalUnits`、`deposit-structure.js` 的 `name`/`code` 重复变量、`claims-ledger.js` 的未使用 `LEDGER` 常量、`validate-bw25113-expanded.R` 的恒真断言 `all(data$measurementType == "od600")`。 |
 | JS 重复实现 | `optionValue` 7 份抽取到 `scripts/benchmarks/lib/cli.js`（`optionValueFor`，保持仅空格分隔与 `requires a value.` 文案）；`sha256` 统一到 `scripts/lib/release-utils.js`（`deposit-structure.js`、`extract-figshare-bw25113.js`）；`excludeTests`/`assertMissing` 统一到 `release-utils.js`（`build-core.js`、`build-web.js`）；`build-cross-condition-panel.js` 的 `columnName` 改用 `columnNumberToName`；`xlsx-reader.js` 的 `firstElementText` 复用 `textElements`。 |
 | Python 未使用导入与局部变量 | 非测试文件 `pyflakes` 告警 **37 → 0**；清理 11 组未使用导入与 20 余处未使用局部变量/死赋值（含 `partial_pooling_n0.py` 重复 `leave_one_round_out` 调用）。 |
-| Python 未使用常量与死函数 | 删除 `PEAK_BANDS`、`peak_decline.DATASETS`、`shape_models.LN10`、`LOG_LOD`、`PROD_NAME`、`F_LR`、`_PROFILE_TOL`、`rows_as_dicts`、`sigma_audit.DATASETS`；`_f_cdf` 因 R19 fuzz 测试导入而保留（见 §五）。 |
-| Python 重复实现 | 合并 `linear_fit`（`shape_models` ← `shared_n0`）、`invert`（`hierarchical_few_curve` ← `n0_information`）、`load_curves`（`sigma_audit` ← `shape_models`）、`profile_f_critical_value` ← `r05_validation._fcrit`、`r06_validation` 内联 DL 分母 ← `r05_validation._dl_denominator`、`external_validation._arrays` 与 `replicates._rows_to_arrays` ← `datasets.canonical.role_arrays`、`experimental_design` 重复 `diag(covariance)` 赋值。 |
+| Python 未使用常量与死函数 | 删除 `PEAK_BANDS`、`peak_decline.DATASETS`、`shape_models.LN10`、`LOG_LOD`、`PROD_NAME`、`F_LR`、`_PROFILE_TOL`；`_f_cdf`、`rows_as_dicts`、`sigma_audit.DATASETS` 因 R19/R24/R32 测试依赖而保留/恢复（见 §五）。 |
+| Python 重复实现 | 合并 `linear_fit`（`shape_models` ← `shared_n0`）、`invert`（`hierarchical_few_curve` ← `n0_information`）、`profile_f_critical_value` ← `r05_validation._fcrit`、`r06_validation` 内联 DL 分母 ← `r05_validation._dl_denominator`、`external_validation._arrays` 与 `replicates._rows_to_arrays` ← `datasets.canonical.role_arrays`、`experimental_design` 重复 `diag(covariance)` 赋值；`sigma_audit.load_curves` 合并已撤回（R24/R32 测试 monkeypatch `sigma_audit.DATASETS`）。 |
 | 过期注释与 docstring | 修正 `r07_tobit.py` 单位说明（自然对数，非 log10；并更正 R08 文档中的错误表述）、`research_replication/README.md` 环境说明、`bridging_correction.py` CI 说明、`software_benchmark.py`、`expanded_recovery.py` 计数与 SeedSequence、`expanded_coverage_v5.py` 权重说明、`foerster_raw_check.py` 用法、`r05_optimizer_stress.py` 用法、`shared_n0.py`/`n0_information.py` 的 `0.002475` 注释、`k_shot_prediction.py` Hessian 说明、`time-weighted-band.test.js` 头注释、`deposit-structure.js` 的 `--check` 注释、`audit-release.js` 的 Stage 6.2 文案、`run_validation.py` 阶段列表、`external_validation/run.py` 五种培养基、`batch_effect/run.py` 三轮与 within-round、`experimental_design/run.py` 45 点、`coverage.py` bartlett、`xlsx_table.py` 依赖说明、`build_external_dataset.py` 计数、`build_cond00007_cross_round.py` 轮次、`numerical_benchmark/run.py` 基准清单、`observation.py` 平局规则、`reporting.py` 说明、`build_foerster_dataset.py` 输出位置。 |
 | 新增测试 | `validation/tests/test_r28_optimization.py` **11 项**；`scripts/benchmarks/tests/cli.test.js` **4 项**；既有测试断言零改动。 |
 | 验证 | 见 §六（全量验证结果）。 |
@@ -72,23 +72,23 @@
 `/opt/anaconda3/bin/pyflakes validation` 非测试文件告警从 **37** 降到 **0**（测试文件 20 条未改，既有测试保持原样）。清理包括：
 
 - 未使用导入：`parameter_recovery/heterogeneity.py`（`LATENT_PARAMETER_NAMES`）、`models/observation.py`（`Iterable`）、`models/profile.py`（`latent_fraction`）、`models/curve_meta.py`（`LOG10_N0`）、`accuracy/builtin_generalisation.py`（`sys`）、`accuracy/shared_n0_rng.py`（`math`）、`accuracy/peak_decline.py`（`math`）、`accuracy/bridging_correction.py`（`argparse`）、`external_validation/run.py`（`math`、`profile_od_layer`）、`research_replication/summarize_paper_sim.py`（`json`）、`r05_optimizer_stress.py`（`SIGN`）、`paper_validation_sim.py`（`json`、`f_dist`、`_hc3_factors`）、`batch_resume.py`（`os`）、`paper_tables.py`（`json`、`coverage_counts`、`joint_coverage`、`wilson_interval`）、`r05_validation.py`（`_restricted_fit_weights`）、`r06_real_data.py`（`_variance_trend`、`predict`）。
-- 未使用局部变量与死赋值：`models/growth_curves.py`（`b`）、`models/two_stage_regoes.py`（`unc`、`r`、`ga`）、`accuracy/partial_pooling_n0.py`（`loro_sensitivity`、重复 `leave_one_round_out` 调用、`half_values`）、`accuracy/n0_information_v2.py`（`sse`、读取后立即 `del` 的 `curves`）、`accuracy/composition_parameter_model.py`（`ratio_b`、`ratio_c`、`index`、`position`）、`research_replication/r06_real_data.py`（`r_method`）、`r06_validation.py`（`fcrit`、`meta`、`lam`、`s0`、`ok`）、`paper_validation_sim.py`（`fcrit`、`meta`、`n_reps` 参数、`lam`/`d0`/`s0`/`extras`）、`r07_evidence.py`（`thr`、`val`、`ok`、`meta`、`z_true`、`lam`/`d0`/`s0`/`extras`）、`r07_tobit_lod.py`（`lam`/`d0`/`s0`/`extras`、`exc`）、`r07_box_relaxation.py`（`meta`、`lam`/`d0`/`s0`/`extras`、`exc`）、`r07_wild_bootstrap.py`（`sse_hat` 参数、`truth`、`meta`、`lam`/`d0`/`s0`/`extras`）、`r07_wild_hc2_diagnostic.py`（`sse` 参数）、`r05_optimizer_stress.py`/`r06_optimizer_stress.py`（`z_true`）、`interval_check.py`（`b`、`ab`）、`real_dev_checks.py`（`j`、`fits`）、`accuracy/bridging_correction.py`（`key`）、`accuracy/sigma_audit.py`（`time`）、`r07_pd_extra_check.py`（`checksums` 变量；保留 `json.loads` 读取以维持缺文件报错行为）、`r05_validation.py`（`meta`、`lam`、`s0`）。
+- 未使用局部变量与死赋值：`models/growth_curves.py`（`b`）、`models/two_stage_regoes.py`（`unc`、`r`、`ga`）、`accuracy/partial_pooling_n0.py`（`loro_sensitivity`、重复 `leave_one_round_out` 调用、`half_values`）、`accuracy/n0_information_v2.py`（`sse`、读取后立即 `del` 的 `curves`）、`accuracy/composition_parameter_model.py`（`ratio_b`、`ratio_c`、`index`、`position`）、`research_replication/r06_real_data.py`（`r_method`）、`r06_validation.py`（`fcrit`、`meta`、`lam`、`s0`、`ok`）、`paper_validation_sim.py`（`fcrit`、`meta`、`lam`/`d0`/`s0`/`extras`；`n_reps` 参数保留，见 §五）、`r07_evidence.py`（`thr`、`val`、`ok`、`meta`、`z_true`、`lam`/`d0`/`s0`/`extras`）、`r07_tobit_lod.py`（`lam`/`d0`/`s0`/`extras`、`exc`）、`r07_box_relaxation.py`（`meta`、`lam`/`d0`/`s0`/`extras`、`exc`）、`r07_wild_bootstrap.py`（`truth`、`meta`、`lam`/`d0`/`s0`/`extras`；`sse_hat` 参数保留，见 §五）、`r07_wild_hc2_diagnostic.py`（`sse` 参数保留，见 §五）、`r05_optimizer_stress.py`/`r06_optimizer_stress.py`（`z_true`）、`interval_check.py`（`b`、`ab`）、`real_dev_checks.py`（`j`、`fits`）、`accuracy/bridging_correction.py`（`key`）、`accuracy/sigma_audit.py`（`time`）、`r07_pd_extra_check.py`（`checksums` 变量；保留 `json.loads` 读取以维持缺文件报错行为）、`r05_validation.py`（`meta`、`lam`、`s0`）。
 
 ### 3.2 未使用常量与死函数
 
 - `validation/accuracy/peak_decline.py`：`DATASETS`、`PEAK_BANDS`。
 - `validation/accuracy/shape_models.py`：`LN10`。
 - `validation/research_replication/r06_real_data.py`：`LOG_LOD`。
-- `validation/research_replication/expanded_coverage_v5.py`：`PROD_NAME`、`F_LR`，并移除 `trial` 未使用的 `replicates` 参数与任务元组字段。
+- `validation/research_replication/expanded_coverage_v5.py`：`PROD_NAME`、`F_LR`；`trial`/`run_pending` 的 5 元组任务保留（见 §五）。
 - `validation/models/two_stage_regoes.py`：`_PROFILE_TOL`；`_f_cdf` 保留（R19 fuzz 测试导入，见 §五）。
-- `validation/tools/xlsx_table.py`：`rows_as_dicts`。
-- `validation/accuracy/sigma_audit.py`：合并 `load_curves` 后未使用的 `DATASETS`。
+- `validation/tools/xlsx_table.py`：`rows_as_dicts` 保留（R24 测试调用，见 §五）。
+- `validation/accuracy/sigma_audit.py`：`DATASETS` 与本地 `load_curves` 保留（R24/R32 测试 monkeypatch，见 §五）。
 
 ### 3.3 重复实现合并
 
 - `shape_models.linear_fit` 改为从 `shared_n0` 导入（函数体逐字相同）。
 - `hierarchical_few_curve.invert` 改为从 `n0_information` 导入（函数体逐字相同）。
-- `sigma_audit.load_curves` 改为从 `shape_models` 导入（除 lambda 形参名外逐字相同）。
+- `sigma_audit.load_curves` 保留本地实现（与 `shape_models.load_curves` 逻辑相同，但 R24/R32 测试 monkeypatch `sigma_audit.DATASETS`，故不改为导入）。
 - `r06_validation.profile_f_critical_value` 改为调用 `r05_validation._fcrit()`；`r06_validation` 内联 DL 分母改为调用 `r05_validation._dl_denominator(c, y, w, z_best)`。
 - `external_validation._arrays` 与 `replicates._rows_to_arrays` 改用 `validation.datasets.canonical.role_arrays`。
 - `experimental_design/run.py` 的 `standard_errors` 与 `diagonal` 重复 `np.sqrt(np.clip(np.diag(covariance), 0.0, None))`，合并为一次赋值。
@@ -194,7 +194,13 @@
 | `validation/research_replication/r07_box_relaxation.py` 的 `_box` 临时替换全局 `L`/`H` | 实验语义与 `test_r08_optimization.py` 的恢复断言依赖，保留。 |
 | `validation/accuracy/k_shot_prediction.py` 的 `hessian(objective, point)` 从 3 参数改为 2 参数 | 移除未使用的 `sse` 参数；仓库内无其他调用方，新增测试直接调用。 |
 | `validation/models/two_stage_regoes.py` 的 `_f_cdf` | R19 fuzz 测试 `validation/tests/test_r19_engine_fuzz.py` 直接导入；rebase 到 `r26-test-speed` 后恢复，避免改测试。 |
-| `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(c, y, w, z, rng, kind)` 移除未使用的 `sse` 参数 | 仓库内无其他调用方，新增测试直接调用。 |
+| `validation/tools/xlsx_table.py` 的 `rows_as_dicts` | R24 `test_r24_tools.py::test_xlsx_table_reader` 直接调用；恢复。 |
+| `validation/accuracy/sigma_audit.py` 的 `DATASETS` 与本地 `load_curves` | R24/R32 测试 monkeypatch `sa.DATASETS`；恢复本地实现。 |
+| `validation/research_replication/paper_validation_sim.py` 的 `_simulate_custom(..., n_reps)` | R24 测试传 5 个位置参数；恢复 `n_reps` 参数。 |
+| `validation/research_replication/r07_wild_bootstrap.py` 的 `_boot_f(..., sse_hat, rng)` | R24 测试 monkeypatch lambda 期望 6 参数；恢复 `sse_hat`。 |
+| `validation/research_replication/expanded_coverage_v5.py` 的 `trial`/`run_pending` 5 元组任务 | R24 测试传 5 元组；恢复 `replicates` 字段。 |
+| `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(..., sse, rng, kind)` | R24 测试传 7 参数；恢复 `sse`。 |
+| `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(c, y, w, z, sse, rng, kind)` 保留 `sse` 参数 | R24 测试传 7 个位置参数；恢复 `sse` 参数（未使用但保留签名）。 |
 | `scripts/` 下 14 处未使用导出移除（见 §2.1） | 仓库内无导入方；属模块导出面变化，若外部调用方需要可恢复 `export`。 |
 | `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/figshare-ecoli-bw25113-defined-media-v1.json` 的 metadata description 仍写 “Six replicate microplate curves per medium” | 已提交数据集与 `checksums.json` 契约；修改会破坏校验和，保留。 |
 | `docs/R08-optimization.md` 中 `r07_tobit.py` 单位错误表述 | 历史报告不重写；在本文档 §3.4 记录更正。 |
@@ -223,6 +229,8 @@
 
 rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q`：**362 passed**（71.85 s）。首次收集因 `validation/tests/test_r19_engine_fuzz.py` 导入 `_f_cdf` 失败；已恢复 `validation/models/two_stage_regoes.py` 的 `_f_cdf`（不改测试）后通过。按 Captain 指示，rebase 后只跑 pytest，不重跑 `npm test` 与 `audit:release`（CI 会跑）。日志保存在 `~/.capy/work/r28/after-rebase-pytest2.log`。
 
+PR #5（R21，堆叠在 `r28-cleanup` 上）CI 在 Linux 失败 7 项，均为 R24/R32 已合并测试依赖的 API 被移除或签名变化。已恢复 `rows_as_dicts`、`sigma_audit.DATASETS`/`load_curves`、`_simulate_custom(..., n_reps)`、`boot(..., sse, ...)`、`_boot_f(..., sse_hat, ...)`、`expanded_coverage_v5` 5 元组任务（不改测试）。恢复后：本分支 `pytest validation -q` **362 passed**（72.39 s）；临时运行 R24/R32 测试 **196 passed**；在 PR #5 merge（`de09008`）上应用同一补丁后 `pytest validation -q` **582 passed**（74.13 s）。日志：`~/.capy/work/r28/after-api-restore-pytest.log`、`r24-r32-tests.log`、`pr5-merge-pytest.log`。
+
 ---
 
 ## 七、前后基准对比
@@ -237,7 +245,7 @@ rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q
 | `optionValue` 实现份数 | 7 | **1**（`scripts/benchmarks/lib/cli.js`） |
 | `sha256` 本地实现（deposit/extract） | 2 | **0**（统一 `release-utils.js`） |
 | `excludeTests`/`assertMissing` 实现份数 | 2 | **1**（`release-utils.js`） |
-| Python 重复实现合并 | 0 | **7 组**（`linear_fit`、`invert`、`load_curves`、`_fcrit`、`_dl_denominator`、`role_arrays`、`experimental_design` 重复赋值） |
+| Python 重复实现合并 | 0 | **6 组**（`linear_fit`、`invert`、`_fcrit`、`_dl_denominator`、`role_arrays`、`experimental_design` 重复赋值；`load_curves` 合并已撤回） |
 | 新增测试 | 0 | **15**（Python 11 + JS 4） |
 | `npm test`（Node 20.19.0） | 979 passed + 2 skipped | **983 passed + 2 skipped**（0 failed） |
 | `pytest validation -q` | 261 passed | **272 passed** |
