@@ -3,7 +3,7 @@
 本压缩包是 **EcoLab 6.2.1** 的完整源码树，叠加了研究模块升级与多轮优化（**R03.1–R03.4** 研究模块、**R04** 引擎优化、**R05** 代码复审、**R06** 再优化、**R07** 强度优化、**R08** 验证程序/复现基础设施强度优化、**R09** 统计覆盖率提升、**R10** 算法与数值稳健性、**R12** 文档/证据一致性修正、**R14** 脚本缺陷修复、**R15** Tobit 一阶段 SE 校准与退化拟合守卫、**R16** 边界单侧区间与 profile 形状分类）：`adaptive-eb`（守卫式稳健 limma 经验贝叶斯）、解析 Jacobian、延续法+Brent 轮廓区间、mHK 稳健灵敏度区间、HC3 诊断、Scheffé/Bonferroni 同时区间、协方差/失拟/影响/异质性/方差趋势/一阶段诊断、代数（变量投影）+ Sobol 全局拟合、生产对齐模拟、Foerster (2016) 真实 time-kill 数据验证与 R 外部对照（limma、drc、metafor、censReg、numDeriv）；R07 新增参数盒越界标记 `box_constrained`、可选 Tobit 一阶段（`censoring='tobit'`，默认不变）、证据呈现修正、文档索引与归档；R08 修正 R05 验证脚本阈值自由度与 DL 分母、Mammen 乘子、`tobit_slope` 输入边界、R07 证据脚本硬编码/状态污染，新增 20 项测试、环境锁定与文档一致性修正；R09 为 `analyze()` 增加可选的逐参数 HC3 profile 区间（`hc3_intervals=True`，默认路径逐字节不变），恢复 `r07_tobit_lod.py` 的 `--replicate-start`/`--include-hc3` 覆盖率诊断能力，新增 8 项测试与 R09 文档；R10 增强 profile-likelihood 端点求根稳健性、新增 Raue 2009 风格可识别性/收敛诊断（opt-in `--diagnostics`）与极端权重/方差数值守卫（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）；R13 固定 CI Python 3.12.7 + lock、新增 provenance 与覆盖率门禁加固（不改 JS 应用/科学核心）并修复 `tobit_slope` 奇异信息矩阵回退；R19 新增 52 项 Python 引擎属性/模糊测试（只新增测试）；R11 只新增 138 项 Python/JS 测试（Python 69 + JS 69）并把覆盖率基线 `expectedTests` 对齐到 1061（R13 新增 11 项 Node 测试后；不改实现/版本/论文数值）；R12 只改文档/注释，修正 H1–H9、M1–M30 的证据一致性（M10 经 Captain 授权只改 `data/derived/claims-ledger.json` 的 `citedIn` 并用 `--write` 重新生成 `docs/claims-ledger.md`；不改代码逻辑、论文数值、版本号）；R16 新增边界参数单侧阈值区间（opt-in `--boundary-intervals`，`boundary_profile_intervals` 与 `boundary_thresholds`）与 profile 形状分类（`shape_class`/`non_identifiability`，加性扩展 R10 诊断），并新增 9 场景边界模拟脚本（默认路径输出逐字节不变；不改 JS 应用/科学核心/论文数值）。
 
 - 各轮变更说明见 `docs/R03.1-upgrade.md`–`docs/R03.4-upgrade.md`、`docs/R04-optimization.md`、`docs/R05-optimization.md`、`docs/R06-optimization.md`、`docs/R07-optimization.md`、`docs/R08-optimization.md`、`docs/R09-optimization.md`、`docs/R10-optimization.md`、`docs/R11-optimization.md`、`docs/R12-optimization.md`、`docs/R13-optimization.md`、`docs/R19-optimization.md`、`docs/R14-optimization.md`、`docs/R15-optimization.md`、`docs/R16-optimization.md`。
-- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.10.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R12、R13 保持 1.8.0；R14 1.9.0；R15 保持 1.9.0；R16 1.10.0）。
+- 应用版本号仍为 **6.2.1**（JS 教学核心、模型、示例、发布哈希均未改动；仅两阶段研究界面更新）；Python 验证程序版本 `1.0.0 → 1.9.0`（R07 1.5.0，R08 1.6.0，R09 1.7.0，R10 1.8.0；R11、R12、R13 保持 1.8.0；R14 1.9.0；R15、R16 保持 1.9.0）。
 
 ## 目录
 
@@ -26,7 +26,7 @@
 | --- | --- |
 | `validation/models/two_stage_regoes.py` | `_one_sided_thresholds`、`_boundary_status`、`_natural_bound_side`、`_boundary_profile_intervals`；`analyze(..., boundary_intervals=True)` / `_analyze_groups(..., boundary_intervals=True)` 新增 `boundary_profile_intervals` 与 `boundary_thresholds`（仅 `boundary_intervals=True` 且 `GRID_CONSISTENT`）；`profile_diagnostics` 加性新增 `shape_class`/`non_identifiability`/`multi_root`/`flat`/`one_sided_crossing`/`two_sided_crossing`/`boundary_side`/`one_sided_interval_eligible`/`near_boundary`/`boundary_status` 与 `shape_summary`；`identifiability` 加性新增 `shape_classes`/`multi_root_parameters`/`boundary_one_sided_parameters`；CLI `--boundary-intervals`；默认路径输出逐字节不变 |
 | `validation/research_replication/r16_boundary_simulation.py` | 新增 9 场景边界模拟（seed 20261227，OLS，m=8，21 浓度，design 噪声，Wilson 95% CI，mismatch 计数，`--merge-json` 合并） |
-| `validation/tests/test_r16_optimization.py` | 新增 25 项测试（提交 `4472289`；rebase 前 `09c33cd`；初始 `41dfbf0`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试） |
+| `validation/tests/test_r16_optimization.py` | 新增 25 项测试（提交 `985d19e`；rebase 前 `09c33cd`；初始 `233c8fd`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试） |
 | `docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`validation/README.md`、`validation/research_replication/README.md` | R16 文档、索引与计数（94 份顶层文档含索引）、变更记录、边界说明、验证 README 同步 |
 | `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R15/R16 保持） |
 
@@ -174,7 +174,7 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境（python-reproduce 使用）
 pip install -r validation/requirements.txt        # 兼容范围（validate-python 使用）
-pytest validation/tests -q    # 694 passed（R08 后 253 + R09 新增 8 + R10 新增 29 + R19 新增 52 + R13 新增 9 + R11 新增 69 + R14 新增 5 + R24 新增 97 + R32 新增 99 + R33 新增 24 + R15 新增 24 + R16 新增 25）
+pytest validation/tests -q    # 694 passed（R16 新增 25 项；rebase 到 r15-tobit-se 2fd500e 后 92.52 s）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.
