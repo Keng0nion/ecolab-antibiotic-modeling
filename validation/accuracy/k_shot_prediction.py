@@ -130,8 +130,8 @@ def nelder_mead(objective, start, steps, max_iterations=4000):
     return simplex[0], values[0], converged
 
 
-def hessian(objective, point):
-    """Central-difference Hessian."""
+def hessian(objective, point, scale=None):
+    """Central-difference Hessian; scale is accepted for backward compatibility."""
     n = len(point)
     h = [max(1e-6, abs(point[i]) * 1e-4) for i in range(n)]
     matrix = [[0.0] * n for _ in range(n)]
