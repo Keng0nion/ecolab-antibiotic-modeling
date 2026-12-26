@@ -1,6 +1,6 @@
 # Changelog
 
-## R16（验证程序 1.10.0，2026-12-25）
+## R16（验证程序 1.9.0，2026-12-25）
 
 ### 边界参数单侧阈值区间与 profile 形状分类（opt-in；应用版本保持 6.2.1；默认路径/论文数值不变）
 
@@ -8,9 +8,9 @@
 - **Profile 形状分类（加性扩展 R10）**：`profile_diagnostics` 逐参数新增 `shape_class`（`two_sided`/`one_sided_boundary`/`one_sided_open`/`flat`/`multi_root`/`fit_failed`/`exact_fit`/`not_assessed`；优先级 `fit_failed > flat > multi_root > one_sided_boundary > one_sided_open > two_sided`）、`non_identifiability`（`none`/`practical`/`structural_candidate`/`fit_failed`/`exact_fit`/`not_assessed`）、`multi_root`、`flat`、`one_sided_crossing`、`two_sided_crossing`、`boundary_side`、`one_sided_interval_eligible`、`near_boundary`、`boundary_status` 与 `shape_summary`（16 键）；`identifiability` 加性新增 `shape_classes`、`multi_root_parameters`、`boundary_one_sided_parameters`。`EXACT_FIT`/`NOT_ASSESSED` 路径写齐字段且严格 JSON 安全；R10 既有字段语义不变。
 - **R10 兼容与缓存顺序**：`diagnostics=True` 且 `boundary_intervals=False`（且 `hc3_intervals=False`）时 R10 三键既有键值不变、不新增顶层键；`boundary_profile_intervals` 在 R10 诊断之后计算，避免 `_find_endpoint` 追加缓存影响 R10 的 cache 型字段。
 - **模拟验证**：新增 `validation/research_replication/r16_boundary_simulation.py`（seed `20261227`，9 场景，OLS，m=8，21 浓度，design 噪声，每数据集 `analyze(rows, "OLS", diagnostics=True, boundary_intervals=True)`）；报告 `box_constrained` 命中率、条件覆盖、宽度与宽度比、`shape_class`/`non_identifiability` 计数、Wilson 95% CI 与 mismatch 计数；支持 `--merge-json` 合并分批结果。全量结果见 `docs/R16-optimization.md` §六。
-- **测试强度**：新增 `validation/tests/test_r16_optimization.py` 25 项（提交 `7e2120a`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试），覆盖阈值数值、边界状态与 ψmin `SIGN=-1` 映射、`near_bound`/`interior`/`flat`/`fit_failed`、`shape_class` 分支与优先级、`shape_summary`/`identifiability`、`EXACT_FIT`/`NOT_ASSESSED`、opt-in 与严格 JSON、CLI `--boundary-intervals` 与双标志组合、Foerster 19_3 CX/Gen。聚焦运行 62 passed（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` 315 passed（rebase 前 366.98 s，rebase 后 598.03 s）。
-- **文档**：新增 `docs/R16-optimization.md`；`docs/INDEX.md` 加 R16 并重排编号（94 份顶层文档含索引）；`docs/limitations.md` 补边界单侧阈值/形状分类的统计与实现边界；`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步。
-- **版本**：`validation/__init__.py` `__version__` 1.9.0 → 1.10.0；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
+- **测试强度**：新增 `validation/tests/test_r16_optimization.py` 25 项（提交 `7026fb0`；rebase 前 `09c33cd`；初始 `45eb038`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试），覆盖阈值数值、边界状态与 ψmin `SIGN=-1` 映射、`near_bound`/`interior`/`flat`/`fit_failed`、`shape_class` 分支与优先级、`shape_summary`/`identifiability`、`EXACT_FIT`/`NOT_ASSESSED`、opt-in 与严格 JSON、CLI `--boundary-intervals` 与双标志组合、Foerster 19_3 CX/Gen。聚焦运行 62 passed（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` 474 passed（rebase 到 `r15-tobit-se` 后 84.31 s；旧 main 基线 315 passed，366.98 s）。
+- **文档**：新增 `docs/R16-optimization.md`；`docs/INDEX.md` 加 R16 并重排编号（85 份顶层文档含索引）；`docs/limitations.md` 补边界单侧阈值/形状分类的统计与实现边界；`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步。
+- **版本**：`validation/__init__.py` `__version__` 保持 1.9.0（R14 已升；R15/R16 保持）；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
 - **验证**：默认 CLI 五方法 `r02_synthetic.csv` JSON 与 R10 rebased 基线逐字节相同（`cmp` 全部 IDENTICAL）；Foerster 19_3 CX zMIC 单侧 `[0.0001, 0.000108508]`（宽度比 0.7355）、19_3 Gen ψmin 单侧 `[-20, -5.387180]`（宽度比 0.9451）；`paper_number_check.py` 与 `npm run check:version` 通过；`npm test`、`npm run audit:release` 与全量模拟结果见 `docs/R16-optimization.md`。详见 `docs/R16-optimization.md`。
 
 ## R15（验证程序 1.9.0，2026-12-25）

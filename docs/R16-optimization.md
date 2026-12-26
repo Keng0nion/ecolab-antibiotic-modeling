@@ -1,7 +1,7 @@
 # R16：边界参数单侧阈值区间与 profile 形状分类（opt-in，不改默认路径）
 
-日期：2026-12-25（JST）　·　验证程序 `1.9.0 → 1.10.0`　·　应用版本保持 `6.2.1`
-输入：main @ `3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 已合并，PR #4）；R16 分支 `r16-boundary` 已 rebase 到 main，最终代码与结果提交 `6983b64`（rebase 前 `09c33cd`；初始实现 `e84caf6`，rebase 前 `3116d4c`；后续文档修正提交见 `git log`）。
+日期：2026-12-25（JST）　·　验证程序 `1.9.0`（R14 已升，R15/R16 保持）　·　应用版本保持 `6.2.1`
+输入：`origin/r15-tobit-se` @ `0c1682117c57e272fe05336dc2e1f3dc052f1423`（基于 `r14-fixes` `0608fe6`，含 R14/R15）；R16 分支 `r16-boundary` 已 rebase 到 `origin/r15-tobit-se`，最终代码与结果提交 `7026fb0`（rebase 前 `09c33cd`；初始实现 `45eb038`/原 `e84caf6`，rebase 前 `3116d4c`；后续文档/版本同步提交见 `git log`）。
 范围：`validation/models/two_stage_regoes.py` 的边界参数单侧阈值区间与 profile 形状分类（opt-in）、新增 `validation/tests/test_r16_optimization.py`、新增 `validation/research_replication/r16_boundary_simulation.py`、文档与版本同步；不改 JS 应用/科学核心，不改论文结论数值。
 约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster 数据集 v1 零改动；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新的默认方法。
 
@@ -18,9 +18,10 @@
 | opt-in 接口 | `analyze(..., hc3_intervals=False, diagnostics=False, boundary_intervals=False)`、`_analyze_groups(...)` 与 CLI `--boundary-intervals`。顶层键 `boundary_profile_intervals` 与 `boundary_thresholds` 仅在 `boundary_intervals=True` 且 `status == 'GRID_CONSISTENT'` 时写入；`boundary_intervals=True` 不隐含 `diagnostics=True`。 |
 | R10 兼容性 | `diagnostics=True` 且 `boundary_intervals=False`（且 `hc3_intervals=False`）时，R10 的 `profile_diagnostics`、`identifiability`、`convergence_diagnostics` 既有键值不变，不新增顶层键；形状字段只加性写入 `profile_diagnostics` 与 `identifiability` 内部。`boundary_profile_intervals` 在 R10 诊断之后计算，避免 `_find_endpoint` 追加缓存影响 R10 的 cache 型字段。 |
 | 默认路径 | 默认 `boundary_intervals=False`、`diagnostics=False` 不写任何新键；CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与 R10 rebased 基线逐字节相同（`cmp` 全部 IDENTICAL）。 |
-| 测试强度 | 新增 `validation/tests/test_r16_optimization.py` **25 项**（最终代码与结果提交 `6983b64`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）；R10 29 项与 R09 8 项零改动。聚焦运行 **62 passed**（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` **315 passed**（rebase 前 366.98 s，rebase 后 598.03 s）。 |
+| 测试强度 | 新增 `validation/tests/test_r16_optimization.py` **25 项**（最终代码与结果提交 `7026fb0`；rebase 前 `09c33cd`；初始 `45eb038`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）；R10 29 项与 R09 8 项零改动。聚焦运行 **62 passed**（25 + 29 + 8；rebase 前 77.97 s，rebase 后 69.50 s）；全量 `pytest validation -q` **474 passed**（rebase 到 `r15-tobit-se` 后 84.31 s；旧 main 基线 315 passed，366.98 s）。 |
 | 模拟验证 | 新增 `validation/research_replication/r16_boundary_simulation.py`：seed `20261227`，9 场景，OLS，m=8，21 浓度，design 噪声，每数据集 `analyze(rows, "OLS", diagnostics=True, boundary_intervals=True)`；报告 `box_constrained` 命中率、条件覆盖、宽度与宽度比、`shape_class` 与 `non_identifiability` 计数、Wilson 95% CI 与 mismatch 计数。全量结果见 §六。 |
-| 版本契约 | 应用版本保持 `6.2.1`；`validation/__init__.py` `__version__` `1.9.0 → 1.10.0`；发布哈希与 JS 科学核心零改动。 |
+| 文档同步 | 新增本文档；`docs/INDEX.md` 加 R16 并重排编号（85 份顶层文档含索引）；`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`docs/limitations.md`、`validation/research_replication/README.md` 同步。 |
+| 版本契约 | 应用版本保持 `6.2.1`；`validation/__init__.py` `__version__` 保持 `1.9.0`（R14 已升；R15/R16 保持）；发布哈希与 JS 科学核心零改动。 |
 | 未落地（记录） | Feldman–Cousins 完整似然比排序（单边界高斯情形与混合阈值一致，未单独实现）；Kreutz PPL；多参数联合边界混合（切锥投影）；Monte Carlo 阈值校准；WLS/adaptive-eb、其他 m、异方差、离群与删失的边界模拟；`boundary_thresholds` 的 `f_quantile` 字段。详见 §七。 |
 
 ---
@@ -37,7 +38,7 @@
 - **F 只读调研**（`~/.capy/work/r16/F.md`）：核对 `shape_class` 优先级、`non_identifiability` 映射、`one_sided_interval_eligible`、`shape_summary` 与 `identifiability` 加性字段、`EXACT_FIT`/`NOT_ASSESSED` 路径与 R10 测试兼容性；指出 `applicable` 与 `one_sided_interval_eligible` 的口径差异与若干边界缺口。
 - **H 只读调研**（`~/.capy/work/r16/H.md`）：核对模拟脚本设计（9 场景、21 浓度、m=8、design 噪声、Wilson CI、mismatch 计数）与统计口径；指出真值在边界与真值在盒内但 MLE 触界需分开、`interior` 组定义、`misuse one` 是阈值比较而非区间覆盖、`psiMin_shallow` 与 `psiMin_shallow2` 的角色、`_NEAR_BOUND_TOL = 0.5` 使 `kappa_5` 多为 `near_bound`、模拟范围仅 OLS/m=8 等。
 - **O 独立数值复核**（`~/.capy/work/r16/O.md`）：复算 n=21/df=17 的四个阈值与 n=9/12 阈值、`_boundary_status` 边界条件、`_natural_bound_side` 的 ψmin 与 κ 映射、`shape_class` 真值表、`boundary_profile_intervals` 26 键与 `boundary_thresholds` 9 键；未发现高/中严重度数值错误，记录 `f_quantile` 缺失、`near_bound` 加 `flat` 的 note 文案、容差运算符等低严重度事项。
-- **J 只读核对**（`~/.capy/work/r16/J.md`）：核对红线文件、既有测试零改动、默认 CLI 五方法逐字节相同、文档接入与版本契约缺口；确认 R16 初始实现提交 `e84caf6`（rebase 前 `3116d4c`）只改 `validation/models/two_stage_regoes.py` 与新增 `validation/tests/test_r16_optimization.py`。
+- **J 只读核对**（`~/.capy/work/r16/J.md`）：核对红线文件、既有测试零改动、默认 CLI 五方法逐字节相同、文档接入与版本契约缺口；确认 R16 初始实现提交 `45eb038`（rebase 前 `e84caf6`/原 `3116d4c`）只改 `validation/models/two_stage_regoes.py` 与新增 `validation/tests/test_r16_optimization.py`。
 
 ### 2.2 既有行为与缺口
 
@@ -172,7 +173,7 @@
 
 ## 四、测试强度
 
-新增 `validation/tests/test_r16_optimization.py`（**25 项**，最终代码与结果提交 `6983b64`；rebase 前 `09c33cd`；初始 `e84caf6`/原 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）：
+新增 `validation/tests/test_r16_optimization.py`（**25 项**，最终代码与结果提交 `7026fb0`；rebase 前 `09c33cd`；初始 `45eb038`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试）：
 
 | 测试 | 覆盖 |
 | --- | --- |
@@ -202,7 +203,7 @@
 | `test_foerster_19_3_cx_zmic_one_sided_interval` | Foerster 19_3 CX（n=9）：zMIC 单侧 `[0.0001, 0.000108508]`、双侧 `[0.0001, 0.000111568]`、`width_ratio≈0.7355`、`shape_class='one_sided_boundary'` |
 | `test_foerster_19_3_gen_psimin_one_sided_interval` | Foerster 19_3 Gen（n=12）：ψmin 单侧 `[-20, -5.387180]`、双侧 `[-20, -4.538522]`、`width_ratio≈0.9451`、`shape_class='one_sided_boundary'` |
 
-- 既有测试零改动：`validation/tests/test_r10_optimization.py`（29 项）与 `validation/tests/test_r09_optimization.py`（8 项）保持通过；聚焦运行 **62 passed**（25 + 29 + 8，77.97 s）；全量 `pytest validation -q` **315 passed**（366.98 s）。
+- 既有测试零改动：`validation/tests/test_r10_optimization.py`（29 项）与 `validation/tests/test_r09_optimization.py`（8 项）保持通过；聚焦运行 **62 passed**（25 + 29 + 8，77.97 s）；全量 `pytest validation -q` **474 passed**（rebase 到 `r15-tobit-se` 后 84.31 s；旧 main 基线 315 passed，366.98 s）。
 
 ---
 
@@ -210,12 +211,12 @@
 
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：
   - 聚焦运行 `test_r16_optimization.py` + `test_r10_optimization.py` + `test_r09_optimization.py` → **62 passed**（rebase 前 77.97 s，`focused-pytest4.log`；rebase 后 69.50 s，`focused-pytest-rebased.log`）。
-  - 全量 `pytest validation -q` → **315 passed**（rebase 前 366.98 s，`full-pytest.log`；rebase 后 598.03 s，`full-pytest-rebased.log`）。
+  - 全量 `pytest validation -q` → **474 passed**（rebase 到 `r15-tobit-se` 后 84.31 s，`full-pytest-r15-0c16821-v190.log`；旧 main 基线 315 passed，366.98 s，`full-pytest.log`；旧 r15 `0657af3` 基线 620 passed，99.07 s，`full-pytest-r15-rebased.log`）。
 - **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` **979 passed + 2 skipped**（981 tests，0 fail，1045.3 s / 17m25s；`~/.capy/work/r16/npm-test.log`）；`npm run check:version` 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 检查 92 文件；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Core 7.32 MiB / Web 7.89 MiB；`~/.capy/work/r16/audit-release.log`）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r10/r07-inspection/inspection` 通过（exit 0，`all manuscript number checks passed`）。
 - **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与 R10 rebased 基线 `cmp` 全部 IDENTICAL（rebase 后复跑，`~/.capy/work/r16/after3/` 对 `baseline/` 全部 IDENTICAL）。
 - **Foerster 数值**：19_3 CX 与 19_3 Gen 的单侧/双侧端点、阈值与宽度比由测试断言与 O 的算术复核确认；完整测试运行通过（62 passed 含两项 Foerster 测试）。
-- **红线核对**：`git diff origin/main..HEAD --name-status` 共 11 个文件（`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试零改动；应用版本 6.2.1 不变；`validation/__init__.py` 已更新为 `1.9.0`。
+- **红线核对**：`git diff origin/r15-tobit-se..HEAD --name-status` 共 11 个文件（`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试零改动；应用版本 6.2.1 不变；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16 保持）。
 
 ---
 
@@ -230,7 +231,7 @@
 | `19_3_2015_WT_Gen.txt`（n=12） | ψmin | `lower`（-20） | `[-20, -4.538522]` | `[-20, -5.387180]` | 2.155437 | 0.9451 |
 
 - **阈值比**：n=21 时单侧与双侧阈值比 `0.704423`；宽度比因 profile 在边界附近的非线性而略高于阈值比（CX 0.7355；Gen 的 ψmin 在 `-20` 附近 profile 很平，阈值降低约 29.6% 只让上端从 `-4.5385` 收到 `-5.3872`，宽度比 0.9451）。
-- **模拟覆盖率与宽度**：全量 9 场景 × 100 重复（seed `20261227`，OLS，m=8，21 浓度，design 噪声；`--workers 2`，分 3 批运行后用 `--merge-json` 合并；总耗时 689.1 s，0 errors）。900 个数据集 × 4 参数 = 3600 行，其中 3576 行 `GRID_CONSISTENT`、24 行 `NOT_ASSESSED`（6 个数据集：`psiMin_near0` rep 42；`psiMin_near0_inside` reps 73、98；`psiMin_near0_inside5` reps 50、54、66；这些行不写边界两键，覆盖分母因 `covered_*` 为 `None` 而不含它们；`bc`/`applicable` 率的分母 `n_valid` 仍含这些行，属轻微稀释）。输出在 `~/.capy/work/r16/C/full/merged9/`（模拟运行于 rebase 前提交 `09c33cd`，与 rebase 后代码树相同；payload `git_commit` 记录 `09c33cd`、`git_dirty=true`，其中 batch1/2 为 `false`、batch3 为 `true`，因 batch3 运行时工作树有未提交文档修改，代码文件未变）。
+- **模拟覆盖率与宽度**：全量 9 场景 × 100 重复（seed `20261227`，OLS，m=8，21 浓度，design 噪声；`--workers 2`，分 3 批运行后用 `--merge-json` 合并；总耗时 689.1 s，0 errors）。900 个数据集 × 4 参数 = 3600 行，其中 3576 行 `GRID_CONSISTENT`、24 行 `NOT_ASSESSED`（6 个数据集：`psiMin_near0` rep 42；`psiMin_near0_inside` reps 73、98；`psiMin_near0_inside5` reps 50、54、66；这些行不写边界两键，覆盖分母因 `covered_*` 为 `None` 而不含它们；`bc`/`applicable` 率的分母 `n_valid` 仍含这些行，属轻微稀释）。输出在 `~/.capy/work/r16/C/full/merged9/`（模拟运行于 rebase 前提交 `09c33cd`，OLS 默认路径与 rebase 后代码树一致（R15 仅改 opt-in Tobit 路径）；payload `git_commit` 记录 `09c33cd`、`git_dirty=true`，其中 batch1/2 为 `false`、batch3 为 `true`，因 batch3 运行时工作树有未提交文档修改，代码文件未变）。
 
   **总体形状计数**（3600 行）：`two_sided` 1991、`one_sided_boundary` 205、`one_sided_open` 605、`flat` 185、`multi_root` 590、`fit_failed` 0、`exact_fit` 0、`not_assessed` 24；`non_identifiability`：`none` 2722、`practical` 669、`structural_candidate` 185、`fit_failed` 0、`exact_fit` 0、`not_assessed` 24。
 
@@ -348,7 +349,7 @@ done
 
 ## 九、交付物
 
-- 源码树（分支 `r16-boundary`，已 rebase 到 main `3cbc52a`，最终代码与结果提交 `6983b64`，不 push）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
+- 源码树（分支 `r16-boundary`，已 rebase 到 `origin/r15-tobit-se` `0c16821`，最终代码与结果提交 `7026fb0`）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R16-立项.md`、`R16-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAJC1QDBXG67QGECZV50.md`。
 - 调研与验证产物：`~/.capy/work/r16/A.md`、`B.md`、`C.md`、`D.md`、`E.md`、`F.md`、`G.md`、`H.md`、`I.md`、`J.md`、`K.md`、`L.md`、`O.md`、`docs-outline.md`、`baseline/`、`after/`、`C/full/`（全量模拟输出）。
