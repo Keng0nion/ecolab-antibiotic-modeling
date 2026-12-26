@@ -436,19 +436,21 @@ test("check-version: invalid semver, missing literal, wrong version and model dr
 
     try {
       const packageJson = JSON.parse(originals[0]);
+      const currentVersion = packageJson.version;
+      const nonLiteralVersion = `[${currentVersion.split(".").map((part) => `"${part}"`).join(", ")}].join(".")`;
       packageJson.version = "6.2";
       await writeFile(packagePath, `${JSON.stringify(packageJson, null, 2)}\n`);
       await assert.rejects(run(), /valid semantic version/);
       await restore();
 
-      await writeFile(appVersionPath, originals[1].replace('"6.2.1"', '["6","2","1"].join(".")'));
+      await writeFile(appVersionPath, originals[1].replace(`"${currentVersion}"`, nonLiteralVersion));
       await assert.rejects(run(), /literal APPLICATION_VERSION/);
       await restore();
 
-      packageJson.version = "6.2.2";
+      packageJson.version = "6.2.1";
       await writeFile(packagePath, `${JSON.stringify(packageJson, null, 2)}\n`);
-      await writeFile(appVersionPath, originals[1].replace('"6.2.1"', '"6.2.2"'));
-      await assert.rejects(run(), /requires application version 6\.2\.1/);
+      await writeFile(appVersionPath, originals[1].replace(`"${currentVersion}"`, '"6.2.1"'));
+      await assert.rejects(run(), /requires application version 6\.2\.2/);
       await restore();
 
       const modelDefinitions = JSON.parse(originals[2]);
