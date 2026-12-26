@@ -22,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
 APPLICATION_VERSION = PACKAGE["version"]
 ANALYSIS_VERSION = "2.2.0"
-# Pinned to the validation program version on main after merging R10/R19;
-# update again after R14-R17 merge (expected 1.12.0).
-VALIDATION_VERSION = "1.8.0"
+# Pinned to the validation program version on main after R14 (1.9.0);
+# R16/R17 do not bump it.
+VALIDATION_VERSION = "1.9.0"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
