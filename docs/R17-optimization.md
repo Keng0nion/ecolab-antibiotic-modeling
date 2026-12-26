@@ -1,9 +1,9 @@
 # R17：Python 引擎热路径性能优化（默认输出逐字节不变）
 
-日期：2026-12-25（JST）　·　验证程序 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）　·　应用版本保持 `6.2.1`
-输入：原始基线 main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 已合并）；堆叠基线 `origin/r16-boundary` @ `4204256`（含 R10–R16、R15 `f266304` 测试容差放宽与已合并轮次 R18/R20/R23/R24/R27/R29/R30/R31/R32/R33）；R10 只读调研 B（`~/.capy/work/r10/B/B.md`）与 R17 子代理调研（`~/.capy/work/r17/`）。
+日期：2026-12-25（JST）　·　验证程序 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）　·　应用版本保持 `6.2.2`
+输入：原始基线 main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 已合并）；堆叠基线 `origin/main` @ `9e06002`（R21 6.2.2 已合并；含 R10–R16、R15 `f266304` 测试容差放宽与已合并轮次 R18/R20/R21/R22/R23/R24/R25/R26/R27/R28/R29/R30/R31/R32/R33）；R10 只读调研 B（`~/.capy/work/r10/B/B.md`）与 R17 子代理调研（`~/.capy/work/r17/`）。
 范围：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/models/observation.py` 的热路径微优化；新增测试与文档；不改 JS 应用/科学核心，不改默认路径输出，不改论文数值。
-约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster 数据集 v1 零改动；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新方法/新功能。
+约束：应用版本保持 `6.2.2`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster 数据集 v1 零改动；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新方法/新功能。
 
 ---
 
@@ -11,12 +11,12 @@
 
 | 项 | 结论 |
 | --- | --- |
-| 优化范围 | 全部为“不改变优化路径、起点、容差、迭代次数”的热路径微优化：共享 `predict`/`model_jac` 同 z 中间量（C1）、`_algebraic_starts` 提升不变量（C2）、预分配 Jacobian 与按浓度向量选择 `plain`/`split`/`errstate` 路径（C3）、`_Profile` 已解列表与 `_analyze_groups` 网格复用、诊断复用最优点 `predict`/`J`/`Ainv`（C4）、REML 共享 terms 缓存、`profile.py` 的 `_optimize_free` packed 预计算与 `profile_od_layer` 固定观测预计算；与 R10/R15/R16 的 `_fit_weights` 权重归一化、`_fit_success`、`_Profile` 重试、`_heterogeneity` 有限性守卫、Tobit 稳健 SE/守卫、边界单侧区间与 profile 形状分类并存。 |
+| 优化范围 | 全部为“不改变优化路径、起点、容差、迭代次数”的热路径微优化：共享 `predict`/`model_jac` 同 z 中间量（C1）、`_algebraic_starts` 提升不变量（C2）、预分配 Jacobian 与按浓度向量选择 `plain`/`split`/`errstate` 路径（C3）、`_Profile` 已解列表与 `_analyze_groups` 网格复用、诊断复用最优点 `predict`/`J`/`Ainv`（C4）、REML 共享 terms 缓存、`profile.py` 的 `_optimize_free` packed 预计算与 `profile_od_layer` 固定观测预计算；与 R10/R15/R16 的 `_fit_weights` 权重归一化、`_fit_success`、`_Profile` 重试、`_heterogeneity` 有限性守卫、Tobit 稳健 SE/守卫、边界单侧区间与 profile 形状分类，以及 R21/6.2.2 与 R28 清理并存。 |
 | 数值逐字节不变 | r02 五方法与 Foerster `19_3_2015_WT_CX.txt` 五方法的完整 `analyze()` 结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`（原始 main 基线）；堆叠 rebase 到 R15 后 CLI 五方法 JSON 与原始基线 `cmp` 仍全部 IDENTICAL，R17 测试 20 项（含 pinned 完整 JSON SHA）全部通过；`profile.py` 的 `fit_latent_growth`/`profile_latent_model` 完整 JSON SHA-256 不变。 |
 | 调用规模不变 | 五方法 `least_squares` 调用次数与总 nfev、`minimize_scalar` 调用次数与 nfev 与基线完全相同（r02：OLS 301/2030、WLS 287/2128、fixed 291/1991、adaptive 313/2164、adaptive-eb 289/1995；Foerster CX：OLS 298/2235、WLS 285/2255、fixed 290/2236、adaptive 291/2180、adaptive-eb 290/2193；`minimize_scalar` r02 1/21、1/13、1/15、1/27、1/15，Foerster CX 1/32、1/26、1/28、1/28、1/28）。 |
 | 前后基准 | 见 §五；共享设备负载 136–145 下，CPU 中位加速 **1.032–1.180×**（r02 1.147–1.180×，Foerster CX 1.032–1.123×），墙钟 0.952–1.777×（噪声大）；逐字节一致、调用次数/nfev 不变是契约。 |
-| 测试强度 | 新增 `validation/tests/test_r17_optimization.py` **20 项**（只新增，不改既有测试）；堆叠基线 R16 后 Python 694 → **714 passed**（rebase 后 `pytest validation -q` 96.45 s；`~/.capy/work/r17/logs/pytest-r16-f3e9db3.log`）。 |
-| 文档同步 | 新增本文档；`docs/INDEX.md` 加 R17 并重排编号（95 份顶层文档含索引，保留 R10–R16 行）、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）。 |
+| 测试强度 | 新增 `validation/tests/test_r17_optimization.py` **20 项**（只新增，不改既有测试）；堆叠基线 main `9e06002` 后 Python 711（含 R28 新增 11 项）→ **731 passed**（rebase 后 `pytest validation -q` 302.17 s；`~/.capy/work/r17/logs/pytest-main-9e06002.log`）。 |
+| 文档同步 | 新增本文档；`docs/INDEX.md` 加 R17 并重排编号（102 份顶层文档含索引，保留 R10–R16、R21/6.2.2 与 R22/R25/R26/R27/R28 等已合并轮次行）、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）。 |
 | 未落地（记录） | `_algebraic_starts` 符号修正（C9，改变默认起点/输出）、减少起点/REML/LOO/热启动端点（C10，改变结果）、`profile.py` 解析梯度（C11，改变优化路径）、并行化（C12，共享设备不适用）；R10/R15 已在堆叠基线中，R17 保留其改动并叠加 C1/C2/C3/C4/REML/profile.py/observation.py 优化。详见 §六。 |
 
 ---
@@ -28,7 +28,7 @@
 - 干净 HEAD `1221907` 副本上，`analyze` 一次调用约 **287–313 次 `least_squares`、1991–2164 nfev**；`_restricted_fit` 210–212 次（网格 36 + 端点 174–176），端点受限拟合占全部受限拟合约 83%。
 - 耗时结构（r02，轻量插桩）：端点求根 34.5–37.9%、profile 网格 25.8–27.5%、初始 26 起点 `_fit_full` 13.7–19.1%、REML 异质性 9.4–15.7%、留一诊断 4.1–5.2%、代数起点 2.1–2.4%、`stage_one` 1.0–1.6%。
 - R10 调研结论：默认路径已较高效；C1（共享 `predict`/`model_jac` 同 z 中间量）、C2（`_algebraic_starts` 提升不变量）、C3（`predict`/`model_jac` 微优化）可保持默认输出逐字节不变；C9/C10/C11 会改变默认输出或优化路径，本轮不落地。
-- R10 分支（`worktrees/r10`，`r10-optimization`）最初未合入 main；R17 最初基于 main @ `cbd94d2`（`validation/__init__.py` 为 `1.7.0`）独立实现，随后按 Captain 指示堆叠 rebase 到 `origin/r16-boundary`（含 R10–R16，验证程序 1.9.0），保留 R10/R15/R16 对 `two_stage_regoes.py`/`profile.py` 的改动。
+- R10 分支（`worktrees/r10`，`r10-optimization`）最初未合入 main；R17 最初基于 main @ `cbd94d2`（`validation/__init__.py` 为 `1.7.0`）独立实现，随后按 Captain 指示堆叠 rebase 到 `origin/r16-boundary`（含 R10–R16，验证程序 1.9.0），最终 rebase 到 `origin/main` @ `9e06002`（R21 6.2.2 已合并，含 R10–R16、R21、R28 等），保留 R10/R15/R16/R21/R28 对 `two_stage_regoes.py`/`profile.py` 的改动。
 
 ### 2.2 关键约束：数组内存布局
 
@@ -45,14 +45,14 @@
 - **预分配 Jacobian（C3）**：`_jac_from_terms(a, b, k, x, q, omq=None)` 对一维 `x` 用 `np.empty((np.size(x), 4))` 逐列赋值替代 `np.column_stack`，对非一维 `x` 保留 `np.column_stack` 回退以维持原行为；`ab = a - b` 只算一次；`vx` 仍用 `np.zeros_like(x)` 与 `np.multiply(..., where=np.isfinite(x))` 保持 `c = 0` 行为。
 - **代数起点不变量提升（C2）**：`_algebraic_starts` 预计算 `log(m)`、`x = logc - log(m)`、`log(rho)`、`log(k)`、`a_lo/a_hi` 边界与 `k * x`，移出内层循环；候选 SSE 用与 `predict` 等价的算术内联计算（`a2, b2, k2, m2 = np.exp(z) * SIGN`、`x2 = np.log(c / m2)`、`q2 = expit(k2 * x2 - np.log(-b2 / a2))`、`a2 * (1 - q2) + b2 * q2`），并按 `m2.tobytes()` 缓存 `x2`；不修正 R10 记录的 `g = (1 - q) + rho * q` 符号约定。
 - **profile 缓存与网格复用**：`_Profile` 维护 `solved` 列表（成功求解的 `(q, zfull)`），`eval` 不再每次扫描整个 `cache`；`_analyze_groups` 在 cycle 循环外计算一次 `lin_grids`，每个 cycle 计算一次 `grid_qs`，profile 网格构建复用同一列表。
-- **诊断复用最优点中间量（C4）**：`_analyze_groups` 计算一次 `fitted = predict(c, r.x)` 与 `J = w[:, None] * model_jac(c, r.x)`，通过可选参数 `pred`/`jac`/`Ainv`/`cache` 传给 `_kkt_violation`、`_covariance`、`_robust_factors`、`_heterogeneity` 与 `_diagnostics`；`_variance_trend(groups, fitted)` 只接收 `fitted`。各函数独立调用（不传可选参数）时行为不变。`_covariance` 仅在 `rank == 4` 且 `inv` 成功时缓存 `Ainv`，否则 `_robust_factors`/`_heterogeneity` 仍按原逻辑计算 `inv`/`pinv`。
+- **诊断复用最优点中间量（C4）**：`_analyze_groups` 计算一次 `fitted = predict(c, r.x)` 与 `J = w[:, None] * model_jac(c, r.x)`，通过可选参数 `pred`/`jac`/`Ainv`/`cache` 传给 `_kkt_violation`、`_covariance`、`_robust_factors`、`_heterogeneity`，并向 `_diagnostics` 传 `jac`（R28 清理已去掉未使用的 `pred` 参数）；`_variance_trend(groups, fitted)` 只接收 `fitted`。各函数独立调用（不传可选参数）时行为不变。`_covariance` 仅在 `rank == 4` 且 `inv` 成功时缓存 `Ainv`，否则 `_robust_factors`/`_heterogeneity` 仍按原逻辑计算 `inv`/`pinv`。
 - **REML 共享 terms 缓存**：`_heterogeneity` 创建 `_ModelTermsCache(c, store={})` 并传给 `neg_reml` 内的 `_fit_full`；REML 多次重拟合的起点 `z` 与盒中点 `(L + H) / 2` 重复出现，terms 只依赖 `c` 与 `z`，缓存命中不改变数值。
 - **阈值复用**：`_profile_intervals(..., threshold=None)` 可选传入已算阈值；`_analyze_groups` 传入顶部已计算的 `finite_sample_threshold(n, 4)`，默认调用仍自行计算。
 
 ### 3.2 `validation/models/profile.py` 与 `validation/models/observation.py`
 
 - `_optimize_free` 预计算 `fixed_index`、`free_indices` 与 `base` 向量，`packed(vector)` 用 `base.copy()` 与 `full[free_indices] = vector` 替代每次构造列表、`index` 查找与循环赋值；浮点值不变。
-- `profile_od_layer` 抽出 `_profile_od_layer_core(x, y, mean_y, centered_y, minimum_scale_od)`；新增 `_profile_od_layer_prepared` 用于固定、已校验的 `observed_od`（前置条件：`observed_od` 为有限非负一维数组、`mean_y` 与 `centered_y` 由该数组预计算；跳过重复的 `y` 有限/非负检查，保留 `x` 的长度/范围/有限检查）。`fit_latent_growth` 与 `profile_latent_model` 在 `values` 合法且 `profile_od_layer` 仍为原始函数（未被 monkeypatch）时预计算 `mean_y` 与 `centered_y = values - mean_y`；`values` 非法或 `profile_od_layer` 被替换时回退到原 `profile_od_layer`，异常行为与 monkeypatch 兼容性不变。
+- `profile_od_layer` 抽出 `_profile_od_layer_core(x, y, mean_y, centered_y, minimum_scale_od)`；新增 `_profile_od_layer_prepared` 用于固定、已校验的 `observed_od`（前置条件：`observed_od` 为有限非负一维数组、`mean_y` 与 `centered_y` 由该数组预计算；跳过重复的 `y` 有限/非负检查，保留 `x` 的长度/范围/有限检查）。`fit_latent_growth` 与 `profile_latent_model` 在 `values` 合法且 `profile_od_layer` 仍为原始函数（未被 monkeypatch）时预计算 `mean_y` 与 `centered_y = values - mean_y`；`values` 非法或 `profile_od_layer` 被替换时回退到原 `profile_od_layer`，异常行为与 monkeypatch 兼容性不变；保留 R28 清理（移除未使用的 `latent_fraction` 导入）。
 
 ---
 
@@ -60,10 +60,10 @@
 
 ### 4.1 测试与构建
 
-- Python 3.12.7（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：堆叠 rebase 到 `origin/r16-boundary` @ `f3e9db3` 后 `pytest validation -q` → **714 passed**（R16 后 694 + R17 新增 20；96.45 s；`~/.capy/work/r17/logs/pytest-r16-f3e9db3.log`）；`pytest validation/tests/test_r17_optimization.py -q` → 20 passed（11.39 s；`~/.capy/work/r17/logs/test-r17-r16-f3e9db3.log`）。此前 rebase 到 `origin/r16-boundary` @ `1cb7d18` 后为 494 passed（75.88 s）；@ `9acc24e` 后为 494 passed（77.03 s）；rebase 到 `origin/r15-tobit-se` 后为 469 passed（74.06 s）。原始 main 基线（R09 后）为 261 passed；R17 在 main 上单独验证时为 281 passed（529.84 s，高负载）。
-- Node 20.19.0（`tools/node-v20.19.0-darwin-arm64`）：原始 main 基线（R09 后）上 `npm test -- --test-concurrency=1` → **979 passed + 2 skipped**（0 fail / 0 cancelled；1322.7 s；低负载 load 约 8–12；`~/.capy/work/r17/logs/npm-test-final.log`）；标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（974 pass / 3 fail / 2 cancelled / 2 skipped，3 个 fail 均为该超时子测试的 `parentAlreadyFinished`），单独 `node --test scripts/tests/release.test.js` 在 load 28–85 下 27/27 通过（368.1 s；`~/.capy/work/r17/logs/release-test-2.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 91 文件；scientific SHA-256 `0d246a8d…` 不变；Core 7.32 MiB / Web 7.89 MiB；`~/.capy/work/r17/logs/build-audit.log`）。堆叠 rebase 到 `origin/r16-boundary` @ `f3e9db3` 后按 Captain 指示只复跑 `pytest validation -q`；Node 测试与 `audit:release` 由 CI 运行（R16 基线 Node 测试由 CI 运行；R17 未改 JS）。
+- Python 3.12.7（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：rebase 到 `origin/main` @ `9e06002` 后 `pytest validation -q` → **731 passed**（main 基线 711（含 R28 新增 11 项）+ R17 新增 20；302.17 s；`~/.capy/work/r17/logs/pytest-main-9e06002.log`）；`pytest validation/tests/test_r17_optimization.py -q` → 20 passed（2.43 s；`~/.capy/work/r17/logs/test-r17-main-9e06002.log`）。numpy 2.5.5 venv（`tools/venv-np2`，numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2）：`test_r17_optimization.py` → 18 passed + 2 skipped（pinned SHA 跳过；7.72 s），全量 `pytest validation/tests -q` → 724 passed + 6 skipped + 1 个已知 macOS+numpy2.5.5 R15 失败（Captain 确认 Linux CI 通过、可忽略；其余失败 0；`~/.capy/work/r17/logs/pytest-np2-main-9e06002.log`）。历史 rebase 记录：`origin/r16-boundary` @ `f3e9db3` 后 714 passed（96.45 s）；@ `1cb7d18` 后 494 passed（75.88 s）；@ `9acc24e` 后 494 passed（77.03 s）；`origin/r15-tobit-se` 后 469 passed（74.06 s）；原始 main 基线（R09 后）261 passed；R17 在 main 上单独验证 281 passed（529.84 s，高负载）。
+- Node 20.19.0（`tools/node-v20.19.0-darwin-arm64`）：原始 main 基线（R09 后）上 `npm test -- --test-concurrency=1` → **979 passed + 2 skipped**（0 fail / 0 cancelled；1322.7 s；低负载 load 约 8–12；`~/.capy/work/r17/logs/npm-test-final.log`）；标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（974 pass / 3 fail / 2 cancelled / 2 skipped，3 个 fail 均为该超时子测试的 `parentAlreadyFinished`），单独 `node --test scripts/tests/release.test.js` 在 load 28–85 下 27/27 通过（368.1 s；`~/.capy/work/r17/logs/release-test-2.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 91 文件；scientific SHA-256 `0d246a8d…` 不变；Core 7.32 MiB / Web 7.89 MiB；`~/.capy/work/r17/logs/build-audit.log`）。rebase 到 `origin/main` @ `9e06002` 后按 Captain 指示只复跑 `pytest validation -q`（731 passed）与 numpy2 venv 验证；Node 测试与 `audit:release` 由 CI 运行（R17 未改 JS）。
 - 论文数值门禁：`python validation/paper_number_check.py --root <R07 证据包 inspection>` 通过（exit 0）。
-- 红线核对：`git diff --name-only origin/r16-boundary..HEAD` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试文件零改动（仅新增 `validation/tests/test_r17_optimization.py`）；应用版本 6.2.1 不变；`validation/__init__.py` 保持 `1.9.0`。
+- 红线核对：`git diff --name-only origin/main..HEAD` 仅 9 个 R17 文件（`SOURCE-README.md`、`docs/INDEX.md`、`docs/R17-optimization.md`、`docs/changelog.md`、`validation/README.md`、`validation/models/observation.py`、`validation/models/profile.py`、`validation/models/two_stage_regoes.py`、`validation/tests/test_r17_optimization.py`），无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试文件零改动（仅新增 `validation/tests/test_r17_optimization.py`）；应用版本 6.2.2 不变；`validation/__init__.py` 保持 `1.9.0`。
 
 ### 4.2 默认输出逐字节不变
 
@@ -127,7 +127,7 @@
 
 - **未改变优化路径**：起点集合（26 个全模型起点、2 个 REML 起点、受限拟合热启动规则）、容差（`ftol/xtol/gtol = 1e-10`）、迭代上限、`least_squares` 调用次数与 nfev 均未改变；因此默认输出逐字节不变。
 - **未落地**：C9 `_algebraic_starts` 符号修正（真实起点启发式缺陷，但会改变默认起点与输出）；C10 减少起点/REML/LOO 或热启动端点（改变结果与可靠性）；C11 `profile.py` 解析梯度（改变优化路径与结果）；C12 并行化（共享 8GB 设备不适用）；H 的 `profile_od_sse` 专用路径（额外约 13–15% 收益，但需额外改动与验证）。这些留待后续版本单独评估。
-- **R10/R15/R16 关系**：R10/R15/R16 已在堆叠基线 `origin/r16-boundary` 中；R17 保留其 `_fit_weights`/`_fit_success`/`_Profile` 重试/`_heterogeneity` 守卫/Tobit 稳健 SE/边界单侧区间与 profile 形状分类等改动，并叠加 C1/C2/C3/C4/REML/profile.py/observation.py 优化；R16 的 `test_r16_optimization.py` 25 项在 rebase 后全量套件中全部通过；验证程序保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0，不改既有测试 `test_validation_version_is_1_9_0`）。
+- **R10/R15/R16/R21/R28 关系**：R10/R15/R16 与 R21 6.2.2、R28 清理均已在基线 `origin/main` @ `9e06002` 中；R17 保留其 `_fit_weights`/`_fit_success`/`_Profile` 重试/`_heterogeneity` 守卫/Tobit 稳健 SE/边界单侧区间与 profile 形状分类等改动，保留 R28 清理（`_diagnostics` 去掉未使用 `pred`、`profile.py` 移除未使用 `latent_fraction` 导入），并叠加 C1/C2/C3/C4/REML/profile.py/observation.py 优化；R16 的 `test_r16_optimization.py` 25 项在 rebase 后全量套件中全部通过；验证程序保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0，不改既有测试 `test_validation_version_is_1_9_0`）。
 - **共享设备负载**：墙钟与 CPU 时间受其他线程负载影响，基准表仅作参考；逐字节一致、nfev 不变与测试通过计数是契约。
 
 ---

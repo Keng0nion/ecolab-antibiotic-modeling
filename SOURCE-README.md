@@ -26,7 +26,7 @@
 | --- | --- |
 | `validation/models/two_stage_regoes.py` | 热路径优化（默认输出逐字节不变）：`_predict_terms`/`_jac_from_terms` 共享 `predict`/`model_jac` 中间量，`_ModelTermsCache` 在 `_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 中复用同 z 的 `a,b,k,x,q`（保留 R15 的 `_fit_weights` 归一化与 `_fit_success` 判定）；`_algebraic_starts` 提升 `log(m)`/`log(rho)`/`x`/`k*x` 与边界不变量（保留 R15 的 `w_fit` 权重）；`_jac_from_terms` 预分配 Jacobian；`_Profile.solved` 维护已解列表（保留 R15 的重试与端点记录）；`_analyze_groups` 复用网格点集合与最优点 `predict`/`J`/`Ainv`；`_heterogeneity` REML 共享 terms 缓存（保留 R15 的 errstate/有限性守卫）；`_profile_intervals` 复用已算阈值；`_predict_terms` 按浓度向量选择 `plain`/`split`/`errstate` 路径（数值与警告行为不变）；保留 R16 的 `boundary_intervals`/`boundary_profile_intervals`/`boundary_thresholds` 与 profile 形状分类；保留 R28 清理（`_diagnostics` 去掉未使用的 `pred` 参数，保留 `jac` 复用） |
 | `validation/models/profile.py`、`validation/models/observation.py` | `_optimize_free` 预计算 packed 基向量与索引；`profile_od_layer` 抽出 `_profile_od_layer_core` 与 `_profile_od_layer_prepared`，`fit_latent_growth`/`profile_latent_model` 对固定观测预计算均值与中心化向量（数值不变）；`profile_od_layer` 被 monkeypatch 时回退原函数（保留 R33 测试兼容性）；保留 R28 清理（移除未使用的 `latent_fraction` 导入） |
-| `validation/tests/test_r17_optimization.py` | 新增 20 项测试（`predict`/`model_jac` 逐位、共享缓存与交错调用、`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 逐位、`_algebraic_starts`/`_full_starts` 逐位、`_optimize_free` packed 等价、`profile_od_layer`/`fit_latent_growth`/`profile_latent_model` 基线、r02 五方法关键字段与严格 JSON、`least_squares`/`minimize_scalar` 调用次数与 nfev 平台区间、`stage_one`、缓存三路径/store/limit/跨 c、`c=0` 无警告、`_box` 动态边界、pinned 完整 JSON SHA）；Python 基线 700（R16 后）→ **720 passed** |
+| `validation/tests/test_r17_optimization.py` | 新增 20 项测试（`predict`/`model_jac` 逐位、共享缓存与交错调用、`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 逐位、`_algebraic_starts`/`_full_starts` 逐位、`_optimize_free` packed 等价、`profile_od_layer`/`fit_latent_growth`/`profile_latent_model` 基线、r02 五方法关键字段与严格 JSON、`least_squares`/`minimize_scalar` 调用次数与 nfev 平台区间、`stage_one`、缓存三路径/store/limit/跨 c、`c=0` 无警告、`_box` 动态边界、pinned 完整 JSON SHA）；Python 基线 711（main 9e06002，含 R28 新增 11 项）→ **731 passed** |
 | `docs/R17-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` | R17 文档、索引/计数/版本同步、前后基准与逐字节一致证据（基于 main `9e06002`；保留 R10–R16、R21/6.2.2 与 R22/R25/R26/R27/R28 等已合并轮次行；102 份顶层文档含索引） |
 | `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R15/R16/R17 保持 1.9.0） |
 
@@ -198,7 +198,7 @@ npm run build:web
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements-lock.txt   # 精确锁定基线环境（python-reproduce 使用）
 pip install -r validation/requirements.txt        # 兼容范围（validate-python 使用）
-pytest validation/tests -q    # 720 passed（R16 后 700 + R17 新增 20 项；rebase 到 main 9e06002 后复跑）
+pytest validation/tests -q    # 731 passed（main 9e06002 基线 711 + R17 新增 20 项；rebase 后复跑）
 ```
 
 Node 20.19.0 is the exact-reproduction reference for numerical artifacts. A Node 26.4.0 diagnostic produced three byte-identity failures in committed floating-point artifacts; those tests pass under Node 20.19.0. The diagnostic and logs are retained in the inspection archive.

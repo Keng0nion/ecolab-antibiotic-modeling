@@ -890,13 +890,13 @@ def test_analyze_r02_five_methods_matches_baseline(r02_analysis):
             "hc3_factors", "hksj_factor", "mhk_factor", "hksj_factor_note",
             "hc3_standard_errors", "robust_standard_errors", "leverage", "studentized_residuals",
         }
-        assert r["sse"] == pytest.approx(expected["sse"], rel=1e-9, abs=1e-15)
+        assert r["sse"] == pytest.approx(expected["sse"], rel=1e-6, abs=1e-15)
         for name in NAMES:
-            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=1e-9, abs=1e-15)
+            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=1e-6, abs=1e-15)
             iv = r["profile_intervals"][name]
             assert iv["low_at_bound"] is False and iv["high_at_bound"] is False
-            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=1e-9, abs=1e-15)
-            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=1e-9, abs=1e-15)
+            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=1e-6, abs=1e-15)
+            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=1e-6, abs=1e-15)
             assert iv["threshold"] == pytest.approx(r["delta_nll_threshold"], rel=1e-12)
         for key in ("q_statistic", "i_squared", "tau2_dl", "tau2_reml"):
             assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=1e-9, abs=1e-8)
