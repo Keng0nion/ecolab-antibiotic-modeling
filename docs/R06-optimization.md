@@ -3,6 +3,8 @@
 > **R07 更正（2026-12-21）**：R06 的模拟覆盖率表在 `r06_validation.py merge()` 中误用 `F(1, m−4)`（时间点数）代替 `F(1, n_groups−4)=F(1,17)`（21 个浓度组），导致 m=5 覆盖率 1.000（`F(1,1)=161.45`）、m=8/12 偏高、m=40 偏低。修正后 adaptive-eb 非 lod F 覆盖按 m 为 0.9488/0.9510/0.9484/0.9462/0.9423；详见 `docs/R07-optimization.md` §B1 与 `results/r07_r06_coverage_corrected.csv`。另：R06 报告把 3 个无有限 MLE 浓度组误写为 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5；实际为 19_3 Gen 2.5、19_3 Spec 50、22_3 CIP 0.15625（见 R07 §D3）。
 >
 > **R07 勘误 2（2026-12-21，复核阶段 0）**：本文件 lod 行（F 覆盖 0.3730、mHK 0.8397、有效率 0.804）同样含 m=5 假象：m=5 仅 40/1920 条参数记录有效（有效率 2.08%）且覆盖率记为 1.000。按 m=8–40 有效格重算，朴素截断基线为 **F 0.213、mHK 0.786、联合 F 0.050、联合 Scheffé 0.101**（m=8–40 有效率 1.000；R06 原阈值下 F 0.216、mHK 0.800）。原表数值保留作历史记录，引用时请用修正值；见 `docs/R07-optimization.md` 勘误说明。
+>
+> **R07 注记（Tobit 与单位，2026-12-25 R12 整理）**：§五「一阶段删失（Tobit）似然……不加入引擎」与 §六「检出限删失只能靠“重复最小值”提示，不能修正」已被 R07 改变：R07 新增可选 Tobit 一阶段 `stage_one(..., censoring='tobit')` / `tobit_slope` / `analyze(..., censoring='tobit')`，默认 `ols` 路径不变；F 覆盖率 0.841–0.897，仍低于名义 0.95（见 `docs/R07-optimization.md` §D5）。§4.2 的斜率最大绝对差 1.35e-7 为 R06 历史值（ln 单位；证据包 `r06_real_data.json` 为 1.242e-7），R07 重跑为 1.25e-7（ln 单位；证据包 `r07_tobit.json` 为 1.242e-7，见 `docs/R07-optimization.md` §D3）。
 
 
 日期：2026-12-20　·　验证程序 `1.3.0 → 1.4.0`　·　应用版本保持 `6.2.1`
@@ -99,8 +101,8 @@ R05 把"模型内推断"补到了两阶段框架的上限。同行专家（抗�
 
 ### 4.1 测试、构建与接口
 
-- **Python**：`pytest validation/tests -q` → **208 passed**（原 183 + 新增 25；`test_r06_optimization.py`）。
-- **Node**：`npm test` → **988 通过 / 0 失败**（源码只改两阶段界面与文档；`check:version`、`audit:data`、`check:syntax`、`build:web` 通过）。
+- **Python**：`pytest validation/tests -q` → **208 passed**（原 183 + 新增 25；`test_r06_optimization.py`）。（R06 当时口径；`test_r06_optimization.py` 当前 26 个用例，R07 新增 1 项；当前基线见 `validation/README.md`。）
+- **Node**：`npm test` → **988 通过 / 0 失败**（源码只改两阶段界面与文档；`check:version`、`audit:data`、`check:syntax`、`build:web` 通过）。（R06 当时口径。）
 - **CLI**：五方法 `GRID_CONSISTENT`；`adaptive-eb` 输出 30 键（新增 `familywise_profile_intervals`、`familywise_thresholds`、`stage_one_diagnostics`）。
 - **无头 Chrome**（`work/browser-r06/browser-check-r06.js`）：健康徽标、示例 CSV、`adaptive-eb`/`OLS`/`WLS`/`fixed`/`adaptive` 五方法、摘要/诊断/分组表新行、非法 CSV 拒绝全部通过；**浏览器导出 JSON 与 CLI 逐字节一致**（`max|Δparam|=0`），无 4xx/5xx 与页面错误（除预期 400）。
 
@@ -113,7 +115,7 @@ R05 把"模型内推断"补到了两阶段框架的上限。同行专家（抗�
 | drc 4.0.0 `LL.4` | 同上 9 组 | 四参数点估计 | **3.3e-5**（OLS ≤8.6e-6） |
 | metafor 5.2.1 `rma(method="DL")` | 27 个线性 meta 回归案例（n=12/20/35，p=2/3/4，τ=0/0.08/0.25） | τ²(DL) | 回归分母 **6.0e-14**；截距式旧公式最大偏低 **29.2%** |
 | metafor 5.2.1 `test="knha"` | 线性 meta 回归（固定权重 / τ²>0） | SE | 原始 HK = 模型 SE（固定权重，2.5e-16）；τ²>0 时手工 `Σw r²/(n−p)` 一致（2.3e-16）；mHK 比 HK 宽 1.098 倍 |
-| censReg 0.5.40（Foerster 数据） | 23 个文件、246 个可比浓度 | 一阶段斜率 / SE | 最大绝对差 **1.35e-7**（ln 单位）/ 相对差 **3.0e-7** |
+| censReg 0.5.40（Foerster 数据） | 23 个文件、246 个可比浓度 | 一阶段斜率 / SE | 最大绝对差 **1.35e-7**（ln 单位；R06 历史值，R07 重跑为 1.25e-7）/ 相对差 **3.0e-7** |
 | drc 4.0.0（Foerster 数据，引擎 OLS 用同一斜率表） | 23 个文件 | 四参数点估计 | 21/23 文件最大相对差 **≤1e-3**；越界 2 个见 §4.6 |
 
 > limma 说明：limma 4.0.1 的 `squeezeVar(robust=TRUE)` 在**不等 df** 时改走新函数 `fitFDistUnequalDF1`（本引擎未移植，仍按 `fitFDistRobustly` 的 F 分位变换）；
@@ -269,7 +271,7 @@ r02 夹具单方法 `analyze` 由 R05 的约 0.13 s 变为约 0.18–0.20 s（26
 
 - **趋势经验贝叶斯（limma `trend=TRUE` 式先验方差）**：原型在 4 真值 × m∈{8,12,20} × 3 档浓度相关噪声（sd 0 / 0.45 / 0.70）× 40 重复上比较，趋势 EB 的覆盖与相对 RMSE 相对常数先验 EB 没有一致改善（trend_sd=0.7、m=12 时 0.481 vs 0.420，反而更差），故不进入引擎；只保留 `variance_trend` 诊断。
 - **wild bootstrap 校准阈值**（Davidson & Flachaire 2008）：R05 已否决配对 BCa 与参数 bootstrap；wild bootstrap 可能改善小样本估计权重下的推断，但需要每数据集 B 次全模型 + 4 次受限拟合，本轮算力预算内无法给出足够重复数的证据，列为后续。
-- **一阶段删失（Tobit）似然**：属新模型/新功能，不加入引擎；真实数据脚本用外部 Tobit 斜率 + `_analyze_groups` 走同一二阶段引擎，证明"接口已就绪"。
+- **一阶段删失（Tobit）似然**：属新模型/新功能，不加入引擎；真实数据脚本用外部 Tobit 斜率 + `_analyze_groups` 走同一二阶段引擎，证明"接口已就绪"。（R07 已新增可选 Tobit 一阶段 `stage_one(..., censoring='tobit')`，默认 `ols` 路径不变；F 覆盖 0.841–0.897，仍低于 0.95，见 `docs/R07-optimization.md` §D5。）
 - **`fitFDistUnequalDF1` 移植**：limma 4.0.1 的新算法，移植工作量大且不等 df 在本引擎中只出现在少数时间网格不等的真实数据；保持 `fitFDistRobustly` 语义并写明差异。
 - **原始（未校正杠杆）HK 区间**：在固定权重下等于模型内 F 区间，不提供额外保护；继续以 mHK 作为灵敏度区间，但改名。
 - **REML τ² 进权重**：R05 已否决（design 结构 RMSE 变差），本轮未改。
@@ -277,7 +279,7 @@ r02 夹具单方法 `analyze` 由 R05 的约 0.13 s 变为约 0.18–0.20 s（26
 ## 六、局限与后续
 
 - F 参考对非线性回归与估计权重仍是近似；mHK 是灵敏度区间（保守），不是默认主区间；Scheffé/Bonferroni 同样是条件于模型、边界与权重的近似，且 m=40 的 tau 结构下 Scheffé 联合覆盖只有 0.9375。
-- 检出限删失只能靠"重复最小值"提示，不能修正；真实分析应先做删失一阶段（如 Foerster 的 `censReg`/Tobit），否则 ψmin/κ 可能严重有偏。
+- 检出限删失只能靠"重复最小值"提示，不能修正；真实分析应先做删失一阶段（如 Foerster 的 `censReg`/Tobit），否则 ψmin/κ 可能严重有偏。（R07 已新增可选 Tobit 一阶段 `censoring='tobit'`，见 `docs/R07-optimization.md` §D5。）
 - 引擎参数盒仍有限：19_3 CX 的 zMIC（9.8e-5）与 19_3 Gen 的 ψmin（−204.8）仍越界；这两类弱识别实验应看边界标记与轮廓，而不是点估计。
 - `variance_trend` 只报告、不改变权重；趋势 EB 原型未显示收益。
 - 一阶段曲率/自相关诊断是逐轨迹、未校正的描述量，不构成失拟检验的替代（两阶段失拟检验仍需同浓度重复）。

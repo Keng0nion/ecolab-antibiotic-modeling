@@ -4,8 +4,8 @@
 
 ## 来源
 
-- 论文：Aida H, Ying B-W. *Ten thousand growth curves of different bacteria grown in hundreds of different media.*
-- 仓库：[Figshare 31239436](https://doi.org/10.6084/m9.figshare.31239436)（CC BY 4.0）
+- 沉积：Zhang S, Sawamura K, Ying B-W. *Ten thousand growth curves of different bacteria grown in hundreds of different media.*（Figshare 31239436；数据集文件 `metadata.source.authors` 仍记为 Aida 与 Ying，见 `docs/data-inventory-accuracy.md` §3.4）
+- 仓库：[Figshare 31239436](https://doi.org/10.6084/m9.figshare.31239436)（许可未核实：Figshare API 元数据为 null；DataCite 记录 CC BY 4.0，2026-12-25 核对；见 `docs/data-license-note.md`）
 - 使用文件：`Curves_I.xlsx`、`Curves_II.xlsx`、`Curves_III.xlsx`（OD600 时间序列）、`Info_I.xlsx`、`Info_II.xlsx`、`Info_III.xlsx`（曲线到培养基与物种的映射）
 
 本目录只保存规范化后的派生数据；原始 XLSX 不随仓库分发，可由上述 DOI 下载。

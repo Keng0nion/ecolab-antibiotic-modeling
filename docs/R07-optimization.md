@@ -19,9 +19,9 @@
 | B3 措辞 | “已发表参数 100% 落在区间内”改为“点估计复现度”，并明确不是区间覆盖率的独立验证；已同步 `REPORT.md`、`docs/R06-optimization.md`、`docs/R03-local-research.md` 与 R07 报告。 |
 | B4 验证范围 | `docs/limitations.md` 与本文新增“验证范围声明”：真实 time-kill 验证仅来自 Foerster 2016（淋病奈瑟菌，23 文件、9 药）；大肠杆菌 time-kill 真实数据验证尚未完成，相关结论仅由模拟支持。 |
 | C1/C2 参数盒标记 | `analyze` 在最优解贴盒时新增 `box_constrained: {参数: 'lower'|'upper'}`（自然尺度；无约束时不加键以保持 CLI 逐字节一致）；CLI stderr 与两阶段 UI 摘要表显示“估计值受参数盒限制，区间可能偏窄/偏宽”。Foerster 23 个文件中恰好 2 个触发（19_3 CX zMIC=lower、19_3 Gen ψmin=lower），其余 21 个不触发。 |
-| C3 放宽参数盒 | 只做实验不改默认：放宽后优化器压力测试失败率 0%→5.4%（gap >1e-6）、本次实跑本次实跑平均耗时 423.0→875.1 ms/题；边际覆盖最多相差 0.0016（两格），联合覆盖逐格相同，点估计相对 RMSE 因远端边界解从 0.63–1.43 增至 5.92–31.34；真实数据 OLS 21/23→22/23 与 drc ≤1e-3，但 19_3 Gen 跑到新下界 −500（相对差 1.44）且最大相对差 0.78→4.62。**结论：不建议改默认盒**，用 `box_constrained` 提示与弱识别解释。 |
+| C3 放宽参数盒 | 只做实验不改默认：放宽后优化器压力测试失败率 0%→5.4%（gap >1e-6）、本次实跑平均耗时 423.0→875.1 ms/题；边际覆盖最多相差 0.0016（两格），联合覆盖逐格相同，点估计相对 RMSE 因远端边界解从 0.63–1.43 增至 5.92–31.34；真实数据 OLS 21/23→22/23 与 drc ≤1e-3，但 19_3 Gen 跑到新下界 −500（相对差 1.44）且最大相对差 0.78→4.62。**结论：不建议改默认盒**，用 `box_constrained` 提示与弱识别解释。 |
 | D 可选 Tobit | 新增 `stage_one(..., censoring='tobit')` / `tobit_slope` / `analyze(..., censoring='tobit')`，默认 `ols` 路径输出逐字节不变。246 个可比浓度组与 R `censReg` 斜率最大绝对差 **1.25e-7**、SE 最大相对差 **1.26e-7**（≤1e-6）；3 个无有限 MLE 的浓度组默认抛出可操作错误、`on_unbounded='drop'` 可剔除；lod 模拟（20 重复）下 adaptive-eb F 覆盖 0.213（R06 朴素截断 m=8–40 有效格；R06 原表 0.373 含 m=5 仅 2.08% 有效的 1.000 假象，见下方勘误）→**0.841–0.897**，m=5 有效率 2.08%→100%（平均丢弃 8.61 个组；m=8–40 原本即 100%），但仍低于 0.95，**不能声称达到名义覆盖**。 |
-| E wild bootstrap | 原型（m∈{12,40}、tau/contam、B=19、10 重复、320 数据集）未显示稳定改善：逐参数校准的联合覆盖从 0.74–0.83 降到 0.48–0.64，最大统计量联合覆盖 2 个单元改善、1 个持平、1 个变差；耗时约为标准轮廓-F 的 1.16–1.20 倍（单起点热启动）。**不落地代码，只交付评估结论**。 |
+| E wild bootstrap | 原型（m∈{12,40}、tau/contam、B=19、10 重复、320 数据集）未显示稳定改善：逐参数校准的联合覆盖从 0.74–0.83 降到 0.48–0.64，最大统计量联合覆盖 3 个单元改善、1 个单元下降（0.763–0.875）；耗时约为标准轮廓-F 的 1.16–1.20 倍（单起点热启动）。**不落地代码，只交付评估结论**。 |
 | F 额外数据 | Figure4B 的 `22_3_2015_WT_CX1.txt` 与 v1 `raw/19_3_2015_WT_CX.txt` **逐字节相同**；Figure4A/4B 的 `22_3_2015_WT_CX2.txt` 是唯一未收录的 Figure4 独立重复实验（96 行、12 个浓度 vs 72 行、9 个浓度），拟合落到 ψmin 下界（box_constrained）；Figure4C 全部与 v1 相同。不并入 v1、不改校验和；GPL-3.0 数据与项目 MIT 代码分开标注，建议保留独立目录与 GPL 声明。 |
 | 与既有报告矛盾 | (1) **R06 模拟覆盖率阈值自由度 bug**：`merge()` 用 `F(1,m−4)` 而非 `F(1,n_groups−4)=F(1,17)`，m=5 的 1.000 是 `F(1,1)=161.45` 假象；已修复并重算（adaptive-eb 非 lod F 0.942–0.951）。(2) R06 报告把 3 个“无有限 MLE”浓度组误写为 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5；实际 Python `unbounded` 是 **19_3 Gen 2.5、19_3 Spec 50、22_3 CIP 0.15625**（19_3 CIP 两个组有 t=1 未删失点，是有限 MLE 但 σ 落到下界，R `censReg` 返回 NA SE）。 |
 
@@ -295,8 +295,9 @@ R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以
 ## 十、复现命令
 
 ```bash
-# 环境（R07 证据包生成环境：Python 3.13；numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2；Node 22.23.4）
+# 环境（R07 证据包生成环境：Python 3.12.7；numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4；Node 20.19.0；与当前基线验证环境同一套 Python 栈）
 # 当前仓库基线验证环境（R08）：Python 3.12.7；numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4（validation/requirements-lock.txt）
+# 注：Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4 属于 archived primary simulation / earlier validation manifest（论文 §4a；inspection/evidence/validation-all/run_manifest.json）与预同步基线检查环境（inspection/evidence/baseline-state.md 第 5–6 行；acceptance-ledger L01–L08、L11–L27），不是 R07 证据包环境
 python -m venv .venv && . .venv/bin/activate
 pip install -r validation/requirements.txt pandas matplotlib  # matplotlib 仅 paper_tables.py 需要，为可选依赖
 

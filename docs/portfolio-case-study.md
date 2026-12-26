@@ -7,7 +7,7 @@
 > 以下“负责”表述供项目作者核对使用。代码能证明功能存在，但不能证明个人历史分工；请仅保留本人实际设计、实现或维护的范围。公开数据来自 Aida / Ying，不应写成本人采集；公开数学模型应注明引用，而非声称原创。
 
 - **大肠杆菌–抗生素计算模拟：**负责将 Regoes 四参数浓度–净增长模型与分段解析 Logistic 种群动力学组合实现，搭建浏览器教学沙盒，支持氨苄西林、四环素、环丙沙星单药暴露协议及种群轨迹分析。建立带单位、版本、论文定位及条件匹配标记的参数注册表，明确区分 CAB1/LB 文献药效参数的跨条件迁移与 BW25113 的真实数据分析。
-- **参数分析与真实数据评价：**负责参数扫描、有界差分进化结合 Nelder–Mead 拟合、整轨迹训练交叉验证、Morris/Sobol–Jansen 敏感性、Monte Carlo 与整轨迹联合 bootstrap 模块。以公开的 12 条 BW25113 无药 OD600 轨迹、528 个观测验证分析流程；固定种子快速示例中，训练 CV 选择均值基线，已查看开发集 macro RMSE 为 **0.003048 OD**，原潜在模型为 **0.008334 OD**，如实报告模型未优于基线、优化未收敛及敏感性精度不足，未将开发比较包装为独立验证。
+- **参数分析与真实数据评价：**负责参数扫描、有界差分进化结合 Nelder–Mead 拟合、整轨迹训练交叉验证、Morris/Sobol–Jansen 敏感性、Monte Carlo 与整轨迹联合 bootstrap 模块。以公开的 12 条 BW25113 无药 OD600 轨迹、528 个观测验证分析流程；当前 6.2.1 `precision` 示例中，训练 CV 选择均值基线，已查看开发集 macro RMSE 为 **0.003048 OD**，原潜在模型为 **0.008334 OD**（`0.00833389`，已收敛），仍差于基线；`small` 预设（6.0.0/6.1.0 示例）下原潜在模型为 `0.00833386 OD` 且未收敛。如实报告模型未优于基线及敏感性精度不足，未将开发比较包装为独立验证。
 - **本地优先与可复现工作区：**负责 Learn / Sandbox 与真实数据 Research Workspace 双模式、Web Worker 异步计算及取消、IndexedDB 数据/结果持久化和 revision 冲突检查；实现记录源数据 SHA-256、模型快照、算法版本、参数边界和随机种子的研究包，支持严格导入校验与精确兼容版本的显式复算。用户数据不上传分析服务器；存储不可用时提示易失内存，运行时配额失败明确报错。
 
 这三条避免了“完成三药实测验证”“证明模型稳定”“所有环境永久完整复现”等超出证据的声明。若篇幅有限，可以删去方法枚举，但不要删除数据类型、开发集角色或跨条件迁移的限定。
@@ -116,4 +116,4 @@ eligibleForL4=false
 
 Ecolab combines a referenced Regoes pharmacodynamic function with piecewise analytic population dynamics in a bilingual local-first teaching sandbox. Its separate research workspace analyzes admitted untreated BW25113 OD600 data, adds bounded DE→Nelder–Mead fitting, whole-trajectory training CV, Morris/Sobol–Jansen screening and conditional joint trajectory bootstrap, and supports integrity-checked exact-version replay.
 
-The deterministic small example selects the training-mean baseline. Development macro RMSE is 0.00304756 OD; the legacy latent-model calibration scores 0.00833386 OD and remains nonconverged. Parameter identification and statistical precision are not established. Previously viewed data are not untouched validation, and untreated OD cannot validate antibiotic effects. First-person contribution claims require the author's confirmation of actual responsibility.
+The deterministic small example (6.0.0/6.1.0 examples) selects the training-mean baseline; development macro RMSE is 0.00304756 OD, and the legacy latent-model calibration scores 0.00833386 OD and remains nonconverged. The current 6.2.1 `precision` example also selects the training-mean baseline (development macro RMSE 0.00304756 OD); its legacy latent-model calibration scores 0.00833389 OD with converged fits, still worse than the baseline. Parameter identification and statistical precision are not established. Previously viewed data are not untouched validation, and untreated OD cannot validate antibiotic effects. First-person contribution claims require the author's confirmation of actual responsibility.

@@ -4,8 +4,8 @@ name: Report code coverage
 # uploads both the text table and the lcov tracefile, then runs the ratchet gate
 # in report-only mode.
 #
-# The gate is report-only on purpose: it must produce five consecutive CI runs
-# with no false positive before it is allowed to fail a build. See
+# The gate is report-only on purpose: it must produce ten consecutive complete
+# CI runs with no branches-hit-loss before it is allowed to fail a build. See
 # docs/maintenance.md for the promotion rule and for what each rule means.
 #
 # CI uses Node 20.19.0. That version supports --experimental-test-coverage,
