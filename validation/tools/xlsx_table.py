@@ -132,3 +132,31 @@ def read_first_sheet(path: str | Path) -> list[list[object]]:
         while len(row) < width:
             row.append(None)
     return rows
+
+
+def rows_as_dicts(rows: list[list[object]]) -> list[dict[str, object]]:
+    """Header row plus data rows, with whitespace and newlines flattened.
+
+    The composition workbook's headers contain literal newlines
+    ("K2HPO4\r\n(mM)"), so a caller keying on the raw string never matches.
+
+    Unnamed and duplicated headers are disambiguated rather than allowed to
+    overwrite each other: the evaluation workbook has three blank header cells
+    (columns H-J, the legend block), and a plain dict(zip(...)) would silently
+    collapse all three into one key and lose two of them.
+    """
+    if not rows:
+        return []
+    header: list[str] = []
+    seen: dict[str, int] = {}
+    for index, name in enumerate(rows[0]):
+        label = re.sub(r"\s+", " ", str(name)).strip() if name is not None else ""
+        if not label:
+            label = f"column{index + 1}"
+        if label in seen:
+            seen[label] += 1
+            label = f"{label}.{seen[label]}"
+        else:
+            seen[label] = 1
+        header.append(label)
+    return [dict(zip(header, row)) for row in rows[1:]]

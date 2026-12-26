@@ -42,7 +42,7 @@ M_LIST = (12, 40)
 BOOT_SEED = 20261231
 
 
-def _boot_f(c, y, w, z_hat, rng):
+def _boot_f(c, y, w, z_hat, sse_hat, rng):
     """One wild-bootstrap replicate: return F_j* at z_hat (null = fitted curve)."""
     n = len(y)
     mu = predict(c, z_hat)
@@ -90,7 +90,7 @@ def trial(task):
     t1 = time.perf_counter()
     Fstar = []
     for _ in range(B):
-        fb = _boot_f(c, y, w, fit["z"], rng)
+        fb = _boot_f(c, y, w, fit["z"], fit["sse"], rng)
         if fb is not None:
             Fstar.append(fb)
     t_boot = time.perf_counter() - t1
