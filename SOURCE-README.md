@@ -26,7 +26,7 @@
 | --- | --- |
 | `validation/models/two_stage_regoes.py` | `_one_sided_thresholds`、`_boundary_status`、`_natural_bound_side`、`_boundary_profile_intervals`；`analyze(..., boundary_intervals=True)` / `_analyze_groups(..., boundary_intervals=True)` 新增 `boundary_profile_intervals` 与 `boundary_thresholds`（仅 `boundary_intervals=True` 且 `GRID_CONSISTENT`）；`profile_diagnostics` 加性新增 `shape_class`/`non_identifiability`/`multi_root`/`flat`/`one_sided_crossing`/`two_sided_crossing`/`boundary_side`/`one_sided_interval_eligible`/`near_boundary`/`boundary_status` 与 `shape_summary`；`identifiability` 加性新增 `shape_classes`/`multi_root_parameters`/`boundary_one_sided_parameters`；CLI `--boundary-intervals`；默认路径输出逐字节不变 |
 | `validation/research_replication/r16_boundary_simulation.py` | 新增 9 场景边界模拟（seed 20261227，OLS，m=8，21 浓度，design 噪声，Wilson 95% CI，mismatch 计数，`--merge-json` 合并） |
-| `validation/tests/test_r16_optimization.py` | 新增 25 项测试（提交 `fbbb017`；rebase 前 `09c33cd`；初始 `1bf4fab`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增，不改既有测试） |
+| `validation/tests/test_r16_optimization.py` | 新增 25 项测试（提交 `fbbb017`；rebase 前 `09c33cd`；初始 `1bf4fab`/原 `e84caf6`、rebase 前 `3116d4c` 21 项 + 后续 4 项；只新增；另按 Captain 授权放宽 R15 两处 status 断言（tobit/tobit_maxiter）） |
 | `docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`validation/README.md`、`validation/research_replication/README.md` | R16 文档、索引与计数（94 份顶层文档含索引）、变更记录、边界说明、验证 README 同步 |
 | `validation/__init__.py` | `__version__` 保持 1.9.0（R14 已升；R15/R16 保持） |
 
