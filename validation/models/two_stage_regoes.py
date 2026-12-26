@@ -199,18 +199,146 @@ def _tobit_hessian(par, t, y, cens, lod):
     return h
 
 
-def tobit_slope(t, y, censored, lod=None):
-    """Left-censored normal (Tobit) regression of ``y`` on ``t``.
+_TOBIT_SE_METHODS = ('observed', 'sandwich', 'hc1', 'hc2', 'hc3', 'bhhh', 'bhhh_hc1', 'bhhh_hc3')
+_TOBIT_GUARDS = ('none', 'drop_sigma_bound', 'drop_high_cens', 'drop_maxiter', 'drop_degenerate',
+                 'drop_sigma_bound_or_high_cens', 'drop_rv', 'drop_rv_or_maxiter', 'drop_rv_or_high_cens')
 
-    ``censored`` is a boolean vector; censored observations contribute
-    ``log Phi((lod - a - b t)/s)`` with ``lod`` defaulting to their observed ``y``
-    (the detection limit on the log scale).  Returns a dict with ``slope``, ``se``
-    (observed-information standard error), ``residual_variance`` (sigma^2),
-    ``df``, ``n``, ``n_censored`` and ``status``.  When every observation above the
-    smallest time is censored the likelihood is monotone in the slope and there is
-    no finite MLE: the function returns ``status='unbounded'`` with ``slope=None``
-    and ``se=None`` (never a silent fit).
+
+def _tobit_obs_score_hess(par, t, y, cens, lod):
+    """Per-observation NLL gradient (n, 3) and Hessian (n, 3, 3)."""
+    a, b, ls = par
+    s = np.exp(ls)
+    mu = a + b * t
+    n = len(t)
+    g = np.zeros((n, 3))
+    h = np.zeros((n, 3, 3))
+    unc = ~cens
+    if np.any(unc):
+        z = (y[unc] - mu[unc]) / s
+        tt = np.column_stack([np.ones(int(unc.sum())), t[unc]])
+        g[unc, 0] = -z / s
+        g[unc, 1] = -t[unc] * z / s
+        g[unc, 2] = 1.0 - z * z
+        h[unc, :2, :2] = (1.0 / s ** 2) * tt[:, :, None] * tt[:, None, :]
+        h[unc, :2, 2] = (2.0 * z / s)[:, None] * tt
+        h[unc, 2, :2] = h[unc, :2, 2]
+        h[unc, 2, 2] = 2.0 * z * z
+    if np.any(cens):
+        zc = (lod[cens] - mu[cens]) / s
+        logcdf = log_ndtr(zc)
+        logpdf = -0.5 * zc ** 2 - 0.5 * np.log(2 * np.pi)
+        lam = np.exp(logpdf - logcdf)
+        lam_p = -zc * lam - lam ** 2
+        tt = np.column_stack([np.ones(int(cens.sum())), t[cens]])
+        dmu = lam / s
+        g[cens, 0] = dmu
+        g[cens, 1] = t[cens] * dmu
+        g[cens, 2] = lam * zc
+        h_mm = (zc * lam + lam ** 2) / s ** 2
+        h_ml = -(lam_p * zc + lam) / s
+        h_ll = -zc * (lam_p * zc + lam)
+        h[cens, :2, :2] = h_mm[:, None, None] * tt[:, :, None] * tt[:, None, :]
+        h[cens, :2, 2] = h_ml[:, None] * tt
+        h[cens, 2, :2] = h[cens, :2, 2]
+        h[cens, 2, 2] = h_ll
+    return g, h
+
+
+def _tobit_robust_variance(s_i, bread, se_method, n, h_i=None):
+    """Sandwich / HC / BHHH variance for the Tobit slope from score contributions."""
+    if se_method == 'observed':
+        return bread
+    if se_method in ('sandwich', 'hc1', 'hc2', 'hc3'):
+        if se_method in ('hc2', 'hc3'):
+            hii = np.einsum('nij,ji->n', h_i, bread)
+            if np.any(hii > 1.0):
+                return None
+            hii = np.clip(hii, 0.0, 1.0 - 1e-8)
+        if se_method == 'sandwich':
+            w = np.ones(n)
+        elif se_method == 'hc1':
+            w = np.full(n, n / (n - 3.0))
+        elif se_method == 'hc2':
+            w = 1.0 / (1.0 - hii)
+        else:
+            w = 1.0 / (1.0 - hii) ** 2
+        meat = (s_i * w[:, None]).T @ s_i
+        return bread @ meat @ bread
+    meat = s_i.T @ s_i
+    try:
+        opg = np.linalg.inv(meat)
+    except np.linalg.LinAlgError:
+        opg = np.linalg.pinv(meat)
+    if se_method == 'bhhh':
+        return opg
+    if se_method == 'bhhh_hc1':
+        return (n / (n - 3.0)) * opg
+    hii = np.einsum('ni,ij,nj->n', s_i, opg, s_i)
+    if np.any(hii > 1.0):
+        return None
+    hii = np.clip(hii, 0.0, 1.0 - 1e-8)
+    w = 1.0 / (1.0 - hii) ** 2
+    return opg @ ((s_i * w[:, None]).T @ s_i) @ opg
+
+
+def _ols_robust_variance(t, y, resid, s2, se_method):
+    """HC / BHHH slope variance for the uncensored OLS branch."""
+    n = len(t)
+    tc = t - t.mean()
+    sxx = float(tc @ tc)
+    hii = np.clip(1.0 / n + tc ** 2 / sxx, 0.0, 1.0 - 1e-8)
+    e = resid
+    if se_method == 'sandwich':
+        return float(np.sum((tc * e) ** 2) / sxx ** 2)
+    if se_method == 'hc1':
+        return float((n / (n - 2.0)) * np.sum((tc * e) ** 2) / sxx ** 2)
+    if se_method == 'hc2':
+        return float(np.sum((tc * e) ** 2 / (1.0 - hii)) / sxx ** 2)
+    if se_method == 'hc3':
+        return float(np.sum((tc * e / (1.0 - hii)) ** 2) / sxx ** 2)
+    sigma = np.sqrt(s2)
+    z = e / sigma
+    s_i = np.column_stack([z / sigma, t * z / sigma, z * z - 1.0])
+    meat = s_i.T @ s_i
+    try:
+        opg = np.linalg.inv(meat)
+    except np.linalg.LinAlgError:
+        opg = np.linalg.pinv(meat)
+    if se_method == 'bhhh':
+        V = opg
+    elif se_method == 'bhhh_hc1':
+        V = (n / (n - 3.0)) * opg
+    else:
+        h2 = np.clip(np.einsum('ni,ij,nj->n', s_i, opg, s_i), 0.0, 1.0 - 1e-8)
+        w = 1.0 / (1.0 - h2) ** 2
+        V = opg @ ((s_i * w[:, None]).T @ s_i) @ opg
+    return float(V[1, 1])
+
+
+def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4):
+    """Left-censored normal (Tobit) regression of y on t.
+
+    censored is a boolean vector; censored observations contribute
+    log Phi((lod - a - b t)/s) with lod defaulting to their observed y
+    (the detection limit on the log scale).  Returns a dict with slope, se,
+    residual_variance (sigma^2), df, n, n_censored and status.  When every
+    observation above the smallest time is censored the likelihood is monotone
+    in the slope and there is no finite MLE: the function returns
+    status='unbounded' with slope=None and se=None (never a silent fit).
+
+    se_method='observed' (default) uses the observed-information standard error
+    and leaves the output unchanged.  Opt-in robust standard errors are available
+    via se_method in ('sandwich', 'hc1', 'hc2', 'hc3', 'bhhh', 'bhhh_hc1',
+    'bhhh_hc3'); they use the per-observation score contributions at the MLE with
+    the observed-information inverse as bread (HC2/HC3 use the Hessian-based
+    leverage trace(H_i H^{-1})).  sigma_floor (default 1e-4) sets the lower bound
+    on sigma; opt-in calls add se_method, se_observed, sigma_at_bound and
+    se_fallback diagnostics.
     """
+    if se_method not in _TOBIT_SE_METHODS:
+        raise ValueError('se_method must be one of ' + ', '.join(_TOBIT_SE_METHODS))
+    if not np.isfinite(sigma_floor) or sigma_floor <= 0 or sigma_floor >= 20:
+        raise ValueError('sigma_floor must be finite and in (0, 20)')
     t = np.asarray(t, float)
     y = np.asarray(y, float)
     if t.ndim != 1 or y.ndim != 1:
@@ -247,17 +375,39 @@ def tobit_slope(t, y, censored, lod=None):
             lod = np.broadcast_to(lod_arr, (n,)).copy()
         except ValueError:
             raise ValueError('lod must be a scalar or have the same length as t') from None
+    opt_in = (se_method != 'observed' or sigma_floor != 1e-4)
     if not cens.any():
         tc = t - t.mean()
         sxx = tc @ tc
         slope = float(tc @ y / sxx)
         resid = y - y.mean() - slope * tc
         s2 = float(resid @ resid / (n - 2))
-        return dict(slope=slope, se=float(np.sqrt(s2 / sxx)), residual_variance=s2,
-                    df=n - 2, n=n, n_censored=0, status='ols', log_sigma=0.5 * np.log(s2) if s2 > 0 else None)
+        out = dict(slope=slope, se=float(np.sqrt(s2 / sxx)), residual_variance=s2,
+                   df=n - 2, n=n, n_censored=0, status='ols',
+                   log_sigma=0.5 * np.log(s2) if s2 > 0 else None)
+        if not opt_in:
+            return out
+        se_obs = out['se']
+        if se_method == 'observed':
+            se_rob, se_fallback = se_obs, False
+        else:
+            vb_rob = _ols_robust_variance(t, y, resid, s2, se_method)
+            if np.isfinite(vb_rob) and vb_rob > 0:
+                se_rob, se_fallback = float(np.sqrt(vb_rob)), False
+            else:
+                se_rob, se_fallback = se_obs, True
+        out['se'] = se_rob
+        out['se_method'] = se_method
+        out['se_observed'] = se_obs
+        out['sigma_at_bound'] = False
+        out['se_fallback'] = bool(se_fallback)
+        return out
     if np.all(cens) or not np.any(~cens[t > t.min()]):
-        return dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
-                    n_censored=int(cens.sum()), status='unbounded', log_sigma=None)
+        out = dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
+                   n_censored=int(cens.sum()), status='unbounded', log_sigma=None)
+        if opt_in:
+            out.update(se_method=se_method, se_observed=None, sigma_at_bound=False, se_fallback=True)
+        return out
     unc = ~cens
     A = np.column_stack([np.ones_like(t), t])
     coef = np.linalg.lstsq(A, np.where(cens, lod, y), rcond=None)[0]
@@ -266,13 +416,16 @@ def tobit_slope(t, y, censored, lod=None):
     best = None
     for s0 in starts:
         res = minimize(lambda p: _tobit_nll_grad(p, t, y, cens, lod), np.array(s0), jac=True,
-                       method='L-BFGS-B', bounds=[(-30, 30), (-50, 50), (np.log(1e-4), np.log(20))],
+                       method='L-BFGS-B', bounds=[(-30, 30), (-50, 50), (np.log(sigma_floor), np.log(20))],
                        options=dict(maxiter=4000, ftol=1e-15, gtol=1e-12))
         if np.isfinite(res.fun) and (best is None or res.fun < best.fun):
             best = res
     if best is None or not np.isfinite(best.fun):
-        return dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
-                    n_censored=int(cens.sum()), status='failed', log_sigma=None)
+        out = dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
+                   n_censored=int(cens.sum()), status='failed', log_sigma=None)
+        if opt_in:
+            out.update(se_method=se_method, se_observed=None, sigma_at_bound=False, se_fallback=True)
+        return out
     x0 = best.x
     h = _tobit_hessian(x0, t, y, cens, lod)
     try:
@@ -294,15 +447,61 @@ def tobit_slope(t, y, censored, lod=None):
     status = 'tobit' if best.success else 'tobit_maxiter'
     if not se_ok:
         status = 'tobit_singular'
-    return dict(slope=float(x0[1]), se=(float(np.sqrt(vb)) if se_ok else None),
-                residual_variance=sigma2, df=n - 2, n=n, n_censored=int(cens.sum()),
-                status=status, log_sigma=float(x0[2]))
+    out = dict(slope=float(x0[1]), se=(float(np.sqrt(vb)) if se_ok else None),
+               residual_variance=sigma2, df=n - 2, n=n, n_censored=int(cens.sum()),
+               status=status, log_sigma=float(x0[2]))
+    if not opt_in:
+        return out
+    se_obs = out['se']
+    sigma_at_bound = bool(x0[2] <= np.log(sigma_floor) + 1e-6)
+    if not se_ok:
+        out['se_method'] = se_method
+        out['se_observed'] = None
+        out['sigma_at_bound'] = sigma_at_bound
+        out['se_fallback'] = True
+        return out
+    g, H_i = _tobit_obs_score_hess(x0, t, y, cens, lod)
+    s_i = -g
+    V = _tobit_robust_variance(s_i, cov, se_method, n, h_i=H_i)
+    if V is None:
+        se_rob, se_fallback = se_obs, True
+    else:
+        vb_rob = float(V[1, 1])
+        if np.isfinite(vb_rob) and vb_rob > 0:
+            se_rob, se_fallback = float(np.sqrt(vb_rob)), False
+        else:
+            se_rob, se_fallback = se_obs, True
+    out['se'] = se_rob
+    out['se_method'] = se_method
+    out['se_observed'] = se_obs
+    out['sigma_at_bound'] = sigma_at_bound
+    out['se_fallback'] = bool(se_fallback)
+    return out
 
 
-def _stage_one_tobit(rows, on_unbounded='raise'):
+class _StageOneGroups(list):
+    """List of stage-one group dicts carrying optional drop metadata."""
+
+    def __init__(self, items=(), **meta):
+        super().__init__(items)
+        self.meta = dict(meta)
+
+
+def _stage_one_tobit(rows, on_unbounded='raise', se_method='observed', guard='none',
+                     sigma_floor=1e-4, max_censored_fraction=0.8, rv_threshold=1e-4):
     """Stage one with a left-censored (Tobit) normal likelihood per trajectory."""
     if on_unbounded not in ('raise', 'drop'):
         raise ValueError("on_unbounded must be 'raise' or 'drop'")
+    if se_method not in _TOBIT_SE_METHODS:
+        raise ValueError('se_method must be one of ' + ', '.join(_TOBIT_SE_METHODS))
+    if guard not in _TOBIT_GUARDS:
+        raise ValueError('guard must be one of ' + ', '.join(_TOBIT_GUARDS))
+    if not np.isfinite(max_censored_fraction) or not (0 < max_censored_fraction <= 1):
+        raise ValueError('max_censored_fraction must be in (0, 1]')
+    if not np.isfinite(rv_threshold) or rv_threshold <= 0:
+        raise ValueError('rv_threshold must be positive')
+    opt_in = (se_method != 'observed' or guard != 'none' or sigma_floor != 1e-4
+              or max_censored_fraction != 0.8 or rv_threshold != 1e-4)
     groups = {}
     for row in rows:
         try:
@@ -314,19 +513,22 @@ def _stage_one_tobit(rows, on_unbounded='raise'):
         cens = _is_left_censored(row)
         groups.setdefault(row['group'], []).append((c, t, y, cens))
     out = []
+    dropped_unusable = 0
+    dropped_guard = 0
     for key, items in groups.items():
         c, t, y, cens = (np.array(v) for v in zip(*items))
         c = c.astype(float); t = t.astype(float); y = y.astype(float); cens = cens.astype(bool)
         m = len(t)
         if m < 3 or len(set(t)) < 2 or len(set(c)) != 1:
             raise ValueError('Invalid independent trajectory')
-        fit = tobit_slope(t, y, cens)
+        fit = tobit_slope(t, y, cens, se_method=se_method, sigma_floor=sigma_floor)
         if fit['status'] == 'unbounded':
             msg = (f"Group {key!r} has no finite Tobit MLE: every observation after the smallest time "
                    f"is left-censored at the detection limit. Remove that concentration group or call "
                    f"stage_one(..., on_unbounded='drop'); a censored likelihood cannot estimate its slope.")
             if on_unbounded == 'raise':
                 raise ValueError(msg)
+            dropped_unusable += 1
             continue
         if fit['slope'] is None or not np.isfinite(fit['slope']) or fit['se'] is None or not np.isfinite(fit['se']):
             msg = (f"Group {key!r} has no usable Tobit stage-one fit (status {fit['status']}: finite slope or "
@@ -334,37 +536,83 @@ def _stage_one_tobit(rows, on_unbounded='raise'):
                    f"bound). Remove that concentration group or call stage_one(..., on_unbounded='drop').")
             if on_unbounded == 'raise':
                 raise ValueError(msg)
+            dropped_unusable += 1
+            continue
+        frac = fit['n_censored'] / m
+        sigma_bound = bool(fit['status'] != 'ols' and fit['log_sigma'] is not None
+                           and fit['log_sigma'] <= np.log(sigma_floor) + 1e-6)
+        rv = fit['residual_variance']
+        status = fit['status']
+        drop = False
+        if guard == 'drop_sigma_bound':
+            drop = sigma_bound
+        elif guard == 'drop_high_cens':
+            drop = frac >= max_censored_fraction
+        elif guard == 'drop_maxiter':
+            drop = status == 'tobit_maxiter'
+        elif guard == 'drop_degenerate':
+            drop = sigma_bound or status == 'tobit_maxiter' or (rv is not None and rv <= rv_threshold)
+        elif guard == 'drop_sigma_bound_or_high_cens':
+            drop = sigma_bound or frac >= max_censored_fraction
+        elif guard == 'drop_rv':
+            drop = rv is not None and rv <= rv_threshold
+        elif guard == 'drop_rv_or_maxiter':
+            drop = (rv is not None and rv <= rv_threshold) or status == 'tobit_maxiter'
+        elif guard == 'drop_rv_or_high_cens':
+            drop = (rv is not None and rv <= rv_threshold) or frac >= max_censored_fraction
+        if drop:
+            dropped_guard += 1
             continue
         tc = t - t.mean()
         sxx = float(tc @ tc)
         ymin = float(y.min())
         n_min = int(np.sum(y == ymin))
-        out.append(dict(group=key, concentration=float(c[0]), slope=float(fit['slope']),
-                        variance=float(fit['se'] ** 2), df=int(fit['df']), sxx=sxx,
-                        residual_variance=float(fit['residual_variance']),
-                        lag1_autocorrelation=None, durbin_watson=None,
-                        curvature_t=None, curvature_p=None,
-                        hc3_variance=None, hc3_ratio=None,
-                        repeated_minimum=bool(n_min >= 2), minimum_count=n_min,
-                        n_censored=int(fit['n_censored']), status=fit['status']))
+        rec = dict(group=key, concentration=float(c[0]), slope=float(fit['slope']),
+                   variance=float(fit['se'] ** 2), df=int(fit['df']), sxx=sxx,
+                   residual_variance=float(fit['residual_variance']),
+                   lag1_autocorrelation=None, durbin_watson=None,
+                   curvature_t=None, curvature_p=None,
+                   hc3_variance=None, hc3_ratio=None,
+                   repeated_minimum=bool(n_min >= 2), minimum_count=n_min,
+                   n_censored=int(fit['n_censored']), status=fit['status'])
+        if opt_in:
+            rec['se_observed'] = fit.get('se_observed', fit['se'])
+            rec['sigma_at_bound'] = sigma_bound
+            rec['se_fallback'] = bool(fit.get('se_fallback', False))
+        out.append(rec)
     if len(out) <= 4 or len({x['concentration'] for x in out}) < 5:
         raise ValueError('Need at least five independent groups and concentrations')
-    return out
+    return _StageOneGroups(out, n_total=len(groups), n_groups=len(out),
+                           n_dropped=dropped_unusable + dropped_guard,
+                           n_dropped_unusable=dropped_unusable,
+                           n_dropped_guard=dropped_guard)
 
 
-def stage_one(rows, censoring='ols', on_unbounded='raise'):
+def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', tobit_guard='none',
+              sigma_floor=1e-4, max_censored_fraction=0.8, rv_threshold=1e-4):
     """Fit one line per independent trajectory and return the stage-one table.
 
-    The default ``censoring='ols'`` is the original uncensored OLS path (unchanged,
-    including its output keys).  ``censoring='tobit'`` is an optional left-censored
-    normal (Tobit) stage one using the row censoring flag (``censoring`` or the
-    Foerster ``censored`` 0/1 column); an all-censored group with no finite MLE
-    raises an actionable error unless ``on_unbounded='drop'``.
+    The default censoring='ols' is the original uncensored OLS path (unchanged,
+    including its output keys).  censoring='tobit' is an optional left-censored
+    normal (Tobit) stage one using the row censoring flag (censoring or the
+    Foerster censored 0/1 column); an all-censored group with no finite MLE
+    raises an actionable error unless on_unbounded='drop'.  Opt-in tobit_se
+    (observed/sandwich/hc1/hc2/hc3/bhhh/bhhh_hc1/bhhh_hc3), tobit_guard
+    (none/drop_sigma_bound/drop_high_cens/drop_maxiter/drop_degenerate/
+    drop_sigma_bound_or_high_cens/drop_rv/drop_rv_or_maxiter/drop_rv_or_high_cens),
+    sigma_floor, max_censored_fraction and rv_threshold only apply to
+    censoring='tobit'; the default path is unchanged.
     """
     if censoring not in ('ols', 'tobit'):
         raise ValueError("censoring must be 'ols' or 'tobit'")
     if censoring == 'tobit':
-        return _stage_one_tobit(rows, on_unbounded=on_unbounded)
+        return _stage_one_tobit(rows, on_unbounded=on_unbounded, se_method=tobit_se, guard=tobit_guard,
+                                sigma_floor=sigma_floor, max_censored_fraction=max_censored_fraction,
+                                rv_threshold=rv_threshold)
+    if (tobit_se != 'observed' or tobit_guard != 'none' or sigma_floor != 1e-4
+            or max_censored_fraction != 0.8 or rv_threshold != 1e-4):
+        raise ValueError("tobit_se, tobit_guard, sigma_floor, max_censored_fraction and rv_threshold "
+                         "only apply to censoring='tobit'")
     groups = {}
     for row in rows:
         if row['censoring'] != 'none':
@@ -2044,7 +2292,8 @@ def _convergence_diagnostics(fit_runs, best_r, sse_base, kkt, restarts, logs, pr
 # --------------------------------------------------------------------------- #
 
 def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring='ols', on_unbounded='raise',
-            hc3_intervals=False, diagnostics=False):
+            hc3_intervals=False, diagnostics=False, tobit_se='observed', tobit_guard='none',
+            sigma_floor=1e-4, max_censored_fraction=0.8, rv_threshold=1e-4):
     """Run the two-stage analysis with profile intervals and diagnostics.
 
     The returned dict keeps every R03/R04 key.  Additive keys are:
@@ -2056,6 +2305,9 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     * ``hc3_profile_intervals`` / ``hc3_thresholds`` -- only when
       ``hc3_intervals=True``: per-parameter HC3-inflated profile intervals using
       ``max(1, HC3 factor)`` (never narrower than ``profile_intervals``);
+    * ``stage_one_tobit`` -- only when ``censoring='tobit'`` and an opt-in stage-one
+      option is active: ``se_method``, ``guard``, ``sigma_floor``, drop counts and
+      ``se_fallback_count``;
     * ``stage_one_diagnostics`` -- per-trajectory autocorrelation, Durbin-Watson,
       curvature, HC3 variance ratio and repeated-minimum (possible detection-limit)
       flags, aggregated;
@@ -2073,17 +2325,42 @@ def analyze(rows, method='OLS', seed=20261202, grid=9, max_restart=3, censoring=
     unchanged): ``profile_diagnostics`` (Raue 2009 style profile classification and
     shape metrics), ``identifiability`` (top-level summary) and
     ``convergence_diagnostics`` (multi-start and profile convergence counts).
+
+    Opt-in stage-one Tobit calibration: ``tobit_se`` selects the standard error
+    (``observed`` default, or ``sandwich``/``hc1``/``hc2``/``hc3``/``bhhh``/
+    ``bhhh_hc1``/``bhhh_hc3``), ``tobit_guard`` selects a degenerate-fit guard
+    (``none`` default, or ``drop_sigma_bound``/``drop_high_cens``/``drop_maxiter``/
+    ``drop_degenerate``/``drop_sigma_bound_or_high_cens``/``drop_rv``/
+    ``drop_rv_or_maxiter``/``drop_rv_or_high_cens``), and ``sigma_floor``,
+    ``max_censored_fraction`` and ``rv_threshold`` tune the guard.  The default
+    path is unchanged.
     """
-    if censoring == 'ols':
-        groups = stage_one(rows)
-    elif censoring == 'tobit':
-        groups = stage_one(rows, censoring='tobit', on_unbounded=on_unbounded)
-    else:
+    if censoring not in ('ols', 'tobit'):
         raise ValueError("censoring must be 'ols' or 'tobit'")
+    groups = stage_one(rows, censoring=censoring, on_unbounded=on_unbounded, tobit_se=tobit_se,
+                       tobit_guard=tobit_guard, sigma_floor=sigma_floor,
+                       max_censored_fraction=max_censored_fraction, rv_threshold=rv_threshold)
     result = _analyze_groups(groups, method=method, seed=seed, grid=grid, max_restart=max_restart,
                              censoring=censoring, hc3_intervals=hc3_intervals, diagnostics=diagnostics)
     if censoring == 'tobit':
         result['stage_one_censoring'] = 'tobit'
+        if (tobit_se != 'observed' or tobit_guard != 'none' or sigma_floor != 1e-4
+                or max_censored_fraction != 0.8 or rv_threshold != 1e-4):
+            meta = getattr(groups, 'meta', {})
+            result['stage_one_tobit'] = dict(
+                se_method=tobit_se, guard=tobit_guard, sigma_floor=float(sigma_floor),
+                max_censored_fraction=float(max_censored_fraction), rv_threshold=float(rv_threshold),
+                n_total=int(meta.get('n_total', len(groups))), n_groups=int(len(groups)),
+                n_dropped=int(meta.get('n_dropped', 0)),
+                n_dropped_unusable=int(meta.get('n_dropped_unusable', 0)),
+                n_dropped_guard=int(meta.get('n_dropped_guard', 0)),
+                se_fallback_count=int(sum(1 for g in groups if g.get('se_fallback'))),
+            )
+            if 'limitations' in result:
+                result['limitations'] += (' Stage-one Tobit opt-in: tobit_se=' + tobit_se
+                                          + ', tobit_guard=' + tobit_guard
+                                          + ', sigma_floor=' + repr(float(sigma_floor))
+                                          + '; guards drop degenerate groups and change the retained-group estimand.')
     return result
 
 
@@ -2279,11 +2556,23 @@ def main():
     p.add_argument('--hc3-intervals', action='store_true',
                    help='add per-parameter HC3-inflated profile intervals (opt-in; default output unchanged)')
     p.add_argument('--diagnostics', action='store_true')
+    p.add_argument('--tobit-se', choices=_TOBIT_SE_METHODS, default='observed',
+                   help='stage-one Tobit standard error (opt-in; default observed)')
+    p.add_argument('--tobit-guard', choices=_TOBIT_GUARDS, default='none',
+                   help='stage-one Tobit degenerate-fit guard (opt-in; default none)')
+    p.add_argument('--sigma-floor', type=float, default=1e-4,
+                   help='lower bound on the Tobit sigma (default 1e-4)')
+    p.add_argument('--max-censored-fraction', type=float, default=0.8,
+                   help='censoring fraction threshold for drop_high_cens guards (default 0.8)')
+    p.add_argument('--rv-threshold', type=float, default=1e-4,
+                   help='residual-variance threshold for drop_rv/drop_degenerate guards (default 1e-4)')
     a = p.parse_args()
     with open(a.csv, newline='') as f:
         result = analyze(list(csv.DictReader(f)), a.method, censoring=a.censoring,
                          on_unbounded=a.on_unbounded, hc3_intervals=a.hc3_intervals,
-                         diagnostics=a.diagnostics)
+                         diagnostics=a.diagnostics,
+                         tobit_se=a.tobit_se, tobit_guard=a.tobit_guard, sigma_floor=a.sigma_floor,
+                         max_censored_fraction=a.max_censored_fraction, rv_threshold=a.rv_threshold)
     with open(a.out, 'w') as f:
         json.dump(result, f, indent=2, allow_nan=False)
     if result.get('box_constrained'):
