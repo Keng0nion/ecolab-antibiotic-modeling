@@ -1,5 +1,16 @@
 # Changelog
 
+## R17（验证程序 1.9.0，2026-12-25）
+
+### Python 引擎热路径性能优化（应用版本保持 6.2.1；默认输出逐字节不变）
+
+- **共享中间量与缓存**：`validation/models/two_stage_regoes.py` 新增 `_predict_terms`/`_jac_from_terms` 与 `_ModelTermsCache`，`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 的 `fun`/`jac` 共享同 z 的 `a,b,k,x,q` 中间量（保留 R15 的 `_fit_weights` 归一化与 `_fit_success` 判定）；`_algebraic_starts` 提升 `log(m)`/`log(rho)`/`x`/`k*x` 与边界不变量（保留 R15 的 `w_fit` 权重）；`_jac_from_terms` 预分配 Jacobian；`_Profile` 维护已解列表（保留 R15 的重试与端点记录）；`_analyze_groups` 复用网格点集合与最优点 `predict`/`J`/`Ainv`；`_heterogeneity` REML 共享 terms 缓存（保留 R15 的 errstate/有限性守卫）；`_profile_intervals` 复用已算阈值；`_predict_terms` 按浓度向量选择 `plain`/`split`/`errstate` 路径（数值与警告行为不变）；保留 R16 的 `boundary_intervals`/`boundary_profile_intervals`/`boundary_thresholds` 与 profile 形状分类。
+- **OD 轮廓路径**：`validation/models/profile.py` 的 `_optimize_free` 预计算 packed 基向量与索引；`validation/models/observation.py` 抽出 `_profile_od_layer_core`/`_profile_od_layer_prepared`，`fit_latent_growth`/`profile_latent_model` 对固定观测预计算均值与中心化向量（数值不变）。
+- **逐字节不变证据**：r02 五方法与 Foerster CX 五方法完整 `analyze()` 结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`；CLI 五方法 JSON 与改动前 `cmp` 全部 IDENTICAL；`least_squares`/`minimize_scalar` 调用次数与 nfev 与基线完全相同；`profile.py` 的 `fit_latent_growth`/`profile_latent_model` 完整 JSON SHA-256 不变。
+- **测试**：新增 `validation/tests/test_r17_optimization.py` 20 项（只新增，不改既有测试）；Python 基线 700（R16 后）→ **720 passed**（rebase 到 `r16-boundary` 后复跑）。
+- **文档/版本**：新增 `docs/R17-optimization.md`；`docs/INDEX.md` 加 R17（96 份顶层文档含索引，保留 R10–R16 与 R27 等已合并轮次行）、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）；应用 6.2.1 与发布哈希不变；与 R10/R15/R16 的 `_fit_weights`/`_fit_success`/Tobit 稳健 SE/边界区间与形状分类等改动并存。
+- **验证**：原始 main 基线（R09 后）上 Node 20.19.0 `npm test -- --test-concurrency=1` 979 passed + 2 skipped（低负载；标准并发 `npm test` 在 load 约 200 时 Stage 6 测试 600 s 超时，单独 `release.test.js` 27/27 通过）；`paper_number_check.py --root <R07 报告证据包>` 通过；`npm run check:version`、`npm run build:core && npm run build:web && npm run audit:release` 通过。堆叠 rebase 到 `r16-boundary` 后按 Captain 指示只复跑 `pytest validation -q`（720 passed）；Node 测试与 `audit:release` 由 CI 运行（R16 基线 Node 测试由 CI 运行；R17 未改 JS）。详见 `docs/R17-optimization.md`。
+
 ## R16（验证程序 1.9.0，2026-12-25）
 
 ### 边界参数单侧阈值区间与 profile 形状分类（opt-in；应用版本保持 6.2.1；默认路径/论文数值不变）

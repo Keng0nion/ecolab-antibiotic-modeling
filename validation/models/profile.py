@@ -29,9 +29,11 @@ from typing import Callable, Mapping, Sequence
 import numpy as np
 from scipy.optimize import brentq, minimize
 
-from .observation import latent_fraction, profile_od_layer
+from .observation import _profile_od_layer_prepared, latent_fraction, profile_od_layer
 from .regoes_logistic import LN10
 from .registry import GrowthModelParameters
+
+_PROFILE_OD_LAYER = profile_od_layer
 
 PSI_MAX = "psiMaxLog10PerHour"
 LOG10_N0 = "initialStates.pooled.log10PopulationDensity"
@@ -201,10 +203,19 @@ def fit_latent_growth(
     lower = np.array([bound_map[name][0] for name in LATENT_PARAMETER_NAMES])
     upper = np.array([bound_map[name][1] for name in LATENT_PARAMETER_NAMES])
 
-    def evaluate(vector: np.ndarray) -> tuple[float, object, np.ndarray]:
-        fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
-        layer = profile_od_layer(fractions, values)
-        return layer.sum_squared_error, layer, fractions
+    if profile_od_layer is _PROFILE_OD_LAYER and values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
+        y_mean = float(values.mean())
+        y_centered = values - y_mean
+
+        def evaluate(vector: np.ndarray) -> tuple[float, object, np.ndarray]:
+            fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
+            layer = _profile_od_layer_prepared(fractions, values, y_mean, y_centered)
+            return layer.sum_squared_error, layer, fractions
+    else:
+        def evaluate(vector: np.ndarray) -> tuple[float, object, np.ndarray]:
+            fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
+            layer = profile_od_layer(fractions, values)
+            return layer.sum_squared_error, layer, fractions
 
     def objective(vector: np.ndarray) -> float:
         try:
@@ -313,12 +324,14 @@ def _optimize_free(
     names = [name for name in LATENT_PARAMETER_NAMES if name != fixed_name]
     lower = np.array([bounds[name][0] for name in names])
     upper = np.array([bounds[name][1] for name in names])
+    fixed_index = LATENT_PARAMETER_NAMES.index(fixed_name)
+    free_indices = [LATENT_PARAMETER_NAMES.index(name) for name in names]
+    base = np.array([theta[name] for name in LATENT_PARAMETER_NAMES], dtype=float)
+    base[fixed_index] = theta[fixed_name]
 
     def packed(vector: np.ndarray) -> np.ndarray:
-        full = np.array([theta[name] for name in LATENT_PARAMETER_NAMES], dtype=float)
-        full[LATENT_PARAMETER_NAMES.index(fixed_name)] = theta[fixed_name]
-        for position, name in enumerate(names):
-            full[LATENT_PARAMETER_NAMES.index(name)] = vector[position]
+        full = base.copy()
+        full[free_indices] = vector
         return full
 
     def wrapped(vector: np.ndarray) -> float:
@@ -601,9 +614,17 @@ def profile_latent_model(
     carrying = parameters.carrying_capacity_log10
     mle = {name: float(fit["parameters"][name]) for name in LATENT_PARAMETER_NAMES}
 
-    def objective(vector: np.ndarray) -> float:
-        fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
-        return profile_od_layer(fractions, values).sum_squared_error
+    if profile_od_layer is _PROFILE_OD_LAYER and values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
+        y_mean = float(values.mean())
+        y_centered = values - y_mean
+
+        def objective(vector: np.ndarray) -> float:
+            fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
+            return _profile_od_layer_prepared(fractions, values, y_mean, y_centered).sum_squared_error
+    else:
+        def objective(vector: np.ndarray) -> float:
+            fractions = latent_fractions_at(times, vector[0], vector[1], carrying)
+            return profile_od_layer(fractions, values).sum_squared_error
 
     profiles = {
         target: profile_parameter(

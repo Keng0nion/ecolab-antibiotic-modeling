@@ -49,14 +49,14 @@ and rescaled REML tau^2).
 from __future__ import annotations
 
 import csv
+import math
 import numpy as np
 from scipy.optimize import brentq, least_squares, minimize, minimize_scalar
-from scipy.special import digamma, expit, log_ndtr, polygamma
+from scipy.special import digamma, expit, log_ndtr, polygamma, stdtr
 from scipy.stats import chi2 as chi2_dist
 from scipy.stats import f as f_dist
 from scipy.stats import rankdata
 from scipy.stats import spearmanr
-from scipy.stats import t as t_dist
 
 from .profile import finite_sample_threshold
 
@@ -81,18 +81,64 @@ _ONE_SIDED_QUANTILE = 0.90
 # Model, Jacobian, stage one
 # --------------------------------------------------------------------------- #
 
+def _predict_terms(c, z, plan=None):
+    """Shared intermediates of ``predict`` and ``model_jac`` for log-parameters ``z``."""
+    if plan is None:
+        a, b, k, m = np.exp(z) * SIGN
+    else:
+        ez = np.exp(z)
+        a = ez[0]
+        b = -ez[1]
+        k = ez[2]
+        m = ez[3]
+    if plan is None or plan[0] == 'errstate':
+        with np.errstate(divide='ignore'):
+            x = np.log(c / m)
+            q = expit(k * x - np.log(-b / a))
+    else:
+        if plan[0] == 'plain':
+            x = np.log(c / m)
+        else:
+            _, pos_mask, c_pos = plan
+            x = np.full(c.shape, -np.inf)
+            x[pos_mask] = np.log(c_pos / m)
+        q = expit(k * x - np.log(-b / a))
+    return a, b, k, x, q, 1 - q
+
+
 def predict(c, z):
     """Regoes dose-response function at concentrations ``c`` for log-parameters ``z``."""
-    a, b, k, m = np.exp(z) * SIGN
-    with np.errstate(divide='ignore'):
-        q = expit(k * np.log(c / m) - np.log(-b / a))
-    return a * (1 - q) + b * q
+    a, b, k, x, q, omq = _predict_terms(c, z)
+    return a * omq + b * q
 
 
 def predict_params(c, theta):
     """Regoes function for natural-scale parameters ``(psiMax, psiMin, kappa, zMIC)``."""
     theta = np.asarray(theta, float)
     return predict(c, np.log(np.abs(theta)))
+
+
+def _jac_from_terms(a, b, k, x, q, omq=None):
+    """Jacobian columns from the shared ``predict`` intermediates."""
+    if omq is None:
+        omq = 1 - q
+    v = q * omq
+    vx = np.zeros_like(x)
+    np.multiply(v, x, out=vx, where=np.isfinite(x))
+    ab = a - b
+    if x.ndim != 1:
+        return np.column_stack([
+            a * omq - ab * v,
+            b * q + ab * v,
+            -ab * k * vx,
+            ab * k * v,
+        ])
+    out = np.empty((np.size(x), 4))
+    out[:, 0] = a * omq - ab * v
+    out[:, 1] = b * q + ab * v
+    out[:, 2] = -ab * k * vx
+    out[:, 3] = ab * k * v
+    return out
 
 
 def model_jac(c, z):
@@ -103,19 +149,8 @@ def model_jac(c, z):
     ``theta = exp(z) * SIGN``.  At ``c = 0`` the terms involving ``log(c/m)`` are
     zero (the dose-response is flat in the concentration-dependent directions).
     """
-    a, b, k, m = np.exp(z) * SIGN
-    with np.errstate(divide='ignore'):
-        x = np.log(c / m)
-        q = expit(k * x - np.log(-b / a))
-    v = q * (1 - q)
-    vx = np.zeros_like(x)
-    np.multiply(v, x, out=vx, where=np.isfinite(x))
-    return np.column_stack([
-        a * (1 - q) - (a - b) * v,
-        b * q + (a - b) * v,
-        -(a - b) * k * vx,
-        (a - b) * k * v,
-    ])
+    a, b, k, x, q, omq = _predict_terms(c, z)
+    return _jac_from_terms(a, b, k, x, q, omq)
 
 
 def _is_left_censored(row):
@@ -622,10 +657,12 @@ def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', 
         if row['censoring'] != 'none':
             raise ValueError('Only uncensored trajectories are supported')
         try:
-            c, t, y = map(float, [row['concentration_mg_l'], row['time_h'], row['log10_cfu_ml']])
+            c = float(row['concentration_mg_l'])
+            t = float(row['time_h'])
+            y = float(row['log10_cfu_ml'])
         except (TypeError, ValueError):
             raise ValueError('Invalid observation') from None
-        if not np.isfinite([c, t, y]).all() or c < 0 or t < 0:
+        if not (math.isfinite(c) and math.isfinite(t) and math.isfinite(y)) or c < 0 or t < 0:
             raise ValueError('Invalid observation')
         groups.setdefault(row['group'], []).append((c, t, y))
     out = []
@@ -635,6 +672,7 @@ def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', 
         if m < 3 or len(set(t)) != m or len(set(c)) != 1:
             raise ValueError('Invalid independent trajectory')
         tc = t - t.mean()
+        tc2 = tc ** 2
         sxx = tc @ tc
         slope = tc @ y / sxx
         resid = y - y.mean() - slope * tc
@@ -648,7 +686,7 @@ def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', 
             dw = float(np.sum(np.diff(resid) ** 2) / sse)
         curv_t = curv_p = None
         if m >= 4:
-            quad = tc ** 2 - np.mean(tc ** 2)
+            quad = tc2 - np.mean(tc2)
             T = np.column_stack([np.ones(m), tc, quad])
             coef, *_ = np.linalg.lstsq(T, y, rcond=None)
             rq = y - T @ coef
@@ -658,9 +696,9 @@ def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', 
             se_q = float(np.sqrt(max(s2q * xtx_inv[2, 2], 0.0)))
             if se_q > 0:
                 curv_t = float(coef[2] / se_q)
-                curv_p = float(2.0 * t_dist.sf(abs(curv_t), dof))
-        hii = np.clip(1.0 / m + tc ** 2 / sxx, 0.0, 1.0 - 1e-8)
-        v_hc3 = float(np.sum(tc ** 2 * (resid / (1.0 - hii)) ** 2) / sxx ** 2)
+                curv_p = float(2.0 * stdtr(dof, -abs(curv_t)))
+        hii = np.clip(1.0 / m + tc2 / sxx, 0.0, 1.0 - 1e-8)
+        v_hc3 = float(np.sum(tc2 * (resid / (1.0 - hii)) ** 2) / sxx ** 2)
         ymin = float(y.min())
         n_min = int(np.sum(y == ymin))
         out.append(dict(group=key, concentration=float(c[0]), slope=float(slope), variance=v,
@@ -1131,28 +1169,42 @@ def _algebraic_starts(c, y, w, n_keep=_ALGEBRAIC_STARTS):
     logc = np.log(np.maximum(c, 1e-300))
     w_fit, _ = _fit_weights(w)
     w2 = w_fit * w_fit
-    log_rho = {rho: float(np.log(rho)) for rho in _RHO_GRID}
+    exp_l0, exp_l1 = np.exp(L[0]), np.exp(L[1])
+    exp_h0, exp_h1 = np.exp(H[0]), np.exp(H[1])
+    rho_terms = [(rho, np.log(rho), max(exp_l0, exp_l1 / rho), min(exp_h0, exp_h1 / rho))
+                 for rho in _RHO_GRID]
+    m_terms = []
+    for m in zmics:
+        log_m = np.log(m)
+        m_terms.append((m, log_m, logc - log_m))
+    k_terms = [(k, np.log(k)) for k in _KAPPA_GRID]
+    x_cache = {}
     cands = []
-    for k in _KAPPA_GRID:
-        log_k = float(np.log(k))
-        for m in zmics:
-            log_m = float(np.log(m))
-            x = logc - log_m
-            for rho in _RHO_GRID:
-                q = expit(k * x - log_rho[rho])
+    for k, log_k in k_terms:
+        for m, log_m, x in m_terms:
+            kx = k * x
+            for rho, log_rho, a_lo, a_hi in rho_terms:
+                q = expit(kx - log_rho)
                 g = (1.0 - q) + rho * q
                 wg = w2 * g
                 den = float(wg @ g)
                 if den <= 0:
                     continue
                 a = float((wg @ y) / den)
-                a_lo = max(np.exp(L[0]), np.exp(L[1]) / rho)
-                a_hi = min(np.exp(H[0]), np.exp(H[1]) / rho)
                 if a_lo > a_hi:
                     continue
                 a = min(max(a, a_lo), a_hi)
                 z = np.array([np.log(a), np.log(a * rho), log_k, log_m])
-                sse = float(np.sum((w_fit * (predict(c, z) - y)) ** 2))
+                a2, b2, k2, m2 = np.exp(z) * SIGN
+                mkey = m2.tobytes()
+                x2 = x_cache.get(mkey)
+                if x2 is None:
+                    with np.errstate(divide='ignore'):
+                        x2 = np.log(c / m2)
+                    x_cache[mkey] = x2
+                q2 = expit(k2 * x2 - np.log(-b2 / a2))
+                pred = a2 * (1 - q2) + b2 * q2
+                sse = float(np.sum((w_fit * (pred - y)) ** 2))
                 cands.append((sse, z))
     cands.sort(key=lambda item: item[0])
     out = []
@@ -1201,15 +1253,72 @@ def _is_exact_fit(sse, w, y):
     return bool(np.isfinite(sse) and sse <= tol)
 
 
-def _fit_full(c, y, w, starts, collect=None):
-    """Multi-start bounded WLS fit; returns ``(sse, result)`` of the best run."""
-    w_fit, w_scale = _fit_weights(w)
+class _ModelTermsCache:
+    """Last-z cache of the shared ``predict``/``model_jac`` intermediates.
+
+    The cache is bound to one concentration vector ``c``; callers must not reuse
+    an instance across different ``c`` arrays.
+    """
+
+    __slots__ = ('c', 'key', 'terms', 'plan', 'store', 'limit')
+
+    def __init__(self, c, store=None, limit=256):
+        self.c = np.asarray(c)
+        self.key = None
+        self.terms = None
+        self.store = store
+        self.limit = limit
+        c_arr = self.c
+        if c_arr.ndim == 1 and c_arr.size and np.all(c_arr > 1e-300):
+            self.plan = ('plain',)
+        elif (c_arr.ndim == 1 and c_arr.size
+              and np.all((c_arr >= 0) & np.isfinite(c_arr))
+              and np.all(c_arr[c_arr > 0] > 1e-300)):
+            pos_mask = c_arr > 0
+            self.plan = ('split', pos_mask, c_arr[pos_mask])
+        else:
+            self.plan = ('errstate',)
+
+    def get(self, z):
+        if type(z) is np.ndarray and z.dtype == np.float64 and z.shape == (4,):
+            key = z.tobytes()
+        else:
+            z = np.asarray(z, float)
+            key = z.tobytes()
+        if key != self.key:
+            if self.store is not None:
+                terms = self.store.get(key)
+                if terms is None:
+                    terms = _predict_terms(self.c, z, self.plan)
+                    if len(self.store) < self.limit:
+                        self.store[key] = terms
+                self.terms = terms
+            else:
+                self.terms = _predict_terms(self.c, z, self.plan)
+            self.key = key
+        return self.terms
+
+
+def _fit_fun_jac(c, y, w, cache=None):
+    """Weighted residual and Jacobian closures sharing the last-z intermediates."""
+    if cache is None or cache.c is not c:
+        cache = _ModelTermsCache(c)
 
     def fun(z):
-        return w_fit * (predict(c, z) - y)
+        a, b, k, x, q, omq = cache.get(z)
+        return w * (a * omq + b * q - y)
 
     def jac(z):
-        return w_fit[:, None] * model_jac(c, z)
+        a, b, k, x, q, omq = cache.get(z)
+        return w[:, None] * _jac_from_terms(a, b, k, x, q, omq)
+
+    return fun, jac
+
+
+def _fit_full(c, y, w, starts, collect=None, cache=None):
+    """Multi-start bounded WLS fit; returns ``(sse, result)`` of the best run."""
+    w_fit, w_scale = _fit_weights(w)
+    fun, jac = _fit_fun_jac(c, y, w_fit, cache=cache)
 
     best = None
     for idx, s in enumerate(starts):
@@ -1239,12 +1348,7 @@ def _restricted_fit(c, y, w, j, q, start):
     """Fit the model with log-parameter ``z_j`` fixed at ``q``; warm-started at ``start``."""
     mask = np.arange(4) != j
     w_fit, w_scale = _fit_weights(w)
-
-    def fun(z):
-        return w_fit * (predict(c, z) - y)
-
-    def jac(z):
-        return w_fit[:, None] * model_jac(c, z)
+    fun, jac = _fit_fun_jac(c, y, w_fit)
 
     def full(a):
         z = start.copy()
@@ -1310,10 +1414,11 @@ def profile_f_statistics(c, y, w, z_best, sse_best, z0):
     return out, ok
 
 
-def _kkt_violation(c, y, w, z):
+def _kkt_violation(c, y, w, z, pred=None, jac=None):
     """Max projected-gradient violation of the first-order optimality conditions."""
-    r = w * (predict(c, z) - y)
-    g = (w[:, None] * model_jac(c, z)).T @ r
+    r = w * ((predict(c, z) if pred is None else pred) - y)
+    J = (w[:, None] * model_jac(c, z)) if jac is None else jac
+    g = J.T @ r
     scale = max(1.0, float(np.linalg.norm(g, ord=np.inf)))
     viol = 0.0
     for j in range(4):
@@ -1330,7 +1435,7 @@ def _kkt_violation(c, y, w, z):
 # Inference and diagnostics
 # --------------------------------------------------------------------------- #
 
-def _robust_factors(c, y, w, z, sse):
+def _robust_factors(c, y, w, z, sse, pred=None, jac=None, Ainv=None):
     """HC3 per-parameter variance-inflation factors and the scalar modified-HK factor.
 
     With ``J = w * d predict / d z``, ``e = w * (predict - y)`` and leverages
@@ -1349,14 +1454,15 @@ def _robust_factors(c, y, w, z, sse):
       The output key ``hksj_factor`` is kept for backward compatibility and equals
       ``mhk_factor``.
     """
-    J = w[:, None] * model_jac(c, z)
-    e = w * (predict(c, z) - y)
+    J = (w[:, None] * model_jac(c, z)) if jac is None else jac
+    e = w * ((predict(c, z) if pred is None else pred) - y)
     n = len(y)
     A = J.T @ J
-    try:
-        Ainv = np.linalg.inv(A)
-    except np.linalg.LinAlgError:
-        Ainv = np.linalg.pinv(A)
+    if Ainv is None:
+        try:
+            Ainv = np.linalg.inv(A)
+        except np.linalg.LinAlgError:
+            Ainv = np.linalg.pinv(A)
     h = np.einsum('ij,jk,ik->i', J, Ainv, J)
     h = np.clip(h, 0.0, 1.0 - 1e-8)
     meat = J.T @ ((e / (1.0 - h))[:, None] ** 2 * J)
@@ -1379,9 +1485,9 @@ def _hksj_factor(c, y, w, z, sse):
     return _robust_factors(c, y, w, z, sse)[1]
 
 
-def _covariance(c, y, w, z, sse):
+def _covariance(c, y, w, z, sse, pred=None, jac=None, cache=None):
     """Local covariance, standard errors, correlations, leverage and Jacobian conditioning."""
-    J = w[:, None] * model_jac(c, z)
+    J = (w[:, None] * model_jac(c, z)) if jac is None else jac
     n = len(y)
     s2 = sse / max(n - 4, 1)
     A = J.T @ J
@@ -1392,10 +1498,19 @@ def _covariance(c, y, w, z, sse):
     sv = np.linalg.svd(Jn, compute_uv=False) if np.any(col > 0) else np.zeros(4)
     rank = int(np.sum(sv > (sv[0] if sv.size else 0.0) * 1e-8)) if sv.size and sv[0] > 0 else 0
     cond = float(sv[0] / sv[-1]) if rank == 4 and sv[-1] > 0 else float('inf')
+    inv_ok = False
     try:
-        Ainv = np.linalg.inv(A) if rank == 4 else np.linalg.pinv(A)
+        if rank == 4:
+            Ainv = np.linalg.inv(A)
+            inv_ok = True
+        else:
+            Ainv = np.linalg.pinv(A)
     except np.linalg.LinAlgError:
         Ainv = np.linalg.pinv(A)
+    if cache is not None and inv_ok:
+        cache['Ainv'] = Ainv
+        cache['J'] = J
+        cache['A'] = A
     cov_z = s2 * Ainv
     se_z = np.sqrt(np.clip(np.diag(cov_z), 0.0, None))
     theta = np.exp(z) * SIGN
@@ -1406,7 +1521,7 @@ def _covariance(c, y, w, z, sse):
     np.fill_diagonal(corr, np.where(se_z > 0, 1.0, 0.0))
     # leverage and internally studentized weighted residuals (diagnostics only)
     h = np.einsum('ij,jk,ik->i', J, Ainv, J)
-    e = w * (y - predict(c, z))
+    e = w * (y - (predict(c, z) if pred is None else pred))
     with np.errstate(divide='ignore', invalid='ignore'):
         stud = np.where((1.0 - h) > 0, e / np.sqrt(np.maximum(s2 * (1.0 - h), 1e-300)), np.nan)
     return dict(cov_z=cov_z, se_z=se_z, se_theta=se_theta, corr=corr, rank=rank,
@@ -1414,7 +1529,7 @@ def _covariance(c, y, w, z, sse):
                 leverage=h, studentized_residuals=stud)
 
 
-def _heterogeneity(c, y, w, z, sse, residual_df):
+def _heterogeneity(c, y, w, z, sse, residual_df, jac=None, Ainv=None):
     """Cochran Q, I^2, and DerSimonian-Laird / rescaled REML tau^2.
 
     The DL denominator is the regression form ``sum_i a_i (1 - h_ii)`` with ``a_i = w_i^2``
@@ -1433,12 +1548,12 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
     i2 = max(0.0, (q - residual_df) / q) if q > 0 else 0.0
     with np.errstate(over='ignore', divide='ignore', invalid='ignore'):
         a = 1.0 / v
-    J = w[:, None] * model_jac(c, z)
+    J = (w[:, None] * model_jac(c, z)) if jac is None else jac
     with np.errstate(over='ignore', invalid='ignore'):
         A = J.T @ J
     if not np.isfinite(A).all():
         Ainv = np.zeros((4, 4))
-    else:
+    elif Ainv is None:
         try:
             Ainv = np.linalg.inv(A)
         except np.linalg.LinAlgError:
@@ -1458,6 +1573,7 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
         v_hat = v * s2
     if not np.isfinite(v_hat).all() or np.any(v_hat <= 0):
         v_hat = np.where(np.isfinite(v_hat) & (v_hat > 0), v_hat, np.finfo(float).tiny)
+    terms_cache = _ModelTermsCache(c, store={})
 
     def neg_reml(log_tau2):
         tau2 = float(np.exp(log_tau2))
@@ -1466,7 +1582,7 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
             if not np.isfinite(wt).all():
                 return 1e12
             try:
-                best = _fit_full(c, y, wt, [np.asarray(z, float), (L + H) / 2])
+                best = _fit_full(c, y, wt, [np.asarray(z, float), (L + H) / 2], cache=terms_cache)
             except (ValueError, np.linalg.LinAlgError, FloatingPointError):
                 return 1e12
             if best is None or not np.isfinite(best[0]):
@@ -1501,13 +1617,7 @@ def _heterogeneity(c, y, w, z, sse, residual_df):
 def _restricted_fit_weights(c, y, w, start):
     """Full fit with given weights, warm-started at ``start``."""
     w_fit, w_scale = _fit_weights(w)
-
-    def fun(z):
-        return w_fit * (predict(c, z) - y)
-
-    def jac(z):
-        return w_fit[:, None] * model_jac(c, z)
-
+    fun, jac = _fit_fun_jac(c, y, w_fit)
     r = least_squares(fun, np.clip(start, L, H), jac=jac, bounds=(L, H), **_FIT_KW)
     sse = float(r.fun @ r.fun) * w_scale * w_scale
     return sse, r.x, _fit_success(r, sse)
@@ -1561,12 +1671,12 @@ def _stage_one_summary(groups):
     )
 
 
-def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
+def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None, pred=None, jac=None):
     """Goodness of fit, pure-error lack-of-fit, influence and weight summary."""
     n = len(y)
     p = 4
     df = max(n - p, 1)
-    fitted = predict(c, z)
+    fitted = predict(c, z) if pred is None else pred
     r = y - fitted
     # weighted R^2 (weights are precisions)
     prec = w * w
@@ -1615,10 +1725,11 @@ def _diagnostics(c, y, w, z, sse, se_theta, names=NAMES, group_keys=None):
     dfb = np.zeros((n, p))
     loo_theta = np.full((n, p), np.nan)
     loo_ok = np.zeros(n, bool)
-    J = w[:, None] * model_jac(c, z)
+    J = (w[:, None] * model_jac(c, z)) if jac is None else jac
     A = J.T @ J
+    idx = np.arange(n)
     for i in range(n):
-        keep = np.arange(n) != i
+        keep = idx != i
         sse_i, z_i, ok = _restricted_fit_weights(c[keep], y[keep], w[keep], z)
         if not ok or not np.isfinite(sse_i):
             continue
@@ -1678,6 +1789,7 @@ class _Profile:
         self.n = n
         self.mask = np.arange(4) != j
         self.cache = {float(z_best[j]): (sse_base, z_best.copy(), True)}
+        self.solved = [(float(z_best[j]), z_best.copy())]
         self.failed = 0
         self.retries = 0
         self.retry_successes = 0
@@ -1687,8 +1799,7 @@ class _Profile:
         q = float(q)
         if q in self.cache:
             return self.cache[q]
-        solved = [(k, v[1]) for k, v in self.cache.items() if v[2]]
-        start = min(solved, key=lambda kv: abs(kv[0] - q))[1] if solved else self.z_best
+        start = min(self.solved, key=lambda kv: abs(kv[0] - q))[1] if self.solved else self.z_best
         sse, zfull, ok = _restricted_fit(self.c, self.y, self.w, self.j, q, start)
         if not ok or not np.isfinite(sse):
             for alt in (self.z_best, (L + H) / 2.0):
@@ -1705,6 +1816,7 @@ class _Profile:
             self.cache[q] = (np.inf, None, False)
         else:
             self.cache[q] = (sse, zfull, True)
+            self.solved.append((q, zfull))
         return self.cache[q]
 
     def eval_ok(self, q):
@@ -1856,13 +1968,14 @@ def _find_endpoint(profile, threshold, direction, h0, record=None):
     return finish(float(q_root), False, d_root, False, non_monotone, refined)
 
 
-def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None):
+def _profile_intervals(profs, z_best, n, h0_by_param, extra_thresholds=None, threshold=None):
     """Compute profile intervals for all four parameters from prepared profiles.
 
     ``extra_thresholds`` optionally maps parameter name -> (threshold, label) to
     compute additional crossings (e.g. HC3-inflated thresholds) from the same cache.
     """
-    threshold = finite_sample_threshold(n, 4)
+    if threshold is None:
+        threshold = finite_sample_threshold(n, 4)
     out = {}
     for j, name in enumerate(NAMES):
         prof = profs[j]
@@ -2693,13 +2806,18 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
     logs = []; restarts = 0
 
     profs = None
+    grid_qs = []
+    lin_grids = [np.linspace(L[j], H[j], grid) for j in range(4)]
     for cycle in range(max_restart + 1):
         base = sse_base
         seeds = []; failures = 0
         profs = []
+        grid_qs = []
         for j in range(4):
             prof = _Profile(c, y, w, j, r.x, base, n)
-            for q in sorted(set([float(q) for q in np.linspace(L[j], H[j], grid)] + [float(r.x[j])])):
+            qs = sorted(set([float(q) for q in lin_grids[j]] + [float(r.x[j])]))
+            grid_qs.append(qs)
+            for q in qs:
                 sse_q, zfull, ok = prof.eval(q)
                 if not ok:
                     failures += 1
@@ -2721,16 +2839,21 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         status = 'NOT_ASSESSED'
 
     # diagnostics and inference
-    kkt = _kkt_violation(c, y, w, r.x)
-    cov = _covariance(c, y, w, r.x, sse_base)
-    q_hc3, q_hksj = _robust_factors(c, y, w, r.x, sse_base)
+    fitted = predict(c, r.x)
+    J = w[:, None] * model_jac(c, r.x)
+    cov_cache = {}
+    kkt = _kkt_violation(c, y, w, r.x, pred=fitted, jac=J)
+    cov = _covariance(c, y, w, r.x, sse_base, pred=fitted, jac=J, cache=cov_cache)
+    q_hc3, q_hksj = _robust_factors(c, y, w, r.x, sse_base, pred=fitted, jac=J,
+                                    Ainv=cov_cache.get('Ainv'))
     if status == 'GRID_CONSISTENT':
-        het = _heterogeneity(c, y, w, r.x, sse_base, n - 4)
+        het = _heterogeneity(c, y, w, r.x, sse_base, n - 4, jac=J, Ainv=cov_cache.get('Ainv'))
     else:
         het = None
     group_keys = [g['group'] for g in groups]
-    diag = _diagnostics(c, y, w, r.x, sse_base, cov['se_theta'], group_keys=group_keys)
-    diag['variance_trend'] = _variance_trend(groups, predict(c, r.x))
+    diag = _diagnostics(c, y, w, r.x, sse_base, cov['se_theta'], group_keys=group_keys,
+                        pred=fitted, jac=J)
+    diag['variance_trend'] = _variance_trend(groups, fitted)
 
     profiles = {}
     profile_intervals = {}
@@ -2744,7 +2867,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         for j, name in enumerate(NAMES):
             prof = profs[j]
             points = []
-            for q in sorted(set([float(q) for q in np.linspace(L[j], H[j], grid)] + [float(r.x[j])])):
+            for q in grid_qs[j]:
                 sse_q, _, ok = prof.eval(q)
                 d = float(n / 2.0 * np.log(max(sse_q / sse_base, 1.0))) if ok and np.isfinite(sse_q) else None
                 points.append({'value': float(np.exp(q) * SIGN[j]), 'sse': (float(sse_q) if ok and np.isfinite(sse_q) else None),
@@ -2755,7 +2878,7 @@ def _analyze_groups(groups, method='OLS', seed=20261202, grid=9, max_restart=3, 
         hksj_mult = max(1.0, q_hksj) if np.isfinite(q_hksj) else 1.0
         extra = {name: (float(0.5 * n * np.log1p(hksj_mult * f_dist.ppf(0.95, 1, n - 4) / (n - 4))), 'hksj', hksj_mult)
                  for name in NAMES}
-        profile_intervals, threshold = _profile_intervals(profs, r.x, n, h0, extra)
+        profile_intervals, threshold = _profile_intervals(profs, r.x, n, h0, extra, threshold=threshold)
         for name in NAMES:
             robust = profile_intervals[name].pop('robust', None)
             if robust is not None:
