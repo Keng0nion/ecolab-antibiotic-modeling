@@ -33,6 +33,8 @@ from .observation import _profile_od_layer_prepared, latent_fraction, profile_od
 from .regoes_logistic import LN10
 from .registry import GrowthModelParameters
 
+_PROFILE_OD_LAYER = profile_od_layer
+
 PSI_MAX = "psiMaxLog10PerHour"
 LOG10_N0 = "initialStates.pooled.log10PopulationDensity"
 LATENT_PARAMETER_NAMES = (PSI_MAX, LOG10_N0)
@@ -201,7 +203,7 @@ def fit_latent_growth(
     lower = np.array([bound_map[name][0] for name in LATENT_PARAMETER_NAMES])
     upper = np.array([bound_map[name][1] for name in LATENT_PARAMETER_NAMES])
 
-    if values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
+    if profile_od_layer is _PROFILE_OD_LAYER and values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
         y_mean = float(values.mean())
         y_centered = values - y_mean
 
@@ -612,7 +614,7 @@ def profile_latent_model(
     carrying = parameters.carrying_capacity_log10
     mle = {name: float(fit["parameters"][name]) for name in LATENT_PARAMETER_NAMES}
 
-    if values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
+    if profile_od_layer is _PROFILE_OD_LAYER and values.size and np.all(np.isfinite(values)) and not np.any(values < 0.0):
         y_mean = float(values.mean())
         y_centered = values - y_mean
 
