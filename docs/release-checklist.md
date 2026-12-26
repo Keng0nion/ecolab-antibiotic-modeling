@@ -1,6 +1,8 @@
 # Ecolab release checklist / 发布检查表
 
-## 未发布：预测带覆盖率口径修正 / Unreleased: prediction-band coverage semantics
+> **2026-12-25 注记（R12）**：本文件顶部「未发布」节是 **2026-12-09 的快照**（650 项 / 90.10% / 83.42% / 93.96%），保留作历史记录。R11/R13 已合并（`origin/r11-tests` @ `b62f1bf`）：`data/derived/coverage-baseline.json` 的 `expectedTests` 为 **1061**，Node **1061 tests（1059 pass + 2 skipped）**、pytest **420 passed**、JS **226** 文件。R11/R13 合并前 main @ 1221907 基线为 981 tests（979 pass + 2 skipped）、`expectedTests` 977；该快照 CI run `51646160910` gate overall 行 93.44% / 分支 88.16% / 函数 95.54%。当前覆盖率口径见 [代码覆盖率报告](./coverage-report.md) 的「当前基线快照」。
+
+## 未发布：预测带覆盖率口径修正（2026-12-09 快照）/ Unreleased: prediction-band coverage semantics (2026-12-09 snapshot)
 
 更新：2026-12-09。应用 `6.2.1`、分析 `2.2.0`、教学核心 `2.0.0`、教学模型 `1.0.0` 均未变。本轮只改证据工具与文档：`src/` 未改动，预测带半径与全部已发布数值不变，示例未重生成。
 
@@ -15,7 +17,7 @@
 - `conformal-selection-transfer.json`：冻结选法后做样本外检验——分层 12 条池内 82.5%，从未参与排序的 Round04 仅 51.0%，Round02 面板 0%。**分层收益不跨批次。**
 - `conformal-round-aware.json`：leave-one-round-out / Mondrian / weighted 三种构造并列评估；明确两三个轮次估不出轮间方差，不承诺轮次随机效应。
 - `package.json`：新增 `benchmark:marginal`、`benchmark:round-transfer`、`benchmark:cross-condition`、`benchmark:selection-transfer`、`benchmark:round-aware`、`data:build:panel`、`test:coverage` 七个脚本，并把新增文件加入 `check:syntax`。
-- `.github/workflows/coverage.yml`：report-only 覆盖率 job（Node 20.19.0，**无门禁**）。
+- `.github/workflows/coverage.yml`：report-only 覆盖率 job（Node 20.19.0，**无门禁**；2026-12-09 当时状态；当前已有 report-only 覆盖率门禁，见 [代码覆盖率报告](./coverage-report.md)）。
 - 文档：`docs/prediction-band-coverage.md` 重写；新增 `docs/coverage-change-design.md`（两项仅设计、未实现）与 `docs/coverage-report.md`（逐文件覆盖率与短板）；`docs/limitations.md`、`docs/external-model-test.md`、`docs/changelog.md` 与三份 README 同步。
 
 ### 本轮验证
@@ -57,7 +59,7 @@
 
 ### 仍未验证
 
-- 覆盖率门禁未设：已有 CI report-only job 与目录级下限建议，但尚未在 CI 拦截；也未使用 `--test-coverage-include` 把未加载文件计为 0%。
+- 覆盖率门禁未设：已有 CI report-only job 与目录级下限建议，但尚未在 CI 拦截；也未使用 `--test-coverage-include` 把未加载文件计为 0%。（2026-12-09 当时状态；当前已有 report-only 覆盖率门禁，仍不拦截构建，见 [代码覆盖率报告](./coverage-report.md)。）
 - 边界 fixture（负 OD / 缺 t=0 / 中间缺口 / 重复时间点 / 列错位）未从 Round01 派生。
 - `data/derived/conformal-marginal-coverage.json` 只覆盖 Cond00003、Round01、`training_mean` 分支。
 - `data/derived/conformal-round-transfer.json` 只有一个条件（`Cond00007`）。

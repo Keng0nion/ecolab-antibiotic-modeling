@@ -124,7 +124,7 @@
 
 - 新增本文档；更新 `docs/reproducibility-design.md` §5（Python 3.12.7 + lock + `--self-check`；逐字节步骤在同一 workflow）与 §6（R13 注记）；更新 `docs/deployment.md` 中英文（`check:reproducible -- --out`、release provenance artifact、`audit:release`/`check:reproducible` 的 provenance 输出与发布树保护）。
 - `docs/INDEX.md` 加 R13 条目并补 R19 行（80 份顶层文档，编号 1–78 顺延）；`docs/changelog.md` 加 R13 条目（保留 R10 段）。
-- 由 R12 统一同步：`docs/maintenance.md`、`docs/coverage-report.md`、`docs/release-checklist.md`、`validation/research_replication/README.md`（R12 分支已更新并标 R13 待合并；合并后由 R12 带入当前计数）；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。
+- 由 R12 统一同步：`docs/maintenance.md`、`docs/coverage-report.md`、`docs/release-checklist.md`、`validation/research_replication/README.md`（R13 已合并；R12 rebase 后已带入当前计数：Node 1061 tests / 1059 pass + 2 skipped、pytest 420 passed、JS 226、`expectedTests` 1061）；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。
 
 ---
 
@@ -133,7 +133,7 @@
 | 方向 | 证据/收益 | 不落地原因 |
 | --- | --- | --- |
 | `aggregate` 排除测试文件 | 目录桶当前包含 95 个测试文件，`src` 行覆盖被 `real-dataset.test.js` 拉低；`--allow-loss` 已用 `max(fileLost, directoryLost)` 兜底 | 会改变全部目录百分比与基线数字，需 `--update` 重记基线，属独立轮次 |
-| `expectedTests` 更新到 992 | R13 新增 11 项 Node 测试；当前基线 977，R11 分支实际 1050 | `data/derived/coverage-baseline.json` 属 `data/` 红线；需 Captain 批准后单独 `--update-tests`（含 R11 新增测试后以实际为准） |
+| `expectedTests` 更新到 992 | R13 新增 11 项 Node 测试；R13 时基线 977，R11 分支当时实际 1050（R11 合并后为 1061） | `data/derived/coverage-baseline.json` 属 `data/` 红线；需 Captain 批准后单独 `--update-tests`（含 R11 新增测试后以实际为准） |
 | `audit-release` Markdown 链接根扩展（C-13） | 可覆盖 `README.en.md`/`README.ja.md`/`SOURCE-README.md` | `release.test.js` fixture 只创建 `README.md`，扩展会破坏既有测试；R08 已记录为后续候选 |
 | action SHA pinning / Dependabot | 供应链加固 | 当前 5 个 workflow 的 major tag 一致（checkout@v7、setup-python@v7、setup-node@v7、upload-artifact@v7 等）；SHA pin 需网络与维护策略，未在本轮引入 |
 | lock 传递依赖与哈希 | `requirements-lock.txt` 只 pin 顶层 4 包 | 需 `pip download`/网络生成哈希与完整依赖树；本机不安装软件，保持顶层 pin + `pip check` |
@@ -147,7 +147,7 @@
 1. **R08 文档「CI 使用 requirements.txt」过期**（`docs/R08-optimization.md` §C-01/C-02、`validation/README.md`、`SOURCE-README.md`、`validation/research_replication/README.md`）：R13 起 CI 安装 `validation/requirements-lock.txt`；R08 文档为历史记录保留，由 R12 加 R13 注记。
 2. **`docs/reproducibility-design.md` §5 写 Python 3.12**：已改为 Python 3.12.7 + lock；§7 首次 Linux 运行记录（Python 3.12.16）保留为历史。
 3. **`docs/deployment.md` 未描述 provenance 与显式 `check:reproducible` 步骤**：已更新中英文。
-4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：由 R12 统一修正（5 vs 10 次、expectedTests 977/1050、旧 742/954/965 等）；R13 文档记录当前实际计数（Node 992 tests、Python 351 passed、Markdown 93）。
+4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：已由 R12 统一修正（5 vs 10 次、expectedTests 977→1061、旧 742/954/965 等）；R13 文档记录 R13 当时实际计数（Node 992 tests、Python 351 passed、Markdown 93）。
 5. **`docs/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 351 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 93。
 6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R10 合并后再次 rebase 到 `3cbc52a`，验证程序为 `1.8.0`；R19（PR #3）合并后再次 rebase 到 `b055406`，验证程序仍为 `1.8.0`，Python 计数含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项与 R13 新增 9 项（7 项基础设施 + 2 项 Tobit 边界回归）；R14 §二 F 五项剩余问题已在后续提交修复。
 7. **R11 测试与 R13 语义冲突**：R11 的 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 且 `lossAllowances[1]` 不含 `directories`；Captain 已裁定以 R13 语义为准（`--allow-loss=0` 无损失 exit 2，allowance 记录 `directories`），R11 合并前更新自己的测试。另：R11 的 `r11-coverage-gate.test.js:194-195` 期望 `parseTestSummary` 对缺 `fail`/`cancelled` 的部分报告返回 `{fail:null,cancelled:null}`，而 R14 §二 F 要求缺失即不可解析；R13 按 R14 返回 `null`，R11 合并前需同步更新该断言。
