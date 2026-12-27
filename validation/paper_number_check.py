@@ -1,8 +1,14 @@
 """Check numbers quoted in the manuscript against code and evidence.
 
-Run from the repository root or pass --root pointing at the workspace that holds
-``evidence/`` and ``paper/``.  The script exits non-zero on any mismatch so that
-a stale table or formula cannot survive a rebuild.
+The full check verifies the manuscript against the evidence package: pass
+``--root`` pointing at a workspace that holds ``evidence/`` and ``paper/``
+(for example the extracted ``inspection/`` directory of the R07 evidence
+package, with ``paper/`` holding the final manuscript source).  Missing
+evidence or manuscript files are errors, not skips.  The script exits non-zero
+on any mismatch so that a stale table or formula cannot survive a rebuild.
+
+``--self-check`` runs only the repository-side checks (thresholds, archive
+layout, paper hygiene) and does not read the R07 evidence package.
 """
 from __future__ import annotations
 
@@ -55,7 +61,7 @@ def _thresholds():
 
 
 def _bound_counts(evidence: Path):
-    path = evidence / "formal-coverage" / "formal_trials.csv"
+    path = _require(evidence / "formal-coverage" / "formal_trials.csv")
     counts = {}
     with path.open(newline="") as fh:
         for row in csv.DictReader(fh):
@@ -74,7 +80,7 @@ def _bound_counts(evidence: Path):
 
 
 def _interval_log_widths(evidence: Path):
-    path = evidence / "interval-full" / "trials.csv"
+    path = _require(evidence / "interval-full" / "trials.csv")
     widths = {}
     with path.open(newline="") as fh:
         for row in csv.DictReader(fh):
@@ -84,6 +90,8 @@ def _interval_log_widths(evidence: Path):
     expected = {"OLS-F": 0.444, "OLS-LR": 0.388, "WLS-F": 0.291, "fixed-F": 0.393,
                 "adaptive-F": 0.385, "adaptive-percentile": 0.316, "adaptive-basic-log": 0.316}
     for method, want in expected.items():
+        if method not in widths:
+            raise SystemExit(f"FAIL interval log-width: missing method {method!r}")
         _check(f"median log-width {method}", statistics.median(widths[method]), want, 5e-4)
 
 
@@ -116,10 +124,16 @@ EXPECTED = {
 }
 
 
-def _require(path: Path):
+def _require(path: Path, kind: str = "evidence file"):
     if not path.is_file():
-        raise FileNotFoundError(f"missing required evidence file: {path}")
+        raise FileNotFoundError(f"missing required {kind}: {path}")
     return path
+
+
+def _require_m_values(values, expected, label):
+    got = [int(v) for v in values]
+    if got != list(expected):
+        raise SystemExit(f"FAIL {label} m values: got {got!r}, want {list(expected)!r}")
 
 
 def _bools(values):
@@ -153,6 +167,7 @@ def _production_aligned(evidence: Path, expected=EXPECTED):
     joint_s_by_m = joint_ae[joint_valid].groupby("m")["joint_scheffe"].apply(lambda x: _bools(x).mean()).sort_index()
     for label, got, key in (("F", f_by_m, "production_m_f"), ("joint F", joint_f_by_m, "production_m_joint_f"),
                             ("joint Scheffe", joint_s_by_m, "production_m_joint_scheffe")):
+        _require_m_values(got.index, (5, 8, 12, 20, 40), f"production {label}")
         for m, value, want in zip((5, 8, 12, 20, 40), got.to_numpy(), expected[key]):
             _check(f"production {label} m={m}", float(value), want, 8e-4)
 
@@ -201,6 +216,7 @@ def _tobit_lod(evidence: Path, expected=EXPECTED):
     _check("Tobit LOD seed", payload["seed"], 20261226, 0)
     _check("Tobit LOD replicates", payload["replicates"], 20, 0)
     ae = summary[summary.method == "adaptive-eb"].sort_values("m")
+    _require_m_values(ae["m"], (5, 8, 12, 20, 40), "Tobit LOD")
     x = expected["tobit_lod"]
     for m, row, fval, hval, jval, bval, dval in zip((5, 8, 12, 20, 40), ae.to_dict("records"),
                                                      x["f_by_m"], x["mhk_by_m"], x["joint_by_m"],
@@ -345,7 +361,7 @@ def _archive_layout(source: Path):
 
 
 def _documented_production_values(source: Path, evidence: Path):
-    doc_path = _require(source / "docs" / "R07-optimization.md")
+    doc_path = _require(source / "docs" / "R07-optimization.md", "documentation file")
     doc = doc_path.read_text(encoding="utf-8")
     box = json.loads(_require(evidence / "r07" / "box-relaxation" / "r07_box_stress.json").read_text(encoding="utf-8"))
     wild = json.loads(_require(evidence / "r07" / "wild-bootstrap" / "r07_wild_bootstrap.json").read_text(encoding="utf-8"))
@@ -361,10 +377,17 @@ def _documented_production_values(source: Path, evidence: Path):
 
 
 def _paper_hygiene(paper: Path):
+    main_typ = _require(paper / "main.typ", "manuscript file")
+    src = paper / "src"
+    if not src.is_dir():
+        raise FileNotFoundError(f"missing required manuscript source directory: {src}")
+    sources = sorted(src.glob("*.typ"))
+    if not sources:
+        raise FileNotFoundError(f"missing required manuscript source files: {src}/*.typ")
     banned = ["The analyses were preregistered", "acceptance ledger", "Antunes-derived", "independent Python validation program",
               "After correcting a degrees-of-freedom error", "All 988 Node and 229 Python tests",
               "public ledger", "27-row acceptance ledger", "1.349e-7", "2.982e-7", "TO BE ADDED"]
-    for path in sorted((paper / "src").glob("*.typ")) + [paper / "main.typ"]:
+    for path in sources + [main_typ]:
         text = path.read_text(encoding="utf-8")
         for needle in banned:
             if needle in text:
@@ -373,16 +396,18 @@ def _paper_hygiene(paper: Path):
     print("OK  paper source has no retired claims or submission placeholders")
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    ap.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1])
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2],
+                    help="workspace containing evidence/ and paper/ (default: parent of the repository)")
+    ap.add_argument("--source-root", type=Path, default=Path(__file__).resolve().parents[1],
+                    help="repository root holding docs/ and validation/ (default: this repository)")
     ap.add_argument(
         "--self-check",
         action="store_true",
         help="run repository-side checks (thresholds, archive layout, paper hygiene) without the R07 evidence package",
     )
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     root = args.root.resolve()
     evidence = root / "evidence"
     paper = root / "paper"
