@@ -1,9 +1,9 @@
 # 文档索引 / Documentation index
 
 适用版本：应用 `6.2.3` / 分析 `2.2.0` / 教学核心 `2.0.0` / 验证程序 `1.9.0`（R14 已升 1.9.0，R15/R16/R17 保持 1.9.0；R11/R12/R13 保持 1.8.0）。
-本索引覆盖 `docs/` 下 80 份顶层 Markdown 文档（含本索引），以及 `docs/archive/rounds/` 下 26 份 R 系列历史归档文档、`docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
+本索引覆盖 `docs/` 下 81 份顶层 Markdown 文档（含本索引），以及 `docs/archive/rounds/` 下 26 份 R 系列历史归档文档、`docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
 
-> **R 系列文档整理（2026-12-27）**：历史轮次的 R 系列报告（R03.1–R03.4、R04–R06、R08–R10、R13、R18–R20、R22–R33 共 26 份）已移至 [`docs/archive/rounds/`](./archive/rounds/)，内容保留、仅更新路径引用；`R03-local-research.md`（现行使用手册）、`R07-optimization.md`（`validation/paper_number_check.py` 直接读取的冻结证据）、`R11`/`R12`/`R14`–`R17`（现行参考）、`R21-6.2.2-proposal.md`（6.2.2 提案）、`R44-m1-benchmark-comparison.md`（6.2.3 M1 证据）与 `R49-m2-tobit-calibration.md`（6.2.3 M2 证据）保留在 `docs/` 顶层。冻结证据（`docs/provenance/`、`docs/research/`、`docs/claims-ledger.md`、`docs/coverage-report.md`、预注册设计文档、发布说明等）未移动、未删除。
+> **R 系列文档整理（2026-12-27）**：历史轮次的 R 系列报告（R03.1–R03.4、R04–R06、R08–R10、R13、R18–R20、R22–R33 共 26 份）已移至 [`docs/archive/rounds/`](./archive/rounds/)，内容保留、仅更新路径引用；`R03-local-research.md`（现行使用手册）、`R07-optimization.md`（`validation/paper_number_check.py` 直接读取的冻结证据）、`R11`/`R12`/`R14`–`R17`（现行参考）、`R21-6.2.2-proposal.md`（6.2.2 提案）、`R44-m1-benchmark-comparison.md`（6.2.3 M1 证据）、`R49-m2-tobit-calibration.md`（6.2.3 M2 证据）与 `R50-m4-misspecification.md`（6.2.3 M4 证据）保留在 `docs/` 顶层。冻结证据（`docs/provenance/`、`docs/research/`、`docs/claims-ledger.md`、`docs/coverage-report.md`、预注册设计文档、发布说明等）未移动、未删除。
 
 ## 推荐阅读顺序
 
@@ -105,6 +105,7 @@
 | 77 | [release-notes-6.0.0.md](./release-notes-6.0.0.md) | 6.0.0 发布说明（分层升级、研究工作区与证据表达）。 | 历史记录（发布说明） |
 | 78 | [R44-m1-benchmark-comparison.md](./R44-m1-benchmark-comparison.md) | R44 M1：同数据基准对比（Foerster 时间杀菌与 BW25113 OD；独立 SciPy、R nls/censReg/drc、pyPESTO、PhysioFit；数值基准 vs 功能对比 vs not assessed）。 | 现行（6.2.3 M1 证据） |
 | 79 | [R49-m2-tobit-calibration.md](./R49-m2-tobit-calibration.md) | R49 M2：Tobit 校准预注册改进实验（校准块 500–519 选方法、冻结、独立验证块 600–619 评估；`drop_high_cens_0.75` 验证块边缘 0.9603、联合 0.8950、边界条件边缘 0.9586；m=5 与联合覆盖仍低于 0.95）。 | 现行（6.2.3 M2 证据） |
+| 80 | [R50-m4-misspecification.md](./R50-m4-misspecification.md) | R50 M4：模型误设下的覆盖率与边界率（两阶段 Regoes 引擎；方差随浓度增长与浓度响应形状偏离；同构基线对比；全部场景与方法结果）。 | 现行（6.2.3 M4 证据） |
 
 ### 5. R 系列历史归档（`docs/archive/rounds/`，26 份）
 
@@ -139,14 +140,14 @@
 | A25 | [R32-optimization.md](./archive/rounds/R32-optimization.md) | R32（已合并轮）：`validation/accuracy/*` 未覆盖行与分支补强（只新增 99 项测试，不改实现/版本）。 | 历史记录（R32 轮；归档） |
 | A26 | [R33-optimization.md](./archive/rounds/R33-optimization.md) | R33（已合并轮）：`validation/models` 其余模块分支覆盖补强（只新增 24 项测试）。 | 历史记录（R33 轮；归档） |
 
-> 注：上表 1–79 行覆盖 `docs/` 下 79 份顶层文档（不含本索引）；加上本索引共 80 份顶层文档。`docs/archive/rounds/` 另有 26 份归档文档（A1–A26）。`docs/` 下另有：
+> 注：上表 1–80 行覆盖 `docs/` 下 80 份顶层文档（不含本索引）；加上本索引共 81 份顶层文档。`docs/archive/rounds/` 另有 26 份归档文档（A1–A26）。`docs/` 下另有：
 > - [research/2026-11-26-bw25113-expanded-real-data-validation.md](./research/2026-11-26-bw25113-expanded-real-data-validation.md) — 2026-11-26 BW25113 扩展真实数据验证记录（历史）。
 > - [research/2026-11-26-bw25113-growth-r-crosscheck.md](./research/2026-11-26-bw25113-growth-r-crosscheck.md) — 2026-11-26 BW25113 生长曲线 R 交叉核对记录（历史）。
 > - [provenance/README.md](./provenance/README.md) — 数据许可与来源取证（2026-12-10 原始响应与 MANIFEST）。
 
 ## 按状态汇总
 
-- **现行**：project-overview、architecture、scientific-core、limitations、interactive-app、cli、research-workspace、research-method-evidence、R03-local-research、parameter-precision、external-model-test、prediction-band-coverage、portfolio-case-study、data-intake-checklist、deployment、R17-optimization、R16-optimization、R15-optimization、R14-optimization、R12-optimization、R11-optimization、R21-6.2.2-proposal、changelog、claims-ledger、coverage-report、reproducibility-design、data-license-note、kill-workflow-v6-contract、maintenance、test-suites、release-checklist、release-notes-6.2.3、deviations、R44-m1-benchmark-comparison、R49-m2-tobit-calibration。
+- **现行**：project-overview、architecture、scientific-core、limitations、interactive-app、cli、research-workspace、research-method-evidence、R03-local-research、parameter-precision、external-model-test、prediction-band-coverage、portfolio-case-study、data-intake-checklist、deployment、R17-optimization、R16-optimization、R15-optimization、R14-optimization、R12-optimization、R11-optimization、R21-6.2.2-proposal、changelog、claims-ledger、coverage-report、reproducibility-design、data-license-note、kill-workflow-v6-contract、maintenance、test-suites、release-checklist、release-notes-6.2.3、deviations、R44-m1-benchmark-comparison、R49-m2-tobit-calibration、R50-m4-misspecification。
 - **历史记录**：R03.1–R03.4、R04–R10、R13、R18、R19、R20、R22、R23、R24、R25、R26、R27、R28、R29、R30、R31、R32、R33 优化文档（其中 26 份归档于 `docs/archive/rounds/`；R07 保留在顶层作为冻结证据）、各发布说明、B/T/V/W/X 线结果与预注册、运行笔记、6.2.1 早期状态快照等（上表已逐行标注）。
 - **预注册**：analysis-plan、sigma-audit-design、bridging-correction-design、composition-model-design、w1-w3-design、shared-n0-design、shape-model-design、ridge-profile-design。
 - **草稿/未执行**：author-licence-request、data-request-letters、option-b-runbook、coverage-change-design。

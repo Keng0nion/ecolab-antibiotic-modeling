@@ -25,3 +25,7 @@
 - `m2_analyze.py`：计算总体/逐 m/逐参数/边界条件/内部条件覆盖率、dataset-cluster bootstrap 95% 区间（B=5000，seed 20261232）、校准块选择规则与验证块成功判据。
 
 结果见 `docs/R49-m2-tobit-calibration.md`；完整证据包（原始 trials、指标、MC 区间、预注册与选择哈希）位于本地 `r623/evidence/r6.2.3/m2/`。本轮只新增研究审计脚本与报告，不改默认 Tobit 行为、论文数值或既有测试。
+
+## M4 模型误设覆盖率研究（6.2.3）
+
+- `m4_misspecification.py`：两阶段 Regoes 引擎的误设覆盖率研究。同构基线 `isomorphic` 加 2 个方差随浓度增长场景（`variance_trend_0.45`、`variance_trend_0.90`）与 3 个浓度响应形状偏离 Regoes 场景（`shape_5pl_nu2`、`shape_5pl_nu0.5`、`shape_biphasic_mix`）；3 个真值 × `m ∈ {5, 12}` × 200 重复 × 5 方法；报告边缘/联合覆盖率、边界率、有效率、偏差与 RMSE。结果见 `docs/R50-m4-misspecification.md`。
