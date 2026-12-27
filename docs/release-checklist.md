@@ -15,7 +15,7 @@
 - [x] B4 直接导入：`src/app/research/controller.js` 与 `dataset-loader.js` 改从 `analysis/dataset-import.js`、`analysis/fingerprint.js` 直接导入；首屏闭包 66 → 33 模块（raw -55.4%）。
 - [x] 可选懒加载 controller：`src/app/main.js` 首次进入 `#/research` 动态导入；占位加载态、独立错误文案、焦点恢复、失败路由竞态守卫、enter token 去重、加载中禁用保存/恢复；首屏闭包 23 模块（raw -76.0%）。
 - [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
-- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（101 份顶层文档含索引，编号 1–100，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（102 份顶层文档含索引，编号 1–101，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
 
 ### 本轮验证
 
