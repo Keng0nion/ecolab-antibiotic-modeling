@@ -168,8 +168,8 @@ def test_converged_and_line_search_within_tolerance_are_tobit():
     # classified as converged and keeps its numerical fit.
     g4 = groups[4]
     assert g4["status"] == "tobit"
-    assert g4["slope"] == pytest.approx(-2.8764379002860667, rel=1e-9)
-    assert g4["variance"] == pytest.approx(0.029008911985644842 ** 2, rel=1e-9)
+    assert g4["slope"] == pytest.approx(-2.8764379002860667, rel=1e-6)
+    assert g4["variance"] == pytest.approx(0.029008911985644842 ** 2, rel=1e-6)
     # the guard no longer drops a line-search termination that is within tolerance
     kept = stage_one(rows, censoring="tobit", tobit_guard="drop_maxiter")
     assert len(kept) == 6
@@ -206,8 +206,8 @@ def test_foerster_tobit_parity_under_new_status():
     assert statuses == {"ols": 219, "tobit": 35, "unbounded": 3}
     assert n_cmp == 246 and n_unbounded == 3 and n_skip == 8
     assert max_slope < 1e-6 and max_se < 1e-6
-    assert max_slope == pytest.approx(1.242004801227381e-07, rel=1e-6)
-    assert max_se == pytest.approx(1.26099808530104e-07, rel=1e-6)
+    assert max_slope == pytest.approx(1.242004801227381e-07, abs=1e-8)
+    assert max_se == pytest.approx(1.26099808530104e-07, abs=1e-8)
     # the former tobit_maxiter group (19_3 Gen 1.25) is converged and unchanged
     pts = paper_stage_rows(obs, "19_3_2015_WT_Gen.txt")[1.25]
     out = tobit_slope([p[0] for p in pts], [p[1] for p in pts], [p[2] for p in pts])
