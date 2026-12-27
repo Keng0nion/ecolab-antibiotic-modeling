@@ -1,4 +1,4 @@
-import test from "node:test";
+import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -109,103 +109,166 @@ test("release audit checks temporary products and writes a sorted SHA-256 manife
   assert.ok(paths.includes("web/_headers"));
 });
 
-// This test regenerates the current example, builds Core/Web twice and replays the
-// package, so its wall clock scales with host contention. The budget is a harness
-// guard only; every assertion below still runs. Isolated: ~60 s idle host, ~126 s
-// under heavy external load; the full concurrent suite can double that again.
-test("Stage 6 release audit verifies actual replay science and rejects rehashed claims without requiring a winner", { timeout: 600_000 }, async (t) => {
-  const fixture = await mkdtemp(resolve(tmpdir(), "ecolab-example-audit-test-"));
-  t.after(() => rm(fixture, { recursive: true, force: true }));
+// The replay tests below regenerate the current example, build Core/Web and
+// replay the package many times, so their wall clock scales with host
+// contention. They are split into four top-level tests (the fixture setup is
+// shared per process) so the runner can shard them and each test has its own
+// timeout budget. The budgets are harness guards only; every assertion below
+// still runs. On the internal SSD the four groups take about 56 s / 66 s /
+// 40 s / 24 s; on the external USB volume the shared fixture setup alone took
+// about 176 s (load ~87) and the subtests about 48 s, and full-suite
+// contention can push a group past 360 s, so the per-test budget is 900 s.
+const RELEASE_TEST_TIMEOUT = 900_000;
+const RELEASE_RUN_TIMEOUT = 240_000;
+
+let sharedFixture = null;
+
+async function createReleaseFixture() {
+  const root = await mkdtemp(resolve(tmpdir(), "ecolab-example-audit-test-"));
   await Promise.all(["package.json", "index.html", "scripts", "src", "schemas", "data/registry", "data/datasets", "data/examples"].map(async (path) => {
-    await mkdir(dirname(resolve(fixture, path)), { recursive: true });
-    await cp(resolve(rootPath, path), resolve(fixture, path), {
+    await mkdir(dirname(resolve(root, path)), { recursive: true });
+    await cp(resolve(rootPath, path), resolve(root, path), {
       recursive: true, filter: (source) => !source.split(/[\\/]/u).includes("tests"),
     });
   }));
-  await Promise.all([mkdir(resolve(fixture, "docs")), mkdir(resolve(fixture, "blueprints")), writeFile(resolve(fixture, "README.md"), "# Isolated release audit fixture\n")]);
-  const run = (args) => execute(process.execPath, args, { cwd: fixture, timeout: 120_000, maxBuffer: 1024 * 1024 });
+  await Promise.all([mkdir(resolve(root, "docs")), mkdir(resolve(root, "blueprints")), writeFile(resolve(root, "README.md"), "# Isolated release audit fixture\n")]);
+  const run = (args) => execute(process.execPath, args, { cwd: root, timeout: RELEASE_RUN_TIMEOUT, maxBuffer: 1024 * 1024 });
   await run(["scripts/generate-example-research.js"]);
   await run(["scripts/build-core.js", "--out-dir", "products/core"]);
   await run(["scripts/build-web.js", "--out-dir", "products/web"]);
-  const examplePath = resolve(fixture, "data/examples/ecolab-stage6-research-6.2.3.json");
+  const examplePath = resolve(root, "data/examples/ecolab-stage6-research-6.2.3.json");
   const originalText = await readFile(examplePath, "utf8");
   const original = JSON.parse(originalText);
-  const manifestPath = resolve(fixture, "products/release-manifest.sha256");
+  const manifestPath = resolve(root, "products/release-manifest.sha256");
   const audit = () => run(["scripts/audit-release.js", "--core-dir", "products/core", "--web-dir", "products/web", "--manifest-out", manifestPath]);
-  const scientific = (artifact) => artifact.researchPackage.contents.artifacts["scientific-result"];
-  function rehash(artifact, id) {
-    const pkg = artifact.researchPackage;
-    const content = id === "analysis-manifest" ? pkg.contents.analysisManifest : pkg.contents.artifacts[id];
-    const text = canonicalJson(content);
-    const entry = pkg.artifactInventory.find(({ artifactId }) => artifactId === id);
-    entry.sha256 = createHash("sha256").update(text).digest("hex");
-    entry.byteLength = Buffer.byteLength(text);
-    if (id === "scientific-result") artifact.scientificResultRef.sha256 = entry.sha256;
+  return { root, run, examplePath, originalText, original, manifestPath, audit };
+}
+
+function releaseFixture() {
+  sharedFixture ??= createReleaseFixture();
+  return sharedFixture;
+}
+
+after(async () => {
+  if (sharedFixture) {
+    const fixture = await sharedFixture;
+    await rm(fixture.root, { recursive: true, force: true });
   }
+});
+
+function scientific(artifact) {
+  return artifact.researchPackage.contents.artifacts["scientific-result"];
+}
+
+function rehash(artifact, id) {
+  const pkg = artifact.researchPackage;
+  const content = id === "analysis-manifest" ? pkg.contents.analysisManifest : pkg.contents.artifacts[id];
+  const text = canonicalJson(content);
+  const entry = pkg.artifactInventory.find(({ artifactId }) => artifactId === id);
+  entry.sha256 = createHash("sha256").update(text).digest("hex");
+  entry.byteLength = Buffer.byteLength(text);
+  if (id === "scientific-result") artifact.scientificResultRef.sha256 = entry.sha256;
+}
+
+async function assertRejectedMutation(fixture, mutate, errorPattern) {
+  const changed = structuredClone(fixture.original);
+  mutate(changed);
+  await rm(fixture.manifestPath, { force: true });
+  await writeFile(fixture.examplePath, JSON.stringify(changed));
+  try {
+    await assert.rejects(fixture.audit(), errorPattern);
+    await missing(fixture.manifestPath);
+  } finally {
+    await writeFile(fixture.examplePath, fixture.originalText);
+  }
+}
+
+const NON_REPLAY_MUTATIONS = [
+  ["strict package schema", (a) => { a.researchPackage.extra = true; }, /RESEARCH_PACKAGE_SCHEMA/],
+  ["inventory tampering", (a) => { a.researchPackage.artifactInventory[0].sha256 = "0".repeat(64); }, /RESEARCH_PACKAGE_INTEGRITY/],
+  ["inspect-only dependencies", (a) => { a.researchPackage.replay.dependencies[0].version = "1.0.0"; }, /not replayable.*UNSUPPORTED_DEPENDENCIES/i],
+  ["stale application", (a) => { a.generatedFrom.applicationVersion = "5.0.0"; }, /Example provenance/],
+  ["stale analysis", (a) => { a.generatedFrom.analysisEngineVersion = "1.0.0"; }, /Example provenance/],
+  ["changed teaching core", (a) => { a.generatedFrom.scientificCoreVersion = "3.0.0"; }, /Example provenance/],
+  ["wrong source hash", (a) => { a.generatedFrom.dataset.normalizedJsonArtifactSha256 = "0".repeat(64); }, /Example provenance/],
+  ["wrong scientific reference", (a) => { a.scientificResultRef.sha256 = "0".repeat(64); }, /Example scientific-result reference/],
+  ["wrong seed", (a) => { a.generatedFrom.seed += 1; }, /Example provenance/],
+  ["stale preset", (a) => { a.generatedFrom.preset = "standard"; }, /Example preset.*regenerate/i],
+  ["manifest training metric", (a) => {
+    a.researchPackage.contents.analysisManifest.diagnostics.metrics.training.macroRmse += 0.01;
+    rehash(a, "analysis-manifest");
+  }, /Example manifest.*training/],
+  ["historical reference hash", (a) => { a.historicalArtifacts.at(-1).sha256 = "0".repeat(64); }, /Example historical/],
+];
+
+const REPLAY_MUTATIONS_1 = [
+  ["CV score", (a) => { scientific(a).growthComparison.crossValidation.candidates.logistic.score += 0.01; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*crossValidation/],
+  ["selected model", (a) => { scientific(a).growthComparison.selection.selectedModel = "fabricated-model"; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*selection/],
+  ["development metric and matching manifest", (a) => {
+    scientific(a).growthComparison.development.selected.metrics.macroRmse += 0.01;
+    a.researchPackage.contents.analysisManifest.diagnostics.metrics.growthDevelopment.macroRmse += 0.01;
+    rehash(a, "scientific-result"); rehash(a, "analysis-manifest");
+  }, /Scientific replay mismatch.*development/],
+];
+
+const REPLAY_MUTATIONS_2 = [
+  ["bootstrap successes", (a) => { scientific(a).growthComparison.bootstrap.successfulSamples += 1; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*bootstrap/],
+  ["convergence and matching manifest", (a) => {
+    const result = scientific(a); result.researchAssessment.converged = !result.researchAssessment.converged;
+    const convergence = a.researchPackage.contents.analysisManifest.convergence;
+    convergence.converged = result.researchAssessment.converged;
+    convergence.researchAssessment.converged = result.researchAssessment.converged;
+    rehash(a, "scientific-result"); rehash(a, "analysis-manifest");
+  }, /Scientific replay mismatch.*researchAssessment/],
+  ["missing Sobol interval", (a) => {
+    const parameter = Object.values(scientific(a).analyses.sensitivity.sobolJansen.byParameter)[0];
+    delete Object.values(parameter.outputs)[0].firstOrderInterval; rehash(a, "scientific-result");
+  }, /Scientific replay mismatch.*firstOrderInterval/],
+];
+
+test("Stage 6 release audit accepts the actual new example and rejects non-replayable tampering", { timeout: RELEASE_TEST_TIMEOUT }, async (t) => {
+  const fixture = await releaseFixture();
   await t.test("accepts the actual new example and reports successful scientific replay", async () => {
-    const { stdout } = await audit();
+    const { stdout } = await fixture.audit();
     assert.match(stdout, /Release audit passed for application 6\.2\.3/);
     assert.match(stdout, /strict package.*scientific replay matched/i);
-    assert.ok(stdout.includes(`preset=${original.generatedFrom.preset}`));
-    await access(manifestPath);
+    assert.ok(stdout.includes(`preset=${fixture.original.generatedFrom.preset}`));
+    await access(fixture.manifestPath);
   });
-  for (const [name, mutate, errorPattern] of [
-    ["strict package schema", (a) => { a.researchPackage.extra = true; }, /RESEARCH_PACKAGE_SCHEMA/],
-    ["inventory tampering", (a) => { a.researchPackage.artifactInventory[0].sha256 = "0".repeat(64); }, /RESEARCH_PACKAGE_INTEGRITY/],
-    ["inspect-only dependencies", (a) => { a.researchPackage.replay.dependencies[0].version = "1.0.0"; }, /not replayable.*UNSUPPORTED_DEPENDENCIES/i],
-    ["stale application", (a) => { a.generatedFrom.applicationVersion = "5.0.0"; }, /Example provenance/],
-    ["stale analysis", (a) => { a.generatedFrom.analysisEngineVersion = "1.0.0"; }, /Example provenance/],
-    ["changed teaching core", (a) => { a.generatedFrom.scientificCoreVersion = "3.0.0"; }, /Example provenance/],
-    ["wrong source hash", (a) => { a.generatedFrom.dataset.normalizedJsonArtifactSha256 = "0".repeat(64); }, /Example provenance/],
-    ["wrong scientific reference", (a) => { a.scientificResultRef.sha256 = "0".repeat(64); }, /Example scientific-result reference/],
-    ["wrong seed", (a) => { a.generatedFrom.seed += 1; }, /Example provenance/],
-    ["stale preset", (a) => { a.generatedFrom.preset = "standard"; }, /Example preset.*regenerate/i],
-    ["CV score", (a) => { scientific(a).growthComparison.crossValidation.candidates.logistic.score += 0.01; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*crossValidation/],
-    ["selected model", (a) => { scientific(a).growthComparison.selection.selectedModel = "fabricated-model"; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*selection/],
-    ["development metric and matching manifest", (a) => {
-      scientific(a).growthComparison.development.selected.metrics.macroRmse += 0.01;
-      a.researchPackage.contents.analysisManifest.diagnostics.metrics.growthDevelopment.macroRmse += 0.01;
-      rehash(a, "scientific-result"); rehash(a, "analysis-manifest");
-    }, /Scientific replay mismatch.*development/],
-    ["bootstrap successes", (a) => { scientific(a).growthComparison.bootstrap.successfulSamples += 1; rehash(a, "scientific-result"); }, /Scientific replay mismatch.*bootstrap/],
-    ["convergence and matching manifest", (a) => {
-      const result = scientific(a); result.researchAssessment.converged = !result.researchAssessment.converged;
-      const convergence = a.researchPackage.contents.analysisManifest.convergence;
-      convergence.converged = result.researchAssessment.converged;
-      convergence.researchAssessment.converged = result.researchAssessment.converged;
-      rehash(a, "scientific-result"); rehash(a, "analysis-manifest");
-    }, /Scientific replay mismatch.*researchAssessment/],
-    ["missing Sobol interval", (a) => {
-      const parameter = Object.values(scientific(a).analyses.sensitivity.sobolJansen.byParameter)[0];
-      delete Object.values(parameter.outputs)[0].firstOrderInterval; rehash(a, "scientific-result");
-    }, /Scientific replay mismatch.*firstOrderInterval/],
-    ["manifest training metric", (a) => {
-      a.researchPackage.contents.analysisManifest.diagnostics.metrics.training.macroRmse += 0.01;
-      rehash(a, "analysis-manifest");
-    }, /Example manifest.*training/],
-    ["historical reference hash", (a) => { a.historicalArtifacts.at(-1).sha256 = "0".repeat(64); }, /Example historical/],
-  ]) {
+  for (const [name, mutate, errorPattern] of NON_REPLAY_MUTATIONS) {
     await t.test(`rejects ${name}`, async () => {
-      const changed = structuredClone(original); mutate(changed);
-      await rm(manifestPath, { force: true });
-      await writeFile(examplePath, JSON.stringify(changed));
-      try {
-        await assert.rejects(audit(), errorPattern);
-        await missing(manifestPath);
-      } finally {
-        await writeFile(examplePath, originalText);
-      }
+      await assertRejectedMutation(fixture, mutate, errorPattern);
     });
   }
-  await t.test("accepts another genuinely computed seed without a fixed winner or sign requirement", async () => {
-    const generatorPath = resolve(fixture, "scripts/generate-example-research.js");
-    const generator = await readFile(generatorPath, "utf8");
-    assert.ok(generator.includes("seed: 123456789"));
-    await writeFile(generatorPath, generator.replace("seed: 123456789", "seed: 9127"));
-    await run(["scripts/generate-example-research.js"]);
-    const { stdout } = await audit();
-    assert.match(stdout, /scientific replay matched/i);
-  });
+});
+
+test("Stage 6 release audit rejects rehashed cross-validation, selection and development claims", { timeout: RELEASE_TEST_TIMEOUT }, async (t) => {
+  const fixture = await releaseFixture();
+  for (const [name, mutate, errorPattern] of REPLAY_MUTATIONS_1) {
+    await t.test(`rejects ${name}`, async () => {
+      await assertRejectedMutation(fixture, mutate, errorPattern);
+    });
+  }
+});
+
+test("Stage 6 release audit rejects rehashed bootstrap, convergence and Sobol claims", { timeout: RELEASE_TEST_TIMEOUT }, async (t) => {
+  const fixture = await releaseFixture();
+  for (const [name, mutate, errorPattern] of REPLAY_MUTATIONS_2) {
+    await t.test(`rejects ${name}`, async () => {
+      await assertRejectedMutation(fixture, mutate, errorPattern);
+    });
+  }
+});
+
+test("Stage 6 release audit accepts another genuinely computed seed without a fixed winner or sign requirement", { timeout: RELEASE_TEST_TIMEOUT }, async () => {
+  const fixture = await releaseFixture();
+  const generatorPath = resolve(fixture.root, "scripts/generate-example-research.js");
+  const generator = await readFile(generatorPath, "utf8");
+  assert.ok(generator.includes("seed: 123456789"));
+  await writeFile(generatorPath, generator.replace("seed: 123456789", "seed: 9127"));
+  await fixture.run(["scripts/generate-example-research.js"]);
+  const { stdout } = await fixture.audit();
+  assert.match(stdout, /scientific replay matched/i);
 });
 
 test("two clean temporary builds are reproducible and leave formal dist content untouched", async () => {

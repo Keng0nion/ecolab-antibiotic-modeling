@@ -5,11 +5,11 @@ R03.1–R03.5 reports.  They are **not** the current validation path.
 
 | File | Round | Status | Design (seed) | Result document |
 | --- | --- | --- | --- | --- |
-| `expanded_coverage.py` | R03.1 | superseded, archived | 4 truths × m∈{5,8,12,20} × 2 regimes × 150 = 4 800 (20261220) | `docs/R03.1-upgrade.md` |
-| `expanded_coverage_v2.py` | R03.2 | superseded, archived | 5 truths × m∈{5,8,12,20,30} × 2 regimes × 200 = 10 000 (20261222) | `docs/R03.2-upgrade.md` |
-| `expanded_coverage_v3.py` | R03.3 | superseded, archived | 6 truths × m∈{5,8,12,20,30,40} × 3 regimes × 150 = 16 200 (20261223) | `docs/R03.3-upgrade.md` |
-| `expanded_coverage_v4.py` | R03.4 | superseded, archived | 8 truths × m∈{5,8,12,20,30,40,60} × 4 regimes × 200 = 44 800 (20261224) | `docs/R03.4-upgrade.md` |
-| `../expanded_coverage_v5.py` | R03.5 | **current among this family**, kept in place | 6 truths × m∈{5,8,12,20,30,40} × 4 regimes × 150 = 21 600 (20261225) | `docs/R04-optimization.md` |
+| `expanded_coverage.py` | R03.1 | superseded, archived | 4 truths × m∈{5,8,12,20} × 2 regimes × 150 = 4 800 (20261220) | `docs/archive/rounds/R03.1-upgrade.md` |
+| `expanded_coverage_v2.py` | R03.2 | superseded, archived | 5 truths × m∈{5,8,12,20,30} × 2 regimes × 200 = 10 000 (20261222) | `docs/archive/rounds/R03.2-upgrade.md` |
+| `expanded_coverage_v3.py` | R03.3 | superseded, archived | 6 truths × m∈{5,8,12,20,30,40} × 3 regimes × 150 = 16 200 (20261223) | `docs/archive/rounds/R03.3-upgrade.md` |
+| `expanded_coverage_v4.py` | R03.4 | superseded, archived | 8 truths × m∈{5,8,12,20,30,40,60} × 4 regimes × 200 = 44 800 (20261224) | `docs/archive/rounds/R03.4-upgrade.md` |
+| `../expanded_coverage_v5.py` | R03.5 | **current among this family**, kept in place | 6 truths × m∈{5,8,12,20,30,40} × 4 regimes × 150 = 21 600 (20261225) | `docs/archive/rounds/R04-optimization.md` |
 
 ## Why these four were archived
 

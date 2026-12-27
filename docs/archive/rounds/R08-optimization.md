@@ -11,7 +11,7 @@
 
 | 项 | 结论 |
 | --- | --- |
-| A1 R05 验证脚本 | 修正 `r05_validation.py` 的 `fcrit`（`F(1, m−4)` → `F(1, n_groups−4)=F(1,17)=4.4513`）与 DL 分母（截距式 → 回归式 `Σ a_i(1−h_ii)`）；`fit is None` 分支按 4 参数写行。`docs/R05-optimization.md` 文首加 R08 勘误，历史表保留不改写；未重跑 8,000 数据集。 |
+| A1 R05 验证脚本 | 修正 `r05_validation.py` 的 `fcrit`（`F(1, m−4)` → `F(1, n_groups−4)=F(1,17)=4.4513`）与 DL 分母（截距式 → 回归式 `Σ a_i(1−h_ii)`）；`fit is None` 分支按 4 参数写行。`docs/archive/rounds/R05-optimization.md` 文首加 R08 勘误，历史表保留不改写；未重跑 8,000 数据集。 |
 | A2 Mammen 乘子 | `r07_wild_hc2_diagnostic.py` 的 Mammen 乘子由 `r=√2`（方差 0.25）改为 `r=√5`（方差 1）；抽出 `two_point_multiplier`；新增 `--out` 与 `main()`；保留探索脚本定位。 |
 | A3/A10 R07 证据脚本 | `r07_evidence.py` 新增正确键 `n_improved_gt_1e-6`（保留旧键兼容既有证据）；边界用 `np.exp(H[1])*SIGN[1]`；scenario 6 通过 `TRUTHS` 查找；`profile_intervals` 读取前检查 `status`；`fit_failed` 分支补 `__all__` 行。`paper_number_check.py` 兼容新旧键。 |
 | A4 Tobit 脚本 | `r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` docstring 单位说明（R08 曾改为 log10；R12 核实 R 表与 parity 循环均为 ln 单位后更正为 natural-log units，见 `docs/R12-optimization.md`）；清理未使用导入。 |
@@ -20,7 +20,7 @@
 | B 测试强度 | 新增 `validation/tests/test_r08_optimization.py` **20 项**（只新增，不改既有测试）；Python 基线 233 → **253 passed**。 |
 | C 可复现基础设施 | 新增 `validation/requirements-lock.txt`（Python 3.12.7 基线：numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）；`run_r07.sh` 的 box-relaxation config 记录 `simulation_seed=20261226` 与 `stress_seed=20261229`，补 `real-r06` 与 `wild-hc2-diagnostic` 步骤；`paper_number_check.py` 的 mHK 检查改为独立数值参考，新增 `box_constrained` 触发清单与归档布局检查。 |
 | D 构建/代码质量 | `package.json` 的 `check:syntax` 改为 `scripts/check-syntax.js`，覆盖 `bin/`、`src/`、`scripts/` 全部 **225** 个 JS 文件（原手工列表 65 个，漏掉 `two-stage-ui.js` 等）。 |
-| 文档准确性 | 新增本文档；`docs/INDEX.md` 补 `analysis-plan.md`、`deviations.md` 并修正计数（76 份顶层文档含索引）；`docs/R05-optimization.md` 加勘误；`docs/R07-optimization.md` 补当前基线注记、环境说明、matplotlib 可选依赖与 Foerster 数据集 README 勘误说明（不改 v1）；`validation/README.md`、`validation/research_replication/README.md`、`SOURCE-README.md`、`docs/changelog.md` 同步。 |
+| 文档准确性 | 新增本文档；`docs/INDEX.md` 补 `analysis-plan.md`、`deviations.md` 并修正计数（76 份顶层文档含索引）；`docs/archive/rounds/R05-optimization.md` 加勘误；`docs/R07-optimization.md` 补当前基线注记、环境说明、matplotlib 可选依赖与 Foerster 数据集 README 勘误说明（不改 v1）；`validation/README.md`、`validation/research_replication/README.md`、`SOURCE-README.md`、`docs/changelog.md` 同步。 |
 | 版本契约 | 应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster v1 零改动；`dist/core` 与 `dist/web` 文件集合与 SHA-256 与改动前逐字节相同；`validation/__init__.py` `1.5.0 → 1.6.0`。 |
 | 未落地（调研记录） | JS 应用性能/包体积（B1–B7、B10）因 `src/` 冻结与发布哈希约束不改；Python 引擎已充分缓存（B8）；`dist/web` 的 CSV 移除会破坏既有测试与发布契约（B10）。详见 §五。 |
 
@@ -32,7 +32,7 @@
 
 - **证据**：`validation/research_replication/r05_validation.py` 的 `merge()` 原为 `d["fcrit"] = [float(f_dist.ppf(0.95, 1, int(mm) - 4)) for mm in d.m]`，其中 `mm` 是时间点数 m（5/8/12/20/40），m=5 时得到 `F(1,1)=161.45`；正确自由度是 `n_groups−4 = 21−4 = 17`（`F(1,17;0.95)=4.451321772468133`）。`trial()` 的 DL 分母原为截距式 `Σa − Σa²/Σa`，与生产 `_heterogeneity` 已改用的回归式 `Σ a_i(1−h_ii)` 不一致。
 - **修正**：新增 `_fcrit()`（`F(1, len(X)−4)`）与 `_dl_denominator(c, y, w, z)`（与生产 `_heterogeneity` 同一公式），`trial()` 与 `merge()` 共用；`fit is None` 分支按 4 个参数各写一行（与正常分支口径一致）；删除未使用的 `fcrit` 局部变量。
-- **文档**：`docs/R05-optimization.md` 文首加 R08 勘误块，说明 §五 历史表按错误阈值计算、已被 R06/R07 修正结果取代；不重写历史表、不重跑 8,000 数据集。
+- **文档**：`docs/archive/rounds/R05-optimization.md` 文首加 R08 勘误块，说明 §五 历史表按错误阈值计算、已被 R06/R07 修正结果取代；不重写历史表、不重跑 8,000 数据集。
 - **验证**：`test_r05_fcrit_and_dl_denominator_match_production` 断言 `_fcrit()` 等于 `F(1,17)`、`_dl_denominator` 与 `_heterogeneity()["tau2_dl_denominator"]` 一致；`test_r05_fit_none_branch_writes_four_parameter_rows` 断言失败分支写 4×5 行。
 
 ### A2 Mammen 乘子修正
@@ -101,7 +101,7 @@
 
 ### C-01/C-02 环境说明与锁定
 
-- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（本地兼容；R13 起 `python-reproduce` 安装 `validation/requirements-lock.txt`，`validate-python` 使用 `validation/requirements.txt`，见 `docs/R13-optimization.md`）。
+- 新增 `validation/requirements-lock.txt`：`numpy==1.26.4`、`scipy==1.13.1`、`pandas==2.2.2`、`pytest==7.4.4`（Python 3.12.7 基线）；`validation/requirements.txt` 保留兼容范围（本地兼容；R13 起 `python-reproduce` 安装 `validation/requirements-lock.txt`，`validate-python` 使用 `validation/requirements.txt`，见 `docs/archive/rounds/R13-optimization.md`）。
 - 环境说明（R08 当时记录 + R12 更正）：R08 当时把 R07 证据包记为 Python 3.13.12 / numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2 / Node 22.23.4，把当前基线验证环境记为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4，两套分别记录（`docs/R07-optimization.md` §十、`validation/research_replication/README.md`、`validation/README.md`、`SOURCE-README.md`、lock 文件）。**R12 核实 zip 后更正**：R07 证据包实际为 Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4 / Node 20.19.0（`launcher.json`、11 个阶段 `config.json`、`inspection/README-REPORT.md` 第 15–20 行；`acceptance-ledger` L28–L44），与当前基线同一套 Python 栈；3.13.12 / 2.5.5 / 1.18.1 / 3.1.2 / 8.4.2 / 22.23.4 是预同步基线检查环境（`inspection/evidence/baseline-state.md` 第 5–6 行；`acceptance-ledger` L01–L08、L11–L27）与 archived validation-all 运行（`inspection/evidence/validation-all/run_manifest.json`；论文 §4a 所称 earlier validation manifest）的记录，不是 R07 证据包环境。
 - `docs/R07-optimization.md` §十 注明 `matplotlib` 仅 `paper_tables.py` 需要，为可选依赖。
 
@@ -116,7 +116,7 @@
 - `docs/INDEX.md`：补 `analysis-plan.md`、`deviations.md`；加入 `R08-optimization.md`；重排阅读顺序编号（1–74 + `release-notes-6.0.0.md`）；修正计数为 76 份顶层文档（含索引）；`R03-local-research` 说明改为 R03.1–R07；`changelog` 说明改为 R03–R08；状态汇总同步。脚本核对：除 `INDEX.md` 自身外无缺失链接。（R08 时遗留编号重复 24/缺 25、状态汇总漏 `deviations`、`release-notes-6.0.0.md` 未在末行，已由 R12 修正。）
 - `validation/README.md`：测试计数 96 → 253（基线 233 + R08 新增 20）；`results/` 标注为 1.0.0 历史基线快照（当前验证程序 1.6.0）；Python 运行时改为 3.12（基线 3.12.7，requirements 兼容 3.10+，CI 用 3.12）；快速开始补 lock 文件；复现性补两套环境说明（R08 当时误将 R07 证据包记为 3.13.12 栈；R12 核实 zip 后更正为同一套 Python 3.12.7 栈）。
 - `docs/R07-optimization.md`：§九 补当前公开仓库基线（Python 233 → R08 后 253；Node 979 passed + 2 skipped；重负载下 `release.test.js` 可能 600 s 超时，单独重跑通过）；§十 补环境说明与 matplotlib 可选；§D3 后补 R08 注记：Foerster 数据集 README 仍保留 R06 旧表述、`checksums.json` 的 `"files": 2056` 实为观测行数且未覆盖 `published-parameter-mapping.json`/`LICENSE-NOTE.md`，为保持 v1 校验和不变均未改动。
-- `docs/R05-optimization.md`：文首 R08 勘误（见 A1）。
+- `docs/archive/rounds/R05-optimization.md`：文首 R08 勘误（见 A1）。
 - `docs/changelog.md`：新增 R08 条目。
 - `SOURCE-README.md`：更新到 R08（版本 1.6.0、R08 变更表、测试计数 253、lock 文件、R08 复现命令、种子说明）。
 - `validation/research_replication/README.md`：环境段落区分 R07 证据环境与基线验证环境（R08 当时误记 R07 为 3.13.12 栈；R12 核实 zip 后更正为同一套 Python 3.12.7 栈）；HC2 行补 `--out` 与 Mammen `r=√5` 修正；说明 launcher 新增步骤。
@@ -243,7 +243,7 @@ done
 
 ## 十、交付物
 
-- 源码树（分支 `r08-optimization`，提交 `ce8106a`，PR #1：https://github.com/Keng0nion/ecolab-antibiotic-modeling/pull/1）：上述修改文件 + 新增 `validation/tests/test_r08_optimization.py`、`validation/requirements-lock.txt`、`scripts/check-syntax.js`、`docs/R08-optimization.md`。
+- 源码树（分支 `r08-optimization`，提交 `ce8106a`，PR #1：https://github.com/Keng0nion/ecolab-antibiotic-modeling/pull/1）：上述修改文件 + 新增 `validation/tests/test_r08_optimization.py`、`validation/requirements-lock.txt`、`scripts/check-syntax.js`、`docs/archive/rounds/R08-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R08-立项.md`、`R08-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
 - 基准日志：`~/.capy/work/r08/`（baseline/after CLI、engine timing、pytest/npm test 日志、dist 哈希清单、paper check 日志）。

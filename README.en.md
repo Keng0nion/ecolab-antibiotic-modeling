@@ -59,6 +59,8 @@ The app requires Node.js 20.19 or newer and has no third-party runtime dependenc
 ```bash
 npm start
 npm run dev
+npm run test:fast
+npm run test:full
 npm run test:release
 npm run build
 npm run build:public
@@ -505,7 +507,7 @@ The tests use Node.js built-in `node:test`, organized mainly by module boundary:
 
 There is also a separate [Python validation program](./validation/README.md): it re-implements the scientific core from the equations, uses SciPy for independent fitting (training and development sets fitted separately), simulated parameter recovery, and profile-likelihood root finding, and compares results item by item with the recorded JavaScript values; it also calibrates and measures 95% profile-interval coverage on simulated data with independent seeds, and fits the same model to a second independently published BW25113 dataset (five media) for cross-study validation. It tests cross-language numerical and statistical reproducibility and does not expand any of the scientific conclusions above.
 
-`npm test` runs everything; `npm run test:release` runs the release subset; `npm run audit:release` checks existing build artifacts; `npm run check:reproducible` independently verifies repeat builds. Software tests cannot prove strain/culture-condition matching, experimental generalization, confidence coverage, or clinical validity; historical execution results and unfinished manual browser/accessibility/performance verification are in the [release checklist](./docs/release-checklist.md).
+`npm test` (same as `npm run test:full`) runs the full suite; `npm run test:fast` runs the fast suite (about 15–25 seconds); the Python equivalents are `npm run test:python:fast` / `npm run test:python:full`; `npm run test:release` runs the release subset; `npm run audit:release` checks existing build artifacts; `npm run check:reproducible` independently verifies repeat builds. See [test suites](./docs/test-suites.md) for exclusions, expected durations and the `release.test.js` split. Software tests cannot prove strain/culture-condition matching, experimental generalization, confidence coverage, or clinical validity; historical execution results and unfinished manual browser/accessibility/performance verification are in the [release checklist](./docs/release-checklist.md).
 
 Suggested reading order for first-time readers:
 

@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-25T10:26:46.813562Z",
   "nodeVersion": "v20.19.0",
-  "note": "Scheduling hints measured on the shared 8 GB device; correctness does not depend on these numbers. weight_ms is the sum of top-level test durations; tests maps top-level test names for sharded files.",
+  "note": "Scheduling hints measured on the shared 8 GB device; correctness does not depend on these numbers. weight_ms is the sum of top-level test durations; tests maps top-level test names for sharded files. release.test.js entries were re-measured on 2026-12-27 (internal SSD, load ~15-22) after splitting the replay test into four top-level tests.",
   "files": {
     "scripts/benchmarks/external-model-test.js": {
       "weight_ms": 7396.2
@@ -67,7 +67,7 @@
       "weight_ms": 4.8
     },
     "scripts/tests/release.test.js": {
-      "weight_ms": 574042.1
+      "weight_ms": 208744.3
     },
     "scripts/tests/serve-static.test.js": {
       "weight_ms": 1935.2
@@ -328,7 +328,7 @@
     "scripts/tests/generate-example-research.test.js": 3,
     "src/analysis/tests/research-upgrade.test.js": 3,
     "src/analysis/tests/od-observation-model-workflow.test.js": 2,
-    "scripts/tests/release.test.js": 2
+    "scripts/tests/release.test.js": 4
   },
   "tests": {
     "scripts/tests/generate-example-research.test.js": {
@@ -343,13 +343,16 @@
       "the committed example is exactly what the repository's own script produces": 86621.7
     },
     "scripts/tests/release.test.js": {
-      "application version is consistent with the root package source of truth": 73.6,
-      "Stage 6.2 advances application and analysis versions without renaming the stable engine or teaching core": 3.9,
-      "dark semantic colors meet WCAG AA contrast for release-critical text": 0.8,
-      "release audit checks temporary products and writes a sorted SHA-256 manifest": 65898.6,
-      "Stage 6 release audit verifies actual replay science and rejects rehashed claims without requiring a winner": 505759.4,
-      "two clean temporary builds are reproducible and leave formal dist content untouched": 2267.2,
-      "frozen Stage 5 example retains its historical L3, failed L4 gate, and negative result byte-for-byte": 38.6
+      "application version is consistent with the root package source of truth": 56.9,
+      "Stage 6.2 advances application and analysis versions without renaming the stable engine or teaching core": 2.9,
+      "dark semantic colors meet WCAG AA contrast for release-critical text": 0.5,
+      "release audit checks temporary products and writes a sorted SHA-256 manifest": 22781.7,
+      "Stage 6 release audit accepts the actual new example and rejects non-replayable tampering": 56421.0,
+      "Stage 6 release audit rejects rehashed cross-validation, selection and development claims": 65475.0,
+      "Stage 6 release audit rejects rehashed bootstrap, convergence and Sobol claims": 40024.9,
+      "Stage 6 release audit accepts another genuinely computed seed without a fixed winner or sign requirement": 23547.1,
+      "two clean temporary builds are reproducible and leave formal dist content untouched": 431.4,
+      "frozen Stage 5 example retains its historical L3, failed L4 gate, and negative result byte-for-byte": 2.9
     },
     "src/analysis/tests/kill-workflow.test.js": {
       "kill gates accept a valid kill-curve dataset and report per-strain units": 10.4,

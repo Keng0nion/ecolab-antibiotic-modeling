@@ -14,6 +14,28 @@ const DEPENDENCIES = {
   "scripts/tests/claims-ledger.test.js": "scripts/benchmarks/external-model-test.js",
 };
 
+// The fast suite is the full discovery minus the heavy integration, replay,
+// benchmark and release-audit files. Keep this list in sync with
+// docs/test-suites.md; the full suite always runs every discovered file.
+const FAST_EXCLUDED_FILES = new Set([
+  "scripts/benchmarks/external-model-test.js",
+  "scripts/benchmarks/tests/parameter-precision.test.js",
+  "scripts/benchmarks/tests/prediction-band-coverage.test.js",
+  "scripts/benchmarks/tests/prediction-coverage.test.js",
+  "scripts/tests/generate-example-research.test.js",
+  "scripts/tests/release.test.js",
+  "src/analysis/tests/growth-comparison.test.js",
+  "src/analysis/tests/kill-workflow.test.js",
+  "src/analysis/tests/od-observation-model-workflow.test.js",
+  "src/analysis/tests/research-replay.test.js",
+  "src/analysis/tests/research-upgrade.test.js",
+  "src/app/tests/research-api-integration.test.js",
+  "src/cli/tests/cli.test.js",
+  "src/cli/tests/qc-input-contract.test.js",
+  "src/cli/tests/replay-inspect.test.js",
+  "src/cli/tests/research-rejections.test.js",
+]);
+
 const TEST_PATTERNS = [
   /\.test\.(?:c|m)?js$/u,
   /-test\.(?:c|m)?js$/u,
@@ -23,13 +45,17 @@ const TEST_PATTERNS = [
 ];
 
 function parseArgs(argv) {
-  const options = { concurrency: null, shards: null, dryRun: false, verbose: false, noShard: false };
+  const options = { concurrency: null, shards: null, dryRun: false, verbose: false, noShard: false, suite: "full" };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--dry-run") options.dryRun = true;
     else if (arg === "--verbose") options.verbose = true;
     else if (arg === "--no-shard") options.noShard = true;
+    else if (arg === "--fast") options.suite = "fast";
+    else if (arg === "--full") options.suite = "full";
     else if (arg === "--help" || arg === "-h") options.help = true;
+    else if (arg.startsWith("--suite=")) options.suite = arg.slice("--suite=".length);
+    else if (arg === "--suite") options.suite = argv[++index];
     else if (arg.startsWith("--concurrency=")) options.concurrency = Number(arg.slice("--concurrency=".length));
     else if (arg === "--concurrency") options.concurrency = Number(argv[++index]);
     else if (arg.startsWith("--shards=")) options.shards = Number(arg.slice("--shards=".length));
@@ -185,8 +211,12 @@ async function main() {
     return 2;
   }
   if (options.help) {
-    console.log("Usage: node scripts/run-node-tests.js [--concurrency=N] [--shards=N] [--no-shard] [--dry-run] [--verbose]");
+    console.log("Usage: node scripts/run-node-tests.js [--suite=fast|full] [--concurrency=N] [--shards=N] [--no-shard] [--dry-run] [--verbose]");
     return 0;
+  }
+  if (options.suite !== "fast" && options.suite !== "full") {
+    console.error("--suite must be fast or full.");
+    return 2;
   }
   if (options.concurrency !== null && (!Number.isInteger(options.concurrency) || options.concurrency < 1)) {
     console.error("--concurrency must be a positive integer.");
@@ -201,7 +231,8 @@ async function main() {
     console.error("ECOLAB_TEST_CONCURRENCY must be a positive integer.");
     return 2;
   }
-  const files = (await discoverTests(rootPath)).sort();
+  const discovered = (await discoverTests(rootPath)).sort();
+  const files = options.suite === "fast" ? discovered.filter((file) => !FAST_EXCLUDED_FILES.has(file)) : discovered;
   if (files.length === 0) {
     console.error("No test files discovered.");
     return 1;
@@ -210,7 +241,7 @@ async function main() {
   const jobs = await buildJobs(files, timings, options);
   const concurrency = Math.max(1, Math.floor(options.concurrency ?? envConcurrency ?? Math.min(4, Math.max(1, availableParallelism() - 1))));
   if (options.dryRun) {
-    console.log(`files=${files.length} jobs=${jobs.length} concurrency=${concurrency}`);
+    console.log(`files=${files.length} jobs=${jobs.length} concurrency=${concurrency} suite=${options.suite}`);
     for (const job of jobs) console.log(`${Math.round(job.weight)}ms\t${job.label}`);
     return 0;
   }
@@ -245,7 +276,7 @@ async function main() {
       next += 1;
       const job = jobs[index];
       const dependency = DEPENDENCIES[job.file];
-      if (dependency) await waitForFile(dependency);
+      if (dependency && remainingByFile.has(dependency)) await waitForFile(dependency);
       const result = await runJob(job, index);
       completed += 1;
       const remaining = (remainingByFile.get(job.file) ?? 1) - 1;
@@ -275,7 +306,7 @@ async function main() {
   console.log(`# cancelled ${totals.cancelled}`);
   console.log(`# skipped ${totals.skipped}`);
   console.log(`# todo ${totals.todo}`);
-  console.log(`Node tests: ${totals.pass} passed, ${totals.fail} failed, ${totals.cancelled} cancelled, ${totals.skipped} skipped, ${totals.todo} todo in ${elapsed.toFixed(2)}s (concurrency ${concurrency}, ${files.length} files, ${sharded} shard jobs)`);
+  console.log(`Node tests: ${totals.pass} passed, ${totals.fail} failed, ${totals.cancelled} cancelled, ${totals.skipped} skipped, ${totals.todo} todo in ${elapsed.toFixed(2)}s (suite ${options.suite}, concurrency ${concurrency}, ${files.length} files, ${sharded} shard jobs)`);
   return failedJobs === 0 && totals.fail === 0 && totals.cancelled === 0 ? 0 : 1;
 }
 

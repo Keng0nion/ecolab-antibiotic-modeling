@@ -149,7 +149,7 @@
 - **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node`，官方 tarball 校验）：rebase 到 `3cbc52a` 后低负载（load 10–20）用 `run_locked.py`（flock `/tmp/ecolab-heavy.lock`）重跑 `npm test` → **1139 tests / 1137 pass / 0 fail / 2 skipped**（567.2 s，exit 0；`/tmp/r18-rebased-npm-test.txt`）。此前在 `cbd94d2` 上的全量覆盖率运行（`--test-concurrency=2 --test-timeout=1800000`，2461.1 s，load 173–249）为 1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped，8 fail + 2 cancelled 全部是既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试硬编码 600 s 超时（高负载下每个 audit-release 子测试 100 s+，父测试 600 s 被取消，后续子测试报 `test could not be started because its parent finished`），不是实现或新测试失败；低负载重跑已确认全绿。新增 24 个测试文件单独运行 **158 pass / 0 fail**（`r18-analysis-gaps` 6.8 s、`r18-replay-upgrade` 3.8 s、`r18-growth-comparison-gaps` 1.4 s、`r18-kill-workflow` 4.0 s，其余均 < 1 s；16 个 analysis 文件合并 110 pass / 7.0 s）。`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，Markdown 92 文件，见 §六）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：rebase 后低负载 `pytest validation -q` → **290 passed**（70.07 s；R10 合并后基线 290 = 261 + R10 新增 29；本轮不改 Python；`/tmp/r18-rebased-pytest.txt`）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
-- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；新增文件仅 `src/analysis/tests/r18-*.test.js`（16）、`src/app/tests/r18-*.test.js`（8）、`docs/R18-optimization.md`；应用版本 6.2.1、验证程序 1.6.0 不变。
+- **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；新增文件仅 `src/analysis/tests/r18-*.test.js`（16）、`src/app/tests/r18-*.test.js`（8）、`docs/archive/rounds/R18-optimization.md`；应用版本 6.2.1、验证程序 1.6.0 不变。
 
 ---
 
@@ -258,7 +258,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 八、交付物
 
-- 源码树（分支 `r18-js-tests`，worktree `worktrees/r18`）：本地提交 `0b17b73`（rebase 到 `3cbc52a`），新增 24 个测试文件、`docs/R18-optimization.md`；未改 `src/` 实现、`data/`、既有测试与版本号；未 push。
+- 源码树（分支 `r18-js-tests`，worktree `worktrees/r18`）：本地提交 `0b17b73`（rebase 到 `3cbc52a`），新增 24 个测试文件、`docs/archive/rounds/R18-optimization.md`；未改 `src/` 实现、`data/`、既有测试与版本号；未 push。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R18-立项.md`、`R18-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAZACTRJJTT2TCS6GZAV.md`。
 - 调研与日志：`~/.capy/work/r18/`（`A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`、`gaps.json`、`parse_lcov.py`、`run_locked.py`、`node20/` 等）。

@@ -207,7 +207,7 @@
 | `validation/research_replication/r07_wild_hc2_diagnostic.py` 的 `boot(c, y, w, z, sse, rng, kind)` 保留 `sse` 参数 | R24 测试传 7 个位置参数；恢复 `sse` 参数（未使用但保留签名）。 |
 | `scripts/` 下 12 处未使用导出移除（见 §2.1） | 仓库内无导入方；属模块导出面变化，若外部调用方需要可恢复 `export`。`xlsx-reader.js` 的 2 处导出已因 R11 测试恢复。 |
 | `validation/datasets/figshare-ecoli-bw25113-defined-media-v1/figshare-ecoli-bw25113-defined-media-v1.json` 的 metadata description 仍写 “Six replicate microplate curves per medium” | 已提交数据集与 `checksums.json` 契约；修改会破坏校验和，保留。 |
-| `docs/R08-optimization.md` 中 `r07_tobit.py` 单位错误表述 | 历史报告不重写；在本文档 §3.4 记录更正。 |
+| `docs/archive/rounds/R08-optimization.md` 中 `r07_tobit.py` 单位错误表述 | 历史报告不重写；在本文档 §3.4 记录更正。 |
 
 ## 六、验证结果
 
@@ -292,7 +292,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 十、交付物
 
-- `docs/R28-optimization.md`（本文档）
+- `docs/archive/rounds/R28-optimization.md`（本文档）
 - `validation/tests/test_r28_optimization.py`（11 项）
 - `scripts/benchmarks/tests/cli.test.js`（4 项）
 - `scripts/benchmarks/lib/cli.js`（共享 `optionValueFor`）

@@ -15,7 +15,7 @@
 | 是否满足 | **未满足**。新规则下最长连续干净 **7** 次（2026-12-10 的 `48450788876` 至 `48540664521`）；当前连续干净 **0** 次；审计快照时最近一次 main 运行 `51739764969`（`cbd94d2`）仍有 2 个 `new-unloaded-file` failure；快照后 R10 合并的新运行 `51773281125`（`3cbc52a`）结果相同（见 §3.6）。 |
 | 当前 main 门禁状态 | report-only。`51739764969` 报 2 个 failure：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 未被任何测试加载且不在基线白名单；另有 `tests-exceed-expected` 警告（981 tests vs 基线 977）。快照后 `51773281125` 结果相同。 |
 | 文档矛盾 | main 上 `docs/maintenance.md:80` 与 `.github/workflows/coverage.yml:7` 仍写「连续 5 次」，而 `docs/maintenance.md:109`、`docs/coverage-report.md:490` 写「连续 10 次」；R12 分支已统一为 10 次并更新状态，但尚未合并。 |
-| 本轮改动 | 只新增 `docs/R23-optimization.md`；**未改** `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或任何既有测试。晋升补丁保存在 `~/.capy/work/r23/promotion.patch`（未应用）。 |
+| 本轮改动 | 只新增 `docs/archive/rounds/R23-optimization.md`；**未改** `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或任何既有测试。晋升补丁保存在 `~/.capy/work/r23/promotion.patch`（未应用）。 |
 | 验证 | YAML 合法；`check:version` 通过；晋升补丁 `git apply --check` 与临时副本 3 项测试通过；`pytest validation -q` 261 passed；`build:core`、`build:web` 与 `audit:release` 通过；`npm test` 975 pass / 2 fail / 2 cancelled / 2 skipped（高负载下 `release.test.js` 测试 134 超时，单独重跑 27 / 27 通过），详见 §七。 |
 
 ---
@@ -32,8 +32,8 @@
 - `.github/workflows/coverage.yml:4` 至 `:9`：注释写「then runs the ratchet gate in report-only mode」与「The gate is report-only on purpose: it must produce five consecutive CI runs with no false positive before it is allowed to fail a build」。
 - `.github/workflows/coverage.yml:91` 至 `:95`：步骤名为 `Coverage ratchet gate (report-only)`，执行 `npm run coverage:gate`。
 - `package.json:45`：`coverage:gate` 为 `node scripts/coverage-gate.js --lcov coverage.lcov --tests-report coverage-report.txt --report-only`。
-- `docs/R13-optimization.md:55`（r13 分支，未合并）：R13 给 coverage job 与 experiment job 都增加 `timeout-minutes: 45`、`npm -v`，gate 步骤改为 `set -o pipefail; npm run coverage:gate 2>&1 | tee coverage-gate.log`，artifact 增加 `coverage-gate.log`；并注明第 7 行晋升条件注释由 R12 分支改为「ten consecutive complete CI runs with no branches-hit-loss」，R13 未改该行。
-- `docs/R13-optimization.md:150`（r13 分支，未合并）：记录 R12 统一修正 `docs/maintenance.md` 与 `docs/coverage-report.md` 的旧计数与晋升条件（5 vs 10 次、expectedTests 977/1050 等）。
+- `docs/archive/rounds/R13-optimization.md:55`（r13 分支，未合并）：R13 给 coverage job 与 experiment job 都增加 `timeout-minutes: 45`、`npm -v`，gate 步骤改为 `set -o pipefail; npm run coverage:gate 2>&1 | tee coverage-gate.log`，artifact 增加 `coverage-gate.log`；并注明第 7 行晋升条件注释由 R12 分支改为「ten consecutive complete CI runs with no branches-hit-loss」，R13 未改该行。
+- `docs/archive/rounds/R13-optimization.md:150`（r13 分支，未合并）：记录 R12 统一修正 `docs/maintenance.md` 与 `docs/coverage-report.md` 的旧计数与晋升条件（5 vs 10 次、expectedTests 977/1050 等）。
 
 ### 2.2 文档矛盾与口径
 
@@ -126,7 +126,7 @@
 | G1 | 当前 main 门禁有 2 个 `new-unloaded-file` failure | `51739764969`、`51646160910`；`scripts/check-syntax.js`（R08 新增，`ce8106a`）与 `src/app/research/two-stage-ui.js`（浏览器 UI 脚本）未被任何测试加载，且不在 `data/derived/coverage-baseline.json` 的 `unloadedFiles` 白名单（当前 8 项） | 两条路径至少一条成立：① 新增测试真正加载这两个文件（`check-syntax.js` 可在仓库路径直接运行或导入；`two-stage-ui.js` 可用最小 DOM 桩加载）；② 经 Captain 批准后把文件加入白名单，并同步 `scripts/tests/unloaded-files.test.js` 的 `ALLOWED`、`docs/coverage-report.md` 的 A3 附录行与标题计数（涉及 `data/` 与既有测试，R23 不做） |
 | G2 | 连续干净运行 0 / 10 | §3.4；最长 7 次，2026-12-11 之后无干净运行 | G1 关闭后，main 上连续 10 次完整运行（`fail=0`、`cancelled=0`、`tests >= expectedTests`）且 gate 0 failure；逐次记录 run 编号与日期；`cancelled` 运行不计入 |
 | G3 | `expectedTests` 基线 977 落后于套件 981 | `51739764969` 的 `tests-exceed-expected` 警告；`data/derived/coverage-baseline.json` 的 `expectedTests: 977` | R11 已把 `expectedTests` 抬到 1050（r11 分支 `c5d751d`，Captain 已批准）；R14 计划在 R11 合并后抬到 1056；合并后确认无 `tests-exceed-expected` 警告。R23 不改 `data/` |
-| G4 | R13 门禁加固未合并 | `docs/R13-optimization.md`（r13 分支）：`parseLcov` 重复记录双向 max、`--allow-loss` 语义、`--update`/`--update-tests` 守卫、输入校验、未完成运行跳过 `new-unloaded-file`、`timeout-minutes: 45`、`coverage-gate.log` | R13 先合并；晋升补丁在 R13 之后的 main 上重做并重跑验证 |
+| G4 | R13 门禁加固未合并 | `docs/archive/rounds/R13-optimization.md`（r13 分支）：`parseLcov` 重复记录双向 max、`--allow-loss` 语义、`--update`/`--update-tests` 守卫、输入校验、未完成运行跳过 `new-unloaded-file`、`timeout-minutes: 45`、`coverage-gate.log` | R13 先合并；晋升补丁在 R13 之后的 main 上重做并重跑验证 |
 | G5 | R12 文档修正未合并 | main 上 `docs/maintenance.md:80` 与 `.github/workflows/coverage.yml:7` 仍写 5 次；R12 分支已统一为 10 次并更新 2026-12-25 状态，但 R12 更新后的文档仍写 R13 将把 `expectedTests` 更新为 987、测试计数 260（R13 文档为 992 tests、268 passed），且快照基于 main @ 1221907（run 51646160910），未含 R09 合并后的 cbd94d2（run 51739764969） | R12 先合并；晋升提交在 R12 文本上更新为 10 / 10，同步最新 main 的 run 编号与提交，并修正 R13 预测计数 |
 | G6 | 缺少晋升守卫测试 | 现有 `scripts/tests/coverage-gate.test.js` 覆盖 enforcing 与 report-only 模式，但没有测试断言 `package.json`、workflow 与文档处于 blocking 状态 | 晋升提交新增 `scripts/tests/r23-coverage-gate-promotion.test.js`（只新增，不改既有断言）；断言 `coverage:gate` 不含 `--report-only`、workflow 步骤名与注释为 blocking、两份台账记录同一组 10 个 run 编号 |
 | G7 | main 上覆盖率文档状态过期 | `docs/coverage-report.md:1` 至 `:7` 仍写 2026-12-09 与 run `48276797698`（650 tests）；`:488` 至 `:492` 仍是旧规则 8 / 10；`:557` 仍写 0 / 10 | R12 合并后文档更新到 2026-12-25 状态，但快照基于 main @ 1221907（run 51646160910），且 R13 预测计数 987/260 已过期；晋升提交需同步到最新 main（cbd94d2 或合并后 HEAD）的 run 编号与提交，把晋升条件改为「已生效」、晋升计数改为 10 / 10，并保留旧规则 8 / 10 封存记录 |
@@ -176,7 +176,7 @@ git apply ~/.capy/work/r23/promotion.patch
 # 5) 本地提交（不 push）
 git add package.json .github/workflows/coverage.yml \
   scripts/tests/r23-coverage-gate-promotion.test.js \
-  docs/maintenance.md docs/coverage-report.md docs/R23-optimization.md
+  docs/maintenance.md docs/coverage-report.md docs/archive/rounds/R23-optimization.md
 git commit -m "R23: promote coverage ratchet gate from report-only to blocking"
 ```
 
@@ -332,7 +332,7 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 | `npm run build:core && npm run build:web && npm run audit:release` | 通过，exit 0，43.4s（日志 `~/.capy/work/r23/build-audit.log`）；`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91`；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-manifest.sha256` |
 | 晋升补丁 `git apply --check` | 在 `cbd94d2` 上通过（未应用） |
 | 晋升补丁临时副本验证 | 通过：应用补丁并写入模拟晋升记录后，晋升守卫测试 `scripts/tests/r23-coverage-gate-promotion.test.js` 3 项通过（临时副本） |
-| 红线核对 | 通过：提交前 `git status --short` 仅 `?? docs/R23-optimization.md`，`git diff --name-only` 为空；提交后工作树干净，`git diff --name-only cbd94d2..HEAD` 仅 `docs/R23-optimization.md`；未改红线目录与既有测试 |
+| 红线核对 | 通过：提交前 `git status --short` 仅 `?? docs/archive/rounds/R23-optimization.md`，`git diff --name-only` 为空；提交后工作树干净，`git diff --name-only cbd94d2..HEAD` 仅 `docs/archive/rounds/R23-optimization.md`；未改红线目录与既有测试 |
 
 ---
 
@@ -382,4 +382,4 @@ npm run build:core && npm run build:web && npm run audit:release
 - 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`；未改既有测试断言；未加新功能；未改科学数值。
 - 未改 `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json`；晋升补丁只保存在 `~/.capy/work/r23/promotion.patch`，未应用。
 - 应用版本保持 `6.2.1`；验证程序保持 `1.7.0`；未 push。
-- 本轮只新增 `docs/R23-optimization.md`。
+- 本轮只新增 `docs/archive/rounds/R23-optimization.md`。

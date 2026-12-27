@@ -16,7 +16,7 @@
 | 覆盖率提升（R11 基线 → R11+R31 合并口径） | `scripts/lib/xlsx-reader.js` 分支 90.99%（212/233）→ **100.00%（251/251）**；`scripts/lib/release-utils.js` 98.21%（55/56）→ **100.00%（57/57）**；`conformal-cross-condition.js` 89.33% → **98.63%（72/73）**；`conformal-marginal-coverage.js` 91.39% → **99.00%（199/201）**；`conformal-round-aware.js` 87.32% → **94.20%（65/69）**；`conformal-round-transfer.js` 95.31% → **100.00%（61/61）**；`conformal-selection-transfer.js` 93.24% → **98.57%（69/70）**；`time-weighted-band.js` 86.87% → **100.00%（92/92）**；`prediction-band-coverage.js` 85.00% → **100.00%（18/18）**；`external-model-test.js` 76.06% → **100.00%（57/57）**；`parameter-precision.js` 74.55% → **100.00%（43/43）**；`claims-ledger.js` 87.10% → **100.00%（112/112）**；`deposit-structure.js` 66.67% → **97.64%（124/127）**；`lib/prediction-coverage.js` 97.11% → **98.31%（174/177）**；`lib/time-weighted-band.js` 100.00% → **100.00%（16/16）**；`validate-bw25113-expanded.js` 保持 **97.92%（94/96）**（剩余 2 个分支需完整基准运行，未新增子进程测试以免扩大分支分母）。 |
 | 测试结果 | Node 20.19.0 `npm test` **1025 pass / 0 fail / 2 skipped**（1027 tests，368.5 s）；Python 3.12 `pytest validation -q` **342 passed**（73.60 s）；`paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` 通过；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件；Core 7.32 MiB / Web 7.89 MiB）。 |
 | 动态工作流 | 4 条只读分线（sub:1 至 sub:4，报告 `~/.capy/work/r31/line-A.md` 至 `line-D.md`）→ 4 个独立复核（sub:5 至 sub:8，报告 `review-A.md` 至 `review-D.md`）→ thread 按复核修正并实现测试；共 8 个子代理。 |
-| 红线 | `git diff --name-only` 仅新增 11 个测试文件与 `docs/R31-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用版本 6.2.1 不变；未 push。 |
+| 红线 | `git diff --name-only` 仅新增 11 个测试文件与 `docs/archive/rounds/R31-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用版本 6.2.1 不变；未 push。 |
 | 未覆盖（记录） | 各脚本剩余分支均为死分支或需完整基准/异常运行才能触发，详见 §六；`validate-bw25113-expanded.js` 的 549（`runExpandedBenchmark` 主路径）与 79（空曲线列表）未覆盖；`lib/prediction-coverage.js` 的 183、393、408 在当前公开 API 下不可达。 |
 
 ---
@@ -126,7 +126,7 @@ node --test --experimental-test-coverage --test-timeout=600000 --test-concurrenc
 ## 六、红线核对
 
 - 应用版本 6.2.1 不变；验证程序版本不变；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 零改动。
-- 既有测试文件零改动；只新增 `scripts/tests/r31-*.test.js`、`scripts/benchmarks/tests/r31-*.test.js` 与 `docs/R31-optimization.md`。
+- 既有测试文件零改动；只新增 `scripts/tests/r31-*.test.js`、`scripts/benchmarks/tests/r31-*.test.js` 与 `docs/archive/rounds/R31-optimization.md`。
 - 不引入新依赖、不安装软件、不 push；本地提交已完成。
 - 新测试不依赖 `scripts/benchmarks/lib/cli.js`、不使用等号选项、不导入 R28 移除的导出、不断言 R14 已修复旧行为。
 
@@ -161,7 +161,7 @@ node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-de
 
 - 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r31`（分支 `r31-scripts-tests`，本地提交，未 push）。
 - 新增测试：11 个文件，46 项（见 §三）。
-- 文档：`docs/R31-optimization.md`（本文）。
+- 文档：`docs/archive/rounds/R31-optimization.md`（本文）。
 - 台账：`00-账本/R31-立项.md`、`00-账本/R31-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XFNJCRB27CZ8KHECEM8V.md`。
 - 调研与复核：`~/.capy/work/r31/line-A.md` 至 `line-D.md`、`review-A.md` 至 `review-D.md`。

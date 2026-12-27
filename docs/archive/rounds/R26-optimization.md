@@ -138,7 +138,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 
 | 红线 | 核对方式 | 结果 |
 | --- | --- | --- |
-| 不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` | `git diff --name-only` | 通过：`git diff --name-only` 只有 `package.json`；`git status --short` 只有 `package.json` 与 5 个新增文件（`docs/R26-optimization.md`、`scripts/node-test-reporter.js`、`scripts/run-node-tests.js`、`scripts/run-pytest-parallel.py`、`scripts/test-timings.json`）；`data/derived/external-model-test.json` 无改动 |
+| 不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` | `git diff --name-only` | 通过：`git diff --name-only` 只有 `package.json`；`git status --short` 只有 `package.json` 与 5 个新增文件（`docs/archive/rounds/R26-optimization.md`、`scripts/node-test-reporter.js`、`scripts/run-node-tests.js`、`scripts/run-pytest-parallel.py`、`scripts/test-timings.json`）；`data/derived/external-model-test.json` 无改动 |
 | 不改既有测试文件与断言/阈值 | `git diff --name-only` | 通过：无既有测试文件改动；`validation/tests/_tmp_convert_test.csv` 运行后不存在 |
 | 不加依赖 | `package.json` diff | 通过：只改 `test` 与新增 `test:python`，无依赖变化 |
 | 应用版本 6.2.1 | `npm run check:version` | 通过：应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0 |
@@ -185,7 +185,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 | `npm run check:syntax` | 通过：227 个 JavaScript 文件 |
 | `npm run build:core && npm run build:web && npm run audit:release` | 通过：real 33.82 s、user 28.24 s、sys 0.99 s；起始 load 25.03，结束 18.76；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 个文件；Core 7.32 MiB、Web 7.89 MiB；日志 `~/.capy/work/r26/after-build-audit.log` |
 | `git diff --name-only` | 只有 `package.json`；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件、`.github/workflows/` 改动 |
-| `git status --short` | `M package.json`；`?? docs/R26-optimization.md`、`scripts/node-test-reporter.js`、`scripts/run-node-tests.js`、`scripts/run-pytest-parallel.py`、`scripts/test-timings.json`；`data/derived/external-model-test.json` 无改动 |
+| `git status --short` | `M package.json`；`?? docs/archive/rounds/R26-optimization.md`、`scripts/node-test-reporter.js`、`scripts/run-node-tests.js`、`scripts/run-pytest-parallel.py`、`scripts/test-timings.json`；`data/derived/external-model-test.json` 无改动 |
 | 临时文件 | `validation/tests/_tmp_convert_test.csv` 运行后不存在 |
 
 ### 6.4 前后基准对比
@@ -200,7 +200,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 | Python 分片 | 单进程串行 | **4 片（`test_replicates.py` 单独一片）** | `--dry-run` 核对 |
 | 应用版本 | 6.2.1 | **6.2.1** | `check:version` 通过 |
 | scientific SHA-256 | `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` | `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` | `audit:release` 不变 |
-| Markdown 文件数 | 90 | **91**（新增 `docs/R26-optimization.md`） | `audit:release` |
+| Markdown 文件数 | 90 | **91**（新增 `docs/archive/rounds/R26-optimization.md`） | `audit:release` |
 
 ### 6.5 负载与锁说明
 
@@ -242,7 +242,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 八、交付物
 
-- 源码树（分支 `r26-test-speed`，基于 main @ `cbd94d2`）：`package.json`、`scripts/run-node-tests.js`、`scripts/node-test-reporter.js`、`scripts/test-timings.json`、`scripts/run-pytest-parallel.py`、`docs/R26-optimization.md`。
+- 源码树（分支 `r26-test-speed`，基于 main @ `cbd94d2`）：`package.json`、`scripts/run-node-tests.js`、`scripts/node-test-reporter.js`、`scripts/test-timings.json`、`scripts/run-pytest-parallel.py`、`docs/archive/rounds/R26-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R26-立项.md`、`R26-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FQTY0NRRTHVK5AAJWZJ.md`。
 - 基准与验证日志：`~/.capy/work/r26/`（`baseline-npm-test.log`、`baseline-pytest.log`、`baseline-node.json`、`after-npm-test.log`、`after-pytest.log`、`after-build-audit.log`、`subagent-1.json` 至 `subagent-13.json`）。

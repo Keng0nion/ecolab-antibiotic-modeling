@@ -44,6 +44,7 @@ Ecolab 分开维护三个版本面：
 ### 维护节奏
 
 - 依赖：项目当前无第三方运行时依赖；提高 Node 最低版本前先验证 CI/本地环境。
+- 测试：本地快速反馈用 `npm run test:fast` / `npm run test:python:fast`；发布与 CI 用完整集 `npm test` / `npm run test:python:full`（或串行 `pytest validation -q`）；入口、排除范围与预期耗时见 [测试入口](./test-suites.md)。
 - 文档：每个概念只保留一个主页面，其他页面链接引用。
 - 蓝图：只记录长期决策、边界和阶段状态，不复制用户指南。
 - 预算：产物字节预算变化必须有测量与理由，不能用提高上限掩盖意外膨胀。
@@ -58,6 +59,8 @@ Scientific core `2.0.0` and teaching model `1.0.0` remain unchanged. Application
 `data/raw/` stays out of the published build, but `data/raw/figshare-bw25113-growth-v1/acquisition.json` is tracked on purpose: `npm run audit:data` requires it, and the XLSX payloads next to it are optional local downloads. Never commit the workbooks; keep the manifest.
 
 For data updates: register provenance, license, conditions, intended use, and version; retain source checksums; use deterministic acquisition/extraction scripts; run `npm run audit:data`; update the data card and candidate review; regenerate the portfolio artifact when results may change; and run the release audit to exclude raw workbooks and tests. Download availability does not imply redistribution permission, unknown conditions must remain unknown, and OD measurements must retain OD semantics unless an independently validated conversion exists.
+
+For local feedback use `npm run test:fast` / `npm run test:python:fast`; releases and CI use the full suites `npm test` / `npm run test:python:full` (or serial `pytest validation -q`). See [test suites](./test-suites.md) for entries, exclusions and expected durations.
 
 ## 覆盖率门禁 / Coverage ratchet / カバレッジゲート
 

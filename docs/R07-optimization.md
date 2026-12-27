@@ -16,7 +16,7 @@
 | A 文档卫生 | 删除过期 `README-包说明.md`；`SOURCE-README.md` 为唯一包说明；新增 `docs/INDEX.md`（71 份文档 + R07/INDEX，按新人→使用者→验证者→维护者）；`expanded_coverage` v1–v4 移入 `validation/research_replication/archive/`（v5 留原位，结果文件未删）。 |
 | B1 覆盖率 vs 信息量 | **发现并修正 R06 阈值自由度 bug**：`r06_validation.py merge()` 误用 `F(1, m−4)` 而非 `F(1, n_groups−4)=F(1,17)`，m=5 的 1.000 是 `F(1,1)=161.45` 的假象；修正后 adaptive-eb 非 lod 按 m F 覆盖 0.949/0.951/0.948/0.946/0.942（联合 0.846/0.854/0.848/0.843/0.834）。另新增实际轮廓区间宽度/碰盒统计（seed 20261226，5 重复/单元，5 方法）：m=5 宽度仅略大于 m=40（log 宽度 0.79 vs 0.73，盒占比 0.107 vs 0.099），并非区间占满参数盒。 |
 | B2 ψmin / κ | ψmin 的相对 RMSE 约 8–10 **不随 m 下降**，由真值设置（ψmin=−0.4/−0.6 靠近 0 的浅曲线）与弱可识别导致的真全局边界解（约 20.9% 的 −0.4 拟合落在 ψmin=−20 下界）共同造成；κ 在 m=40 的 0.35→0.94 由真值 κ=0.5 的少数平坦脊解驱动，17 个代表性极端解用 100–200 个随机起点复拟合，SSE 相对改进最大 1.02e-12（不是优化器失败），轮廓区间覆盖真值。 |
-| B3 措辞 | “已发表参数 100% 落在区间内”改为“点估计复现度”，并明确不是区间覆盖率的独立验证；已同步 `REPORT.md`、`docs/R06-optimization.md`、`docs/R03-local-research.md` 与 R07 报告。 |
+| B3 措辞 | “已发表参数 100% 落在区间内”改为“点估计复现度”，并明确不是区间覆盖率的独立验证；已同步 `REPORT.md`、`docs/archive/rounds/R06-optimization.md`、`docs/R03-local-research.md` 与 R07 报告。 |
 | B4 验证范围 | `docs/limitations.md` 与本文新增“验证范围声明”：真实 time-kill 验证仅来自 Foerster 2016（淋病奈瑟菌，23 文件、9 药）；大肠杆菌 time-kill 真实数据验证尚未完成，相关结论仅由模拟支持。 |
 | C1/C2 参数盒标记 | `analyze` 在最优解贴盒时新增 `box_constrained: {参数: 'lower'|'upper'}`（自然尺度；无约束时不加键以保持 CLI 逐字节一致）；CLI stderr 与两阶段 UI 摘要表显示“估计值受参数盒限制，区间可能偏窄/偏宽”。Foerster 23 个文件中恰好 2 个触发（19_3 CX zMIC=lower、19_3 Gen ψmin=lower），其余 21 个不触发。 |
 | C3 放宽参数盒 | 只做实验不改默认：放宽后优化器压力测试失败率 0%→5.4%（gap >1e-6）、本次实跑平均耗时 423.0→875.1 ms/题；边际覆盖最多相差 0.0016（两格），联合覆盖逐格相同，点估计相对 RMSE 因远端边界解从 0.63–1.43 增至 5.92–31.34；真实数据 OLS 21/23→22/23 与 drc ≤1e-3，但 19_3 Gen 跑到新下界 −500（相对差 1.44）且最大相对差 0.78→4.62。**结论：不建议改默认盒**，用 `box_constrained` 提示与弱识别解释。 |
@@ -122,7 +122,7 @@ R06 `results/r06_per_parameter.csv` 与 `r06_trials.csv.gz` 的再分析（`r07_
 ### B3 “100% 落在区间内”改述为“点估计复现度”
 
 已将下列位置改为“点估计复现度”，并明确它不是区间覆盖率的独立验证：
-- `docs/R06-optimization.md` §4.6(c)；
+- `docs/archive/rounds/R06-optimization.md` §4.6(c)；
 - `docs/R03-local-research.md` R06 增补；
 - `docs/R07-optimization.md`（统一口径）。
 
@@ -211,7 +211,7 @@ R06 `results/r06_per_parameter.csv` 与 `r06_trials.csv.gz` 的再分析（`r07_
 - `19_3_2015_WT_CIP.txt` 0.078125 与 0.15625 mg/L 在 t=1 有未删失观测，是**有限 MLE**（斜率 −5.882/−7.269，与 R 斜率一致），但 σ 落到下界 1e-4、观测信息奇异，R `censReg` 返回 `NA` SE（这 8 个 R `se=NA` 行被跳过，不计入 246 的 SE 比较）。
 R06 报告把“R 返回 NA SE”的组误当成“Python unbounded”。R07 以实际运行结果为准并保留此更正。
 
-> **R08 注记（2026-12-25）**：`validation/datasets/foerster-2016-timekill-v1/README.md` 仍保留 R06 时期的旧表述（把 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5 列为无有限 MLE）。该文件被 `checksums.json` 哈希，为遵守“Foerster v1 内容与校验和不变”的约束，R08 不修改 v1 目录；以本节与 `docs/R08-optimization.md` 的更正为准。另：`checksums.json` 的 `"files": 2056` 实为 CSV 观测行数（`build_foerster_dataset.py` 写入 `len(rows)`），且 `published-parameter-mapping.json`、`LICENSE-NOTE.md` 不在 `sha256` 映射中；同样为保持 v1 校验和不变而未改动，记录为已知元数据问题。
+> **R08 注记（2026-12-25）**：`validation/datasets/foerster-2016-timekill-v1/README.md` 仍保留 R06 时期的旧表述（把 19_3 CIP 0.078/0.156 与 19_3 Gen 2.5 列为无有限 MLE）。该文件被 `checksums.json` 哈希，为遵守“Foerster v1 内容与校验和不变”的约束，R08 不修改 v1 目录；以本节与 `docs/archive/rounds/R08-optimization.md` 的更正为准。另：`checksums.json` 的 `"files": 2056` 实为 CSV 观测行数（`build_foerster_dataset.py` 写入 `len(rows)`），且 `published-parameter-mapping.json`、`LICENSE-NOTE.md` 不在 `sha256` 映射中；同样为保持 v1 校验和不变而未改动，记录为已知元数据问题。
 
 ### D4 全删失浓度（无有限 MLE）
 

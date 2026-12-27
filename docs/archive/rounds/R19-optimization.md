@@ -25,7 +25,7 @@
 ### 2.1 调研输入
 
 - **A 只读调研**（`~/.capy/work/r19/A/A-inventory.md`）：盘点 main 26 个测试模块 **261 collected**（修正基线：253 是 R09 合并前口径）、R11 待合并 4 个 Python 文件 69 项（rebase 后 330）、R10 待合并 29 项（290）；列出 R19 缺口与 main/R10 双跑缺陷（A 组 12 项、B 组 22 项）。
-- **R10（待合并）**：`worktrees/r10/docs/R10-optimization.md` 记录 profile 端点稳健性、Raue 诊断（opt-in）与数值守卫；R10 分支 `r10-optimization` 不在 main。R19 在 main 与 R10 分支上双跑复验 A 组 12 项（R10 已修）与 B 组 37 项（main 均复现；B24/B28/B36 的 3 行共 4 个子用例在 R10 上现象不同）。
+- **R10（待合并）**：`worktrees/r10/docs/archive/rounds/R10-optimization.md` 记录 profile 端点稳健性、Raue 诊断（opt-in）与数值守卫；R10 分支 `r10-optimization` 不在 main。R19 在 main 与 R10 分支上双跑复验 A 组 12 项（R10 已修）与 B 组 37 项（main 均复现；B24/B28/B36 的 3 行共 4 个子用例在 R10 上现象不同）。
 - **R11（待合并）**：`worktrees/r11/validation/tests/test_r11_engine_properties.py`（23 项）、`test_r11_accuracy_properties.py`（21 项）等是确定性边界/属性测试；R19 避免重复，改用带种子的随机循环与不同断言角度（尺度不变性、区间包含、JSON 严格序列化、确定性、随机删失/随机轨迹/随机参数组合）。
 - **D 编写子代理**：在 `test_r19_models_fuzz.py` 原 12 项基础上新增 11 项带种子模糊测试（共 23 项），并发现 `simulate_piecewise` 死循环等新缺陷（B23–B37）。
 - **探针脚本**：`~/.capy/work/r19/lead_probe*.py`、`r10_check*.py`、`A/inventory_probe*.py`（只读复现，不入库）。
@@ -212,7 +212,7 @@
   - `npm run check:version` → 通过（应用 6.2.1；Analysis 2.2.0；core 2.0.0；model 1.0.0）。
   - `npm run build:core && npm run build:web && npm run audit:release` → 通过（Core 7.32 MiB / Web 7.89 MiB；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件（加入本文档后已复跑通过；`~/.capy/work/r19/audit-release-after-doc.log`））。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
-- **红线核对**：`git status --short` 仅显示 3 个新增文件（`validation/tests/test_r19_engine_fuzz.py`、`validation/tests/test_r19_models_fuzz.py`、`docs/R19-optimization.md`；`git diff --name-only` 为空，无既有文件改动）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动；既有测试文件零改动；应用版本 6.2.1、验证程序 1.7.0 不变。
+- **红线核对**：`git status --short` 仅显示 3 个新增文件（`validation/tests/test_r19_engine_fuzz.py`、`validation/tests/test_r19_models_fuzz.py`、`docs/archive/rounds/R19-optimization.md`；`git diff --name-only` 为空，无既有文件改动）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动；既有测试文件零改动；应用版本 6.2.1、验证程序 1.7.0 不变。
 
 ---
 

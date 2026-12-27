@@ -3,7 +3,7 @@
 日期：2026-12-26（JST）　·　应用版本保持 `6.2.1`　·　验证程序版本不变（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r33`（分支 `r33-models-tests`，基于 `origin/main @ b0554060d34c0f2ca618a7f05d210f6d8a3a73c1`；已用 `git ls-remote origin main` 复验远程 main HEAD 一致）
 线程：`jam_01MAQ0XGC80JBRRD9G4ZVPFDFY`
-范围：只新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`（3 个文件、**24 项**）与 `docs/R33-optimization.md`；补 `validation/models` 其余 6 个模块（`profile.py`、`observation.py`、`regoes_logistic.py`、`growth_curves.py`、`curve_meta.py`、`registry.py`）的分支、边界与错误路径测试。
+范围：只新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`（3 个文件、**24 项**）与 `docs/archive/rounds/R33-optimization.md`；补 `validation/models` 其余 6 个模块（`profile.py`、`observation.py`、`regoes_logistic.py`、`growth_curves.py`、`curve_meta.py`、`registry.py`）的分支、边界与错误路径测试。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；不改实现；不引入新依赖；不 push；本地提交可以；发现真实缺陷只记录，不把缺陷写成应然断言。
 
 ---
@@ -171,7 +171,7 @@
 | `validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`）。 |
 | `npm run check:version` | 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）。 |
 | `npm run build:core && npm run build:web && npm run audit:release` | 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件；`dist/release-manifest.sha256` 生成；`~/.capy/work/r33/build-audit-release.log`）。注：未构建时直接运行 `npm run audit:release` 会因缺少 `dist/core` 失败，先构建后通过。 |
-| 红线核对 | `git status` 仅 3 个新增测试文件与 `docs/R33-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用版本 6.2.1 不变；未 push；未安装软件或引入依赖；`dist/` 已被 `.gitignore` 忽略。 |
+| 红线核对 | `git status` 仅 3 个新增测试文件与 `docs/archive/rounds/R33-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用版本 6.2.1 不变；未 push；未安装软件或引入依赖；`dist/` 已被 `.gitignore` 忽略。 |
 
 ---
 
@@ -235,7 +235,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 八、交付物
 
-- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r33`（分支 `r33-models-tests`，本地提交，不 push）：新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`、`docs/R33-optimization.md`。
+- 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r33`（分支 `r33-models-tests`，本地提交，不 push）：新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`、`docs/archive/rounds/R33-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R33-立项.md`、`R33-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XGC80JBRRD9G4ZVPFDFY.md`。
 - 测量与日志：`~/.capy/work/r33/`（`branchcover.py`、`baseline-existing.json`、`baseline-r11.json`、`branch-baseline-r11-v2.json`、`after-r11-r33.json`、`after-branch-r11-r33.json`、`pytest-full.log`、`build-audit-release.log`、`reading-L1.json` 至 `reading-L3.json`、`review-R1.json` 至 `review-R3.json`、`test-review-V1.json` 至 `test-review-V3.json` 等）。
