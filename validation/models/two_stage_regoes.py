@@ -353,6 +353,72 @@ def _ols_robust_variance(t, y, resid, s2, se_method):
     return float(V[1, 1])
 
 
+_TOBIT_MAXITER = 4000
+_TOBIT_FTOL = 1e-15
+_TOBIT_GTOL = 1e-12
+_TOBIT_LNSRCH_GRAD_TOL = 1e-8
+_TOBIT_LNSRCH_OBJ_TOL = 1e-12
+_TOBIT_LNSRCH_NEWTON_TOL = 1e-12
+_TOBIT_NONCONVERGED = ('tobit_maxiter', 'tobit_lnsrch')
+
+
+def _tobit_projected_gradient_norm(x, grad, bounds):
+    """Max-abs projected gradient norm for a box-constrained fit."""
+    x = np.asarray(x, float)
+    pg = np.asarray(grad, float).copy()
+    for i, (lo, hi) in enumerate(bounds):
+        if x[i] <= lo + 1e-12 and pg[i] > 0:
+            pg[i] = 0.0
+        elif x[i] >= hi - 1e-12 and pg[i] < 0:
+            pg[i] = 0.0
+    return float(np.max(np.abs(pg))) if pg.size else 0.0
+
+
+def _tobit_relative_objective_change(fun, prev_fun):
+    """Relative change between the last two accepted objective values."""
+    if prev_fun is None or not np.isfinite(prev_fun) or not np.isfinite(fun):
+        return float('inf')
+    return float(abs(fun - prev_fun) / max(abs(fun), abs(prev_fun), 1.0))
+
+
+def _tobit_relative_newton_decrement(grad, cov, fun):
+    """Predicted remaining decrease 0.5 g' H^{-1} g relative to max(|f|, 1)."""
+    g = np.asarray(grad, float)
+    dec = float(0.5 * g @ cov @ g)
+    if not np.isfinite(dec) or dec < 0:
+        return float('inf')
+    return float(dec / max(abs(fun), 1.0))
+
+
+def _classify_tobit_status(success, status_code, message, grad_norm, rel_obj_change,
+                           newton_rel, se_ok):
+    """Map an L-BFGS-B result to the Tobit status vocabulary.
+
+    ``tobit``: converged (success, or line-search termination whose projected
+    gradient norm, relative objective change or relative Newton decrement is
+    within tolerance); ``tobit_lnsrch``: line-search/abnormal termination not
+    within tolerance; ``tobit_maxiter``: iteration/evaluation limit reached;
+    ``tobit_singular``: observed information singular (takes precedence).
+    """
+    if not se_ok:
+        return 'tobit_singular'
+    if success:
+        return 'tobit'
+    msg = str(message or '').upper()
+    if status_code == 1 or 'ITERATIONS REACHED LIMIT' in msg or 'EVALUATIONS' in msg:
+        return 'tobit_maxiter'
+    if (grad_norm <= _TOBIT_LNSRCH_GRAD_TOL
+            or rel_obj_change <= _TOBIT_LNSRCH_OBJ_TOL
+            or newton_rel <= _TOBIT_LNSRCH_NEWTON_TOL):
+        return 'tobit'
+    return 'tobit_lnsrch'
+
+
+def _tobit_nonconverged(status):
+    """True for statuses that did not converge (iteration limit or line search)."""
+    return status in _TOBIT_NONCONVERGED
+
+
 def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4):
     """Left-censored normal (Tobit) regression of y on t.
 
@@ -363,6 +429,15 @@ def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4
     observation above the smallest time is censored the likelihood is monotone
     in the slope and there is no finite MLE: the function returns
     status='unbounded' with slope=None and se=None (never a silent fit).
+
+    status is 'ols' for uncensored data, 'unbounded' for no finite MLE,
+    'failed' when no start gives a finite objective, 'tobit_singular' when the
+    observed information gives no positive slope variance, 'tobit_maxiter' when
+    L-BFGS-B reaches its iteration/evaluation limit, 'tobit_lnsrch' when the
+    line search terminates abnormally outside the convergence tolerances, and
+    'tobit' when the fit converged (including line-search termination whose
+    projected gradient norm, relative objective change or relative Newton
+    decrement is within tolerance).
 
     se_method='observed' (default) uses the observed-information standard error
     and leaves the output unchanged.  Opt-in robust standard errors are available
@@ -450,13 +525,27 @@ def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4
     coef = np.linalg.lstsq(A, np.where(cens, lod, y), rcond=None)[0]
     starts = [(coef[0], coef[1], np.log(0.4)), (coef[0], -0.5, np.log(0.4)),
               (coef[0], -2.0, np.log(0.4)), (coef[0], -0.05, np.log(0.4))]
+    bounds = [(-30, 30), (-50, 50), (np.log(sigma_floor), np.log(20))]
     best = None
+    best_history = None
     for s0 in starts:
-        res = minimize(lambda p: _tobit_nll_grad(p, t, y, cens, lod), np.array(s0), jac=True,
-                       method='L-BFGS-B', bounds=[(-30, 30), (-50, 50), (np.log(sigma_floor), np.log(20))],
-                       options=dict(maxiter=4000, ftol=1e-15, gtol=1e-12))
+        last_fun = [None]
+        history = []
+
+        def objective(p, last_fun=last_fun):
+            f, g = _tobit_nll_grad(p, t, y, cens, lod)
+            last_fun[0] = f
+            return f, g
+
+        def record(xk, history=history, last_fun=last_fun):
+            history.append(last_fun[0])
+
+        res = minimize(objective, np.array(s0), jac=True, method='L-BFGS-B', bounds=bounds,
+                       options=dict(maxiter=_TOBIT_MAXITER, ftol=_TOBIT_FTOL, gtol=_TOBIT_GTOL),
+                       callback=record)
         if np.isfinite(res.fun) and (best is None or res.fun < best.fun):
             best = res
+            best_history = history
     if best is None or not np.isfinite(best.fun):
         out = dict(slope=None, se=None, residual_variance=None, df=n - 2, n=n,
                    n_censored=int(cens.sum()), status='failed', log_sigma=None)
@@ -481,9 +570,21 @@ def tobit_slope(t, y, censored, lod=None, se_method='observed', sigma_floor=1e-4
     if not se_ok:
         vb = float('nan')
     sigma2 = float(np.exp(2.0 * x0[2]))
-    status = 'tobit' if best.success else 'tobit_maxiter'
     if not se_ok:
         status = 'tobit_singular'
+    elif best.success:
+        status = 'tobit'
+    else:
+        grad = getattr(best, 'jac', None)
+        if grad is None:
+            grad = _tobit_nll_grad(x0, t, y, cens, lod)[1]
+        grad = np.asarray(grad, float)
+        grad_norm = _tobit_projected_gradient_norm(x0, grad, bounds)
+        prev_fun = best_history[-2] if best_history is not None and len(best_history) >= 2 else None
+        rel_obj_change = _tobit_relative_objective_change(best.fun, prev_fun)
+        newton_rel = _tobit_relative_newton_decrement(grad, cov, best.fun)
+        status = _classify_tobit_status(False, best.status, best.message, grad_norm,
+                                        rel_obj_change, newton_rel, True)
     out = dict(slope=float(x0[1]), se=(float(np.sqrt(vb)) if se_ok else None),
                residual_variance=sigma2, df=n - 2, n=n, n_censored=int(cens.sum()),
                status=status, log_sigma=float(x0[2]))
@@ -586,15 +687,15 @@ def _stage_one_tobit(rows, on_unbounded='raise', se_method='observed', guard='no
         elif guard == 'drop_high_cens':
             drop = frac >= max_censored_fraction
         elif guard == 'drop_maxiter':
-            drop = status == 'tobit_maxiter'
+            drop = _tobit_nonconverged(status)
         elif guard == 'drop_degenerate':
-            drop = sigma_bound or status == 'tobit_maxiter' or (rv is not None and rv <= rv_threshold)
+            drop = sigma_bound or _tobit_nonconverged(status) or (rv is not None and rv <= rv_threshold)
         elif guard == 'drop_sigma_bound_or_high_cens':
             drop = sigma_bound or frac >= max_censored_fraction
         elif guard == 'drop_rv':
             drop = rv is not None and rv <= rv_threshold
         elif guard == 'drop_rv_or_maxiter':
-            drop = (rv is not None and rv <= rv_threshold) or status == 'tobit_maxiter'
+            drop = (rv is not None and rv <= rv_threshold) or _tobit_nonconverged(status)
         elif guard == 'drop_rv_or_high_cens':
             drop = (rv is not None and rv <= rv_threshold) or frac >= max_censored_fraction
         if drop:
@@ -638,7 +739,9 @@ def stage_one(rows, censoring='ols', on_unbounded='raise', tobit_se='observed', 
     (none/drop_sigma_bound/drop_high_cens/drop_maxiter/drop_degenerate/
     drop_sigma_bound_or_high_cens/drop_rv/drop_rv_or_maxiter/drop_rv_or_high_cens),
     sigma_floor, max_censored_fraction and rv_threshold only apply to
-    censoring='tobit'; the default path is unchanged.
+    censoring='tobit'; the default path is unchanged.  drop_maxiter (and the
+    maxiter clause of drop_degenerate/drop_rv_or_maxiter) drops non-converged
+    fits, i.e. status tobit_maxiter or tobit_lnsrch.
     """
     if censoring not in ('ols', 'tobit'):
         raise ValueError("censoring must be 'ols' or 'tobit'")
