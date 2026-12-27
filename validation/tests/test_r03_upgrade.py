@@ -71,9 +71,31 @@ def test_fixture_generator_is_deterministic():
 
     from validation.research_replication.make_r03_fixtures import write_fixture
 
+    # Byte equality is not a cross-platform invariant: the generator writes
+    # full-precision repr(float(...)) values whose last digit can differ by one
+    # ulp between libm/BLAS builds (expit/log in predict(), normal draws, and
+    # geomspace), while csv.writer's CRLF line endings are identical everywhere.
+    # Compare the parsed rows instead: text columns must match exactly and
+    # numeric columns must agree to rel=1e-12 (1 ulp is ~2e-16 relative, so this
+    # still catches any change in seed, formula, or RNG stream).
+    cases = (
+        ("r03_synthetic_wide.csv", np.r_[0.0, np.geomspace(0.03, 30.0, 20)], np.linspace(0.0, 2.0, 12), 0.03, 20261219),
+        ("r03_synthetic_large.csv", np.r_[0.0, np.geomspace(0.03, 30.0, 29)], np.linspace(0.0, 1.5, 8), 0.03, 20261220),
+    )
     with tempfile.TemporaryDirectory() as tmp:
-        write_fixture(Path(tmp) / "wide.csv", np.r_[0.0, np.geomspace(0.03, 30.0, 20)], np.linspace(0.0, 2.0, 12), 0.03, 20261219)
-        assert (Path(tmp) / "wide.csv").read_bytes() == (DATASETS / "r03_synthetic_wide.csv").read_bytes()
+        for name, concentrations, times, sd, seed in cases:
+            generated = Path(tmp) / name
+            write_fixture(generated, concentrations, times, sd, seed)
+            with generated.open(newline="") as fh:
+                got = list(csv.reader(fh))
+            with (DATASETS / name).open(newline="") as fh:
+                want = list(csv.reader(fh))
+            assert got[0] == want[0]
+            assert len(got) == len(want)
+            for row_got, row_want in zip(got[1:], want[1:]):
+                assert row_got[0] == row_want[0] and row_got[4] == row_want[4]
+                for col in (1, 2, 3):
+                    assert float(row_got[col]) == pytest.approx(float(row_want[col]), rel=1e-12, abs=1e-12)
 
 
 def test_expanded_coverage_uses_production_weights():

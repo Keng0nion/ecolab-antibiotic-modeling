@@ -64,9 +64,16 @@ def test_tobit_slope_explicit_lod_scalar_and_array_agree():
     scalar = tobit_slope(t, y, cens, lod=2.0)
     array = tobit_slope(t, y, cens, lod=[2.0] * len(t))
     assert scalar == array
-    assert scalar["status"] == "tobit"
+    # L-BFGS-B can stop with ABNORMAL line-search termination at the optimum on
+    # some platforms (last-ulp differences in the normal draws); the legacy
+    # status vocabulary labels that tobit_maxiter rather than tobit.  Accept
+    # either converged-fit label and verify the estimates are the expected MLE.
+    assert scalar["status"] in ("tobit", "tobit_maxiter")
     assert scalar["n_censored"] == int(cens.sum())
     assert np.isfinite(scalar["slope"]) and scalar["se"] is not None and scalar["se"] > 0
+    assert scalar["residual_variance"] is not None and scalar["residual_variance"] > 0
+    assert scalar["slope"] == pytest.approx(-0.6064119631113265, rel=1e-6)
+    assert scalar["se"] == pytest.approx(0.0435063803683706, rel=1e-6)
 
 
 def test_tobit_slope_accepts_integer_censoring_flags():
@@ -75,7 +82,10 @@ def test_tobit_slope_accepts_integer_censoring_flags():
     y = np.maximum(5.0 - 0.6 * t + rng.normal(0.0, 0.25, len(t)), 2.0)
     cens = (y <= 2.0).astype(int)
     out = tobit_slope(t, y, cens)
-    assert out["status"] == "tobit" and out["n_censored"] == int(cens.sum())
+    bool_out = tobit_slope(t, y, cens.astype(bool))
+    assert out["status"] in ("tobit", "tobit_maxiter") and out["n_censored"] == int(cens.sum())
+    assert out["slope"] == pytest.approx(bool_out["slope"], rel=1e-12)
+    assert out["se"] == pytest.approx(bool_out["se"], rel=1e-12)
 
 
 # --------------------------------------------------------------------------- #

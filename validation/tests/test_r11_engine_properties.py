@@ -374,7 +374,9 @@ def test_observation_profile_boundary_constraints_and_scipy_divergence():
     assert scipy_layer.baseline_od == pytest.approx(0.0, abs=1e-12)
     assert scipy_layer.scale_od == pytest.approx(0.5, abs=1e-12)
     assert scipy_layer.active_constraint == "baselineOd_lower_bound"
-    assert latent_fraction(-1.0, 9.0) == 1e-10
+    # 10**-10 is not exactly representable and libm pow can differ by 1 ulp
+    # across platforms (~1.3e-26 relative), so compare with rel=1e-12.
+    assert latent_fraction(-1.0, 9.0) == pytest.approx(1e-10, rel=1e-12)
     assert np.allclose(latent_fraction(np.array([8.0, 9.0, 9.0]), 9.0), [0.1, 1.0, 1.0])
     with pytest.raises(ValueError):
         latent_fraction(np.array([9.0, 10.0]), 9.0)

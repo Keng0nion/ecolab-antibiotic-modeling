@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import platform
 import sys
 import warnings
 from pathlib import Path
@@ -319,7 +320,17 @@ BASELINE_ALGEBRAIC_SYNTH = [
 
 BASELINE_FULL_STARTS_COUNT = 26
 
-PINNED_ENV = (np.__version__, __import__("scipy").__version__) == ("1.26.4", "1.13.1")
+LOCKED_STACK = (np.__version__, __import__("scipy").__version__) == ("1.26.4", "1.13.1")
+# The full-JSON SHA-256 baselines were recorded on macOS arm64 with the locked
+# NumPy 1.26.4 / SciPy 1.13.1 stack; other OS/arch combinations produce
+# different last digits in the serialized floats, so the byte-level pin only
+# runs on the recording platform.  The 1e-9 numeric tests below cover other
+# platforms running the same locked stack.
+PINNED_ENV = (
+    platform.system() == "Darwin"
+    and platform.machine() == "arm64"
+    and LOCKED_STACK
+)
 BASELINE_R02_JSON_SHA = {
     "OLS": "7eb0a039eddf75fcab6371e182d6b5f0aece398e0a39f41c99c9d6fe8813d304",
     "WLS": "193bc187921bbd0b11b091fa20d86268cf5bd1c5da0f42d1d3a98f3dd339fc8b",
@@ -1069,7 +1080,10 @@ def test_box_bounds_are_read_dynamically(r02_ols, monkeypatch):
         ts.L, ts.H = old_L, old_H
 
 
-@pytest.mark.skipif(not PINNED_ENV, reason="full JSON SHA pinned to NumPy 1.26.4 / SciPy 1.13.1")
+@pytest.mark.skipif(
+    not PINNED_ENV,
+    reason="full JSON SHA pinned to macOS arm64 + NumPy 1.26.4 / SciPy 1.13.1",
+)
 def test_analyze_r02_full_json_sha_pinned(r02_analysis):
     results, _counts = r02_analysis
     for method in METHODS:
@@ -1077,10 +1091,76 @@ def test_analyze_r02_full_json_sha_pinned(r02_analysis):
         assert hashlib.sha256(text.encode()).hexdigest() == BASELINE_R02_JSON_SHA[method]
 
 
-@pytest.mark.skipif(not PINNED_ENV, reason="full JSON SHA pinned to NumPy 1.26.4 / SciPy 1.13.1")
+@pytest.mark.skipif(
+    not PINNED_ENV,
+    reason="full JSON SHA pinned to macOS arm64 + NumPy 1.26.4 / SciPy 1.13.1",
+)
 def test_profile_full_json_sha_pinned(latent_fit):
     _parameters, _dataset, fit, profiles = latent_fit
     fit_text = json.dumps(fit, sort_keys=True, allow_nan=False)
     prof_text = json.dumps(profiles, sort_keys=True, allow_nan=False)
     assert hashlib.sha256(fit_text.encode()).hexdigest() == BASELINE_PROFILE_JSON_SHA["fit"]
     assert hashlib.sha256(prof_text.encode()).hexdigest() == BASELINE_PROFILE_JSON_SHA["profile"]
+
+
+@pytest.mark.skipif(
+    not LOCKED_STACK,
+    reason="1e-9 cross-platform numeric baseline calibrated for NumPy 1.26.4 / SciPy 1.13.1",
+)
+def test_analyze_r02_key_numbers_cross_platform(r02_analysis):
+    """Cross-platform companion to the full-JSON SHA pin: key numbers within 1e-9 relative."""
+    results, _counts = r02_analysis
+    for method in METHODS:
+        r = results[method]
+        expected = BASELINE_ANALYZE[method]
+        assert r["status"] == expected["status"]
+        assert r["sse"] == pytest.approx(expected["sse"], rel=1e-9, abs=1e-15)
+        for name in NAMES:
+            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=1e-9, abs=1e-15)
+            iv = r["profile_intervals"][name]
+            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=1e-9, abs=1e-15)
+            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=1e-9, abs=1e-15)
+        for key in ("q_statistic", "i_squared", "tau2_dl", "tau2_reml"):
+            # near-zero variance components can sit on the boundary (0 vs ~5e-9),
+            # so keep the 1e-8 absolute floor used by the existing baseline test
+            assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=1e-9, abs=1e-8)
+        for key in ("r_squared", "residual_standard_error", "aic", "bic"):
+            assert r["diagnostics"][key] == pytest.approx(expected["diagnostics"][key], rel=1e-9, abs=1e-15)
+        inf = r["inference"]
+        assert inf["jacobian_rank"] == expected["inference"]["jacobian_rank"]
+        assert inf["jacobian_condition_number"] == pytest.approx(
+            expected["inference"]["jacobian_condition_number"], rel=1e-9, abs=1e-15)
+        assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=1e-9, abs=1e-15)
+        for name in NAMES:
+            assert inf["hc3_factors"][name] == pytest.approx(
+                expected["inference"]["hc3_factors"][name], rel=1e-9, abs=1e-15)
+        assert r["shrinkage"] == pytest.approx(expected["shrinkage"], rel=1e-9, abs=1e-15)
+
+
+@pytest.mark.skipif(
+    not LOCKED_STACK,
+    reason="1e-9 cross-platform numeric baseline calibrated for NumPy 1.26.4 / SciPy 1.13.1",
+)
+def test_profile_key_numbers_cross_platform(latent_fit):
+    """Cross-platform companion to the full-JSON SHA pin: key numbers within 1e-9 relative."""
+    _parameters, _dataset, fit, profiles = latent_fit
+    expected_fit = BASELINE_LATENT_FIT
+    assert fit["status"] == "FIT_COMPLETED" and fit["converged"] is True
+    assert fit["parameters"][PSI_MAX] == pytest.approx(expected_fit["parameters"][PSI_MAX], rel=1e-9)
+    assert fit["parameters"][LOG10_N0] == pytest.approx(expected_fit["parameters"][LOG10_N0], rel=1e-9)
+    assert fit["sumSquaredError"] == pytest.approx(expected_fit["sumSquaredError"], rel=1e-9)
+    assert fit["negativeLogLikelihood"] == pytest.approx(expected_fit["negativeLogLikelihood"], rel=1e-9)
+    assert fit["nuisance"]["baselineOd"] == pytest.approx(expected_fit["nuisance"]["baselineOd"], rel=1e-9)
+    assert fit["nuisance"]["scaleOd"] == pytest.approx(expected_fit["nuisance"]["scaleOd"], rel=1e-9)
+    assert fit["nuisance"]["activeConstraint"] == expected_fit["nuisance"]["activeConstraint"]
+    assert fit["metrics"]["macroRmse"] == pytest.approx(expected_fit["macroRmse"], rel=1e-9)
+    expected_profile = BASELINE_LATENT_PROFILE
+    assert profiles["status"] == expected_profile["status"]
+    for name in LATENT_PARAMETER_NAMES:
+        got = profiles["parameters"][name]
+        want = expected_profile["parameters"][name]
+        assert got["status"] == want["status"]
+        assert got["identifiability"]["status"] == want["identifiability"]
+        for key in ("profileCompatibleRange95", "gridOnlyRange95"):
+            assert got[key]["lower"] == pytest.approx(want[key]["lower"], rel=1e-9)
+            assert got[key]["upper"] == pytest.approx(want[key]["upper"], rel=1e-9)
