@@ -59,6 +59,8 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 ```bash
 npm start
 npm run dev
+npm run test:fast
+npm run test:full
 npm run test:release
 npm run build
 npm run build:public
@@ -503,7 +505,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 另有一个独立的 [Python 验证程序](./validation/README.md)：它从方程重新实现科学核心，用 SciPy 独立拟合（训练集与开发集各拟一次）、模拟参数恢复与轮廓似然求根，并把结果与 JavaScript 记录值逐项比对；另在独立种子的模拟数据上校准并实测 95% 轮廓区间的覆盖率，并把同一模型拟合到第二份独立发表的 BW25113 数据集（5 种培养基）做跨研究验证。它检验的是跨语言数值与统计可复现性，不扩大上述任何科学结论。
 
-`npm test` 运行全量；`npm run test:release` 运行发布子集；`npm run audit:release` 检查现有构建产物；`npm run check:reproducible` 独立验证重复构建。软件测试不能证明菌株/培养条件匹配、实验泛化、置信覆盖率或临床有效性；历史执行结果和未完成的人工浏览器/可访问性/性能验证见 [发布检查表](./docs/release-checklist.md)。
+`npm test`（与 `npm run test:full` 相同）运行完整集；`npm run test:fast` 运行快速集（约 15–25 秒）；Python 侧对应 `npm run test:python:fast` / `npm run test:python:full`；`npm run test:release` 运行发布子集；`npm run audit:release` 检查现有构建产物；`npm run check:reproducible` 独立验证重复构建。快速集/完整集的排除范围、预期耗时与 `release.test.js` 拆分说明见 [测试入口](./docs/test-suites.md)。软件测试不能证明菌株/培养条件匹配、实验泛化、置信覆盖率或临床有效性；历史执行结果和未完成的人工浏览器/可访问性/性能验证见 [发布检查表](./docs/release-checklist.md)。
 
 首次读代码建议依次看：
 

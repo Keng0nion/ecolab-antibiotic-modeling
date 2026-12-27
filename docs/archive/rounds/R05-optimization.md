@@ -1,6 +1,6 @@
 # R05：全代码复审与两阶段引擎强度优化（不新增功能）
 
-> **R08 勘误（2026-12-25）**：本文件 §五 的覆盖率表由 `validation/research_replication/r05_validation.py` 的 `merge()` 计算，当时误用 `F(1, m−4)`（m 为时间点数）作为阈值自由度，而非 `F(1, n_groups−4)=F(1,17)`；m=5 时用了 `F(1,1)=161.45`（正确 `F(1,17)=4.4513`）。同时 `tau2_dl` 分母为截距式 `Σa−Σa²/Σa`，与生产 `_heterogeneity` 的回归式 `Σ a_i(1−h_ii)` 不一致。R08 已修正脚本（`_fcrit()`、`_dl_denominator()`），但未重跑 8,000 数据集；本文件历史表保留不改写，覆盖率结论请以 R06/R07 修正后的结果为准（`docs/R07-optimization.md` §B1、§D5）。R08 修正脚本重算结果见 `00-账本/R05-重算-2026-12-25.md`（只读台账，不在仓库）：adaptive-eb 整体 F 0.9499、mHK 0.9684、tau F 0.9267、联合 F 0.7925–0.8750；DL 分母修正后 tau2_dl 均值 0.006966→0.008452（+21.3%）。DL τ² 的现行口径见 `docs/R06-optimization.md` 与 `validation/models/two_stage_regoes.py` 的 `_heterogeneity`。
+> **R08 勘误（2026-12-25）**：本文件 §五 的覆盖率表由 `validation/research_replication/r05_validation.py` 的 `merge()` 计算，当时误用 `F(1, m−4)`（m 为时间点数）作为阈值自由度，而非 `F(1, n_groups−4)=F(1,17)`；m=5 时用了 `F(1,1)=161.45`（正确 `F(1,17)=4.4513`）。同时 `tau2_dl` 分母为截距式 `Σa−Σa²/Σa`，与生产 `_heterogeneity` 的回归式 `Σ a_i(1−h_ii)` 不一致。R08 已修正脚本（`_fcrit()`、`_dl_denominator()`），但未重跑 8,000 数据集；本文件历史表保留不改写，覆盖率结论请以 R06/R07 修正后的结果为准（`docs/R07-optimization.md` §B1、§D5）。R08 修正脚本重算结果见 `00-账本/R05-重算-2026-12-25.md`（只读台账，不在仓库）：adaptive-eb 整体 F 0.9499、mHK 0.9684、tau F 0.9267、联合 F 0.7925–0.8750；DL 分母修正后 tau2_dl 均值 0.006966→0.008452（+21.3%）。DL τ² 的现行口径见 `docs/archive/rounds/R06-optimization.md` 与 `validation/models/two_stage_regoes.py` 的 `_heterogeneity`。
 
 日期：2026-12-20　·　验证程序 `1.2.0 → 1.3.0`　·　应用版本保持 `6.2.1`
 范围：`validation/models/two_stage_regoes.py`（核心引擎）、`validation/tests/test_r05_optimization.py`、
@@ -33,7 +33,7 @@
 | 13 | `src/analysis/likelihood.js`、`random.js` | Cephes 对数空间正态尾概率、xoshiro128**+SplitMix32 确定性子流：复审未发现数值或可复现性问题 | — | 无需改动 |
 | 14 | `docs/coverage-report.md`、`.github/workflows` | 覆盖率门禁为 report-only，未在 CI 拦截；未把未加载文件计为 0% | 低 | 记录，未改（工程治理项） |
 | 15 | `validation/models/curve_meta.py` | 曲线级合并已有 DL/REML/HKSJ；两阶段回归此前没有对应的小样本/异方差校正 | — | 本轮在 #5 中补齐并统一术语 |
-| 16 | `docs/R04-optimization.md` 第 63 行 | 正文仍含 `claims-ledger` 检查的两个历史数字字面量，交付的 R03.3 源码树 `npm test` 因此有 **1 项失败**（`quoting a superseded number...`；基线 `checkDocs` 返回 3 条告警） | 中（交付回归） | **已修**：改写为不含字面量的描述，`claims-ledger.test.js` 7/7 通过 |
+| 16 | `docs/archive/rounds/R04-optimization.md` 第 63 行 | 正文仍含 `claims-ledger` 检查的两个历史数字字面量，交付的 R03.3 源码树 `npm test` 因此有 **1 项失败**（`quoting a superseded number...`；基线 `checkDocs` 返回 3 条告警） | 中（交付回归） | **已修**：改写为不含字面量的描述，`claims-ledger.test.js` 7/7 通过 |
 
 > 说明：`src/` 下的教学核心、分析引擎 2.2.0 与 `data/examples/ecolab-stage6-research-6.2.1.*` 是 6.2.1 的冻结契约，
 > 改动会破坏逐字节复现与回放（`docs/data-license-note.md`）。因此本轮对 `src/` 只改两阶段研究界面
@@ -203,7 +203,7 @@
 
 - `analyze` 单方法在 r02 夹具上约 **0.19–0.22 s**（R04 约 0.20–0.24 s；含 16 起点、完整轮廓+HKSJ 区间、留一影响诊断与 REML 异质性）。
   轮廓/诊断全部复用缓存；相比 R04 未增加数量级开销。
-- 既有 160 项 Python 测试全部通过；新增 23 项 R05 测试（合计 183 项，32.7 s）。Node 全量 **988 通过 / 0 失败**（修正交付包 `docs/R04-optimization.md` 既有的 claims-ledger 字面量告警后重跑；见 §一 #16）。`METHODS`、输出既有键、`profiles`/`grid_compatible` 语义不变。（以上为 R05 当时测试口径；当前基线见 `validation/README.md` 与 `docs/R08-optimization.md`。）
+- 既有 160 项 Python 测试全部通过；新增 23 项 R05 测试（合计 183 项，32.7 s）。Node 全量 **988 通过 / 0 失败**（修正交付包 `docs/archive/rounds/R04-optimization.md` 既有的 claims-ledger 字面量告警后重跑；见 §一 #16）。`METHODS`、输出既有键、`profiles`/`grid_compatible` 语义不变。（以上为 R05 当时测试口径；当前基线见 `validation/README.md` 与 `docs/archive/rounds/R08-optimization.md`。）
 - 界面导出的 JSON 为加性字段；`local_research_server.py` 无需改动。
 
 ## 九、局限与后续

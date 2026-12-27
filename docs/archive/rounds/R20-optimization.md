@@ -144,7 +144,7 @@ CSV 自动嗅探与显式 `--format csv`；零 metadata 在 import 前拒绝、�
 - **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin`）：新增 20 个测试文件单独运行 **147 pass / 0 fail / 0 skipped**（约 1.4 s）；`npm test` → **1126 pass / 0 fail / 2 skipped**（1128 tests，479.6 s，`~/.capy/work/r20/after-npm-test.log`）；全量覆盖率运行 **1128 tests / 1126 pass / 0 fail / 2 skipped**（659.1 s，`~/.capy/work/r20/after-coverage.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件；Core 7.32 MiB / Web 7.89 MiB）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **261 passed**（91.76 s）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
-- **红线核对**：`git diff --stat` 与 `git diff --cached --stat` 为空；`git status --short` 仅 21 个未跟踪文件（20 个 `r20-*.test.js` 与 `docs/R20-optimization.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；应用版本 6.2.1、验证程序 1.6.0 不变。
+- **红线核对**：`git diff --stat` 与 `git diff --cached --stat` 为空；`git status --short` 仅 21 个未跟踪文件（20 个 `r20-*.test.js` 与 `docs/archive/rounds/R20-optimization.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；应用版本 6.2.1、验证程序 1.6.0 不变。
 
 ---
 
@@ -242,7 +242,7 @@ PATH="/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" np
 
 ## 九、交付物
 
-- 源码树（分支 `r20-js-tests`，worktree `worktrees/r20`）：本地提交（HEAD，未 push）：20 个 `r20-*.test.js` 与 `docs/R20-optimization.md`；未改既有文件。
+- 源码树（分支 `r20-js-tests`，worktree `worktrees/r20`）：本地提交（HEAD，未 push）：20 个 `r20-*.test.js` 与 `docs/archive/rounds/R20-optimization.md`；未改既有文件。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R20-立项.md`、`R20-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
 - 调研与基准日志：`~/.capy/work/r20/`（`A-gaps.md`、`B1-model-design.md`、`B2-registry-experiment-export-design.md`、`B3-cli-design.md`、`before-target.lcov`、`after-target.lcov`、`after-npm-test.log`、`after-pytest.log`、`after-coverage.log`、`after-gate.json`、`review-R1.md` 至 `review-R4.md` 等）。

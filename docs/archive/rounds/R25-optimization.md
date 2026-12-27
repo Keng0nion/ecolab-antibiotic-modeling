@@ -18,7 +18,7 @@
 | checkout 凭据 | 5 个 workflow 共 **6 个** `actions/checkout` 步骤全部增加 `with: persist-credentials: false`；已核实后续步骤无 `git push`、`gh`、私有仓库拉取或需要认证的 git 操作。 |
 | 语义不变 | 相对 `r22-script-perf` 基线，R25 只增加 SHA 替换、`persist-credentials: false`、`timeout-minutes`、`concurrency` 与 `deploy-pages` 的 job 级 `permissions`；`on:` 触发条件、`paths` 过滤、矩阵、`env`、`run` 脚本、`if` 条件、`continue-on-error`、`shell`、上传路径、artifact 名称、`environment`、`needs`、Node 20.19.0 与 Python 版本声明均保留基线内容。基线已有的 R13/R22 改动（`npm -v`、`coverage-gate.log`、可复现构建校验与 provenance 上传、`ubuntu-24.04`、Python `3.12.7`、`validation/requirements-lock.txt` 安装）全部保留。 |
 | 验证 | 5 个 YAML 均通过 PyYAML 6.0.1 解析；19/19 `uses:` 固定；相对 `r22-script-perf` 的语义核对通过；rebase 后 `pytest validation -q` **351 passed**（74.27 秒，load≈2.87）；按 Captain 指示 rebase 后不跑 `npm test` 与 `audit:release`（由 CI 执行）。rebase 前在 `cbd94d2` 基线上 `check:version`、`build:core`、`build:web`、`audit:release` 均通过（scientific SHA-256 `0d246a8d…` 不变；Markdown 91；Core 7.32 MiB / Web 7.89 MiB）。 |
-| 红线 | `git diff --name-only origin/r22-script-perf` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/R25-optimization.md`；R25 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试（`r22-script-perf` 基线自带改动不计入 R25）；未 push。 |
+| 红线 | `git diff --name-only origin/r22-script-perf` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/archive/rounds/R25-optimization.md`；R25 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试（`r22-script-perf` 基线自带改动不计入 R25）；未 push。 |
 | 未落地（记录） | `validate-python.yml` 的 `pip install --upgrade pip` 与 `validation/requirements.txt` 未启用 `--require-hashes`、`validate-python.yml` 的 `python-version: "3.12"` 浮动补丁版本、`validate-python.yml` 的 `pull_request.paths` 未包含 workflow 文件本身、4 个 workflow 仍用 `ubuntu-latest`、GitHub 工作流依赖锁文件（`actions.lock`）方案、Dependabot/定期 SHA 更新；均因会改变运行环境或触发条件，本轮只记录不修改。详见 §十二。 |
 
 ---
@@ -151,7 +151,7 @@ jobs:
 - **基线保留**：`r22-script-perf` 已有的 R13/R22 改动全部保留，包括 `coverage.yml` 的 `npm -v`、`coverage-gate.log` 保存与 `timeout-minutes: 45`；`deploy-pages.yml` 的 `timeout-minutes: 30`、`check:reproducible` 步骤、`release-provenance` 上传与 `timeout-minutes: 10`（R25 提高到 15）；`python-reproduce.yml` 的 `ubuntu-24.04`、`timeout-minutes: 20`、Python `3.12.7`、`validation/requirements-lock.txt` 安装、`pip check`、`check_requirements_lock.py --check-installed` 与 `pip freeze`；`real-dataset.yml` 的 `npm -v`。
 - **触发条件不变**：`coverage.yml`（push main、pull_request、workflow_dispatch 及 `experiment`/`concurrency` 输入）、`deploy-pages.yml`（push main、workflow_dispatch）、`python-reproduce.yml`（push main 与 pull_request 的 paths、workflow_dispatch）、`real-dataset.yml`（schedule `17 3 * * 1`、workflow_dispatch）、`validate-python.yml`（push main 与 pull_request 的 paths、workflow_dispatch）均未改动。
 - **验证内容不变**：所有 `run` 脚本、`env`、矩阵、`if`、`continue-on-error`、`shell`、上传路径、artifact 名称、`environment`、`needs`、Node 20.19.0 与 Python 版本声明均未改动。
-- **红线目录零改动**：`git diff --name-only origin/r22-script-perf` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/R25-optimization.md`；R25 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试。
+- **红线目录零改动**：`git diff --name-only origin/r22-script-perf` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/archive/rounds/R25-optimization.md`；R25 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试。
 - **版本契约不变**：应用版本 `6.2.1`、分析 `2.2.0`、核心 `2.0.0`、模型 `1.0.0`、验证程序 `1.8.0` 均未改动。
 - **共享文档未改**：`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`docs/maintenance.md` 未改，留待 R12/后续文档轮统一同步。
 
@@ -187,7 +187,7 @@ jobs:
 | YAML 合法 | 5/5 | **5/5** |
 | `pytest validation -q` | 基线 351 passed（R13 记录） | **351 passed**（74.27 秒，load≈2.87） |
 | `check:version` / `audit:release` | 基线通过（R13 记录） | rebase 前在 `cbd94d2` 上通过；rebase 后按 Captain 指示未跑（CI 执行） |
-| 改动文件 | — | `.github/workflows/` 5 个文件 + `docs/R25-optimization.md` |
+| 改动文件 | — | `.github/workflows/` 5 个文件 + `docs/archive/rounds/R25-optimization.md` |
 
 ---
 
@@ -234,7 +234,7 @@ git diff --name-only origin/r22-script-perf
 
 - 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r25`（分支 `r25-ci-hardening`，基于 `origin/r22-script-perf` @ `3b208c9`，本地提交 `904f862`、`9f65179` 与文档修订提交（提交哈希见 `00-账本/R25-结果.md`），未 push）。
 - Workflow 改动：`.github/workflows/coverage.yml`、`.github/workflows/deploy-pages.yml`、`.github/workflows/python-reproduce.yml`、`.github/workflows/real-dataset.yml`、`.github/workflows/validate-python.yml`。
-- 文档：`docs/R25-optimization.md`（本文件）。
+- 文档：`docs/archive/rounds/R25-optimization.md`（本文件）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R25-立项.md`、`R25-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FHEMMT58V8N1DVTK1YC.md`。
 - 调研与复核记录：`~/.capy/work/r25/`（`draft/`、`drafts/lineA.json` 至 `lineD.json`、`reviews/reviewA.json` 至 `reviewD.json`、`reviews/review-impl.json`、`reviews/review-docs.json`、`transform.py`、`transform2.py`、`verify_semantics.py`、`run_with_lock.py` 等）。
@@ -244,7 +244,7 @@ git diff --name-only origin/r22-script-perf
 ## 十一、与既有报告的矛盾与更正汇总
 
 - `docs/maintenance.md` 第 74、127 行仍写“没有超时门”或“no timeout gate”；R22 已为 6 个 job 设置超时，R25 补齐 `validate-python` 并提高 `deploy deploy` 后该表述已过时，留待 R12/后续文档轮同步。
-- `docs/INDEX.md` 当前顶层文档计数为 80（含索引），新增 `docs/R25-optimization.md` 后应为 81；本轮不改共享文档，留待后续同步。
+- `docs/INDEX.md` 当前顶层文档计数为 80（含索引），新增 `docs/archive/rounds/R25-optimization.md` 后应为 81；本轮不改共享文档，留待后续同步。
 - `00-账本/R25-立项.md` 初稿中 `coverage.yml` 的 `setup-node` 行号写作 126（实际 125）、`deploy-pages.yml` 的 `setup-node` 行号写作 27（实际 26），已在立项台账中更正。
 - 独立复核发现 `validate-python.yml` 原定 `timeout-minutes: 30` 相对实测最长 28m02s 偏紧，已提高到 40 分钟；rebase 后保持 40。
 - 独立复核指出 `release.test.js` 的“355 秒”无本地记录依据，已改为 R08 记录的 460.4 秒与 R26 立项记录的 574.0 秒（单项 505.8 秒）。

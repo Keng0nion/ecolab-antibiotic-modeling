@@ -88,7 +88,7 @@
 - Chromium 隔离自动化检查不等于完整 Chrome/Firefox/Safari 人工、键盘或读屏可访问性矩阵；Safari WebDriver 仍需启用 Allow remote automation。
 - 未测量浏览器交互、启动或网络性能 P95；静态字节预算审计不是延迟测试。单次 smoke 耗时不代表 P95。
 - 自动化测试不能替代同行评议、实验重复、充分优化预算、统计精度或独立验证。
-- R08 已合并到 `main`（PR #1，merge commit `1221907`）并推送 GitHub；`.github/workflows/deploy-pages.yml` 在 push 到 `main` 后运行 `npm run build:public` 并发布 `dist/web/`（2026-12-24T18:43:04Z 触发的 Deploy Ecolab to GitHub Pages 已 success）。R08 本地验证状态见 [R08 优化记录](./R08-optimization.md) §七；发布检查表见 [发布检查表](./release-checklist.md)。
+- R08 已合并到 `main`（PR #1，merge commit `1221907`）并推送 GitHub；`.github/workflows/deploy-pages.yml` 在 push 到 `main` 后运行 `npm run build:public` 并发布 `dist/web/`（2026-12-24T18:43:04Z 触发的 Deploy Ecolab to GitHub Pages 已 success）。R08 本地验证状态见 [R08 优化记录](./archive/rounds/R08-optimization.md) §七；发布检查表见 [发布检查表](./release-checklist.md)。
 
 ## English summary
 

@@ -194,7 +194,7 @@ R09 调研由 3 个只读子代理完成（A 覆盖率缺口与证据核实、B 
 
 ## 八、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`~/.capy/work/r09/after-npm-test.log`）；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 不变；Markdown 链接检查含新增 `docs/R09-optimization.md`）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`~/.capy/work/r09/after-npm-test.log`）；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 不变；Markdown 链接检查含新增 `docs/archive/rounds/R09-optimization.md`）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **261 passed**（基线 253 + R09 新增 8；耗时见 §九）；`pytest validation/tests/test_r09_optimization.py -q` → 8 passed。
 - **论文数值门禁**：`python validation/paper_number_check.py --root <R07 报告证据包 inspection>` → 通过（exit 0）。
 - **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r08/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `analyze()` 无 HC3 键。
@@ -262,7 +262,7 @@ done
 
 ## 十一、交付物
 
-- 源码树（分支 `r09-optimization`，基于 main @ `1221907`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r09_optimization.py`、`validation/__init__.py`、`docs/R09-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
+- 源码树（分支 `r09-optimization`，基于 main @ `1221907`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r09_optimization.py`、`validation/__init__.py`、`docs/archive/rounds/R09-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R09-立项.md`、`R09-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMNYNMXD5CB3SRPY16DTDV7.md`。
 - 基准/证据日志：`~/.capy/work/r09/`（`after-tobit-hc3/`、`after-tobit-hc3.log`、`after-cli/`、`filter_results.csv`、`filter_hc3_results.csv`、`tobit_groups.csv`、`A.md`、`B.md`、`C.md`、`after-npm-test.log` 等）。

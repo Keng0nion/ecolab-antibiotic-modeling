@@ -3,7 +3,7 @@
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.7.0`（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r24`（分支 `r24-py-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`；已用 `git ls-remote origin main` 复验远程 HEAD 一致）
 输入：R11 报告与文档（`00-账本/R11-结果.md`、`worktrees/r11/docs/R11-optimization.md`）、R11 覆盖率 JSON（`~/.capy/work/r11/py-coverage-after.json`）、R24 立项（`00-账本/R24-立项.md`）。
-范围：只新增 `validation/tests/test_r24_*.py`（9 个文件、**97 项**）与 `docs/R24-optimization.md`；补 `validation/accuracy/` 剩余模块、`validation/research_replication/`（含 `r07_*.py` 与 `archive/expanded_coverage*.py`）以及 `validation/tools/` 的边界、错误路径与小型端到端测试。
+范围：只新增 `validation/tests/test_r24_*.py`（9 个文件、**97 项**）与 `docs/archive/rounds/R24-optimization.md`；补 `validation/accuracy/` 剩余模块、`validation/research_replication/`（含 `r07_*.py` 与 `archive/expanded_coverage*.py`）以及 `validation/tools/` 的边界、错误路径与小型端到端测试。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；不改实现；不引入新依赖；不 push；本地提交可以；发现真实缺陷只记录，不把缺陷写成应然断言。
 
 ---
@@ -207,7 +207,7 @@
 - **全量 Python 测试**：临时并入 4 个 R11 测试文件（20 个 R11 测试文件 + 9 个 R24 测试文件）运行 `/opt/anaconda3/bin/python3.12 -m pytest validation -q` → **427 passed**（280.45 s）；其中 r24 树自身 261 个既有测试与 97 个新增测试全部通过（427 = 261 + 69 R11 + 97 R24）。
 - **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **版本与发布检查**：`npm run check:version` 通过（应用 6.2.1、分析 2.2.0、核心 2.0.0、模型 1.0.0）；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 链接检查通过）。
-- **红线核对**：`git diff --name-only` 只包含新增 `validation/tests/test_r24_*.py` 与 `docs/R24-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；未 push。
+- **红线核对**：`git diff --name-only` 只包含新增 `validation/tests/test_r24_*.py` 与 `docs/archive/rounds/R24-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；未 push。
 
 ---
 
@@ -278,7 +278,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 九、交付物
 
-- 源码树（分支 `r24-py-tests`，worktree `worktrees/r24`）：新增 9 个 `validation/tests/test_r24_*.py` 与 `docs/R24-optimization.md`；本地提交（不 push）。
+- 源码树（分支 `r24-py-tests`，worktree `worktrees/r24`）：新增 9 个 `validation/tests/test_r24_*.py` 与 `docs/archive/rounds/R24-optimization.md`；本地提交（不 push）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R24-立项.md`、`R24-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FAFBD64ZQHXA9H8XW17.md`。
 - 测量与日志：`~/.capy/work/r24/`（`pycover.py`、`withlock.py`、`run-pycover.sh`、`py-coverage-new.json`、`py-coverage-tools.json`、`py-coverage-after.json`、`pytest-full.log`、`py-run-after.log` 等）。

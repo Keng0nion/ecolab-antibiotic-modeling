@@ -59,6 +59,8 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 ```bash
 npm start
 npm run dev
+npm run test:fast
+npm run test:full
 npm run test:release
 npm run build
 npm run build:public
@@ -505,7 +507,7 @@ UI インポートは inspect のみ行い、ユーザーが明示的にリプ�
 
 別に独立した [Python 検証プログラム](./validation/README.md)があります：方程式から科学コアを再実装し、SciPy による独立フィット（訓練セットと開発セットを別々にフィット）、模擬パラメータ復元、プロファイル尤度の求根を行い、結果を記録された JavaScript の値と項目ごとに比較します。また独立した種子の模擬データで 95% プロファイル区間のカバレッジを校正・実測し、同じモデルを独立発表された 2 つ目の BW25113 データセット（5 培地）にフィットして研究横断検証を行います。これは言語間の数値・統計的再現性を検証するもので、上記の科学的結論を拡大するものではありません。
 
-`npm test` は全量を実行。`npm run test:release` はリリースサブセットを実行。`npm run audit:release` は既存ビルド成果物を検査。`npm run check:reproducible` は重複ビルドを独立検証します。ソフトウェアのテストは菌株／培養条件のマッチング、実験の汎化、信頼カバレッジ、臨床有効性を証明できません。過去の実行結果と未完了の手動ブラウザ／アクセシビリティ／性能検証は[リリースチェックリスト](./docs/release-checklist.md)にあります。
+`npm test`（`npm run test:full` と同じ）は完全セットを実行。`npm run test:fast` は高速セット（約 15–25 秒）を実行。Python 側は `npm run test:python:fast` / `npm run test:python:full`。`npm run test:release` はリリースサブセットを実行。`npm run audit:release` は既存ビルド成果物を検査。`npm run check:reproducible` は重複ビルドを独立検証します。除外範囲・予想所要時間・`release.test.js` の分割については[テスト入口](./docs/test-suites.md)を参照してください。ソフトウェアのテストは菌株／培養条件のマッチング、実験の汎化、信頼カバレッジ、臨床有効性を証明できません。過去の実行結果と未完了の手動ブラウザ／アクセシビリティ／性能検証は[リリースチェックリスト](./docs/release-checklist.md)にあります。
 
 初めてコードを読む場合の推奨順序：
 

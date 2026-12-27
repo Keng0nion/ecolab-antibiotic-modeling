@@ -131,7 +131,7 @@ catalog loader 的 HTTP 错误、content-length 过大、text 过大、JSON 解�
 
 ## 六、红线核对
 
-- 仅新增：`src/app/tests/r30-worker-client-gaps.test.js`、`src/app/tests/r30-worker-protocol-gaps.test.js`、`src/app/tests/r30-worker-dispatch-gaps.test.js`、`src/app/tests/r30-persistence-gaps.test.js`、`src/app/tests/r30-experiment-export-gaps.test.js`、`src/app/tests/r30-catalog-i18n-gaps.test.js`、`docs/R30-optimization.md`（提交前以 `git show --stat` 核对）。
+- 仅新增：`src/app/tests/r30-worker-client-gaps.test.js`、`src/app/tests/r30-worker-protocol-gaps.test.js`、`src/app/tests/r30-worker-dispatch-gaps.test.js`、`src/app/tests/r30-persistence-gaps.test.js`、`src/app/tests/r30-experiment-export-gaps.test.js`、`src/app/tests/r30-catalog-i18n-gaps.test.js`、`docs/archive/rounds/R30-optimization.md`（提交前以 `git show --stat` 核对）。
 - 未改：`src/` 实现、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与断言、既有文档（`README*`、`SOURCE-README.md`、`validation/README.md`、`docs/*.md` 既有文件）。
 - 应用版本 `6.2.1` 不变；未安装软件；未引入依赖；未 push；工作树干净。
 
@@ -140,7 +140,7 @@ catalog loader 的 HTTP 错误、content-length 过大、text 过大、JSON 解�
 ## 七、交付物
 
 - 测试：`worktrees/r30/src/app/tests/r30-worker-client-gaps.test.js`、`r30-worker-protocol-gaps.test.js`、`r30-worker-dispatch-gaps.test.js`、`r30-persistence-gaps.test.js`、`r30-experiment-export-gaps.test.js`、`r30-catalog-i18n-gaps.test.js`。
-- 文档：`worktrees/r30/docs/R30-optimization.md`。
+- 文档：`worktrees/r30/docs/archive/rounds/R30-optimization.md`。
 - 台账：`00-账本/R30-立项.md`、`00-账本/R30-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XFBYKM9XQ18QZK33AMTP.md`。
 - 本地提交：分支 `r30-app-tests`（未 push）。

@@ -101,7 +101,7 @@
 | `pytest validation -q` | 261 passed | **348 passed**（97.67 s） | main `b0554060` 基线 342 passed（R10/R19 新增 81 项），R27 新增 6 项 |
 | 新增测试 | 0 | 41（35 JS + 6 Python，3 个新文件） | 只新增 |
 | `check:version` | 通过 | 通过 | 应用 6.2.1 不变；断言从 `package.json` 派生 |
-| `audit:release` | 通过（scientific `0d246a8d…`） | 通过（scientific `0d246a8d…` 不变；Markdown 93 文件） | 新增 `docs/R27-optimization.md` 计入 Markdown 链接审计 |
+| `audit:release` | 通过（scientific `0d246a8d…`） | 通过（scientific `0d246a8d…` 不变；Markdown 93 文件） | 新增 `docs/archive/rounds/R27-optimization.md` 计入 Markdown 链接审计 |
 | `dist/core` / `dist/web` | 73 文件 / 7,679,483 B；107 文件 / 8,275,190 B | 同左 | 发布哈希不变 |
 | `dist/release-manifest.sha256` | 180 行；SHA-256 `396bde9b…` | 同左 | 发布哈希不变 |
 | 6.2.1 示例 scientific SHA-256 | `0d246a8d…` | 同左 | 示例字节与科学结果不变；6.2.1 冻结哈希保留 |
@@ -110,7 +110,7 @@
 
 ## 六、红线核对
 
-- `git diff --name-status origin/main..HEAD`：仅 4 个 `A` 文件（3 个新增测试文件 + `docs/R27-optimization.md`）；相对 main 无既有已跟踪文件改动。
+- `git diff --name-status origin/main..HEAD`：仅 4 个 `A` 文件（3 个新增测试文件 + `docs/archive/rounds/R27-optimization.md`）；相对 main 无既有已跟踪文件改动。
 - `src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；既有测试文件零改动；实现零改动。
 - 应用版本 `6.2.1` 不变；验证程序 `1.8.0`（合并 main `b0554060` 后）不变；scientific SHA-256 `0d246a8d…` 与 release manifest SHA-256 `396bde9b…` 不变；6.2.1 冻结示例哈希保留。
 - 未安装软件；已推送 `r27-contract-tests` 并开 PR #11（OPEN，未合并）；未 force-push；未 rebase，使用 `git merge origin/main` 合入 main `b0554060`。
@@ -158,7 +158,7 @@ npm run build:core && npm run build:web && npm run audit:release
 ## 九、交付物
 
 - 新增测试：`scripts/tests/r27-version-contract.test.js`（21 项）、`scripts/tests/r27-release-contract.test.js`（14 项）、`validation/tests/test_r27_version_contract.py`（6 项）。
-- 文档：`docs/R27-optimization.md`。
+- 文档：`docs/archive/rounds/R27-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R27-立项.md`、`R27-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FXCS9JQT8EAGX4GXSS0.md`。
 - 本地分支：`r27-contract-tests`（基于 `cbd94d2`，已合并 `origin/main` @ `b0554060`；提交 `c2958a8`、`65c427f`、`872275e` 及本次 `1.8.0` 更新提交；已推送并开 PR #11，未合并、未 force-push）。

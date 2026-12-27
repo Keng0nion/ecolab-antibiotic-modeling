@@ -5,7 +5,7 @@
 `src/app/research/two-stage-ui.js` 与 `scripts/static/two-stage.html`（界面）、相关测试与文档。
 应用版本号保持 6.2.1；验证程序 `1.1.0 → 1.2.0`；`METHODS` 仍为 `('OLS','WLS','fixed','adaptive','adaptive-eb')`。
 
-> **后续轮次注记（2026-12-25，R12 整理）**：本文件保留 R04 当时口径。R05 已实现 Phipson 稳健超参数（`fit_f_dist_robustly`，见 `docs/R05-optimization.md`）；bootstrap 区间在 R05/R07 评估后未采用（见 `docs/R05-optimization.md` §六、`docs/R07-optimization.md` §六）；R06 新增同时区间与一阶段诊断；R07 新增可选 Tobit 一阶段（`censoring='tobit'`，默认 `ols` 不变，见 `docs/R07-optimization.md` §D5）。§4.3 的 Python 160 / Node 988 为 R04 当时测试口径；当前基线见 `validation/README.md` 与 `docs/R08-optimization.md`。
+> **后续轮次注记（2026-12-25，R12 整理）**：本文件保留 R04 当时口径。R05 已实现 Phipson 稳健超参数（`fit_f_dist_robustly`，见 `docs/archive/rounds/R05-optimization.md`）；bootstrap 区间在 R05/R07 评估后未采用（见 `docs/archive/rounds/R05-optimization.md` §六、`docs/R07-optimization.md` §六）；R06 新增同时区间与一阶段诊断；R07 新增可选 Tobit 一阶段（`censoring='tobit'`，默认 `ols` 不变，见 `docs/R07-optimization.md` §D5）。§4.3 的 Python 160 / Node 988 为 R04 当时测试口径；当前基线见 `validation/README.md` 与 `docs/archive/rounds/R08-optimization.md`。
 
 ## 一、代码复审：问题清单（改动前）
 
@@ -107,4 +107,4 @@ R03.5（`expanded_coverage_v5.py`，种子 20261225）：6 真值 × m∈{5,8,12
 
 - F 参考对非线性回归与估计权重仍是近似；轮廓区间是连通分量、条件于模型/边界/权重，不是全局证书。
 - 真实数据第二阶段仍为 BLOCKED（单一浓度 OD600），本次未改。
-- 未实现 bootstrap 区间与 Phipson 稳健超参数（后续可做）。**后续注记**：R05 已实现 Phipson 稳健超参数（`fit_f_dist_robustly`）；bootstrap 区间在 R05/R07 评估后未采用（见 `docs/R05-optimization.md` §六、`docs/R07-optimization.md` §六）。
+- 未实现 bootstrap 区间与 Phipson 稳健超参数（后续可做）。**后续注记**：R05 已实现 Phipson 稳健超参数（`fit_f_dist_robustly`）；bootstrap 区间在 R05/R07 评估后未采用（见 `docs/archive/rounds/R05-optimization.md` §六、`docs/R07-optimization.md` §六）。

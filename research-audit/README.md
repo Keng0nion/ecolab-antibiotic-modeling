@@ -5,7 +5,7 @@
 - `check_r_nls.R`：用 R 4.6.2 的 `stats::nls(algorithm="port")` 与 `profile.nls`/`confint` 独立拟合同一 stage-one 斜率，作为外部对照。
 - `r_crosscheck.py`：调用 `check_r_nls.R` 并与本引擎比较点估计与 OLS 轮廓区间端点。
 
-`audit_cross.py` 与 `audit_r033.py` 默认从 `outputs/r03.*/expanded/` 读取 R03.1–R03.3 的扩展模拟输出，并把结果写入 `outputs/audit_r033/`；结果解读见 `docs/R03.4-upgrade.md`。`r_crosscheck.py` 与 `check_r_nls.R` 需在含研究输出目录的工作区运行（Rscript 可用）。
+`audit_cross.py` 与 `audit_r033.py` 默认从 `outputs/r03.*/expanded/` 读取 R03.1–R03.3 的扩展模拟输出，并把结果写入 `outputs/audit_r033/`；结果解读见 `docs/archive/rounds/R03.4-upgrade.md`。`r_crosscheck.py` 与 `check_r_nls.R` 需在含研究输出目录的工作区运行（Rscript 可用）。
 
 ## M1 同数据基准对比（6.2.3）
 
