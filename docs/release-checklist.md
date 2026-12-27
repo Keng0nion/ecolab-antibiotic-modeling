@@ -23,9 +23,9 @@
 | --- | --- |
 | `npm run check:syntax` | 通过，303 个 JS 文件。 |
 | `npm run check:version` | 通过：应用 `6.2.3`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
-| `npm test` | **1546 项：1543 通过 / 0 失败 / 0 取消 / 3 跳过**（Node 20.19.0，505.82 秒，并发 4，181 个文件，19 个分片 job）。`data/derived/coverage-baseline.json` 的 `expectedTests` 1061 → 1546（按实际测试数更新，含新增 2 项 6.2.2 冻结示例测试）。 |
-| `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | **731 passed**，5 warnings（125.77 秒）。 |
-| `build-core.js` + `build-web.js` + `audit:release` | 通过（application 6.2.3）；`preset=precision`，科学回放匹配；scientific SHA-256 `d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2`；manifest 180 文件，SHA-256 `9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce`；Markdown 链接检查 118 个文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
+| `npm test` | rebase 前实跑：**1546 项：1543 通过 / 0 失败 / 0 取消 / 3 跳过**（Node 20.19.0，505.82 秒，并发 4，181 个文件，19 个分片 job）。`data/derived/coverage-baseline.json` 的 `expectedTests` 1061 → 1546（按实际测试数更新，含新增 2 项 6.2.2 冻结示例测试）。rebase 到 `main @ 11888d8` 后 CI coverage job 通过。 |
+| `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | rebase 到 `main @ 11888d8` 后实跑：**754 passed / 1 skipped**，5 warnings（240.72 秒；含 C1/C2/C3 新增测试）。 |
+| `build-core.js` + `build-web.js` + `audit:release` | rebase 到 `main @ 11888d8` 后实跑：通过（application 6.2.3）；`preset=precision`，科学回放匹配；scientific SHA-256 `d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2`；manifest 180 文件，SHA-256 `9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce`；Markdown 链接检查 119 个文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
 
 ### 分发
 
