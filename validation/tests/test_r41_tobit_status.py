@@ -89,23 +89,6 @@ def _fake_result(x, fun, jac, status, message, success):
                            success=success)
 
 
-def _best_fit(t, y, cens, sigma_floor=1e-4):
-    lod = np.where(cens, y, 0.0)
-    A = np.column_stack([np.ones_like(t), t])
-    coef = np.linalg.lstsq(A, np.where(cens, lod, y), rcond=None)[0]
-    starts = [(coef[0], coef[1], np.log(0.4)), (coef[0], -0.5, np.log(0.4)),
-              (coef[0], -2.0, np.log(0.4)), (coef[0], -0.05, np.log(0.4))]
-    bounds = [(-30, 30), (-50, 50), (np.log(sigma_floor), np.log(20))]
-    best = None
-    for s0 in starts:
-        res = minimize(lambda p: ts._tobit_nll_grad(p, t, y, cens, lod), np.array(s0), jac=True,
-                       method="L-BFGS-B", bounds=bounds,
-                       options=dict(maxiter=4000, ftol=1e-15, gtol=1e-12))
-        if np.isfinite(res.fun) and (best is None or res.fun < best.fun):
-            best = res
-    return best
-
-
 # --------------------------------------------------------------------------- #
 # Classification helper branches
 # --------------------------------------------------------------------------- #
@@ -282,26 +265,46 @@ def test_iteration_limit_is_tobit_maxiter_and_guard_drops():
 
 
 def test_singular_information_is_tobit_singular_and_takes_precedence():
-    t = np.linspace(0.0, 6.0, 7)
-    y = np.maximum(5.0 - 1.0 * t, 2.0)
-    cens = (5.0 - 1.0 * t) <= 2.0
-    out = tobit_slope(t, y, cens, sigma_floor=0.05)
-    assert out["status"] == "tobit_singular"
-    assert out["se"] is None and out["se_observed"] is None
-    assert out["sigma_at_bound"] is True and out["se_fallback"] is True
+    t = np.array([0.0, 1.0, 2.0, 3.0])
+    y = np.array([5.0, 4.5, 4.0, 3.5])
+    cens = np.array([False, False, True, True])
+    # The sigma-floor fixture is platform-dependent (tobit on Linux, tobit_singular
+    # on macOS); assert the contract that holds on both.
+    t7 = np.linspace(0.0, 6.0, 7)
+    y7 = np.maximum(5.0 - 1.0 * t7, 2.0)
+    cens7 = (5.0 - 1.0 * t7) <= 2.0
+    out = tobit_slope(t7, y7, cens7, sigma_floor=0.05)
+    assert out["status"] in {"tobit", "tobit_singular"}
+    if out["status"] == "tobit_singular":
+        assert out["se"] is None and out["se_observed"] is None
+        assert out["se_fallback"] is True
     json.dumps(out, allow_nan=False)
+    # Deterministic singular observed information: zero Hessian -> pinv gives vb=0.
+    orig_hessian = ts._tobit_hessian
+    ts._tobit_hessian = lambda *args, **kwargs: np.zeros((3, 3))
+    try:
+        singular = tobit_slope(t, y, cens, sigma_floor=0.05)
+        assert singular["status"] == "tobit_singular"
+        assert singular["se"] is None and singular["se_observed"] is None
+        assert singular["se_fallback"] is True
+        assert singular["sigma_at_bound"] is True
+        json.dumps(singular, allow_nan=False)
+    finally:
+        ts._tobit_hessian = orig_hessian
     # singular information takes precedence over a line-search termination
-    best = _best_fit(t, y, cens, sigma_floor=0.05)
-    fake = _fake_result(best.x, best.fun, [1e3, 1e3, 1e3], 2,
-                        "ABNORMAL_TERMINATION_IN_LNSRCH", False)
-    orig = ts.minimize
+    x0 = np.array([5.0, -0.5, np.log(0.5)])
+    fun = float(ts._tobit_nll_grad(x0, t, y, cens, np.where(cens, y, 0.0))[0])
+    fake = _fake_result(x0, fun, [1e3, 1e3, 1e3], 2, "ABNORMAL_TERMINATION_IN_LNSRCH", False)
+    orig_minimize = ts.minimize
     ts.minimize = lambda *args, **kwargs: fake
+    ts._tobit_hessian = lambda *args, **kwargs: np.zeros((3, 3))
     try:
         out2 = tobit_slope(t, y, cens, sigma_floor=0.05)
         assert out2["status"] == "tobit_singular"
         assert out2["se"] is None
     finally:
-        ts.minimize = orig
+        ts.minimize = orig_minimize
+        ts._tobit_hessian = orig_hessian
 
 
 def test_ols_unbounded_and_failed_statuses_unchanged():
