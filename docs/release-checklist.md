@@ -1,5 +1,37 @@
 # Ecolab release checklist / 发布检查表
 
+## 6.2.3 发布记录 / 6.2.3 release record
+
+更新：2026-12-27；应用 `6.2.3`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.3.md](./release-notes-6.2.3.md)。
+
+本轮是纯应用层版本升级：方程、参数默认值、优化器、数据集、源码逻辑与分析结果均未改变；仅应用版本号、回放契约、版本化示例、文档与测试同步。`paper/` 未改。
+
+### 版本与契约
+
+- [x] 应用 `6.2.2` → `6.2.3`：`package.json`、`package-lock.json`、`src/app/version.js`、`scripts/check-version.js`、`scripts/audit-release.js`、回放契约（`research-upgrade.js` / `research-replay.js`）、`two-stage-ui.js`、`validation/local_research_server.py`、`validation/research_replication/http_check.py` 与全部相关测试同步。
+- [x] 回放契约现要求应用 `6.2.3` + 分析 `2.2.0`；`6.2.2` 生成的研究包在本构建下为 inspect-only，返回 `UNSUPPORTED_SOFTWARE_VERSION`。
+- [x] 当前示例改为 `data/examples/ecolab-stage6-research-6.2.3.{json,md}`（`precision` 预设、分析 `2.2.0`）。
+- [x] `6.2.2` 示例加入字节冻结集合（JSON `b3136c3e…`、MD `fce5e989…`），`scripts/audit-release.js` 与生成脚本的冻结列表同步为 12 个历史文件；`5.0.0` / `6.0.0` / `6.1.0` / `6.2.0` / `6.2.1` 十个历史文件字节未变。
+- [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留历史基准。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（103 份顶层文档含索引，编号 1–102）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.3.md` 与现行说明文档同步；`paper/` 未改。
+
+### 本轮验证
+
+本机 macOS（Darwin arm64，Node `v20.19.0`，Python 3.12.7）。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `npm run check:syntax` | 通过，303 个 JS 文件。 |
+| `npm run check:version` | 通过：应用 `6.2.3`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
+| `npm test` | rebase 前实跑：**1546 项：1543 通过 / 0 失败 / 0 取消 / 3 跳过**（Node 20.19.0，505.82 秒，并发 4，181 个文件，19 个分片 job）。`data/derived/coverage-baseline.json` 的 `expectedTests` 1061 → 1546（按实际测试数更新，含新增 2 项 6.2.2 冻结示例测试）。rebase 到 `main @ 11888d8` 后 CI coverage job 通过。 |
+| `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | rebase 到 `main @ 11888d8` 后实跑：**754 passed / 1 skipped**，5 warnings（240.72 秒；含 C1/C2/C3 新增测试）。 |
+| `build-core.js` + `build-web.js` + `audit:release` | rebase 到 `main @ 11888d8` 后实跑：通过（application 6.2.3）；`preset=precision`，科学回放匹配；scientific SHA-256 `d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2`；manifest 180 文件，SHA-256 `9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce`；Markdown 链接检查 119 个文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
+
+### 分发
+
+- 离线压缩包 `ecolab-6.2.3-dist.zip` 作为资产附加到 GitHub Release；内容为 `core/`、`web/` 与 `release-manifest.sha256`，由 `build-core` / `build-web` / `audit-release` 生成并校验。
+- Pages 继续从 `main` 自动部署 `dist/web/`。
+
 ## 6.2.2 发布记录 / 6.2.2 release record
 
 更新：2026-12-25；应用 `6.2.2`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.2.md](./release-notes-6.2.2.md)。
