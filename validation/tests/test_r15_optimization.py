@@ -172,7 +172,12 @@ def test_tobit_slope_sandwich_matches_numerical_score_formula():
     res = minimize(lambda p: float(nll_obs(p).sum()), np.array([5.0, 0.5, np.log(0.1)]),
                    method="L-BFGS-B", bounds=[(-30, 30), (-50, 50), (np.log(1e-4), np.log(20))],
                    options=dict(maxiter=4000, ftol=1e-15, gtol=1e-12))
-    assert res.success
+    # ftol=1e-15 is below machine precision for this objective, so L-BFGS-B can
+    # stop with ABNORMAL line-search termination (status 2, success=False) at
+    # the optimum on some platforms.  Check first-order stationarity instead:
+    # the finite-difference gradient is ~1e-6 at the optimum vs ~26 at the start.
+    assert np.isfinite(res.fun)
+    assert res.jac is not None and np.max(np.abs(res.jac)) < 1e-4
     h = 1e-5
     n = len(t)
     g = np.zeros((n, 3))
