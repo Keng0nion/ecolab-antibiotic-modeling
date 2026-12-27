@@ -21,9 +21,9 @@
 
 | 命令 | 实际结果 |
 | --- | --- |
-| `npm run check:syntax` | PENDING |
+| `npm run check:syntax` | 通过，303 个 JS 文件。 |
 | `npm run check:version` | 通过：应用 `6.2.3`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
-| `npm test` | PENDING |
+| `npm test` | **1546 项：1543 通过 / 0 失败 / 0 取消 / 3 跳过**（Node 20.19.0，505.82 秒，并发 4，181 个文件，19 个分片 job）。`data/derived/coverage-baseline.json` 的 `expectedTests` 1061 → 1546（按实际测试数更新，含新增 2 项 6.2.2 冻结示例测试）。 |
 | `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | PENDING |
 | `build-core.js` + `build-web.js` + `audit:release` | PENDING |
 

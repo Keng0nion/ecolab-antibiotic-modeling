@@ -11,7 +11,7 @@ Application `6.2.3`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **派生数据**：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化（6.2.2 → 6.2.3）；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留历史基准。
 - **测试**：版本常量/路径/runId 同步到 6.2.3；新增 6.2.2 冻结示例（JSON/MD 字节、scientific SHA-256、historicalArtifacts）与 6.2.2 inspect-only 回放测试；R27 发布契约期望映射新增 6.2.3；未削弱任何断言。
 - **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（103 份顶层文档含索引，编号 1–102）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.3.md` 与现行说明文档同步；`paper/` 未改。
-- **验证**：PENDING
+- **验证**：`npm run check:version`、`npm run check:syntax`（303 文件）、`build-core` + `build-web` + `audit:release`（application 6.2.3；scientific SHA-256 `d4432abc…`；180 文件 manifest `9936d800…`；118 个 Markdown 文件）通过；Node 20.19.0 `npm test` **1546 项：1543 通过 / 0 失败 / 0 取消 / 3 跳过**（505.82 秒）；`pytest validation -q` 见发布检查表 6.2.3 记录。
 
 ## 6.2.2 — 2026-12-25
 
