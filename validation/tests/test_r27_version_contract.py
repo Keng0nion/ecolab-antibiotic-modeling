@@ -3,7 +3,7 @@
 Pins the validation program version, the version recorded by run_validation,
 the local research server health version, and the analysis-run schema contract
 for analysis 2.2.0. The application version derives from package.json so a
-deliberate 6.2.2 upgrade keeps the health-version consistency check valid.
+deliberate 6.2.3 upgrade keeps the health-version consistency check valid.
 Only new tests live here; no existing test is modified.
 """
 from __future__ import annotations

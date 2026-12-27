@@ -6,9 +6,9 @@
  * drift before scientific replay). The full replay path stays covered by
  * scripts/tests/release.test.js; these tests add the drift guards that were
  * missing without duplicating the heavy replay. Application-version
- * assertions derive from package.json, with pinned expectations for 6.2.1 and
- * the approved 6.2.2 upgrade, so a deliberate upgrade keeps the contract
- * checks meaningful.
+ * assertions derive from package.json, with pinned expectations for 6.2.1,
+ * 6.2.2 and the approved 6.2.3 upgrade, so a deliberate upgrade keeps the
+ * contract checks meaningful.
  */
 
 import test from "node:test";
@@ -46,6 +46,17 @@ const RELEASE_EXPECTATIONS = {
   },
   "6.2.2": {
     manifestSha256: "8799792d4a2236c0d70d3d68b75a10007f05e20a6114234d0f4a1645b9846571",
+    coreFiles: 73,
+    coreBytes: 7_679_483,
+    webFiles: 107,
+    webBytes: 8_279_146,
+    totalFiles: 180,
+    totalBytes: 15_958_629,
+    largestPath: "core/data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json",
+    largestBytes: 4_295_960,
+  },
+  "6.2.3": {
+    manifestSha256: "9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce",
     coreFiles: 73,
     coreBytes: 7_679_483,
     webFiles: 107,

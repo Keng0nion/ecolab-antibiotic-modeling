@@ -1,5 +1,18 @@
 # Changelog
 
+## 6.2.3 — 2026-12-27
+
+Application `6.2.3`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.3](./release-notes-6.2.3.md).
+
+### 应用层版本升级：版本契约同步（无模型/参数/数据变化）
+
+- **版本契约**：应用 `6.2.2 → 6.2.3`；回放契约要求 6.2.3 + 分析 2.2.0；6.2.2 包变为 inspect-only；6.2.2 示例字节冻结并加入历史列表（`historicalArtifacts` 10 → 12）；新增 `data/examples/ecolab-stage6-research-6.2.3.{json,md}`（`precision` 预设、分析 `2.2.0`）。
+- **科学结果不变**：6.2.3 示例与 6.2.2 示例仅 runId/版本字段变化；归一化 runId 后 canonical JSON 相同（SHA-256 `cb5bb9a7…`），30,860 个数值叶 0 差异；`normalized-observation-dataset`、`dataset-split`、`locked-analysis-plan`、`resolved-model-snapshot` 0 差异。
+- **派生数据**：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化（6.2.2 → 6.2.3）；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留历史基准。
+- **测试**：版本常量/路径/runId 同步到 6.2.3；新增 6.2.2 冻结示例（JSON/MD 字节、scientific SHA-256、historicalArtifacts）与 6.2.2 inspect-only 回放测试；R27 发布契约期望映射新增 6.2.3；未削弱任何断言。
+- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（103 份顶层文档含索引，编号 1–102）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.3.md` 与现行说明文档同步；`paper/` 未改。
+- **验证**：PENDING
+
 ## 6.2.2 — 2026-12-25
 
 Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.2](./release-notes-6.2.2.md).

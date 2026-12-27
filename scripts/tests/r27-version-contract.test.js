@@ -4,10 +4,10 @@
  * These tests pin the release contract that existing suites only cover
  * partially: the exact check-version.js identity line, application drift in
  * package.json, alias and model identity drift, the current example's
- * scientific-result SHA-256 and provenance, the frozen 6.2.1 example bytes,
- * and the frozen historical examples. Application-version assertions derive
- * from package.json so a deliberate 6.2.2 upgrade keeps them valid, while the
- * 6.2.1 frozen example hashes remain pinned. Only new tests live here; no
+ * scientific-result SHA-256 and provenance, the frozen 6.2.1 and 6.2.2
+ * example bytes, and the frozen historical examples. Application-version
+ * assertions derive from package.json so a deliberate 6.2.3 upgrade keeps them
+ * valid, while the 6.2.1 and 6.2.2 frozen example hashes remain pinned. Only new tests live here; no
  * implementation or existing assertion is modified.
  */
 
@@ -42,6 +42,12 @@ const FROZEN_621 = {
   scientificSha256: "0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37",
   scientificBytes: 2_479_686,
 };
+const FROZEN_622 = {
+  jsonSha256: "b3136c3e04f510aba66ad69f799bcbd3edccdeaeb40b77ac612aa938cf1e8cfe",
+  mdSha256: "fce5e989dc69b8204bdfd88d594e3549e7a99cfc659e330f85af7a07a8df9413",
+  scientificSha256: "c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337",
+  scientificBytes: 2_479_686,
+};
 const CURRENT_EXAMPLE_EXPECTATIONS = {
   "6.2.1": {
     jsonSha256: FROZEN_621.jsonSha256,
@@ -50,9 +56,15 @@ const CURRENT_EXAMPLE_EXPECTATIONS = {
     scientificBytes: FROZEN_621.scientificBytes,
   },
   "6.2.2": {
-    jsonSha256: "b3136c3e04f510aba66ad69f799bcbd3edccdeaeb40b77ac612aa938cf1e8cfe",
-    mdSha256: "fce5e989dc69b8204bdfd88d594e3549e7a99cfc659e330f85af7a07a8df9413",
-    scientificSha256: "c026c4a6ad467bd97e7622fd6ae0d381c3c0706bde301a4f967923a93889c337",
+    jsonSha256: FROZEN_622.jsonSha256,
+    mdSha256: FROZEN_622.mdSha256,
+    scientificSha256: FROZEN_622.scientificSha256,
+    scientificBytes: FROZEN_622.scientificBytes,
+  },
+  "6.2.3": {
+    jsonSha256: "7c7e699986cdb5e5c5879c719767d5d94f312fd72f36769ae6cee4cb2e8b8363",
+    mdSha256: "5711157be8adf0de8e174669aa1e65009305ed0152f5c20289cfef050bcd23e1",
+    scientificSha256: "d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2",
     scientificBytes: 2_479_686,
   },
 };
@@ -65,6 +77,16 @@ const HISTORICAL_EXAMPLES = [
   ["data/examples/ecolab-stage6-research-6.1.0.md", "6.1.0", "7ec7127cb2df9fc8a658a4824cf48fee1739f0d93a83081ef3312502b3796bcd"],
   ["data/examples/ecolab-stage6-research-6.2.0.json", "6.2.0", "4648e4ce83fa1d9d22a25a7e85c16bd787c9f040fe60f81591fd47056ce29d7d"],
   ["data/examples/ecolab-stage6-research-6.2.0.md", "6.2.0", "833a081630135c14f02b41f662778b8c8520383d2401814ebed2f68822ba4811"],
+];
+const HISTORICAL_EXAMPLES_622 = [
+  ...HISTORICAL_EXAMPLES,
+  ["data/examples/ecolab-stage6-research-6.2.1.json", "6.2.1", FROZEN_621.jsonSha256],
+  ["data/examples/ecolab-stage6-research-6.2.1.md", "6.2.1", FROZEN_621.mdSha256],
+];
+const CURRENT_HISTORICAL_EXAMPLES = [
+  ...HISTORICAL_EXAMPLES_622,
+  ["data/examples/ecolab-stage6-research-6.2.2.json", "6.2.2", FROZEN_622.jsonSha256],
+  ["data/examples/ecolab-stage6-research-6.2.2.md", "6.2.2", FROZEN_622.mdSha256],
 ];
 const VERSION_FIXTURE_FILES = [
   "package.json",
@@ -359,13 +381,18 @@ test("current example pins scientific SHA-256, provenance and frozen history", a
     },
   ]);
 
-  for (const entry of HISTORICAL_EXAMPLES.map(historicalEntry)) {
+  for (const entry of CURRENT_HISTORICAL_EXAMPLES.map(historicalEntry)) {
     assert.deepEqual(
       artifact.historicalArtifacts.find(({ path }) => path === entry.path),
       entry,
       `${entry.path} must be listed as a frozen historical artifact`,
     );
   }
+  assert.equal(
+    artifact.historicalArtifacts.length,
+    CURRENT_HISTORICAL_EXAMPLES.length,
+    "the current example must list every frozen historical artifact and nothing else",
+  );
   assert.equal(
     artifact.historicalArtifacts.some(({ path }) =>
       path === `data/examples/ecolab-stage6-research-${APPLICATION_VERSION}.json`
@@ -405,4 +432,30 @@ test("frozen 6.2.1 example retains its bytes and scientific SHA-256", async () =
   assert.equal(Buffer.byteLength(canonicalScientific), FROZEN_621.scientificBytes);
   assert.ok(markdownText.includes(`canonical SHA-256: \`${FROZEN_621.scientificSha256}\``));
   assert.deepEqual(artifact.historicalArtifacts, HISTORICAL_EXAMPLES.map(historicalEntry));
+});
+
+test("frozen 6.2.2 example retains its bytes and scientific SHA-256", async () => {
+  const jsonPath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.2.json");
+  const markdownPath = resolve(rootPath, "data/examples/ecolab-stage6-research-6.2.2.md");
+  const [jsonText, markdownText] = await Promise.all([
+    readFile(jsonPath, "utf8"),
+    readFile(markdownPath, "utf8"),
+  ]);
+  assert.equal(sha256(jsonText), FROZEN_622.jsonSha256);
+  assert.equal(sha256(markdownText), FROZEN_622.mdSha256);
+  const artifact = JSON.parse(jsonText);
+  assert.equal(artifact.artifactVersion, "6.2.2");
+  assert.equal(artifact.generatedFrom.applicationVersion, "6.2.2");
+  assert.equal(artifact.generatedFrom.analysisEngineVersion, ANALYSIS_VERSION);
+  assert.equal(artifact.generatedFrom.scientificCoreVersion, CORE_VERSION);
+  assert.equal(artifact.generatedFrom.model.version, MODEL_VERSION);
+  assert.deepEqual(artifact.scientificResultRef, {
+    artifactId: "scientific-result",
+    sha256: FROZEN_622.scientificSha256,
+  });
+  const canonicalScientific = canonicalJson(artifact.researchPackage.contents.artifacts["scientific-result"]);
+  assert.equal(sha256(canonicalScientific), FROZEN_622.scientificSha256);
+  assert.equal(Buffer.byteLength(canonicalScientific), FROZEN_622.scientificBytes);
+  assert.ok(markdownText.includes(`canonical SHA-256: \`${FROZEN_622.scientificSha256}\``));
+  assert.deepEqual(artifact.historicalArtifacts, HISTORICAL_EXAMPLES_622.map(historicalEntry));
 });
