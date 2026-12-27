@@ -1,7 +1,7 @@
 # 文档索引 / Documentation index
 
 适用版本：应用 `6.2.2` / 分析 `2.2.0` / 教学核心 `2.0.0` / 验证程序 `1.9.0`（R14 已升 1.9.0，R15/R16/R17 保持 1.9.0；R11/R12/R13 保持 1.8.0）。
-本索引覆盖 `docs/` 下 102 份顶层 Markdown 文档（含本索引），以及 `docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
+本索引覆盖 `docs/` 下 103 份顶层 Markdown 文档（含本索引），以及 `docs/research/` 与 `docs/provenance/` 的子目录文档。每份文档一行说明，并标注状态：**现行**（当前有效）、**历史记录**（某轮交付/基线，保留不改写）、**预注册**（先于分析的冻结协议）、**草稿**（未发送/未执行）。
 
 ## 推荐阅读顺序
 
@@ -125,15 +125,16 @@
 | 99 | [R33-optimization.md](./R33-optimization.md) | R33（已合并轮）：`validation/models` 其余模块分支覆盖补强（只新增 24 项测试）。 | 历史记录（R33 轮） |
 | 100 | [R27-optimization.md](./R27-optimization.md) | R27（已合并轮）：版本契约与发布哈希回归测试（只新增测试，不改实现）。 | 历史记录（R27 轮） |
 | 101 | [release-notes-6.0.0.md](./release-notes-6.0.0.md) | 6.0.0 发布说明（分层升级、研究工作区与证据表达）。 | 历史记录（发布说明） |
+| 102 | [R44-m1-benchmark-comparison.md](./R44-m1-benchmark-comparison.md) | R44 M1：同数据基准对比（Foerster 时间杀菌与 BW25113 OD；独立 SciPy、R nls/censReg/drc、pyPESTO、PhysioFit；数值基准 vs 功能对比 vs not assessed）。 | 现行（6.2.3 M1 证据） |
 
-> 注：上表 1–101 行覆盖 `docs/` 下 101 份顶层文档（不含本索引）；加上本索引共 102 份。`docs/` 下另有：
+> 注：上表 1–102 行覆盖 `docs/` 下 102 份顶层文档（不含本索引）；加上本索引共 103 份。`docs/` 下另有：
 > - [research/2026-11-26-bw25113-expanded-real-data-validation.md](./research/2026-11-26-bw25113-expanded-real-data-validation.md) — 2026-11-26 BW25113 扩展真实数据验证记录（历史）。
 > - [research/2026-11-26-bw25113-growth-r-crosscheck.md](./research/2026-11-26-bw25113-growth-r-crosscheck.md) — 2026-11-26 BW25113 生长曲线 R 交叉核对记录（历史）。
 > - [provenance/README.md](./provenance/README.md) — 数据许可与来源取证（2026-12-10 原始响应与 MANIFEST）。
 
 ## 按状态汇总
 
-- **现行**：project-overview、architecture、scientific-core、limitations、interactive-app、cli、research-workspace、research-method-evidence、R03-local-research、parameter-precision、external-model-test、prediction-band-coverage、portfolio-case-study、data-intake-checklist、deployment、R17-optimization、R16-optimization、R15-optimization、R14-optimization、R12-optimization、R11-optimization、R21-6.2.2-proposal、changelog、claims-ledger、coverage-report、reproducibility-design、data-license-note、kill-workflow-v6-contract、maintenance、release-checklist、release-notes-6.2.2、deviations。
+- **现行**：project-overview、architecture、scientific-core、limitations、interactive-app、cli、research-workspace、research-method-evidence、R03-local-research、parameter-precision、external-model-test、prediction-band-coverage、portfolio-case-study、data-intake-checklist、deployment、R17-optimization、R16-optimization、R15-optimization、R14-optimization、R12-optimization、R11-optimization、R21-6.2.2-proposal、changelog、claims-ledger、coverage-report、reproducibility-design、data-license-note、kill-workflow-v6-contract、maintenance、release-checklist、release-notes-6.2.2、deviations、R44-m1-benchmark-comparison。
 - **历史记录**：R03.1–R03.4、R04–R10、R13、R18、R19、R20、R22、R23、R24、R25、R26、R27、R28、R29、R30、R31、R32、R33 优化文档、各发布说明、B/T/V/W/X 线结果与预注册、运行笔记、6.2.1 早期状态快照等（上表已逐行标注）。
 - **预注册**：analysis-plan、sigma-audit-design、bridging-correction-design、composition-model-design、w1-w3-design、shared-n0-design、shape-model-design、ridge-profile-design。
 - **草稿/未执行**：author-licence-request、data-request-letters、option-b-runbook、coverage-change-design。
