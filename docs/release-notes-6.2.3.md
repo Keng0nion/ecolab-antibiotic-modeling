@@ -23,7 +23,7 @@ This is an application-level version upgrade. No equation, parameter default, op
 - `npm run check:syntax`: passed for 303 JavaScript files.
 - `npm run audit:release` (after `build-core.js` + `build-web.js`): passed for application `6.2.3`; `preset=precision`, scientific replay matched; scientific SHA-256 `d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2`; 180-file manifest SHA-256 `9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce`.
 - Node 20.19.0 `npm test`: **1546 tests: 1543 passed, 0 failed, 0 cancelled, 3 skipped** (505.82 s, concurrency 4, 181 files, 19 shard jobs). `data/derived/coverage-baseline.json` `expectedTests` raised 1061 → 1546 to match the actual suite count (the two new frozen-6.2.2 tests included).
-- `pytest validation -q` (system Python 3.12 / numpy 1.26.4 / scipy 1.13.1): PENDING.
+- `pytest validation -q` (system Python 3.12 / numpy 1.26.4 / scipy 1.13.1): **731 passed**, 5 warnings (125.77 s).
 
 ## Distribution
 
