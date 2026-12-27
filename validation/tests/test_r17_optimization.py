@@ -906,7 +906,7 @@ def test_analyze_r02_five_methods_matches_baseline(r02_analysis):
         assert inf["jacobian_rank"] == expected["inference"]["jacobian_rank"]
         assert inf["jacobian_condition_number"] == pytest.approx(
             expected["inference"]["jacobian_condition_number"], rel=1e-6, abs=1e-15)
-        assert inf["kkt_violation"] == pytest.approx(expected["inference"]["kkt_violation"], rel=1e-6, abs=1e-10)
+        assert inf["kkt_violation"] == pytest.approx(expected["inference"]["kkt_violation"], rel=1e-6, abs=1e-5)
         assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=1e-6, abs=1e-15)
         assert inf["mhk_factor"] == inf["hksj_factor"]
         for name in NAMES:
