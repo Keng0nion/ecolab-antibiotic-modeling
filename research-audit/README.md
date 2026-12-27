@@ -17,3 +17,11 @@
 - `m1_ecolab_stage2.py` / `m1_compare.py`：运行 EcoLab stage-two 并汇总全部对比表与 JSON。
 
 结果与分类见 `docs/R44-m1-benchmark-comparison.md`；共享模型/数据/假设的实现只作数值基准（实现交叉核对），模型定义不同的工具只作功能对比，均不称为独立验证。
+
+## M2 Tobit 校准预注册实验（6.2.3）
+
+- `m2_common.py`：预注册候选（11 个候选加基线）、种子块（校准 500–519、验证 600–619）、bootstrap 参数与候选 CLI 参数。
+- `m2_run_block.py`：等待 1 分钟负载低于 30 后获取 `/tmp/ecolab-heavy.lock`，串行调用生产 `validation/research_replication/r07_tobit_lod.py` 运行校准块或验证块；验证块只运行基线与 `selection.json` 中的冻结选定方法。
+- `m2_analyze.py`：计算总体/逐 m/逐参数/边界条件/内部条件覆盖率、dataset-cluster bootstrap 95% 区间（B=5000，seed 20261232）、校准块选择规则与验证块成功判据。
+
+结果见 `docs/R49-m2-tobit-calibration.md`；完整证据包（原始 trials、指标、MC 区间、预注册与选择哈希）位于本地 `r623/evidence/r6.2.3/m2/`。本轮只新增研究审计脚本与报告，不改默认 Tobit 行为、论文数值或既有测试。
