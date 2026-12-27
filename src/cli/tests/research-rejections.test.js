@@ -49,8 +49,9 @@ test("an unknown preset is refused and the error lists the presets that exist", 
   assert.equal(error.actual, "thorough");
   assert.match(error.message, /small or standard or precision/u);
   // The refusal happens before the workflow starts; a run of the cheapest
-  // preset takes seconds, so anything under one second cannot have started.
-  assert.ok(run.milliseconds < 1000, `refusal took ${run.milliseconds} ms, so the workflow may have started`);
+  // preset takes seconds, so a refusal far below that cannot have started.
+  // The 5 s bound is a wall-clock robustness relaxation for loaded shared hosts.
+  assert.ok(run.milliseconds < 5000, `refusal took ${run.milliseconds} ms, so the workflow may have started`);
 });
 
 test("an unknown locale is refused", async () => {

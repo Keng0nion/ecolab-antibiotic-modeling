@@ -1,16 +1,5 @@
 # Changelog
 
-## R17（验证程序 1.9.0，2026-12-25）
-
-### Python 引擎热路径性能优化（应用版本保持 6.2.2；默认输出逐字节不变）
-
-- **共享中间量与缓存**：`validation/models/two_stage_regoes.py` 新增 `_predict_terms`/`_jac_from_terms` 与 `_ModelTermsCache`，`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 的 `fun`/`jac` 共享同 z 的 `a,b,k,x,q` 中间量（保留 R15 的 `_fit_weights` 归一化与 `_fit_success` 判定）；`_algebraic_starts` 提升 `log(m)`/`log(rho)`/`x`/`k*x` 与边界不变量（保留 R15 的 `w_fit` 权重）；`_jac_from_terms` 预分配 Jacobian；`_Profile` 维护已解列表（保留 R15 的重试与端点记录）；`_analyze_groups` 复用网格点集合与最优点 `predict`/`J`/`Ainv`；`_heterogeneity` REML 共享 terms 缓存（保留 R15 的 errstate/有限性守卫）；`_profile_intervals` 复用已算阈值；`_predict_terms` 按浓度向量选择 `plain`/`split`/`errstate` 路径（数值与警告行为不变）；保留 R16 的 `boundary_intervals`/`boundary_profile_intervals`/`boundary_thresholds` 与 profile 形状分类；保留 R28 清理（`_diagnostics` 去掉未使用的 `pred` 参数，保留 `jac` 复用）。
-- **OD 轮廓路径**：`validation/models/profile.py` 的 `_optimize_free` 预计算 packed 基向量与索引；`validation/models/observation.py` 抽出 `_profile_od_layer_core`/`_profile_od_layer_prepared`，`fit_latent_growth`/`profile_latent_model` 对固定观测预计算均值与中心化向量（数值不变）；`profile_od_layer` 被 monkeypatch 时回退原函数（保留 R33 测试兼容性）；保留 R28 清理（移除未使用的 `latent_fraction` 导入）。
-- **逐字节不变证据**：r02 五方法与 Foerster CX 五方法完整 `analyze()` 结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`；CLI 五方法 JSON 与改动前 `cmp` 全部 IDENTICAL；`least_squares`/`minimize_scalar` 调用次数与 nfev 在平台区间内；`profile.py` 的 `fit_latent_growth`/`profile_latent_model` 完整 JSON SHA-256 不变。
-- **测试**：新增 `validation/tests/test_r17_optimization.py` 20 项（只新增，不改既有测试）；Python 基线 711（main `9e06002`，含 R28 新增 11 项）→ **731 passed**（rebase 到 main `9e06002` 后复跑）；跨平台断言（heterogeneity `abs=1e-8`、`kkt_violation` `rel=1e-6, abs=1e-5`、parameters/sse/profile_intervals `rel=1e-6`、diagnostics/jacobian_condition_number/hksj_factor/hc3_factors/initial_sse/shrinkage `rel=1e-6`、调用次数平台区间）。
-- **文档/版本**：新增 `docs/R17-optimization.md`；`docs/INDEX.md` 加 R17（102 份顶层文档含索引，保留 R10–R16、R21/6.2.2 与 R22/R25/R26/R27/R28 等已合并轮次行）、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）；应用 6.2.2 与发布哈希不变；与 R10/R15/R16 的 `_fit_weights`/`_fit_success`/Tobit 稳健 SE/边界区间与形状分类等改动并存。
-- **验证**：原始 main 基线（R09 后）上 Node 20.19.0 `npm test -- --test-concurrency=1` 979 passed + 2 skipped（低负载；标准并发 `npm test` 在 load 约 200 时 Stage 6 测试 600 s 超时，单独 `release.test.js` 27/27 通过）；`paper_number_check.py --root <R07 报告证据包>` 通过；`npm run check:version`、`npm run build:core && npm run build:web && npm run audit:release` 通过。rebase 到 main `9e06002` 后按 Captain 指示复跑 `pytest validation -q`（731 passed）与 numpy2 venv 验证；Node 测试与 `audit:release` 由 CI 运行（R17 未改 JS）。详见 `docs/R17-optimization.md`。
-
 ## 6.2.2 — 2026-12-25
 
 Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching model `1.0.0`. Release notes: [6.2.2](./release-notes-6.2.2.md).
@@ -23,8 +12,43 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **科学结果不变**：6.2.2 示例与 6.2.1 示例仅 runId/版本字段变化；归一化 runId 后 canonical JSON 相同（SHA-256 `b0f3fbda…`），30,860 个数值叶 0 差异；`normalized-observation-dataset`、`dataset-split`、`locked-analysis-plan`、`resolved-model-snapshot` 0 差异。
 - **派生数据**：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
 - **测试**：版本常量/路径/runId 同步；新增 6.2.1 inspect-only 测试与 1 项懒加载源码断言测试；未削弱任何断言。Node 20.19.0 `npm test` 987 tests / 980 pass / 3 fail / 2 cancelled / 2 skipped（3 fail 与 2 cancelled 均为 `scripts/tests/release.test.js` 在 load 270 下 600 秒超时；同一文件在 `build:public` 的 `test:release` 中 92/92 通过）；`build:public`、`audit:release`、`check:reproducible`、`pytest validation/tests -q`（numpy 2.5.5 venv / scipy 1.18.1：706 passed / 1 failed / 4 skipped，唯一失败为 R15 `test_tobit_slope_sandwich_matches_numerical_score_formula` 在 macOS + scipy 1.18.1 下局部 L-BFGS-B 返回 ABNORMAL，Linux CI 上该测试通过；系统 Python numpy 1.26.4 / scipy 1.13.1：711 passed，0 failed；含 R10/R13/R19/R14/R15/R18/R20/R22/R23/R24/R25/R26/R27/R28/R29/R30/R31/R32/R33 等已合并轮次；rebase 到 `main @ efc75b9` 后复跑）、`paper_number_check.py` 均通过。
-- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（101 份顶层文档含索引，编号 1–100，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改（论文结论数值不变）。
+- **文档**：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（102 份顶层文档含索引，编号 1–101，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改（论文结论数值不变）。
 - **验证**：详见 `docs/R21-6.2.2-proposal.md` §4.3 与 §七；`docs/release-checklist.md` 6.2.2 发布记录。
+
+## R17（验证程序 1.9.0，2026-12-25）
+
+### Python 引擎热路径性能优化（应用版本保持 6.2.2；默认输出逐字节不变）
+
+- **共享中间量与缓存**：`validation/models/two_stage_regoes.py` 新增 `_predict_terms`/`_jac_from_terms` 与 `_ModelTermsCache`，`_fit_full`/`_restricted_fit`/`_restricted_fit_weights` 的 `fun`/`jac` 共享同 z 的 `a,b,k,x,q` 中间量（保留 R15 的 `_fit_weights` 归一化与 `_fit_success` 判定）；`_algebraic_starts` 提升 `log(m)`/`log(rho)`/`x`/`k*x` 与边界不变量（保留 R15 的 `w_fit` 权重）；`_jac_from_terms` 预分配 Jacobian；`_Profile` 维护已解列表（保留 R15 的重试与端点记录）；`_analyze_groups` 复用网格点集合与最优点 `predict`/`J`/`Ainv`；`_heterogeneity` REML 共享 terms 缓存（保留 R15 的 errstate/有限性守卫）；`_profile_intervals` 复用已算阈值；`_predict_terms` 按浓度向量选择 `plain`/`split`/`errstate` 路径（数值与警告行为不变）；保留 R16 的 `boundary_intervals`/`boundary_profile_intervals`/`boundary_thresholds` 与 profile 形状分类；保留 R28 清理（`_diagnostics` 去掉未使用的 `pred` 参数，保留 `jac` 复用）。
+- **OD 轮廓路径**：`validation/models/profile.py` 的 `_optimize_free` 预计算 packed 基向量与索引；`validation/models/observation.py` 抽出 `_profile_od_layer_core`/`_profile_od_layer_prepared`，`fit_latent_growth`/`profile_latent_model` 对固定观测预计算均值与中心化向量（数值不变）；`profile_od_layer` 被 monkeypatch 时回退原函数（保留 R33 测试兼容性）；保留 R28 清理（移除未使用的 `latent_fraction` 导入）。
+- **逐字节不变证据**：r02 五方法与 Foerster CX 五方法完整 `analyze()` 结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`；CLI 五方法 JSON 与改动前 `cmp` 全部 IDENTICAL；`least_squares`/`minimize_scalar` 调用次数与 nfev 在平台区间内；`profile.py` 的 `fit_latent_growth`/`profile_latent_model` 完整 JSON SHA-256 不变。
+- **测试**：新增 `validation/tests/test_r17_optimization.py` 20 项（只新增，不改既有测试）；Python 基线 711（main `9e06002`，含 R28 新增 11 项）→ **731 passed**（rebase 到 main `9e06002` 后复跑）；跨平台断言（heterogeneity `abs=1e-8`、`kkt_violation` `rel=1e-6, abs=1e-5`、parameters/sse/profile_intervals `rel=1e-6`、diagnostics/jacobian_condition_number/hksj_factor/hc3_factors/initial_sse/shrinkage `rel=1e-6`、调用次数平台区间）。
+- **文档/版本**：新增 `docs/R17-optimization.md`；`docs/INDEX.md` 加 R17（102 份顶层文档含索引，保留 R10–R16、R21/6.2.2 与 R22/R25/R26/R27/R28 等已合并轮次行）、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）；应用 6.2.2 与发布哈希不变；与 R10/R15/R16 的 `_fit_weights`/`_fit_success`/Tobit 稳健 SE/边界区间与形状分类等改动并存。
+- **验证**：原始 main 基线（R09 后）上 Node 20.19.0 `npm test -- --test-concurrency=1` 979 passed + 2 skipped（低负载；标准并发 `npm test` 在 load 约 200 时 Stage 6 测试 600 s 超时，单独 `release.test.js` 27/27 通过）；`paper_number_check.py --root <R07 报告证据包>` 通过；`npm run check:version`、`npm run build:core && npm run build:web && npm run audit:release` 通过。rebase 到 main `9e06002` 后按 Captain 指示复跑 `pytest validation -q`（731 passed）与 numpy2 venv 验证；Node 测试与 `audit:release` 由 CI 运行（R17 未改 JS）。详见 `docs/R17-optimization.md`。
+
+## R28（死代码与重复代码清理，2026-12-25）
+
+### `scripts/` 与 `validation/` 死代码与重复代码清理（不新增功能）
+
+- 移除 12 处未使用 `export` 与多处死代码；`optionValue` 7 份抽取到 `scripts/benchmarks/lib/cli.js`，`sha256`（`extract-figshare-bw25113.js` 改用 `release-utils.js`；`deposit-structure.js` 保留本地实现以兼容 R11/R14 fixture）、`excludeTests`、`assertMissing` 统一到 `scripts/lib/release-utils.js`；Python 非测试文件 `pyflakes` 告警 37 → 0，清理未使用导入、局部变量、常量与死函数并合并重复实现；修正 `r07_tobit.py` 等单位与 docstring；新增 `validation/tests/test_r28_optimization.py` 11 项与 `scripts/benchmarks/tests/cli.test.js` 4 项（既有测试断言零改动）；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；本轮不改版本号；随 PR #5 合并（合并时应用 6.2.2 / 验证程序 1.9.0）。详见 `docs/R28-optimization.md`。
+
+## R26（测试运行速度优化，2026-12-25）
+
+### `npm test` 与 `pytest validation` 运行速度优化（不改测试内容/断言/阈值）
+
+- 新增 `scripts/run-node-tests.js`、`scripts/node-test-reporter.js`、`scripts/test-timings.json`，`npm test` 改为 LPT 排序 + 6 个重型文件分片（119 个 job，默认并发 4）；全量 `npm test` 979 pass / 0 fail / 2 skipped（981 tests），低负载墙钟 729.99 s → 509.61 s（约 −30.2%）。新增 `scripts/run-pytest-parallel.py` 与 `test:python`，按文件 LPT 分 4 片，`pytest validation` 261 passed，低负载墙钟 75.80 s（同负载串行 141.83 s，约 1.87 倍）；不改任何测试文件、断言、阈值与测试集合；本轮不改版本号；随 PR #5 合并（合并时应用 6.2.2 / 验证程序 1.9.0）。详见 `docs/R26-optimization.md`。
+
+## R25（CI 工作流与供应链加固，2026-12-25）
+
+### CI 工作流与供应链加固（actions SHA 固定、permissions 最小化、timeout、concurrency、persist-credentials）
+
+- 5 个 workflow 共 19 处 `uses:`、7 个第三方 action 全部固定到 40 位 commit SHA；`deploy-pages.yml` 改为顶层 `permissions: {}` 与 job 级最小权限；7/7 job 均有显式 `timeout-minutes`；5 个 workflow 均有 concurrency 组；6 个 `actions/checkout` 步骤全部 `persist-credentials: false`；不改触发条件、验证内容与科学数值；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 零改动；本轮不改版本号；随 PR #5 合并（合并时应用 6.2.2 / 验证程序 1.9.0）。详见 `docs/R25-optimization.md`。
+
+## R22（构建与检查脚本性能优化，2026-12-25）
+
+### 构建与检查脚本性能优化（输出逐字节不变）
+
+- `check:syntax` 改为进程内 `vm.SourceTextModule` 解析（墙钟 3.14 s → 0.38 s，CPU 9.85 s → 0.24 s）；`audit:release` 去掉首次冗余 `inspectResearchPackage` 并并行化 Markdown/内联处理器/历史哈希检查（墙钟 71.00 s → 60.32 s，CPU 29.55 s → 26.45 s）；`check:reproducible` 并行 core/web 与两次构建（2.38 s → 0.99 s）；`build-web` 去掉动态 import 查询串并合并 `mkdir`；`dist/core` 73 文件与 `dist/web` 107 文件 SHA-256 逐行一致，scientific SHA-256 `0d246a8d…` 不变；新增 4 项测试；本轮不改版本号；随 PR #5 合并（合并时应用 6.2.2 / 验证程序 1.9.0）。详见 `docs/R22-optimization.md`。
 
 ## R16（验证程序 1.9.0，2026-12-25）
 
@@ -39,7 +63,6 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **版本**：`validation/__init__.py` `__version__` 保持 1.9.0（R14 已升；R15/R16 保持）；应用版本保持 6.2.1，JS 科学核心/模型/示例/发布哈希零改动。
 - **验证**：默认 CLI 五方法 `r02_synthetic.csv` JSON 与 R10 rebased 基线逐字节相同（`cmp` 全部 IDENTICAL）；Foerster 19_3 CX zMIC 单侧 `[0.0001, 0.000108508]`（宽度比 0.7355）、19_3 Gen ψmin 单侧 `[-20, -5.387180]`（宽度比 0.9451）；`paper_number_check.py` 与 `npm run check:version` 通过；`npm test`、`npm run audit:release` 与全量模拟结果见 `docs/R16-optimization.md`。详见 `docs/R16-optimization.md`。
 
-
 ## R15（验证程序 1.9.0，2026-12-25）
 
 ### Tobit 一阶段 SE 校准与退化拟合守卫（opt-in，不改默认路径；应用版本保持 6.2.1）
@@ -52,6 +75,12 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **测试**：新增 `validation/tests/test_r15_optimization.py` 24 项（只新增，不改既有测试）；Python 基线 645（main 后）→ **669 passed**；Node 测试由 CI 运行（main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次；本轮未改 JS）。
 - **文档/版本**：新增 `docs/R15-optimization.md`；`docs/INDEX.md` 加 R15（93 份顶层文档含索引，保留 R14/R12/R11/R13/R19/R10 行并补入 R18/R20/R23/R24/R29/R30/R31/R32/R33 行）、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R11/R12/R13 保持 1.8.0）；应用 6.2.1 与发布哈希不变；与 R13 的 Tobit `pinv` 回退、R14 脚本修复并存。
 - **验证**：Node 20.19.0 `npm test` 由 CI 运行（main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次；本轮未改 JS）；Python `pytest validation -q` 669 passed；`paper_number_check.py --root <R07 报告证据包>` 通过；CLI 五方法 JSON 与改动前逐字节相同。详见 `docs/R15-optimization.md`。
+
+## R27（版本契约与发布哈希回归测试，2026-12-25）
+
+### 版本契约与发布哈希回归测试（只新增测试，不改实现）
+
+- 新增 `scripts/tests/r27-version-contract.test.js`（21 项）、`scripts/tests/r27-release-contract.test.js`（14 项）与 `validation/tests/test_r27_version_contract.py`（6 项）；覆盖应用版本（以 `package.json` 为准，含 6.2.2 期望映射）、analysis `2.2.0`、core `2.0.0`、model `1.0.0`、验证程序版本、6.2.1 冻结示例 scientific SHA-256 `0d246a8d…` 与 6.2.2 期望哈希、release manifest SHA-256、dist 文件数/字节数、`check:version` 精确输出与 16 个负向分支、`audit:release` 12 个快速拒绝路径、8 个历史冻结示例哈希、schema 2.2.0 契约与 health 端点；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动，既有测试零改动。详见 `docs/R27-optimization.md`。
 
 ## R14（脚本缺陷修复，2026-12-25）
 
@@ -82,6 +111,12 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **R11/R13 协调**：R11/R13 已合并进 `origin/r11-tests`；R12 rebase 后保留 R09/R10/R11/R13/R19 内容并同步实际计数（Node 1061 tests / 1059 pass + 2 skipped、pytest 420 passed、JS 226、`expectedTests` 1061、INDEX 82 份、`research_replication` R03–R09）；R13 的 `docs/R13-optimization.md`、INDEX/changelog 条目已存在并保留；`python-reproduce.yml` 安装 `requirements-lock.txt`，`validate-python.yml` 使用 `requirements.txt`。
 - **验证**：见 `docs/R12-optimization.md` §五。
 
+## R29（文档命令与示例可运行性验证，2026-12-25）
+
+### 文档命令与示例可运行性验证（只读审计 + 冒烟测试）
+
+- 审计 85 份既有文档中的 `npm run`、`node`、`python`/`pytest`、`bash`/`Rscript` 命令与路径，全部目标存在；实跑 README ES module 示例、`docs/cli.md` 的 `ecolab.simulation-plan` 示例、5 个课程预设、CLI 7 个子命令 `help`/`info` 与 `qc`/`replay`/`two_stage_regoes`/`claims-ledger --check` 等；记录 40 组文档问题（D1–D40：15 medium、23 low、1 info、1 已知 high），本轮只报告不改文档；新增 `scripts/tests/r29-doc-commands.test.js` 10 项与 `scripts/tests/r29-command-smoke.test.js` 7 项；`npm test` 996 pass + 2 skipped，`pytest validation -q` 261 passed；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R29-optimization.md`。
+
 ## R11（测试强度与代码覆盖率，2026-12-25）
 
 ### 只新增测试与覆盖率基线计数对齐（应用版本保持 6.2.1；验证程序保持 1.8.0（R10 后；R13、R19 保持）；不改实现）
@@ -92,6 +127,54 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **文档**：新增 `docs/R11-optimization.md`；`docs/INDEX.md` 加入 R11 并重排编号（81 份顶层文档含索引，含 R13、R19）；`docs/changelog.md` 加 R11 条目并补 R19 条目；`SOURCE-README.md`、`validation/README.md` 同步测试计数与 R11 摘要。
 - **发现未修复**：新测试暴露 `scripts/coverage-gate.js` 的 `end_of_record` 解析与 `--allow-loss`/`--update-tests` 组合守卫缺陷等（见 `docs/R11-optimization.md` §五）；R13 已修复 `end_of_record`、组合守卫、`parseTestSummary` 缺字段与 `isMain`，R11 测试已按 R13 语义同步；其余按「只新增测试」约束不改实现。
 - **验证**（R13 合并后 rebase 到新 main，保留 R10 的 1.8.0 与 R13/R19 文档/计数）：Node 20.19.0 `npm test` 1059 pass / 0 fail / 2 skipped（1061 tests）；`pytest validation -q` 420 passed；`paper_number_check.py` 通过；`check:version`、`audit:release` 通过；`src/`、`paper/`、`index.html`、`schemas/`、既有测试零改动。详见 `docs/R11-optimization.md`。
+
+## R32（`validation/accuracy/*` 覆盖补强，2026-12-26）
+
+### `validation/accuracy/*` 未覆盖行与分支补强（只新增测试，不改实现）
+
+- 新增 4 个测试文件 99 项（`test_r32_accuracy_fit.py` 34、`test_r32_accuracy_n0.py` 25、`test_r32_accuracy_info.py` 19、`test_r32_accuracy_misc.py` 21）；`validation/accuracy/` 17 文件 4516 可执行行覆盖率 R11 基线 36.96% → R32 单独 96.08%、R11 + R32 合并 99.73%（残余 12 行：9 个 `__main__` 入口与 3 个不可达行）；`pytest validation -q` 441 passed；`paper_number_check.py`、`check:version`、`build:core`/`build:web`/`audit:release` 通过（scientific SHA-256 `0d246a8d…` 不变）；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R32-optimization.md`。
+
+## R33（`validation/models` 其余模块分支覆盖补强，2026-12-26）
+
+### `validation/models` 其余模块分支覆盖补强（只新增测试，不改实现）
+
+- 新增 3 个测试文件 24 项（`test_r33_profile.py` 9、`test_r33_observation_growth_registry.py` 6、`test_r33_regoes_curve_meta.py` 9）；`validation/models` 其余 6 个模块行覆盖率 R11 基线 98.30% → R11 + R33 合并 99.46%，分支完全覆盖 82.63% → 87.71%；`pytest validation -q`（r33 树单独）366 passed；记录 22 条疑似缺陷（只记录不修）；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R33-optimization.md`。
+
+## R24（Python 验证脚本测试补强，2026-12-25）
+
+### Python 验证脚本测试补强（只新增测试，不改实现）
+
+- 新增 9 个 `validation/tests/test_r24_*.py` 文件 97 项，覆盖 `validation/accuracy/` 剩余模块、`validation/research_replication/`（含 `r07_*.py` 与 `archive/expanded_coverage*.py`）与 `validation/tools/`；Python 行覆盖率（R11 同口径 55 文件）42.51% → R24 单独 90.30%、R11 + R24 合并 95.52%；新增测试单独 97 passed，临时并入 4 个 R11 测试文件后全量 427 passed；记录 `expanded_coverage*.merge` 的 `numpy.int64` 序列化失败等缺陷（只记录不修）；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R24-optimization.md`。
+
+## R18（JS 分支覆盖补强，2026-12-25）
+
+### `src/analysis` 与 `src/app/research` 分支覆盖补强（只新增测试，不改实现）
+
+- 新增 24 个测试文件 158 项（`src/analysis` 16 个文件 110 项、`src/app/research` 8 个文件 48 项）；Node 20.19.0 `npm test` 1139 tests / 1137 pass / 0 fail / 2 skipped；overall 分支 88.12% → 96.33%，`src/analysis` 分支 88.55% → 97.99%，`src/app/research` 分支 80.72% → 98.89%；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试零改动；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R18-optimization.md`。
+
+## R30（`src/app` 与 `src/app/workers` 分支覆盖补强，2026-12-25）
+
+### `src/app` 与 `src/app/workers` 分支覆盖补强（只新增测试，不改实现）
+
+- 新增 6 个测试文件 56 项（`r30-worker-client-gaps` 11、`r30-worker-protocol-gaps` 12、`r30-worker-dispatch-gaps` 7、`r30-persistence-gaps` 12、`r30-experiment-export-gaps` 10、`r30-catalog-i18n-gaps` 4）；`src/app` 分支 95.58% → 98.74%，`src/app/workers` 分支 86.16% → 99.61%；`npm test` 1037 tests / 1035 pass / 0 fail / 2 skipped，`pytest validation -q` 342 passed；记录 `csvCell` 负数值、`task-client` 重入等缺陷（只记录不修）；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R30-optimization.md`。
+
+## R31（`scripts/lib` 与 `scripts/benchmarks` 分支覆盖补强，2026-12-25）
+
+### `scripts/lib` 与 `scripts/benchmarks` 剩余分支覆盖补强（只新增测试）
+
+- 新增 11 个测试文件 46 项；`scripts/lib/xlsx-reader.js` 分支 90.99% → 100.00%，`release-utils.js` 98.21% → 100.00%，`conformal-*` 87.32%–95.31% → 94.20%–100%，`time-weighted-band.js`/`prediction-band-coverage.js`/`external-model-test.js`/`parameter-precision.js`/`claims-ledger.js` 均达 100%，`deposit-structure.js` 66.67% → 97.64%；`npm test` 1025 pass / 0 fail / 2 skipped（1027 tests），`pytest validation -q` 342 passed；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R31-optimization.md`。
+
+## R23（覆盖率门禁晋升准备，2026-12-25）
+
+### 覆盖率门禁晋升准备（report-only → blocking，未强行改）
+
+- 核对晋升条件（连续 10 次完整 CI 运行、0 次 `branches-hit-loss`）与 main 运行历史：未满足（新规则下最长连续干净 7 次，当前 0 次；main 门禁仍为 report-only，最近运行仍有 2 个 `new-unloaded-file` failure）；产出差距清单与可执行晋升步骤，晋升补丁保存在 `~/.capy/work/r23/promotion.patch`（未应用）；本轮只新增 `docs/R23-optimization.md`，未改 `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或既有测试；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R23-optimization.md`。
+
+## R20（JS 测试补强，2026-12-25）
+
+### `src/cli`、`src/model`、`src/experiment`、`src/registry` 与 `src/app/export.js` 测试补强（只新增测试，不改实现）
+
+- 新增 20 个测试文件 147 项（`src/model` 8 个文件 68 项、`src/registry`/`src/experiment`/`src/app/export.js` 3 个文件 37 项、`src/cli` 9 个文件 42 项）；Node 20.19.0 `npm test` 1128 tests / 1126 pass / 0 fail / 2 skipped；overall 分支 88.12% → 89.65%，`src/model`、`src/registry`、`src/experiment` 分支均达 100%，`src/cli` 97.15%；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试零改动；应用 6.2.1 / 验证程序 1.8.0（合并时 main）不变。详见 `docs/R20-optimization.md`。
 
 ## R13（可复现基础设施与 CI 门禁，2026-12-25）
 
@@ -191,7 +274,6 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **真实数据**：新增 `validation/datasets/foerster-2016-timekill-v1/`（23 个原始文件、2 056 观测、130 个左删失，`sunnivas/PDfunction`，GPL-3.0）与 `r06_real_data.py`：Python Tobit 斜率与 R `censReg` 逐组一致（246 组，最大绝对差 1.3e-7）；引擎 OLS 复现 20 个已发表可识别参数行（最大相对差 3.7%，为发表值舍入）；忽略删失使 10/23 个实验至少一个参数变化 >10%。
 - **模拟**：`r06_validation.py`（21 600 数据集，9 种结构：design/hetero/hetero+/outlier/tau/ar1/lod/contam/trend；生产起点与默认种子）与 `r06_optimizer_stress.py`；`research-audit/check_metafor_dl.R`、`check_foerster_censreg.R`；新增 `test_r06_optimization.py`（25 项）。界面新增同时区间、一阶段诊断与方差趋势行。详见 `docs/R06-optimization.md`。
 
-
 ## R05（验证程序 1.3.0，2026-12-20）
 
 ### 两阶段引擎强度优化（不新增功能）
@@ -204,7 +286,6 @@ Application `6.2.2`; analysis engine `2.2.0`; scientific core `2.0.0`; teaching 
 - **生产对齐模拟**：新增 `validation/research_replication/r05_validation.py`（8 000 数据集）与 `r05_optimizer_stress.py`；`fit_two_stage`/`profile_f_statistics` 公共入口消除模拟与生产漂移。
 - **外部对照**：drc 4.0.0 `LL.4` 点估计（≤3.3e-5）、limma 4.0.1 稳健 EB、R `numDeriv` HC3/HKSJ；R `nls`/`profile.nls` 对照沿用。
 - **界面**：`two-stage.html`/`two-stage-ui.js` 增加推断与诊断表、稳健区间、稳健 EB 状态；`validation/__init__.py` 1.2.0 → 1.3.0；新增 23 项 Python 测试。详见 `docs/R05-optimization.md`。
-
 
 ## R04（验证程序 1.2.0，2026-12-20）
 
