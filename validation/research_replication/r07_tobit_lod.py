@@ -36,7 +36,8 @@ import pandas as pd
 from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import (
-    H, L, NAMES, SIGN, _adaptive_eb_full, _hc3_factors, _hksj_factor, fit_two_stage,
+    H, L, NAMES, SIGN, _Profile, _adaptive_eb_full, _covariance, _find_endpoint,
+    _hc3_factors, _hksj_factor, finite_sample_threshold, fit_two_stage,
     profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import (
@@ -69,6 +70,97 @@ def simulate_lod(scenario: int, m: int, i: int):
     return rows, truth, z_true
 
 
+_INTERVAL_BOUND_TOL = 1e-8
+
+
+def _empty_interval_fields():
+    fields = {}
+    for name in NAMES:
+        fields[f"ci_low_log_{name}"] = np.nan
+        fields[f"ci_high_log_{name}"] = np.nan
+        fields[f"ci_width_log_{name}"] = np.nan
+        fields[f"ci_low_{name}"] = np.nan
+        fields[f"ci_high_{name}"] = np.nan
+        fields[f"ci_low_at_bound_{name}"] = False
+        fields[f"ci_high_at_bound_{name}"] = False
+        fields[f"ci_at_bound_{name}"] = False
+        fields[f"ci_ok_{name}"] = False
+    fields.update({
+        "ci_any_at_bound": False,
+        "ci_n_at_bound": 0,
+        "ci_n_failed": len(NAMES),
+        "ci_all_ok": False,
+    })
+    return fields
+
+
+def _profile_interval_fields(c, y, w, fit, n):
+    """Profile-F 95% intervals per parameter on the log-parameter scale.
+
+    Endpoints are the connected profile component at the finite-sample
+    F(1, n-4; 0.95) threshold (the same production machinery used by
+    ``analyze``), clipped to the parameter box [L, H].  ``ci_at_bound`` is
+    true when either endpoint reaches the box bound without the profile
+    crossing the threshold.
+    """
+    fields = _empty_interval_fields()
+    z_best = np.asarray(fit["z"], float)
+    sse = float(fit["sse"])
+    threshold = finite_sample_threshold(n, 4)
+    if threshold is None or not np.isfinite(sse) or sse <= 0:
+        return fields
+    try:
+        cov = _covariance(c, y, w, z_best, sse)
+        se_z = np.asarray(cov["se_z"], float)
+        h0 = np.where(np.isfinite(se_z), np.maximum(0.5 * se_z, 0.01), 0.01)
+    except Exception:
+        h0 = np.full(4, 0.01)
+    n_ok = 0
+    n_at_bound = 0
+    for j, name in enumerate(NAMES):
+        try:
+            rec_lo, rec_hi = {}, {}
+            prof = _Profile(c, y, w, j, z_best, sse, n)
+            q_lo, lo_bound, _ = _find_endpoint(prof, threshold, -1, float(h0[j]), record=rec_lo)
+            q_hi, hi_bound, _ = _find_endpoint(prof, threshold, +1, float(h0[j]), record=rec_hi)
+        except Exception:
+            continue
+        if rec_lo.get("fit_failed") or rec_hi.get("fit_failed"):
+            continue
+        if not (np.isfinite(q_lo) and np.isfinite(q_hi)):
+            continue
+        if q_lo <= q_hi:
+            lo_log, hi_log = float(q_lo), float(q_hi)
+            lo_b, hi_b = bool(lo_bound), bool(hi_bound)
+        else:
+            lo_log, hi_log = float(q_hi), float(q_lo)
+            lo_b, hi_b = bool(hi_bound), bool(lo_bound)
+        lo_b = bool(lo_b or abs(lo_log - L[j]) <= _INTERVAL_BOUND_TOL)
+        hi_b = bool(hi_b or abs(hi_log - H[j]) <= _INTERVAL_BOUND_TOL)
+        width = hi_log - lo_log
+        if not (np.isfinite(width) and width >= 0):
+            continue
+        theta_a = float(np.exp(lo_log) * SIGN[j])
+        theta_b = float(np.exp(hi_log) * SIGN[j])
+        fields[f"ci_low_log_{name}"] = lo_log
+        fields[f"ci_high_log_{name}"] = hi_log
+        fields[f"ci_width_log_{name}"] = width
+        fields[f"ci_low_{name}"] = min(theta_a, theta_b)
+        fields[f"ci_high_{name}"] = max(theta_a, theta_b)
+        fields[f"ci_low_at_bound_{name}"] = lo_b
+        fields[f"ci_high_at_bound_{name}"] = hi_b
+        fields[f"ci_at_bound_{name}"] = bool(lo_b or hi_b)
+        fields[f"ci_ok_{name}"] = True
+        n_ok += 1
+        if lo_b or hi_b:
+            n_at_bound += 1
+    fields["ci_n_at_bound"] = n_at_bound
+    fields["ci_any_at_bound"] = bool(n_at_bound > 0)
+    fields["ci_n_failed"] = len(NAMES) - n_ok
+    fields["ci_all_ok"] = bool(n_ok == len(NAMES))
+    return fields
+
+
 def _empty_coverage_fields(include_hc3=False):
     fields = {key: np.nan for key in ("coverage_f", "coverage_mhk", "joint_f")}
     if include_hc3:
@@ -85,10 +177,13 @@ def _empty_coverage_fields(include_hc3=False):
     return fields
 
 
-def _invalid_row(scenario, m, i, method, reason, dropped, n, include_hc3):
+def _invalid_row(scenario, m, i, method, reason, dropped, n, include_hc3,
+                 include_intervals=False):
     row = dict(scenario=scenario + 1, m=m, replicate=i, method=method, valid=False,
                reason=reason, dropped_groups=dropped, n_groups=n,
                **_empty_coverage_fields(include_hc3), boundary=np.nan, rel_rmse=np.nan)
+    if include_intervals:
+        row.update(_empty_interval_fields())
     return row
 
 
@@ -102,6 +197,7 @@ def trial(task, include_hc3=False):
     sigma_floor = task[7] if len(task) > 7 else 1e-4
     max_censored_fraction = task[8] if len(task) > 8 else 0.8
     rv_threshold = task[9] if len(task) > 9 else 1e-4
+    include_intervals = bool(task[10]) if len(task) > 10 else False
     rows, truth, z_true = simulate_lod(scenario, m, i)
     n_groups_total = len({r["group"] for r in rows})
     tobit_opts = {}
@@ -114,7 +210,8 @@ def trial(task, include_hc3=False):
     except ValueError as exc:
         if "at least five" not in str(exc):
             raise
-        return [_invalid_row(scenario, m, i, method, "too_few_groups", n_groups_total, 0, include_hc3)
+        return [_invalid_row(scenario, m, i, method, "too_few_groups", n_groups_total, 0,
+                             include_hc3, include_intervals)
                 for method in methods]
     dropped = n_groups_total - len(groups)
     c = np.array([g["concentration"] for g in groups]) if groups else np.array([])
@@ -123,7 +220,8 @@ def trial(task, include_hc3=False):
     out = []
     if n <= 4:
         for method in methods:
-            out.append(_invalid_row(scenario, m, i, method, "too_few_groups", dropped, n, include_hc3))
+            out.append(_invalid_row(scenario, m, i, method, "too_few_groups", dropped, n,
+                                    include_hc3, include_intervals))
         return out
     fcrit = float(f_dist.ppf(0.95, 1, n - 4))
     fcrit_bonferroni = float(f_dist.ppf(1.0 - 0.05 / 4.0, 1, n - 4))
@@ -137,11 +235,13 @@ def trial(task, include_hc3=False):
             else:
                 w, _ = weights(groups, method)
         except ValueError:
-            out.append(_invalid_row(scenario, m, i, method, "zero_variance", dropped, n, include_hc3))
+            out.append(_invalid_row(scenario, m, i, method, "zero_variance", dropped, n,
+                                    include_hc3, include_intervals))
             continue
         fit = fit_two_stage(c, y, w)
         if fit is None:
-            out.append(_invalid_row(scenario, m, i, method, "fit_failed", dropped, n, include_hc3))
+            out.append(_invalid_row(scenario, m, i, method, "fit_failed", dropped, n,
+                                    include_hc3, include_intervals))
             continue
         F, ok = profile_f_statistics(c, y, w, fit["z"], fit["sse"], z_true)
         hk = _hksj_factor(c, y, w, fit["z"], fit["sse"])
@@ -154,6 +254,8 @@ def trial(task, include_hc3=False):
                    coverage_f=float(cov_f.mean()), coverage_mhk=float(cov_mhk.mean()),
                    joint_f=float(cov_f.all()), boundary=float(boundary),
                    rel_rmse=float(np.sqrt(np.mean(((est - truth) / np.abs(truth)) ** 2))))
+        if include_intervals:
+            rec.update(_profile_interval_fields(c, y, w, fit, n))
         if include_hc3:
             q_hc3_raw = _hc3_factors(c, y, w, fit["z"], fit["sse"])
             q_hc3 = np.where(np.isfinite(q_hc3_raw), np.maximum(1.0, q_hc3_raw), 1e9)
@@ -184,11 +286,21 @@ def trial(task, include_hc3=False):
 
 def _tasks(replicates, replicate_start=0, methods=METHODS, include_hc3=False,
            tobit_se="observed", tobit_guard="none", sigma_floor=1e-4,
-           max_censored_fraction=0.8, rv_threshold=1e-4):
+           max_censored_fraction=0.8, rv_threshold=1e-4, include_intervals=False):
     default = (tobit_se == "observed" and tobit_guard == "none" and sigma_floor == 1e-4
                and max_censored_fraction == 0.8 and rv_threshold == 1e-4)
-    if default:
+    if default and not include_intervals:
         return [(s, m, i, tuple(methods), bool(include_hc3))
+                for s in range(len(TRUTHS)) for m in M_LIST
+                for i in range(replicate_start, replicate_start + replicates)]
+    if default:
+        return [(s, m, i, tuple(methods), bool(include_hc3), "observed", "none",
+                 1e-4, 0.8, 1e-4, True)
+                for s in range(len(TRUTHS)) for m in M_LIST
+                for i in range(replicate_start, replicate_start + replicates)]
+    if include_intervals:
+        return [(s, m, i, tuple(methods), bool(include_hc3), tobit_se, tobit_guard,
+                 sigma_floor, max_censored_fraction, rv_threshold, True)
                 for s in range(len(TRUTHS)) for m in M_LIST
                 for i in range(replicate_start, replicate_start + replicates)]
     return [(s, m, i, tuple(methods), bool(include_hc3), tobit_se, tobit_guard,
@@ -197,7 +309,66 @@ def _tasks(replicates, replicate_start=0, methods=METHODS, include_hc3=False,
             for i in range(replicate_start, replicate_start + replicates)]
 
 
-def _summary_rows(d, include_hc3):
+def _bool_matrix(df, cols):
+    out = []
+    for col in cols:
+        s = df[col]
+        if s.dtype == bool:
+            out.append(s.to_numpy(bool))
+        else:
+            out.append(s.astype(str).str.strip().str.lower().isin(
+                ["true", "1", "1.0", "yes"]).to_numpy(bool))
+    return np.column_stack(out)
+
+
+def _interval_summary(val):
+    if len(val) == 0 or "ci_ok_psiMax" not in val.columns:
+        return {}
+    ok_cols = [f"ci_ok_{name}" for name in NAMES]
+    bound_cols = [f"ci_at_bound_{name}" for name in NAMES]
+    width_cols = [f"ci_width_log_{name}" for name in NAMES]
+    cov_cols = [f"covered_f_{name}" for name in NAMES]
+    ok = _bool_matrix(val, ok_cols)
+    at_bound = _bool_matrix(val, bound_cols) & ok
+    widths = val[width_cols].to_numpy(float)
+    n_param = int(ok.sum())
+    n_total_param = int(ok.size)
+    out = dict(
+        n_param_intervals=n_param,
+        interval_ok_rate=float(n_param / n_total_param) if n_total_param else None,
+        interval_boundary_rate=float(at_bound.sum() / n_param) if n_param else None,
+        interval_any_boundary_rate=(float(val["ci_any_at_bound"].astype(bool).mean())
+                                    if "ci_any_at_bound" in val.columns else None),
+        mean_n_boundary_params=(float(val["ci_n_at_bound"].mean())
+                                if "ci_n_at_bound" in val.columns else None),
+        median_log_width=float(np.median(widths[ok])) if n_param else None,
+        mean_log_width=float(np.mean(widths[ok])) if n_param else None,
+    )
+    if all(c in val.columns for c in cov_cols):
+        covered = _bool_matrix(val, cov_cols)
+        out["nonboundary_coverage"] = (float(covered[ok & ~at_bound].mean())
+                                       if (ok & ~at_bound).any() else None)
+        out["boundary_interval_coverage"] = (float(covered[ok & at_bound].mean())
+                                             if (ok & at_bound).any() else None)
+    else:
+        out["nonboundary_coverage"] = None
+        out["boundary_interval_coverage"] = None
+    if "ci_all_ok" in val.columns and "ci_any_at_bound" in val.columns:
+        ci_all_ok = _bool_matrix(val, ["ci_all_ok"])[:, 0]
+        ci_any = _bool_matrix(val, ["ci_any_at_bound"])[:, 0]
+        nb_ds = ci_all_ok & ~ci_any
+        b_ds = ci_any
+        out["nonboundary_dataset_coverage"] = (float(val.loc[nb_ds, "coverage_f"].mean())
+                                               if nb_ds.any() else None)
+        out["boundary_dataset_coverage"] = (float(val.loc[b_ds, "coverage_f"].mean())
+                                            if b_ds.any() else None)
+    else:
+        out["nonboundary_dataset_coverage"] = None
+        out["boundary_dataset_coverage"] = None
+    return out
+
+
+def _summary_rows(d, include_hc3, include_intervals=False):
     summary = []
     for (m, method), grp in d.groupby(["m", "method"], sort=True):
         val = grp[grp.valid]
@@ -232,6 +403,8 @@ def _summary_rows(d, include_hc3):
             rel_rmse=float(val.rel_rmse.mean()) if len(val) else None,
             mean_dropped_groups=float(grp.dropped_groups.mean()),
         ))
+        if include_intervals:
+            row.update(_interval_summary(val))
         summary.append(row)
     return summary
 
@@ -243,6 +416,9 @@ def main():
     ap.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
     ap.add_argument("--include-hc3", action="store_true",
                     help="add HC3 / HC3+mHK / Bonferroni / Scheffe coverage diagnostics")
+    ap.add_argument("--include-intervals", action="store_true",
+                    help="add per-parameter profile-F 95%% interval endpoints, log widths and "
+                         "box-boundary flags (opt-in; default output unchanged)")
     ap.add_argument("--tobit-se", choices=("observed", "sandwich", "hc1", "hc2", "hc3",
                                            "bhhh", "bhhh_hc1", "bhhh_hc3"), default="observed",
                     help="stage-one Tobit standard error (opt-in; default observed)")
@@ -261,7 +437,7 @@ def main():
     t0 = time.time()
     tasks = _tasks(a.replicates, a.replicate_start, tuple(a.methods), a.include_hc3,
                    a.tobit_se, a.tobit_guard, a.sigma_floor, a.max_censored_fraction,
-                   a.rv_threshold)
+                   a.rv_threshold, a.include_intervals)
     rows = []
     if a.workers <= 1:
         for task in tasks:
@@ -274,7 +450,7 @@ def main():
                     print(f"lod progress {k}/{len(tasks)} in {time.time()-t0:.0f}s", flush=True)
     d = pd.DataFrame(rows)
     d.to_csv(a.out / "r07_tobit_lod_trials.csv.gz", index=False, compression="gzip")
-    summary = _summary_rows(d, a.include_hc3)
+    summary = _summary_rows(d, a.include_hc3, a.include_intervals)
     pd.DataFrame(summary).to_csv(a.out / "r07_tobit_lod_summary.csv", index=False)
     note = ("Same simulate() seed scheme as r06_validation.py lod regime, but censored rows "
             "are marked censoring='left' (raw <= LOD 2.0 log10) and stage_one uses the "
@@ -283,6 +459,9 @@ def main():
     if a.include_hc3:
         note += (" The output evaluates existing profile-F, mHK, HC3, Bonferroni and Scheffe "
                  "thresholds; this is a simulation diagnostic.")
+    if a.include_intervals:
+        note += (" Per-parameter profile-F 95% interval endpoints (log and natural scale), "
+                 "log widths and parameter-box boundary flags are recorded (opt-in).")
     opt_in = (a.tobit_se != "observed" or a.tobit_guard != "none" or a.sigma_floor != 1e-4
               or a.max_censored_fraction != 0.8 or a.rv_threshold != 1e-4)
     if opt_in:
@@ -301,6 +480,8 @@ def main():
         payload["sigma_floor"] = a.sigma_floor
         payload["max_censored_fraction"] = a.max_censored_fraction
         payload["rv_threshold"] = a.rv_threshold
+    if a.include_intervals:
+        payload["include_intervals"] = True
     (a.out / "r07_tobit_lod.json").write_text(json.dumps(payload, indent=2))
     print(pd.DataFrame(summary).to_string(index=False), flush=True)
     print("elapsed", payload["elapsed_seconds"], "s", flush=True)

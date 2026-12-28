@@ -11,6 +11,7 @@ from scipy.stats import f as f_dist
 
 from validation.models.two_stage_regoes import NAMES, analyze
 from validation.research_replication.r07_tobit_lod import _summary_rows, _tasks, trial
+from validation.tests._tol import CLOSED_FORM
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 
@@ -58,9 +59,9 @@ def test_hc3_profile_intervals_opt_in_and_formula():
         raw = r["inference"]["hc3_factors"][name]
         q = max(1.0, raw if raw is not None else 1e9)
         want = 0.5 * n * math.log1p(q * fcrit / df)
-        assert iv["threshold"] == pytest.approx(want, rel=1e-12)
-        assert r["hc3_thresholds"][name] == pytest.approx(want, rel=1e-12)
-        assert iv["hc3_factor"] == pytest.approx(q, rel=1e-12)
+        assert iv["threshold"] == pytest.approx(want, rel=CLOSED_FORM)
+        assert r["hc3_thresholds"][name] == pytest.approx(want, rel=CLOSED_FORM)
+        assert iv["hc3_factor"] == pytest.approx(q, rel=CLOSED_FORM)
         assert iv["type"] == "profile_F_hc3"
         assert iv["confidence"] == 0.95
         assert iv["low"] <= r["parameters"][name] <= iv["high"]
@@ -79,11 +80,11 @@ def test_hc3_threshold_equals_f_threshold_when_factor_below_one():
     for name in NAMES:
         raw = r["inference"]["hc3_factors"][name]
         if raw is not None and raw <= 1.0:
-            assert r["hc3_thresholds"][name] == pytest.approx(r["delta_nll_threshold"], rel=1e-12)
+            assert r["hc3_thresholds"][name] == pytest.approx(r["delta_nll_threshold"], rel=CLOSED_FORM)
             assert r["hc3_profile_intervals"][name]["low"] == pytest.approx(
-                r["profile_intervals"][name]["low"], rel=1e-12)
+                r["profile_intervals"][name]["low"], rel=CLOSED_FORM)
             assert r["hc3_profile_intervals"][name]["high"] == pytest.approx(
-                r["profile_intervals"][name]["high"], rel=1e-12)
+                r["profile_intervals"][name]["high"], rel=CLOSED_FORM)
 
 
 def test_hc3_intervals_tobit_path():

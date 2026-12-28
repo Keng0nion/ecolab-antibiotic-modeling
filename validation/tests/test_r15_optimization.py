@@ -12,6 +12,12 @@ from scipy.special import log_ndtr
 
 from validation.models.two_stage_regoes import analyze, stage_one, tobit_slope
 from validation.research_replication.r07_tobit_lod import _summary_rows, _tasks, trial
+from validation.tests._tol import (
+    CLOSED_FORM,
+    OPTIMIZER,
+    STATISTICAL,
+    TIGHT,
+)
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 
@@ -102,10 +108,10 @@ def test_tobit_slope_default_output_unchanged():
                          "status", "log_sigma"]
     assert out["status"] in {"tobit", "tobit_maxiter"}
     assert out["n"] == 7 and out["n_censored"] == 3 and out["df"] == 5
-    assert out["slope"] == pytest.approx(-0.8162257446773743, rel=1e-6)
-    assert out["se"] == pytest.approx(0.04199255526948286, rel=1e-6)
-    assert out["residual_variance"] == pytest.approx(0.008861584272057079, rel=1e-6)
-    assert out["log_sigma"] == pytest.approx(-2.3630148593027354, rel=1e-6)
+    assert out["slope"] == pytest.approx(-0.8162257446773743, rel=OPTIMIZER)
+    assert out["se"] == pytest.approx(0.04199255526948286, rel=OPTIMIZER)
+    assert out["residual_variance"] == pytest.approx(0.008861584272057079, rel=OPTIMIZER)
+    assert out["log_sigma"] == pytest.approx(-2.3630148593027354, rel=OPTIMIZER)
     assert out == tobit_slope(t, y, cens, se_method="observed", sigma_floor=1e-4)
 
     t0, y0, c0 = _group_arrays(rows, "0")
@@ -113,9 +119,9 @@ def test_tobit_slope_default_output_unchanged():
     assert list(ols) == ["slope", "se", "residual_variance", "df", "n", "n_censored",
                          "status", "log_sigma"]
     assert ols["status"] == "ols" and ols["n_censored"] == 0
-    assert ols["slope"] == pytest.approx(0.5861540530333956, rel=1e-6)
-    assert ols["se"] == pytest.approx(0.013822795011834692, rel=1e-6)
-    assert ols["residual_variance"] == pytest.approx(0.005349950534297657, rel=1e-6)
+    assert ols["slope"] == pytest.approx(0.5861540530333956, rel=OPTIMIZER)
+    assert ols["se"] == pytest.approx(0.013822795011834692, rel=OPTIMIZER)
+    assert ols["residual_variance"] == pytest.approx(0.005349950534297657, rel=OPTIMIZER)
 
 
 def test_tobit_slope_opt_in_diagnostics_and_finite_se():
@@ -125,17 +131,17 @@ def test_tobit_slope_opt_in_diagnostics_and_finite_se():
     for method in ("sandwich", "hc1", "hc2", "hc3", "bhhh", "bhhh_hc1", "bhhh_hc3"):
         out = tobit_slope(t, y, cens, se_method=method)
         assert out["se_method"] == method
-        assert out["se_observed"] == pytest.approx(base["se"], rel=1e-12)
+        assert out["se_observed"] == pytest.approx(base["se"], rel=CLOSED_FORM)
         assert isinstance(out["sigma_at_bound"], bool)
         assert isinstance(out["se_fallback"], bool)
         assert out["se"] is not None and np.isfinite(out["se"]) and out["se"] > 0
-        assert out["slope"] == pytest.approx(base["slope"], rel=1e-12)
-        assert out["residual_variance"] == pytest.approx(base["residual_variance"], rel=1e-12)
+        assert out["slope"] == pytest.approx(base["slope"], rel=CLOSED_FORM)
+        assert out["residual_variance"] == pytest.approx(base["residual_variance"], rel=CLOSED_FORM)
         json.dumps(out, allow_nan=False)
     assert list(tobit_slope(t, y, cens, se_method="observed", sigma_floor=1e-4)) == list(base)
     opt_obs = tobit_slope(t, y, cens, se_method="observed", sigma_floor=0.01)
     assert opt_obs["se_method"] == "observed"
-    assert opt_obs["se"] == pytest.approx(opt_obs["se_observed"], rel=1e-12)
+    assert opt_obs["se"] == pytest.approx(opt_obs["se_observed"], rel=CLOSED_FORM)
     assert opt_obs["se_fallback"] is False
 
 
@@ -145,8 +151,8 @@ def test_tobit_slope_robust_variance_relations():
     n = len(t)
     se = {m: tobit_slope(t, y, cens, se_method=m)["se"]
           for m in ("sandwich", "hc1", "hc2", "hc3", "bhhh", "bhhh_hc1", "bhhh_hc3")}
-    assert se["hc1"] == pytest.approx(np.sqrt(n / (n - 3.0)) * se["sandwich"], rel=1e-10)
-    assert se["bhhh_hc1"] == pytest.approx(np.sqrt(n / (n - 3.0)) * se["bhhh"], rel=1e-10)
+    assert se["hc1"] == pytest.approx(np.sqrt(n / (n - 3.0)) * se["sandwich"], rel=TIGHT)
+    assert se["bhhh_hc1"] == pytest.approx(np.sqrt(n / (n - 3.0)) * se["bhhh"], rel=TIGHT)
     assert se["hc2"] >= se["sandwich"] - 1e-12
     assert se["hc3"] >= se["hc2"] - 1e-12
 
@@ -200,10 +206,10 @@ def test_tobit_slope_sandwich_matches_numerical_score_formula():
     w = 1.0 / (1.0 - hii) ** 2
     V_hc3 = bread @ ((g * w[:, None]).T @ g) @ bread
     assert tobit_slope(t, y, cens, se_method="sandwich")["se"] == pytest.approx(
-        float(np.sqrt(V_sandwich[1, 1])), rel=1e-4)
+        float(np.sqrt(V_sandwich[1, 1])), rel=STATISTICAL)
     out = tobit_slope(t, y, cens, se_method="hc3")
     assert out["se_fallback"] is False
-    assert out["se"] == pytest.approx(float(np.sqrt(V_hc3[1, 1])), rel=1e-4)
+    assert out["se"] == pytest.approx(float(np.sqrt(V_hc3[1, 1])), rel=STATISTICAL)
 
 
 def test_tobit_slope_uncensored_matches_ols_hc_formulas():
@@ -226,36 +232,77 @@ def test_tobit_slope_uncensored_matches_ols_hc_formulas():
     for method, want in expected.items():
         out = tobit_slope(t, y, [False] * n, se_method=method)
         assert out["status"] == "ols"
-        assert out["se"] == pytest.approx(float(want), rel=1e-12)
-        assert out["se_observed"] == pytest.approx(se_obs, rel=1e-12)
+        assert out["se"] == pytest.approx(float(want), rel=CLOSED_FORM)
+        assert out["se_observed"] == pytest.approx(se_obs, rel=CLOSED_FORM)
         assert out["sigma_at_bound"] is False
         assert out["se_fallback"] is False
     assert 0.8 <= expected["sandwich"] / expected["hc3"] <= 1.2
 
 
-def test_tobit_slope_sigma_floor_changes_bound():
+def _tobit_sigma_floor_fixture():
+    """Non-degenerate censored fixture for sigma-floor tests.
+
+    The linear trend 5 - t is kept, but the detection limit is placed at 2.5
+    (0.5 above the trend at the first censored time) and the uncensored points
+    carry a fixed 1e-4 perturbation.  The margin keeps the censored likelihood
+    contribution negligible at every tested sigma_floor (z >= 0.5/sigma), and
+    the perturbation makes the uncensored residuals nonzero, so the observed
+    information is positive definite on both macOS arm64 and Linux x86_64.
+    """
     t = np.linspace(0, 6, 7)
-    y = np.maximum(5.0 - 1.0 * t, 2.0)
-    cens = (5.0 - 1.0 * t) <= 2.0
+    base = 5.0 - 1.0 * t
+    cens = base <= 2.5
+    y = np.maximum(base, 2.5).copy()
+    y[~cens] += np.array([1e-4, -1e-4, 0.0])
+    return t, y, cens
+
+
+def test_tobit_slope_sigma_floor_changes_bound():
+    t, y, cens = _tobit_sigma_floor_fixture()
     default = tobit_slope(t, y, cens)
-    assert default["status"] in {"tobit", "tobit_singular"}
-    assert default["residual_variance"] == pytest.approx(1e-8, rel=1e-6)
+    assert default["status"] == "tobit"
+    assert default["residual_variance"] == pytest.approx(1e-8, rel=OPTIMIZER)
     assert "sigma_at_bound" not in default
     floored = tobit_slope(t, y, cens, sigma_floor=0.01)
     assert floored["status"] == "tobit"
     assert floored["sigma_at_bound"] is True
-    assert floored["residual_variance"] >= 0.01 ** 2 - 1e-12
-    assert floored["log_sigma"] == pytest.approx(np.log(0.01), abs=1e-6)
+    assert floored["residual_variance"] >= 0.01 ** 2 - CLOSED_FORM
+    assert floored["log_sigma"] == pytest.approx(np.log(0.01), abs=OPTIMIZER)
     assert floored["se"] is not None and np.isfinite(floored["se"]) and floored["se"] > 0
     assert floored["se_method"] == "observed"
-    assert floored["se_observed"] == pytest.approx(floored["se"], rel=1e-12)
+    assert floored["se_observed"] == pytest.approx(floored["se"], rel=CLOSED_FORM)
     assert floored["residual_variance"] > default["residual_variance"]
     json.dumps(floored, allow_nan=False)
-    singular = tobit_slope(t, y, cens, sigma_floor=0.05)
-    assert singular["status"] in {"tobit", "tobit_singular"}
-    assert singular["sigma_at_bound"] is True
-    if singular["status"] == "tobit_singular":
-        assert singular["se"] is None
+    high_floor = tobit_slope(t, y, cens, sigma_floor=0.05)
+    assert high_floor["status"] == "tobit"
+    assert high_floor["sigma_at_bound"] is True
+    assert high_floor["residual_variance"] == pytest.approx(0.05 ** 2, rel=OPTIMIZER)
+    assert high_floor["se"] is not None and np.isfinite(high_floor["se"]) and high_floor["se"] > 0
+    assert high_floor["se_method"] == "observed"
+    assert high_floor["se_observed"] == pytest.approx(high_floor["se"], rel=CLOSED_FORM)
+    json.dumps(high_floor, allow_nan=False)
+
+
+def test_tobit_slope_singular_information_status():
+    """Constructively singular fixture: exact linear trend censored at the LOD.
+
+    With y = max(5 - t, 2) the uncensored residuals are zero and the censored
+    observations sit at the detection limit (z = 0), so the censored likelihood
+    contribution is indefinite.  At sigma_floor=5.0 the optimizer sits on the
+    floor and the observed information has a negative eigenvalue; the slope
+    variance from pinv is negative on both NumPy 1.26/SciPy 1.13 and NumPy
+    2.5/SciPy 1.18, giving a deterministic ``tobit_singular`` status.
+    """
+    t = np.linspace(0, 6, 7)
+    y = np.maximum(5.0 - 1.0 * t, 2.0)
+    cens = (5.0 - 1.0 * t) <= 2.0
+    out = tobit_slope(t, y, cens, sigma_floor=5.0)
+    assert out["status"] == "tobit_singular"
+    assert out["se"] is None and out["se_observed"] is None
+    assert out["se_fallback"] is True
+    assert out["sigma_at_bound"] is True
+    assert out["residual_variance"] == pytest.approx(5.0 ** 2, rel=OPTIMIZER)
+    json.dumps(out, allow_nan=False)
 
 
 def test_tobit_slope_rejects_invalid_opt_in_arguments():
@@ -276,7 +323,7 @@ def test_tobit_slope_hii_above_one_falls_back_to_observed():
     for method in ("hc2", "hc3"):
         out = tobit_slope(t, y, cens, se_method=method)
         assert out["se_fallback"] is True
-        assert out["se"] == pytest.approx(base["se"], rel=1e-12)
+        assert out["se"] == pytest.approx(base["se"], rel=CLOSED_FORM)
 
 
 def test_tobit_slope_unbounded_opt_in_returns_diagnostics():
@@ -314,8 +361,8 @@ def test_stage_one_default_paths_unchanged():
     assert list(g[0]) == STAGE_ONE_KEYS
     assert all("se_observed" not in x and "sigma_at_bound" not in x and "se_fallback" not in x
                for x in g)
-    assert g[5]["slope"] == pytest.approx(-0.8162257446773743, rel=1e-6)
-    assert g[5]["variance"] == pytest.approx(0.04199255526948286 ** 2, rel=1e-6)
+    assert g[5]["slope"] == pytest.approx(-0.8162257446773743, rel=OPTIMIZER)
+    assert g[5]["variance"] == pytest.approx(0.04199255526948286 ** 2, rel=OPTIMIZER)
     assert g[5]["status"] in {"tobit", "tobit_maxiter"}
     explicit = stage_one(rows, censoring="tobit", tobit_se="observed", tobit_guard="none",
                          sigma_floor=1e-4)
@@ -344,17 +391,17 @@ def test_stage_one_tobit_se_opt_in_and_diagnostics():
     opt = stage_one(rows, censoring="tobit", tobit_se="hc3")
     assert len(opt) == len(base) == 6
     for a, b in zip(base, opt):
-        assert b["slope"] == pytest.approx(a["slope"], rel=1e-12)
-        assert b["se_observed"] == pytest.approx(np.sqrt(a["variance"]), rel=1e-12)
+        assert b["slope"] == pytest.approx(a["slope"], rel=CLOSED_FORM)
+        assert b["se_observed"] == pytest.approx(np.sqrt(a["variance"]), rel=CLOSED_FORM)
         assert isinstance(b["sigma_at_bound"], bool)
         assert isinstance(b["se_fallback"], bool)
         assert b["variance"] > 0 and np.isfinite(b["variance"])
         assert "se_observed" not in a
     assert opt[5]["se_fallback"] is True
-    assert opt[5]["variance"] == pytest.approx(base[5]["variance"], rel=1e-12)
+    assert opt[5]["variance"] == pytest.approx(base[5]["variance"], rel=CLOSED_FORM)
     sand = stage_one(rows, censoring="tobit", tobit_se="sandwich")
     assert sand[5]["se_fallback"] is False
-    assert sand[5]["variance"] != pytest.approx(base[5]["variance"], rel=1e-6)
+    assert sand[5]["variance"] != pytest.approx(base[5]["variance"], rel=OPTIMIZER)
     assert getattr(opt, "meta", {})["n_dropped"] == 0
     json.dumps([dict(x) for x in opt], allow_nan=False)
 
@@ -369,7 +416,7 @@ def test_stage_one_tobit_guard_drops_groups_and_reports_metadata():
     assert "6" not in {x["group"] for x in high}
     for x in high:
         assert x["se_observed"] is not None and x["se_observed"] > 0
-        assert x["se_observed"] == pytest.approx(np.sqrt(x["variance"]), rel=1e-12)
+        assert x["se_observed"] == pytest.approx(np.sqrt(x["variance"]), rel=CLOSED_FORM)
         assert x["se_fallback"] is False
     assert getattr(high, "meta", {}) == {"n_total": 8, "n_groups": 7, "n_dropped": 1,
                                          "n_dropped_unusable": 0, "n_dropped_guard": 1}
@@ -410,10 +457,10 @@ def test_analyze_tobit_default_has_no_new_keys():
     assert "stage_one_tobit" not in r
     assert list(r) == BASELINE_ANALYZE_KEYS
     assert r["status"] == "GRID_CONSISTENT"
-    assert r["sse"] == pytest.approx(2.033374540618296, rel=1e-6)
-    assert r["parameters"]["psiMax"] == pytest.approx(0.5667275492500655, rel=1e-6)
-    assert r["parameters"]["kappa"] == pytest.approx(1.0874353043046778, rel=1e-6)
-    assert r["parameters"]["zMIC"] == pytest.approx(5.089475586729136, rel=1e-6)
+    assert r["sse"] == pytest.approx(2.033374540618296, rel=OPTIMIZER)
+    assert r["parameters"]["psiMax"] == pytest.approx(0.5667275492500655, rel=OPTIMIZER)
+    assert r["parameters"]["kappa"] == pytest.approx(1.0874353043046778, rel=OPTIMIZER)
+    assert r["parameters"]["zMIC"] == pytest.approx(5.089475586729136, rel=OPTIMIZER)
     assert r == analyze(rows, "adaptive-eb", censoring="tobit", tobit_se="observed",
                         tobit_guard="none", sigma_floor=1e-4)
     json.dumps(r, allow_nan=False)
@@ -428,7 +475,7 @@ def test_analyze_tobit_opt_in_metadata_and_strict_json():
     meta = r["stage_one_tobit"]
     assert meta["se_method"] == "hc3"
     assert meta["guard"] == "drop_high_cens"
-    assert meta["sigma_floor"] == pytest.approx(0.01, rel=1e-12)
+    assert meta["sigma_floor"] == pytest.approx(0.01, rel=CLOSED_FORM)
     assert meta["n_total"] == 7 and meta["n_groups"] == 6
     assert meta["n_dropped"] == 1 and meta["n_dropped_guard"] == 1
     assert meta["n_dropped_unusable"] == 0
@@ -568,5 +615,5 @@ def test_tobit_lod_cli_default_payload_and_opt_in_passthrough(monkeypatch, tmp_p
     opt_payload = json.loads((out2 / "r07_tobit_lod.json").read_text())
     assert opt_payload["tobit_se"] == "hc3"
     assert opt_payload["tobit_guard"] == "drop_high_cens"
-    assert opt_payload["sigma_floor"] == pytest.approx(0.01, rel=1e-12)
+    assert opt_payload["sigma_floor"] == pytest.approx(0.01, rel=CLOSED_FORM)
     assert "Stage-one Tobit opt-in" in opt_payload["note"]

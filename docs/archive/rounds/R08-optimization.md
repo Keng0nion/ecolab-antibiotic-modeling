@@ -14,7 +14,7 @@
 | A1 R05 验证脚本 | 修正 `r05_validation.py` 的 `fcrit`（`F(1, m−4)` → `F(1, n_groups−4)=F(1,17)=4.4513`）与 DL 分母（截距式 → 回归式 `Σ a_i(1−h_ii)`）；`fit is None` 分支按 4 参数写行。`docs/archive/rounds/R05-optimization.md` 文首加 R08 勘误，历史表保留不改写；未重跑 8,000 数据集。 |
 | A2 Mammen 乘子 | `r07_wild_hc2_diagnostic.py` 的 Mammen 乘子由 `r=√2`（方差 0.25）改为 `r=√5`（方差 1）；抽出 `two_point_multiplier`；新增 `--out` 与 `main()`；保留探索脚本定位。 |
 | A3/A10 R07 证据脚本 | `r07_evidence.py` 新增正确键 `n_improved_gt_1e-6`（保留旧键兼容既有证据）；边界用 `np.exp(H[1])*SIGN[1]`；scenario 6 通过 `TRUTHS` 查找；`profile_intervals` 读取前检查 `status`；`fit_failed` 分支补 `__all__` 行。`paper_number_check.py` 兼容新旧键。 |
-| A4 Tobit 脚本 | `r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` docstring 单位说明（R08 曾改为 log10；R12 核实 R 表与 parity 循环均为 ln 单位后更正为 natural-log units，见 `docs/R12-optimization.md`）；清理未使用导入。 |
+| A4 Tobit 脚本 | `r07_tobit_lod.py` 导入 `L/H` 替代硬编码；`r07_tobit.py` docstring 单位说明（R08 曾改为 log10；R12 核实 R 表与 parity 循环均为 ln 单位后更正为 natural-log units，见 `docs/archive/rounds/R12-optimization.md`）；清理未使用导入。 |
 | A12 参数盒 patch | `r07_box_relaxation.py` 用 `_box` context manager 保存/恢复模块全局 `L/H`，避免同进程后续调用被污染。 |
 | A13 `tobit_slope` 边界 | 增加输入校验：`n≥3`、至少 2 个不同时间点、`t/y/lod` 有限、`censored` 长度一致且为 bool/0/1、`lod` 可广播；非法输入抛明确 `ValueError`。合法输入与默认 `stage_one` 路径数值不变（CLI 五方法 JSON 逐字节相同）。 |
 | B 测试强度 | 新增 `validation/tests/test_r08_optimization.py` **20 项**（只新增，不改既有测试）；Python 基线 233 → **253 passed**。 |
@@ -51,7 +51,7 @@
 ### A4 Tobit 脚本硬编码与单位说明
 
 - `r07_tobit_lod.py`：从 `two_stage_regoes` 导入 `L, H`，`trial()` 的边界判断改用 `L/H`；清理未使用导入（`NAMES`、`_hc3_factors`、`AR1_RHO`、`CONTAM_SHIFT`、`OUTLIER_FACTOR`、`REGIME_SD`、`TAU_SLOPE_SD`、`TREND_SD`、`_TREND_Z`）。
-- `r07_tobit.py`：docstring 原称“引擎按 log10 工作，斜率/SE 乘 ln 10 比较”。R08 曾改为“log10 CFU/mL per hour units（both log10-based; no ln 10 conversion）”，但核实 `stage1-slopes-r.csv`、`check_foerster_censreg.R:34`（R `log` 为自然对数）与 parity 循环（`paper_stage_rows` 返回 `math.log(cfu)`，直接传给 `tobit_slope`）后，确认 R 表与 parity 比较均为 **ln 单位**；`rows_for_file` 的 `/ LN10` 仅用于 `stage_one`/`analyze` 路径。R12 已将 docstring 更正为 natural-log units（见 `docs/R12-optimization.md`）；清理未使用 `math`、`numpy` 导入。
+- `r07_tobit.py`：docstring 原称“引擎按 log10 工作，斜率/SE 乘 ln 10 比较”。R08 曾改为“log10 CFU/mL per hour units（both log10-based; no ln 10 conversion）”，但核实 `stage1-slopes-r.csv`、`check_foerster_censreg.R:34`（R `log` 为自然对数）与 parity 循环（`paper_stage_rows` 返回 `math.log(cfu)`，直接传给 `tobit_slope`）后，确认 R 表与 parity 比较均为 **ln 单位**；`rows_for_file` 的 `/ LN10` 仅用于 `stage_one`/`analyze` 路径。R12 已将 docstring 更正为 natural-log units（见 `docs/archive/rounds/R12-optimization.md`）；清理未使用 `math`、`numpy` 导入。
 - **验证**：`test_tobit_lod_simulate_matches_r06_lod_truncation` 断言 `simulate_lod` 与 R06 `simulate(..., "lod", ...)` 的截断值逐项相同、删失标记与 `<= LOD_LOG10` 一致。
 
 ### A12 `r07_box_relaxation.py` 参数盒恢复

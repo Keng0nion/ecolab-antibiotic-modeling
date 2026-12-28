@@ -17,6 +17,7 @@ from validation.models.registry import (
     GrowthModelParameters,
     load_growth_model_parameters,
 )
+from validation.tests._tol import BOUNDARY_ABS, CLOSED_FORM
 
 
 def test_r33_profile_od_layer_rejects_nonfinite_observed_od():
@@ -34,7 +35,7 @@ def test_r33_profile_od_layer_rejects_nonfinite_observed_od():
 def test_r33_latent_fraction_tolerance_band_clips_to_one():
     """Fractions within the 1e-9 tolerance band clip to one; beyond it raises."""
 
-    assert latent_fraction(9.0 + 1e-10, 9.0) == pytest.approx(1.0, abs=1e-12)
+    assert latent_fraction(9.0 + 1e-10, 9.0) == pytest.approx(1.0, abs=CLOSED_FORM)
     with pytest.raises(ValueError):
         latent_fraction(9.0 + 2e-9, 9.0)
     layer = profile_od_layer([0.0, 1.0 + 5e-10], [0.1, 0.2])
@@ -164,7 +165,7 @@ def test_r33_registry_missing_records_key_and_empty_drugs(tmp_path):
         json.dumps(parameter_registry), encoding="utf-8"
     )
     loaded = load_growth_model_parameters(registry_dir=tmp_path)
-    assert loaded.psi_max_log10_per_h == pytest.approx(0.43004285, abs=1e-8)
+    assert loaded.psi_max_log10_per_h == pytest.approx(0.43004285, abs=BOUNDARY_ABS)
     assert loaded.drugs == {}
     assert loaded.carrying_capacity_log10 == pytest.approx(9.0)
 

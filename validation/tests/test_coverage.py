@@ -20,13 +20,14 @@ from validation.parameter_recovery.coverage import (
     _covered,
     wilson_interval,
 )
+from validation.tests._tol import CLOSED_FORM
 
 
 @pytest.mark.parametrize("n,p", [(21,4), (352,4), (50,3)])
 def test_finite_sample_threshold_matches_profiled_sse(n,p):
     s0 = 2.5
     s1 = s0 * (1 + f_distribution.ppf(0.95, 1, n-p)/(n-p))
-    assert finite_sample_threshold(n,p) == pytest.approx(n/2 * np.log(s1/s0), rel=1e-12)
+    assert finite_sample_threshold(n,p) == pytest.approx(n/2 * np.log(s1/s0), rel=CLOSED_FORM)
 
 
 def test_default_mean_parameter_count():
@@ -48,7 +49,7 @@ def test_finite_sample_threshold_needs_positive_residual_dof():
 def test_calibrated_threshold_is_half_the_empirical_quantile():
     values = [float(value) for value in chi2.rvs(1, size=500, random_state=7)]
     threshold = calibrated_threshold(values, 0.95)
-    assert threshold == pytest.approx(0.5 * float(np.quantile(values, 0.95)), rel=1e-12)
+    assert threshold == pytest.approx(0.5 * float(np.quantile(values, 0.95)), rel=CLOSED_FORM)
 
 
 def test_calibrated_threshold_requires_enough_values():
@@ -58,9 +59,9 @@ def test_calibrated_threshold_requires_enough_values():
 
 def test_bartlett_threshold_scales_the_mean():
     values = [1.0] * 100
-    assert bartlett_threshold(values, 0.95) == pytest.approx(0.5 * chi2.ppf(0.95, 1), rel=1e-12)
+    assert bartlett_threshold(values, 0.95) == pytest.approx(0.5 * chi2.ppf(0.95, 1), rel=CLOSED_FORM)
     inflated = bartlett_threshold([1.05] * 100, 0.95)
-    assert inflated == pytest.approx(1.05 * 0.5 * chi2.ppf(0.95, 1), rel=1e-12)
+    assert inflated == pytest.approx(1.05 * 0.5 * chi2.ppf(0.95, 1), rel=CLOSED_FORM)
 
 
 def test_bartlett_threshold_requires_enough_values():

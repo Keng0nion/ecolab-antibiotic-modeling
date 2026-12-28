@@ -43,7 +43,7 @@ function contrastRatio(first, second) {
 
 test("application version is consistent with the root package source of truth", async () => {
   const { stdout } = await runNode(["scripts/check-version.js"]);
-  assert.match(stdout, /6\.2\.3/);
+  assert.match(stdout, /6\.2\.4/);
   assert.match(stdout, /analysis 2\.2\.0/i);
   assert.match(stdout, /ecolab-research-analysis-v2/);
   assert.match(stdout, /core 2\.0\.0.*model 1\.0\.0/);
@@ -56,8 +56,8 @@ test("Stage 6.2 advances application and analysis versions without renaming the 
     import("../../src/model/version.js"),
     readFile(resolve(rootPath, "package.json"), "utf8"),
   ]);
-  assert.equal(JSON.parse(packageText).version, "6.2.3");
-  assert.equal(application.APPLICATION_VERSION, "6.2.3");
+  assert.equal(JSON.parse(packageText).version, "6.2.4");
+  assert.equal(application.APPLICATION_VERSION, "6.2.4");
   assert.equal(analysis.ANALYSIS_ENGINE_VERSION, "2.2.0");
   assert.equal(analysis.ANALYSIS_ENGINE_ID, "ecolab.stage4.analysis");
   assert.equal(analysis.ANALYSIS_ENGINE_STABLE_ID, analysis.ANALYSIS_ENGINE_ID);
@@ -136,7 +136,7 @@ async function createReleaseFixture() {
   await run(["scripts/generate-example-research.js"]);
   await run(["scripts/build-core.js", "--out-dir", "products/core"]);
   await run(["scripts/build-web.js", "--out-dir", "products/web"]);
-  const examplePath = resolve(root, "data/examples/ecolab-stage6-research-6.2.3.json");
+  const examplePath = resolve(root, "data/examples/ecolab-stage6-research-6.2.4.json");
   const originalText = await readFile(examplePath, "utf8");
   const original = JSON.parse(originalText);
   const manifestPath = resolve(root, "products/release-manifest.sha256");
@@ -230,7 +230,7 @@ test("Stage 6 release audit accepts the actual new example and rejects non-repla
   const fixture = await releaseFixture();
   await t.test("accepts the actual new example and reports successful scientific replay", async () => {
     const { stdout } = await fixture.audit();
-    assert.match(stdout, /Release audit passed for application 6\.2\.3/);
+    assert.match(stdout, /Release audit passed for application 6\.2\.4/);
     assert.match(stdout, /strict package.*scientific replay matched/i);
     assert.ok(stdout.includes(`preset=${fixture.original.generatedFrom.preset}`));
     await access(fixture.manifestPath);

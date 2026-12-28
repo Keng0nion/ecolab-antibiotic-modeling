@@ -32,6 +32,7 @@ from validation.models.two_stage_regoes import (
     tobit_slope,
 )
 from validation.research_replication.r06_real_data import load_observations, paper_stage_rows
+from validation.tests._tol import BOUNDARY_ABS, CLOSED_FORM, OPTIMIZER
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 FOERSTER = DATASETS / "foerster-2016-timekill-v1"
@@ -151,8 +152,8 @@ def test_converged_and_line_search_within_tolerance_are_tobit():
     # classified as converged and keeps its numerical fit.
     g4 = groups[4]
     assert g4["status"] == "tobit"
-    assert g4["slope"] == pytest.approx(-2.8764379002860667, rel=1e-6)
-    assert g4["variance"] == pytest.approx(0.029008911985644842 ** 2, rel=1e-6)
+    assert g4["slope"] == pytest.approx(-2.8764379002860667, rel=OPTIMIZER)
+    assert g4["variance"] == pytest.approx(0.029008911985644842 ** 2, rel=OPTIMIZER)
     # the guard no longer drops a line-search termination that is within tolerance
     kept = stage_one(rows, censoring="tobit", tobit_guard="drop_maxiter")
     assert len(kept) == 6
@@ -189,14 +190,14 @@ def test_foerster_tobit_parity_under_new_status():
     assert statuses == {"ols": 219, "tobit": 35, "unbounded": 3}
     assert n_cmp == 246 and n_unbounded == 3 and n_skip == 8
     assert max_slope < 1e-6 and max_se < 1e-6
-    assert max_slope == pytest.approx(1.242004801227381e-07, abs=1e-8)
-    assert max_se == pytest.approx(1.26099808530104e-07, abs=1e-8)
+    assert max_slope == pytest.approx(1.242004801227381e-07, abs=BOUNDARY_ABS)
+    assert max_se == pytest.approx(1.26099808530104e-07, abs=BOUNDARY_ABS)
     # the former tobit_maxiter group (19_3 Gen 1.25) is converged and unchanged
     pts = paper_stage_rows(obs, "19_3_2015_WT_Gen.txt")[1.25]
     out = tobit_slope([p[0] for p in pts], [p[1] for p in pts], [p[2] for p in pts])
     assert out["status"] == "tobit"
-    assert out["slope"] == pytest.approx(-3.1422373647379866, rel=1e-6)
-    assert out["se"] == pytest.approx(1.0176861485983077, rel=1e-6)
+    assert out["slope"] == pytest.approx(-3.1422373647379866, rel=OPTIMIZER)
+    assert out["se"] == pytest.approx(1.0176861485983077, rel=OPTIMIZER)
     # the three all-censored groups remain unbounded
     for f, dose in (("19_3_2015_WT_Gen.txt", 2.5), ("19_3_2015_WT_Spec.txt", 50.0),
                     ("22_3_2015_WT_CIP.txt", 0.15625)):
@@ -222,9 +223,9 @@ def test_line_search_outside_tolerance_is_tobit_lnsrch_and_guard_drops():
         out = tobit_slope(t, y, cens)
         assert list(out) == TOBIT_KEYS
         assert out["status"] == "tobit_lnsrch"
-        assert out["slope"] == pytest.approx(-0.5, rel=1e-12)
+        assert out["slope"] == pytest.approx(-0.5, rel=CLOSED_FORM)
         assert out["se"] is not None and np.isfinite(out["se"]) and out["se"] > 0
-        assert out["residual_variance"] == pytest.approx(0.25, rel=1e-12)
+        assert out["residual_variance"] == pytest.approx(0.25, rel=CLOSED_FORM)
         json.dumps(out, allow_nan=False)
 
         rows = _mixed_rows()
@@ -253,7 +254,7 @@ def test_iteration_limit_is_tobit_maxiter_and_guard_drops():
     try:
         out = tobit_slope(t, y, cens)
         assert out["status"] == "tobit_maxiter"
-        assert out["slope"] == pytest.approx(-0.5, rel=1e-12)
+        assert out["slope"] == pytest.approx(-0.5, rel=CLOSED_FORM)
         rows = _mixed_rows()
         groups = stage_one(rows, censoring="tobit")
         assert groups[-1]["status"] == "tobit_maxiter"
@@ -268,16 +269,17 @@ def test_singular_information_is_tobit_singular_and_takes_precedence():
     t = np.array([0.0, 1.0, 2.0, 3.0])
     y = np.array([5.0, 4.5, 4.0, 3.5])
     cens = np.array([False, False, True, True])
-    # The sigma-floor fixture is platform-dependent (tobit on Linux, tobit_singular
-    # on macOS); assert the contract that holds on both.
+    # Constructively singular fixture: exact linear trend censored at the LOD
+    # with a large sigma floor gives a negative slope variance from pinv on
+    # both macOS arm64 and Linux x86_64 (deterministic tobit_singular).
     t7 = np.linspace(0.0, 6.0, 7)
     y7 = np.maximum(5.0 - 1.0 * t7, 2.0)
     cens7 = (5.0 - 1.0 * t7) <= 2.0
-    out = tobit_slope(t7, y7, cens7, sigma_floor=0.05)
-    assert out["status"] in {"tobit", "tobit_singular"}
-    if out["status"] == "tobit_singular":
-        assert out["se"] is None and out["se_observed"] is None
-        assert out["se_fallback"] is True
+    out = tobit_slope(t7, y7, cens7, sigma_floor=5.0)
+    assert out["status"] == "tobit_singular"
+    assert out["se"] is None and out["se_observed"] is None
+    assert out["se_fallback"] is True
+    assert out["sigma_at_bound"] is True
     json.dumps(out, allow_nan=False)
     # Deterministic singular observed information: zero Hessian -> pinv gives vb=0.
     orig_hessian = ts._tobit_hessian

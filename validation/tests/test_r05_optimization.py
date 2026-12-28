@@ -12,6 +12,14 @@ from validation.models.two_stage_regoes import (
     analyze, fit_f_dist, fit_f_dist_robustly, fit_two_stage, model_jac, predict,
     profile_f_statistics, stage_one, weights,
 )
+from validation.tests._tol import (
+    CLOSED_FORM,
+    NUMERICAL,
+    OPTIMIZER,
+    OPTIMIZER_STRICT,
+    OPTIMIZER_TIGHT,
+    TIGHT,
+)
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 
@@ -37,13 +45,13 @@ def test_fit_f_dist_robustly_matches_limma(name):
     df = np.array([x["df"] for x in g], float)
     fit = fit_f_dist_robustly(s2, df)
     ref = LIMMA_REF[name]
-    assert fit["scale"] == pytest.approx(ref["scale"], rel=1e-8)
-    assert fit["df2"] == (np.inf if np.isinf(ref["df2"]) else pytest.approx(ref["df2"], rel=1e-7))
-    assert fit["df2_shrunk"][0] == (np.inf if np.isinf(ref["shrunk0"]) else pytest.approx(ref["shrunk0"], rel=1e-7))
+    assert fit["scale"] == pytest.approx(ref["scale"], rel=OPTIMIZER_STRICT)
+    assert fit["df2"] == (np.inf if np.isinf(ref["df2"]) else pytest.approx(ref["df2"], rel=OPTIMIZER_TIGHT))
+    assert fit["df2_shrunk"][0] == (np.inf if np.isinf(ref["shrunk0"]) else pytest.approx(ref["shrunk0"], rel=OPTIMIZER_TIGHT))
     # squeezeVar posterior variance: (df*s2 + df2.shrunk*s0^2) / (df + df2.shrunk)
     d0 = fit["df2_shrunk"][0]
     post0 = fit["scale"] if np.isinf(d0) else (df[0] * s2[0] + d0 * fit["scale"]) / (df[0] + d0)
-    assert post0 == pytest.approx(ref["var_post0"], rel=1e-7)
+    assert post0 == pytest.approx(ref["var_post0"], rel=OPTIMIZER_TIGHT)
 
 
 def test_robust_eb_flags_gross_outlier_variance():
@@ -115,9 +123,9 @@ def test_robust_factors_and_standard_errors_match_r_numderiv(method):
     q, hk = _robust_factors_for_test(c, y, w, fit)
     cov = _covariance(c, y, w, fit["z"], fit["sse"])
     q_ref, hk_ref, se_ref = HC3_REF["r02_synthetic.csv"][method]
-    assert np.allclose(q, q_ref, rtol=1e-5, atol=1e-6)
-    assert hk == pytest.approx(hk_ref, rel=1e-6)
-    assert np.allclose(cov["se_z"], se_ref, rtol=1e-6)
+    assert np.allclose(q, q_ref, rtol=NUMERICAL, atol=OPTIMIZER)
+    assert hk == pytest.approx(hk_ref, rel=OPTIMIZER)
+    assert np.allclose(cov["se_z"], se_ref, rtol=OPTIMIZER)
 
 
 def _robust_factors_for_test(c, y, w, fit):
@@ -186,7 +194,7 @@ def test_inference_and_diagnostics_fields():
     # delta-method SE on the natural scale equals |theta| * SE(log theta)
     for name in NAMES:
         assert inf["standard_errors"][name] == pytest.approx(
-            abs(r["parameters"][name]) * inf["standard_errors_log"][name], rel=1e-12)
+            abs(r["parameters"][name]) * inf["standard_errors_log"][name], rel=CLOSED_FORM)
         assert inf["robust_standard_errors"][name] >= inf["standard_errors"][name] - 1e-15
     diag = r["diagnostics"]
     assert 0.99 < diag["r_squared"] <= 1.0
@@ -229,8 +237,8 @@ def test_fit_two_stage_and_profile_f_statistics_are_consistent_with_analyze():
     w, _ = weights(g, "OLS")
     fit = fit_two_stage(c, y, w, seed=20261202)
     r = analyze(rows, "OLS")
-    assert fit["sse"] == pytest.approx(r["sse"], rel=1e-10)
-    assert np.allclose(np.exp(fit["z"]) * SIGN, [r["parameters"][k] for k in NAMES], rtol=1e-8)
+    assert fit["sse"] == pytest.approx(r["sse"], rel=TIGHT)
+    assert np.allclose(np.exp(fit["z"]) * SIGN, [r["parameters"][k] for k in NAMES], rtol=OPTIMIZER_STRICT)
     # at the optimum the profile F statistics are zero; at the truth they are finite and positive
     F0, ok0 = profile_f_statistics(c, y, w, fit["z"], fit["sse"], fit["z"])
     assert ok0.all() and np.max(F0) < 1e-8

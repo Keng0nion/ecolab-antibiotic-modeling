@@ -7,8 +7,8 @@
  * scripts/tests/release.test.js; these tests add the drift guards that were
  * missing without duplicating the heavy replay. Application-version
  * assertions derive from package.json, with pinned expectations for 6.2.1,
- * 6.2.2 and the approved 6.2.3 upgrade, so a deliberate upgrade keeps the
- * contract checks meaningful.
+ * 6.2.2, 6.2.3 and the approved 6.2.4 upgrade, so a deliberate upgrade keeps
+ * the contract checks meaningful.
  */
 
 import test from "node:test";
@@ -57,6 +57,17 @@ const RELEASE_EXPECTATIONS = {
   },
   "6.2.3": {
     manifestSha256: "9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce",
+    coreFiles: 73,
+    coreBytes: 7_679_483,
+    webFiles: 107,
+    webBytes: 8_279_146,
+    totalFiles: 180,
+    totalBytes: 15_958_629,
+    largestPath: "core/data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json",
+    largestBytes: 4_295_960,
+  },
+  "6.2.4": {
+    manifestSha256: "6a3a22228e792be287b0c9f51e02049846785205d80b8f11a167b170bb8e17cc",
     coreFiles: 73,
     coreBytes: 7_679_483,
     webFiles: 107,

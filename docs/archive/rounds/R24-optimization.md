@@ -2,7 +2,7 @@
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.7.0`（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r24`（分支 `r24-py-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`；已用 `git ls-remote origin main` 复验远程 HEAD 一致）
-输入：R11 报告与文档（`00-账本/R11-结果.md`、`worktrees/r11/docs/R11-optimization.md`）、R11 覆盖率 JSON（`~/.capy/work/r11/py-coverage-after.json`）、R24 立项（`00-账本/R24-立项.md`）。
+输入：R11 报告与文档（`00-账本/R11-结果.md`、`worktrees/r11/docs/archive/rounds/R11-optimization.md`）、R11 覆盖率 JSON（`~/.capy/work/r11/py-coverage-after.json`）、R24 立项（`00-账本/R24-立项.md`）。
 范围：只新增 `validation/tests/test_r24_*.py`（9 个文件、**97 项**）与 `docs/archive/rounds/R24-optimization.md`；补 `validation/accuracy/` 剩余模块、`validation/research_replication/`（含 `r07_*.py` 与 `archive/expanded_coverage*.py`）以及 `validation/tools/` 的边界、错误路径与小型端到端测试。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；不改实现；不引入新依赖；不 push；本地提交可以；发现真实缺陷只记录，不把缺陷写成应然断言。
 

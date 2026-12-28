@@ -50,6 +50,18 @@ from validation.models.two_stage_regoes import (
     tobit_slope,
     weights,
 )
+from validation.tests._tol import (
+    CLOSED_FORM,
+    COARSE,
+    CROSS_PLATFORM_SERIALIZATION,
+    MACHINE_EPS_ABS,
+    NUMERICAL,
+    OPTIMIZER,
+    OPTIMIZER_STRICT,
+    OPTIMIZER_TIGHT,
+    STATISTICAL,
+    TIGHT,
+)
 
 
 def _json_ok(value) -> str:
@@ -58,14 +70,14 @@ def _json_ok(value) -> str:
     return text
 
 
-def _assert_inf_approx(actual, expected, rel=1e-9, abs_tol=1e-12):
+def _assert_inf_approx(actual, expected, rel=CROSS_PLATFORM_SERIALIZATION, abs_tol=CLOSED_FORM):
     if math.isinf(expected):
         assert math.isinf(actual) and actual > 0
     else:
         assert actual == pytest.approx(expected, rel=rel, abs=abs_tol)
 
 
-def _assert_array_inf_approx(actual, expected, rel=1e-9, abs_tol=1e-12):
+def _assert_array_inf_approx(actual, expected, rel=CROSS_PLATFORM_SERIALIZATION, abs_tol=CLOSED_FORM):
     actual = np.asarray(actual, float)
     expected = np.asarray(expected, float)
     assert actual.shape == expected.shape
@@ -136,8 +148,8 @@ def test_r19_predict_monotone_bounded_and_scale_invariant():
         assert np.all(values <= a + 1e-9)
         assert np.all(values >= b - 1e-9)
         assert np.all(np.diff(values) <= 1e-9)
-        assert values[0] == pytest.approx(a, rel=1e-12)
-        assert values[-1] == pytest.approx(b, abs=1e-6)
+        assert values[0] == pytest.approx(a, rel=CLOSED_FORM)
+        assert values[-1] == pytest.approx(b, abs=OPTIMIZER)
         # Concentration unit change shifts zMIC only.
         shifted = predict(10.0 * c, z + np.array([0.0, 0.0, 0.0, math.log(10.0)]))
         assert np.max(np.abs(shifted - values)) < 1e-9
@@ -185,11 +197,11 @@ def test_r19_tobit_uncensored_matches_ols_and_all_censored_unbounded():
         resid = y - y.mean() - slope * tc
         s2 = float(resid @ resid / (n - 2))
         assert fit["status"] == "ols"
-        assert fit["slope"] == pytest.approx(slope, rel=1e-12)
-        assert fit["se"] == pytest.approx(math.sqrt(s2 / sxx), rel=1e-12)
-        assert fit["residual_variance"] == pytest.approx(s2, rel=1e-12)
+        assert fit["slope"] == pytest.approx(slope, rel=CLOSED_FORM)
+        assert fit["se"] == pytest.approx(math.sqrt(s2 / sxx), rel=CLOSED_FORM)
+        assert fit["residual_variance"] == pytest.approx(s2, rel=CLOSED_FORM)
         assert fit["df"] == n - 2 and fit["n"] == n and fit["n_censored"] == 0
-        assert fit["log_sigma"] == pytest.approx(0.5 * math.log(s2), rel=1e-12)
+        assert fit["log_sigma"] == pytest.approx(0.5 * math.log(s2), rel=CLOSED_FORM)
 
     t = np.array([0.0, 1.0, 2.0, 3.0])
     all_censored = tobit_slope(t, np.full(4, 1.5), [True] * 4)
@@ -222,11 +234,11 @@ def test_r19_tobit_random_censoring_invariants_and_invalid_inputs():
             assert math.isfinite(fit["log_sigma"])
         # Shifting y and the detection limit leaves the slope unchanged.
         shifted = tobit_slope(t, y + 10.0, cens, lod=np.where(cens, y + 10.0, 0.0))
-        assert shifted["slope"] == pytest.approx(fit["slope"], rel=1e-4, abs=1e-4)
+        assert shifted["slope"] == pytest.approx(fit["slope"], rel=STATISTICAL, abs=STATISTICAL)
         # Permuting rows leaves the fit unchanged.
         order = rng.permutation(n)
         permuted = tobit_slope(t[order], y[order], cens[order])
-        assert permuted["slope"] == pytest.approx(fit["slope"], rel=1e-4, abs=1e-4)
+        assert permuted["slope"] == pytest.approx(fit["slope"], rel=STATISTICAL, abs=STATISTICAL)
 
     with pytest.raises(ValueError):
         tobit_slope([0.0, 1.0], [1.0, 2.0], [False, False])
@@ -267,14 +279,14 @@ def test_r19_stage_one_ols_random_trajectories():
             resid = y - y.mean() - slope * tc
             sse = float(resid @ resid)
             variance = (sse / (m - 2)) / sxx
-            assert group["slope"] == pytest.approx(slope, rel=1e-10, abs=1e-12)
-            assert group["sxx"] == pytest.approx(sxx, rel=1e-12)
-            assert group["residual_variance"] == pytest.approx(sse / (m - 2), rel=1e-10)
-            assert group["variance"] == pytest.approx(variance, rel=1e-10)
+            assert group["slope"] == pytest.approx(slope, rel=TIGHT, abs=CLOSED_FORM)
+            assert group["sxx"] == pytest.approx(sxx, rel=CLOSED_FORM)
+            assert group["residual_variance"] == pytest.approx(sse / (m - 2), rel=TIGHT)
+            assert group["variance"] == pytest.approx(variance, rel=TIGHT)
             assert group["df"] == m - 2
             assert math.isfinite(group["hc3_variance"]) and group["hc3_variance"] >= 0
             if variance > 0:
-                assert group["hc3_ratio"] == pytest.approx(group["hc3_variance"] / variance, rel=1e-10)
+                assert group["hc3_ratio"] == pytest.approx(group["hc3_variance"] / variance, rel=TIGHT)
             assert isinstance(group["repeated_minimum"], bool)
             assert group["minimum_count"] >= 1
             if m >= 4:
@@ -350,9 +362,9 @@ def test_r19_trigamma_inverse_and_f_distribution_helpers():
             for d2 in (1.0, 5.0, 50.0, float("inf")):
                 q = float(_f_ppf(p, d1, d2))
                 assert math.isfinite(q) and q > 0
-                assert float(_f_cdf(q, d1, d2)) == pytest.approx(p, rel=1e-6, abs=1e-9)
+                assert float(_f_cdf(q, d1, d2)) == pytest.approx(p, rel=OPTIMIZER, abs=CROSS_PLATFORM_SERIALIZATION)
             assert float(_f_ppf(p, d1, float("inf"))) == pytest.approx(
-                float(chi2_dist.ppf(p, d1) / d1), rel=1e-12
+                float(chi2_dist.ppf(p, d1) / d1), rel=CLOSED_FORM
             )
 
 
@@ -378,7 +390,7 @@ def test_r19_fit_f_dist_and_robust_properties():
 
     constant = np.full(6, 0.25)
     s0, d0 = fit_f_dist(constant, np.full(6, 5.0))
-    assert s0 == pytest.approx(0.25, rel=1e-12)
+    assert s0 == pytest.approx(0.25, rel=CLOSED_FORM)
     assert d0 == float("inf")
     assert fit_f_dist(np.array([1.0, 3.0]), np.array([5.0, 5.0])) == (2.0, float("inf"))
     pair = fit_f_dist_robustly(np.array([0.01, 0.02]), np.array([5.0, 5.0]))
@@ -406,12 +418,12 @@ def test_r19_weights_methods_scale_and_validation():
         assert 0.0 <= lam <= 1.0
         scaled_groups = [dict(g, variance=g["variance"] * 4.0) for g in groups]
         w2, lam2 = weights(scaled_groups, method)
-        assert lam2 == pytest.approx(lam, rel=1e-10, abs=1e-12)
+        assert lam2 == pytest.approx(lam, rel=TIGHT, abs=CLOSED_FORM)
         if method == "OLS":
             assert np.allclose(w, 1.0) and lam == 0.0
             assert np.allclose(w2, 1.0)
         else:
-            assert np.allclose(w2, w / 2.0, rtol=1e-8, atol=1e-12)
+            assert np.allclose(w2, w / 2.0, rtol=OPTIMIZER_STRICT, atol=CLOSED_FORM)
         if method == "WLS":
             assert lam == 0.0
         if method == "fixed":
@@ -503,13 +515,13 @@ def test_r19_analyze_methods_json_intervals_and_determinism():
             assert "prior_df" not in result and "prior_variance" not in result
             assert "prior_df_group" not in result and "outlier_probability" not in result and "robust_eb" not in result
         w_expected, lam_expected = weights(result["groups"], method)
-        assert np.allclose(result["weights"], np.asarray(w_expected) ** 2, rtol=1e-10, atol=1e-15)
-        assert result["shrinkage"] == pytest.approx(lam_expected, rel=1e-10, abs=1e-15)
+        assert np.allclose(result["weights"], np.asarray(w_expected) ** 2, rtol=TIGHT, atol=MACHINE_EPS_ABS)
+        assert result["shrinkage"] == pytest.approx(lam_expected, rel=TIGHT, abs=MACHINE_EPS_ABS)
         assert result["initial_sse"] >= result["sse"] - 1e-12
         assert result["residual_df"] == 1
         assert result["restarts"] >= 0
         assert len(result["cycles"]) == result["restarts"] + 1
-        assert result["cycles"][-1]["sse"] == pytest.approx(result["sse"], rel=1e-12, abs=1e-15)
+        assert result["cycles"][-1]["sse"] == pytest.approx(result["sse"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
         for name in NAMES:
             low, high = result["bounds"][name]
             assert low <= result["parameters"][name] <= high
@@ -521,7 +533,7 @@ def test_r19_analyze_methods_json_intervals_and_determinism():
         y_groups = np.array([g["slope"] for g in result["groups"]])
         z_fit = np.log(np.abs(np.array([result["parameters"][name] for name in NAMES])))
         sse_check = float(np.sum(np.asarray(result["weights"]) * (predict(c_groups, z_fit) - y_groups) ** 2))
-        assert result["sse"] == pytest.approx(sse_check, rel=1e-9, abs=1e-12)
+        assert result["sse"] == pytest.approx(sse_check, rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
         if result["status"] == "GRID_CONSISTENT":
             assert set(result["profile_intervals"]) == set(NAMES)
             assert set(result["robust_profile_intervals"]) == set(NAMES)
@@ -535,13 +547,13 @@ def test_r19_analyze_methods_json_intervals_and_determinism():
                 assert interval["low"] <= result["parameters"][name] <= interval["high"]
                 assert isinstance(interval["low_at_bound"], bool)
                 assert isinstance(interval["high_at_bound"], bool)
-                assert interval["threshold"] == pytest.approx(marginal, rel=1e-12)
+                assert interval["threshold"] == pytest.approx(marginal, rel=CLOSED_FORM)
                 assert interval["delta_nll_low"] <= marginal + 1e-4
                 assert interval["delta_nll_high"] <= marginal + 1e-4
                 if not interval["low_at_bound"]:
-                    assert interval["delta_nll_low"] == pytest.approx(marginal, rel=1e-3, abs=1e-4)
+                    assert interval["delta_nll_low"] == pytest.approx(marginal, rel=COARSE, abs=STATISTICAL)
                 if not interval["high_at_bound"]:
-                    assert interval["delta_nll_high"] == pytest.approx(marginal, rel=1e-3, abs=1e-4)
+                    assert interval["delta_nll_high"] == pytest.approx(marginal, rel=COARSE, abs=STATISTICAL)
                 robust = result["robust_profile_intervals"][name]
                 assert robust["low"] <= interval["low"] + 1e-9
                 assert robust["high"] >= interval["high"] - 1e-9
@@ -577,11 +589,11 @@ def test_r19_analyze_methods_json_intervals_and_determinism():
             assert all(v is None or math.isfinite(v) for v in inference["studentized_residuals"])
             cov_matrix = np.asarray(inference["covariance"], float)
             assert cov_matrix.shape == (4, 4)
-            assert np.allclose(cov_matrix, cov_matrix.T, rtol=1e-9, atol=1e-12)
+            assert np.allclose(cov_matrix, cov_matrix.T, rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
             corr_matrix = np.asarray(inference["correlation_matrix"], float)
             assert corr_matrix.shape == (4, 4)
-            assert np.allclose(corr_matrix, corr_matrix.T, rtol=1e-9, atol=1e-12)
-            assert all(corr_matrix[j, j] == pytest.approx(1.0 if inference["standard_errors_log"][NAMES[j]] > 0 else 0.0, abs=1e-12) for j in range(4))
+            assert np.allclose(corr_matrix, corr_matrix.T, rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
+            assert all(corr_matrix[j, j] == pytest.approx(1.0 if inference["standard_errors_log"][NAMES[j]] > 0 else 0.0, abs=CLOSED_FORM) for j in range(4))
             assert set(inference["standard_errors_log"]) == set(NAMES)
             assert set(inference["standard_errors"]) == set(NAMES)
             assert len(inference["correlations"]) == 6
@@ -607,18 +619,18 @@ def test_r19_analyze_methods_json_intervals_and_determinism():
                 assert math.isfinite(entry["cooks_distance"]) and entry["cooks_distance"] >= 0
                 assert math.isfinite(entry["max_abs_dfb"]) and entry["max_abs_dfb"] >= 0
             heterogeneity = result["heterogeneity"]
-            assert heterogeneity["q_statistic"] == pytest.approx(result["sse"], rel=1e-9, abs=1e-12)
+            assert heterogeneity["q_statistic"] == pytest.approx(result["sse"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
             assert heterogeneity["df"] == 1
             assert 0.0 <= heterogeneity["i_squared"] <= 1.0
             assert heterogeneity["tau2_dl"] >= 0 and heterogeneity["tau2_reml"] >= 0
             assert heterogeneity["tau2_dl_denominator"] >= 0
             assert 0.0 <= heterogeneity["p_value"] <= 1.0
             expected_i2 = max(0.0, (result["sse"] - 1.0) / result["sse"]) if result["sse"] > 0 else 0.0
-            assert heterogeneity["i_squared"] == pytest.approx(expected_i2, rel=1e-12, abs=1e-15)
-            assert heterogeneity["p_value"] == pytest.approx(float(chi2_dist.sf(result["sse"], 1)), rel=1e-12, abs=1e-15)
+            assert heterogeneity["i_squared"] == pytest.approx(expected_i2, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
+            assert heterogeneity["p_value"] == pytest.approx(float(chi2_dist.sf(result["sse"], 1)), rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
             if heterogeneity["tau2_dl_denominator"] > 0:
                 expected_tau = max(0.0, (result["sse"] - 1.0) / heterogeneity["tau2_dl_denominator"])
-                assert heterogeneity["tau2_dl"] == pytest.approx(expected_tau, rel=1e-12, abs=1e-15)
+                assert heterogeneity["tau2_dl"] == pytest.approx(expected_tau, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
             assert result["stage_one_diagnostics"]["groups"] == 5
 
     again = analyze(rows, method="OLS", seed=11, grid=5, max_restart=0)
@@ -721,7 +733,7 @@ def test_r19_inference_and_diagnostics_helpers():
     assert np.asarray(cov["corr"]).shape == (4, 4)
     for j in range(4):
         expected = 1.0 if cov["se_z"][j] > 0 else 0.0
-        assert cov["corr"][j, j] == pytest.approx(expected, abs=1e-12)
+        assert cov["corr"][j, j] == pytest.approx(expected, abs=CLOSED_FORM)
     assert cov["rank"] in {0, 1, 2, 3, 4}
     assert cov["condition_number"] >= 0 or cov["condition_number"] == float("inf")
     assert cov["jacobian_norm"] >= 0
@@ -731,24 +743,24 @@ def test_r19_inference_and_diagnostics_helpers():
     assert np.isfinite(cov["studentized_residuals"]).all()
 
     het = _heterogeneity(c, y, w, z_best, sse_best, len(c) - 4)
-    assert het["q_statistic"] == pytest.approx(sse_best, rel=1e-12)
+    assert het["q_statistic"] == pytest.approx(sse_best, rel=CLOSED_FORM)
     assert het["df"] == len(c) - 4
     assert 0.0 <= het["p_value"] <= 1.0
     assert 0.0 <= het["i_squared"] <= 1.0
     assert het["tau2_dl"] >= 0 and het["tau2_reml"] >= 0
     assert het["tau2_dl_denominator"] >= 0
     expected_i2 = max(0.0, (sse_best - (len(c) - 4)) / sse_best) if sse_best > 0 else 0.0
-    assert het["i_squared"] == pytest.approx(expected_i2, rel=1e-12, abs=1e-15)
-    assert het["p_value"] == pytest.approx(float(chi2_dist.sf(sse_best, len(c) - 4)), rel=1e-12, abs=1e-15)
+    assert het["i_squared"] == pytest.approx(expected_i2, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
+    assert het["p_value"] == pytest.approx(float(chi2_dist.sf(sse_best, len(c) - 4)), rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
     if het["tau2_dl_denominator"] > 0:
         expected_tau = max(0.0, (sse_best - (len(c) - 4)) / het["tau2_dl_denominator"])
-        assert het["tau2_dl"] == pytest.approx(expected_tau, rel=1e-12, abs=1e-15)
+        assert het["tau2_dl"] == pytest.approx(expected_tau, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
     het0 = _heterogeneity(c, y, w, z_best, sse_best, 0)
     assert het0["df"] == 0 and het0["p_value"] is None
-    assert het0["i_squared"] == pytest.approx(1.0, rel=1e-12)
+    assert het0["i_squared"] == pytest.approx(1.0, rel=CLOSED_FORM)
     assert het0["tau2_dl"] >= 0 and het0["tau2_reml"] >= 0
     if het0["tau2_dl_denominator"] > 0:
-        assert het0["tau2_dl"] == pytest.approx(sse_best / het0["tau2_dl_denominator"], rel=1e-12, abs=1e-15)
+        assert het0["tau2_dl"] == pytest.approx(sse_best / het0["tau2_dl_denominator"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
     _json_ok(het)
 
     diag = _diagnostics(c, y, w, z_best, sse_best, cov["se_theta"], group_keys=[g["group"] for g in groups])
@@ -875,14 +887,14 @@ def test_r19_trigamma_and_f_distribution_random_roundtrip():
     assert np.all(np.isfinite(ys)) and np.all(ys > 0)
     assert np.all(np.diff(ys) < 0)
     for x, y in zip(xs, ys):
-        assert float(polygamma(1, y)) == pytest.approx(float(x), rel=1e-6)
+        assert float(polygamma(1, y)) == pytest.approx(float(x), rel=OPTIMIZER)
     for _ in range(10):
         p = float(rng.uniform(0.01, 0.99))
         d1 = float(rng.uniform(0.5, 50.0))
         d2 = float(rng.choice([rng.uniform(0.5, 100.0), np.inf]))
         q = float(_f_ppf(p, d1, d2))
         assert math.isfinite(q) and q > 0
-        assert float(_f_cdf(q, d1, d2)) == pytest.approx(p, rel=1e-9, abs=1e-12)
+        assert float(_f_cdf(q, d1, d2)) == pytest.approx(p, rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
         assert float(_f_cdf(0.0, d1, d2)) == 0.0
         assert float(_f_cdf(float("inf"), d1, d2)) == 1.0
         q_lo = float(_f_ppf(p * 0.5, d1, d2))
@@ -890,10 +902,10 @@ def test_r19_trigamma_and_f_distribution_random_roundtrip():
         assert q_lo < q < q_hi
     for d1 in (1.0, 5.0, 20.0):
         assert float(_f_ppf(0.95, d1, 1e13)) == pytest.approx(
-            float(_f_ppf(0.95, d1, float("inf"))), rel=1e-12
+            float(_f_ppf(0.95, d1, float("inf"))), rel=CLOSED_FORM
         )
         assert float(_f_cdf(2.0, d1, 1e13)) == pytest.approx(
-            float(_f_cdf(2.0, d1, float("inf"))), rel=1e-12
+            float(_f_cdf(2.0, d1, float("inf"))), rel=CLOSED_FORM
         )
 
 
@@ -909,15 +921,15 @@ def test_r19_winsorized_moments_random_analytic_oracle():
         else:
             expected_mean = float(digamma(d1 / 2.0) - digamma(d2 / 2.0) + math.log(d2 / d1))
             expected_var = float(polygamma(1, d1 / 2.0) + polygamma(1, d2 / 2.0))
-        assert mean == pytest.approx(expected_mean, abs=1e-5)
-        assert var == pytest.approx(expected_var, rel=1e-4, abs=1e-6)
+        assert mean == pytest.approx(expected_mean, abs=NUMERICAL)
+        assert var == pytest.approx(expected_var, rel=STATISTICAL, abs=OPTIMIZER)
         wmean, wvar = _winsorized_moments(d1, d2, (0.05, 0.1))
         assert math.isfinite(wmean) and math.isfinite(wvar) and wvar >= 0
         assert wvar <= expected_var + 1e-9
     inf_moments = _winsorized_moments(5.0, float("inf"), (0.05, 0.1))
     big_moments = _winsorized_moments(5.0, 1e13, (0.05, 0.1))
-    assert big_moments[0] == pytest.approx(inf_moments[0], rel=1e-12, abs=1e-12)
-    assert big_moments[1] == pytest.approx(inf_moments[1], rel=1e-12, abs=1e-12)
+    assert big_moments[0] == pytest.approx(inf_moments[0], rel=CLOSED_FORM, abs=CLOSED_FORM)
+    assert big_moments[1] == pytest.approx(inf_moments[1], rel=CLOSED_FORM, abs=CLOSED_FORM)
 
 
 def test_r19_fit_f_dist_scale_permutation_and_masks():
@@ -930,31 +942,31 @@ def test_r19_fit_f_dist_scale_permutation_and_masks():
         perm = rng.permutation(n)
         inv = np.argsort(perm)
         sp, dp = fit_f_dist(var[perm], df1[perm])
-        _assert_inf_approx(sp, s0, rel=1e-12)
-        _assert_inf_approx(dp, d0, rel=1e-9)
+        _assert_inf_approx(sp, s0, rel=CLOSED_FORM)
+        _assert_inf_approx(dp, d0, rel=CROSS_PLATFORM_SERIALIZATION)
         robust = fit_f_dist_robustly(var, df1)
         robust_p = fit_f_dist_robustly(var[perm], df1[perm])
-        _assert_inf_approx(robust_p["scale"], robust["scale"], rel=1e-12)
-        _assert_inf_approx(robust_p["df2"], robust["df2"], rel=1e-9)
-        _assert_inf_approx(robust_p["df2_outlier"], robust["df2_outlier"], rel=1e-9)
-        _assert_array_inf_approx(robust_p["df2_shrunk"][inv], robust["df2_shrunk"], rel=1e-9)
-        assert np.allclose(robust_p["tail_p_value"][inv], robust["tail_p_value"], rtol=1e-9, atol=1e-12)
-        assert np.allclose(robust_p["prob_outlier"][inv], robust["prob_outlier"], rtol=1e-9, atol=1e-12)
+        _assert_inf_approx(robust_p["scale"], robust["scale"], rel=CLOSED_FORM)
+        _assert_inf_approx(robust_p["df2"], robust["df2"], rel=CROSS_PLATFORM_SERIALIZATION)
+        _assert_inf_approx(robust_p["df2_outlier"], robust["df2_outlier"], rel=CROSS_PLATFORM_SERIALIZATION)
+        _assert_array_inf_approx(robust_p["df2_shrunk"][inv], robust["df2_shrunk"], rel=CROSS_PLATFORM_SERIALIZATION)
+        assert np.allclose(robust_p["tail_p_value"][inv], robust["tail_p_value"], rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
+        assert np.allclose(robust_p["prob_outlier"][inv], robust["prob_outlier"], rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
         for k in (0.01, 100.0):
             sk, dk = fit_f_dist(k * var, df1)
-            _assert_inf_approx(sk, k * s0, rel=1e-9)
-            _assert_inf_approx(dk, d0, rel=1e-9)
+            _assert_inf_approx(sk, k * s0, rel=CROSS_PLATFORM_SERIALIZATION)
+            _assert_inf_approx(dk, d0, rel=CROSS_PLATFORM_SERIALIZATION)
             robust_k = fit_f_dist_robustly(k * var, df1)
-            _assert_inf_approx(robust_k["scale"], k * robust["scale"], rel=1e-9)
-            _assert_inf_approx(robust_k["df2"], robust["df2"], rel=1e-9)
-            _assert_inf_approx(robust_k["df2_outlier"], robust["df2_outlier"], rel=1e-9)
-            _assert_array_inf_approx(robust_k["df2_shrunk"], robust["df2_shrunk"], rel=1e-9)
-            assert np.allclose(robust_k["tail_p_value"], robust["tail_p_value"], rtol=1e-9, atol=1e-12)
-            assert np.allclose(robust_k["prob_outlier"], robust["prob_outlier"], rtol=1e-9, atol=1e-12)
+            _assert_inf_approx(robust_k["scale"], k * robust["scale"], rel=CROSS_PLATFORM_SERIALIZATION)
+            _assert_inf_approx(robust_k["df2"], robust["df2"], rel=CROSS_PLATFORM_SERIALIZATION)
+            _assert_inf_approx(robust_k["df2_outlier"], robust["df2_outlier"], rel=CROSS_PLATFORM_SERIALIZATION)
+            _assert_array_inf_approx(robust_k["df2_shrunk"], robust["df2_shrunk"], rel=CROSS_PLATFORM_SERIALIZATION)
+            assert np.allclose(robust_k["tail_p_value"], robust["tail_p_value"], rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
+            assert np.allclose(robust_k["prob_outlier"], robust["prob_outlier"], rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
     assert fit_f_dist(np.array([2.5]), np.array([5.0])) == (2.5, float("inf"))
     assert fit_f_dist(np.array([1.0, 3.0]), np.array([5.0, 5.0])) == (2.0, float("inf"))
     pair = fit_f_dist_robustly(np.array([0.01, 0.02]), np.array([5.0, 5.0]))
-    assert pair["scale"] == pytest.approx(0.015, rel=1e-12)
+    assert pair["scale"] == pytest.approx(0.015, rel=CLOSED_FORM)
     assert pair["df2"] == float("inf")
     assert np.array_equal(pair["df2_shrunk"], np.full(2, float("inf")))
     assert np.array_equal(pair["tail_p_value"], np.ones(2))
@@ -964,25 +976,25 @@ def test_r19_fit_f_dist_scale_permutation_and_masks():
     df5 = np.full(5, 5.0)
     nonrobust = fit_f_dist(var5, df5)
     robust_small = fit_f_dist_robustly(var5, df5, winsor_tail_p=(0.01, 0.01))
-    assert robust_small["scale"] == pytest.approx(nonrobust[0], rel=1e-12)
-    _assert_inf_approx(robust_small["df2"], nonrobust[1], rel=1e-12)
+    assert robust_small["scale"] == pytest.approx(nonrobust[0], rel=CLOSED_FORM)
+    _assert_inf_approx(robust_small["df2"], nonrobust[1], rel=CLOSED_FORM)
     assert np.array_equal(robust_small["tail_p_value"], np.ones(5))
     assert np.array_equal(robust_small["prob_outlier"], np.zeros(5))
     scalar = fit_f_dist_robustly(var5, 5.0)
     array = fit_f_dist_robustly(var5, df5)
-    assert scalar["scale"] == pytest.approx(array["scale"], rel=1e-12)
-    _assert_inf_approx(scalar["df2"], array["df2"], rel=1e-12)
+    assert scalar["scale"] == pytest.approx(array["scale"], rel=CLOSED_FORM)
+    _assert_inf_approx(scalar["df2"], array["df2"], rel=CLOSED_FORM)
     one = fit_f_dist_robustly(var5, np.array([5.0]))
-    assert one["scale"] == pytest.approx(array["scale"], rel=1e-12)
+    assert one["scale"] == pytest.approx(array["scale"], rel=CLOSED_FORM)
     mixed = np.array([0.01, 0.0, 0.03, np.nan, 0.05, -1.0])
     df_mixed = np.full(6, 5.0)
     ok = np.isfinite(mixed) & (mixed > 0)
     good = fit_f_dist_robustly(mixed[ok], df_mixed[ok])
     masked = fit_f_dist_robustly(mixed, df_mixed)
-    assert masked["scale"] == pytest.approx(good["scale"], rel=1e-12)
-    _assert_inf_approx(masked["df2"], good["df2"], rel=1e-12)
-    assert np.allclose(masked["df2_shrunk"][ok], good["df2_shrunk"], rtol=1e-12, atol=1e-15)
-    assert np.allclose(masked["df2_shrunk"][~ok], good["df2"], rtol=1e-12, atol=1e-15)
+    assert masked["scale"] == pytest.approx(good["scale"], rel=CLOSED_FORM)
+    _assert_inf_approx(masked["df2"], good["df2"], rel=CLOSED_FORM)
+    assert np.allclose(masked["df2_shrunk"][ok], good["df2_shrunk"], rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
+    assert np.allclose(masked["df2_shrunk"][~ok], good["df2"], rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
 
 
 def test_r19_weights_permutation_closed_forms_and_invalid():
@@ -1000,33 +1012,33 @@ def test_r19_weights_permutation_closed_forms_and_invalid():
             assert np.asarray(w).shape == (n,)
             assert np.isfinite(w).all() and np.all(w > 0)
             assert 0.0 <= lam <= 1.0
-            assert np.allclose(wp, w[perm], rtol=1e-10, atol=1e-12)
-            assert lamp == pytest.approx(lam, rel=1e-10, abs=1e-12)
+            assert np.allclose(wp, w[perm], rtol=TIGHT, atol=CLOSED_FORM)
+            assert lamp == pytest.approx(lam, rel=TIGHT, abs=CLOSED_FORM)
             k = float(rng.choice([0.01, 100.0]))
             scaled = [dict(g, variance=g["variance"] * k) for g in groups]
             wk, lamk = weights(scaled, method)
-            assert lamk == pytest.approx(lam, rel=1e-10, abs=1e-12)
+            assert lamk == pytest.approx(lam, rel=TIGHT, abs=CLOSED_FORM)
             if method == "OLS":
                 assert np.allclose(w, 1.0) and lam == 0.0
                 assert np.allclose(wk, 1.0)
             else:
-                assert np.allclose(wk, w / math.sqrt(k), rtol=1e-8, atol=1e-12)
+                assert np.allclose(wk, w / math.sqrt(k), rtol=OPTIMIZER_STRICT, atol=CLOSED_FORM)
         w_wls, lam_wls = weights(groups, "WLS")
         assert lam_wls == 0.0
-        assert np.allclose(w_wls, 1.0 / np.sqrt(v), rtol=1e-12, atol=1e-15)
+        assert np.allclose(w_wls, 1.0 / np.sqrt(v), rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
         w_fixed, lam_fixed = weights(groups, "fixed")
         assert lam_fixed == 0.5
-        assert np.allclose(w_fixed, 1.0 / np.sqrt(0.5 * v + 0.5 * v.mean()), rtol=1e-12, atol=1e-15)
+        assert np.allclose(w_fixed, 1.0 / np.sqrt(0.5 * v + 0.5 * v.mean()), rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
         w_adaptive, lam_adaptive = weights(groups, "adaptive")
         d = float(np.sum((v - v.mean()) ** 2))
         noise = float(np.sum(2.0 * v * v / (df + 2.0)))
         expected_lam = float(np.clip((1.0 - 1.0 / n) * noise / d, 0.0, 1.0)) if d > 0 else 1.0
-        assert lam_adaptive == pytest.approx(expected_lam, rel=1e-12, abs=1e-15)
+        assert lam_adaptive == pytest.approx(expected_lam, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
         assert np.allclose(
             w_adaptive,
             1.0 / np.sqrt((1.0 - expected_lam) * v + expected_lam * v.mean()),
-            rtol=1e-12,
-            atol=1e-15,
+            rtol=CLOSED_FORM,
+            atol=MACHINE_EPS_ABS,
         )
     base = [dict(variance=1.0, df=5.0, sxx=1.0) for _ in range(5)]
     for bad in (-1.0, float("nan"), float("inf")):
@@ -1058,24 +1070,24 @@ def test_r19_algebraic_starts_and_full_starts_invariances():
         scaled_w = _algebraic_starts(c, y, k * w)
         assert len(scaled_w) == len(starts)
         for a, b in zip(starts, scaled_w):
-            assert np.allclose(a, b, rtol=1e-10, atol=1e-12)
+            assert np.allclose(a, b, rtol=TIGHT, atol=CLOSED_FORM)
     perm = rng.permutation(6)
     permuted = _algebraic_starts(c[perm], y[perm], w[perm])
     assert len(permuted) == len(starts)
     for a, b in zip(starts, permuted):
-        assert np.allclose(a, b, rtol=1e-10, atol=1e-12)
+        assert np.allclose(a, b, rtol=TIGHT, atol=CLOSED_FORM)
     k = 2.0
     scaled_c = _algebraic_starts(k * c, y, w)
     assert len(scaled_c) == len(starts)
     shift = np.array([0.0, 0.0, 0.0, math.log(k)])
     for a, b in zip(starts, scaled_c):
-        assert np.allclose(a + shift, b, rtol=1e-10, atol=1e-12)
+        assert np.allclose(a + shift, b, rtol=TIGHT, atol=CLOSED_FORM)
     s = 0.5
     scaled_y = _algebraic_starts(c, s * y, w)
     assert len(scaled_y) == len(starts)
     y_shift = np.array([math.log(s), math.log(s), 0.0, 0.0])
     for a, b in zip(starts, scaled_y):
-        assert np.allclose(a + y_shift, b, rtol=1e-10, atol=1e-12)
+        assert np.allclose(a + y_shift, b, rtol=TIGHT, atol=CLOSED_FORM)
     with_zero = _algebraic_starts(np.r_[0.0, c], np.r_[y[0], y], np.r_[w[0], w])
     assert 1 <= len(with_zero) <= 8
     for s0 in with_zero:
@@ -1108,25 +1120,25 @@ def test_r19_tobit_scalar_lod_scaling_and_shape_contracts():
         if fit[key] is None:
             assert explicit[key] is None
         elif isinstance(fit[key], float):
-            assert explicit[key] == pytest.approx(fit[key], rel=1e-10, abs=1e-12)
+            assert explicit[key] == pytest.approx(fit[key], rel=TIGHT, abs=CLOSED_FORM)
         else:
             assert explicit[key] == fit[key]
     float_cens = tobit_slope(t, y, cens.astype(float))
-    assert float_cens["slope"] == pytest.approx(fit["slope"], rel=1e-10, abs=1e-12)
+    assert float_cens["slope"] == pytest.approx(fit["slope"], rel=TIGHT, abs=CLOSED_FORM)
     assert float_cens["status"] == fit["status"]
     scaled = tobit_slope(2.0 * t, 3.0 * y, cens, lod=np.where(cens, 3.0 * y, 0.0))
-    assert scaled["slope"] == pytest.approx(1.5 * fit["slope"], rel=1e-3, abs=1e-4)
+    assert scaled["slope"] == pytest.approx(1.5 * fit["slope"], rel=COARSE, abs=STATISTICAL)
     if fit["se"] is not None and scaled["se"] is not None:
-        assert scaled["se"] == pytest.approx(1.5 * fit["se"], rel=1e-3, abs=1e-4)
-    assert scaled["residual_variance"] == pytest.approx(9.0 * fit["residual_variance"], rel=1e-3, abs=1e-6)
+        assert scaled["se"] == pytest.approx(1.5 * fit["se"], rel=COARSE, abs=STATISTICAL)
+    assert scaled["residual_variance"] == pytest.approx(9.0 * fit["residual_variance"], rel=COARSE, abs=OPTIMIZER)
     if fit["log_sigma"] is not None and scaled["log_sigma"] is not None:
         assert scaled["log_sigma"] == pytest.approx(
-            fit["log_sigma"] + math.log(3.0), rel=1e-3, abs=1e-4
+            fit["log_sigma"] + math.log(3.0), rel=COARSE, abs=STATISTICAL
         )
     y0 = np.array([2.0, 1.0, 0.0, 0.0])
     scalar = tobit_slope(t, y0, cens, lod=0.0)
     vector = tobit_slope(t, y0, cens, lod=np.zeros(4))
-    assert scalar["slope"] == pytest.approx(vector["slope"], rel=1e-10, abs=1e-12)
+    assert scalar["slope"] == pytest.approx(vector["slope"], rel=TIGHT, abs=CLOSED_FORM)
     assert scalar["status"] == vector["status"]
     unbounded = tobit_slope(t, y, [False, True, True, True])
     assert unbounded["status"] == "unbounded"
@@ -1172,7 +1184,7 @@ def test_r19_stage_one_scale_permutation_and_contracts():
     permuted = {g["group"]: g for g in stage_one([rows[i] for i in perm])}
     for key in ("slope", "variance", "sxx", "residual_variance", "hc3_variance", "hc3_ratio", "curvature_t", "curvature_p"):
         for group in base:
-            assert permuted[group][key] == pytest.approx(base[group][key], rel=1e-9, abs=1e-10)
+            assert permuted[group][key] == pytest.approx(base[group][key], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
     for group in base:
         assert permuted[group]["df"] == base[group]["df"]
         assert permuted[group]["repeated_minimum"] == base[group]["repeated_minimum"]
@@ -1183,31 +1195,31 @@ def test_r19_stage_one_scale_permutation_and_contracts():
     }
     for group in base:
         g0, gt = base[group], scaled_t[group]
-        assert gt["slope"] == pytest.approx(0.5 * g0["slope"], rel=1e-9, abs=1e-10)
-        assert gt["variance"] == pytest.approx(0.25 * g0["variance"], rel=1e-9, abs=1e-12)
-        assert gt["sxx"] == pytest.approx(4.0 * g0["sxx"], rel=1e-9)
-        assert gt["residual_variance"] == pytest.approx(g0["residual_variance"], rel=1e-9, abs=1e-12)
-        assert gt["hc3_variance"] == pytest.approx(0.25 * g0["hc3_variance"], rel=1e-9, abs=1e-12)
-        assert gt["hc3_ratio"] == pytest.approx(g0["hc3_ratio"], rel=1e-9, abs=1e-12)
-        assert gt["curvature_t"] == pytest.approx(g0["curvature_t"], rel=1e-9, abs=1e-10)
-        assert gt["curvature_p"] == pytest.approx(g0["curvature_p"], rel=1e-9, abs=1e-10)
-        assert gt["lag1_autocorrelation"] == pytest.approx(g0["lag1_autocorrelation"], rel=1e-9, abs=1e-10)
-        assert gt["durbin_watson"] == pytest.approx(g0["durbin_watson"], rel=1e-9, abs=1e-10)
+        assert gt["slope"] == pytest.approx(0.5 * g0["slope"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gt["variance"] == pytest.approx(0.25 * g0["variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gt["sxx"] == pytest.approx(4.0 * g0["sxx"], rel=CROSS_PLATFORM_SERIALIZATION)
+        assert gt["residual_variance"] == pytest.approx(g0["residual_variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gt["hc3_variance"] == pytest.approx(0.25 * g0["hc3_variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gt["hc3_ratio"] == pytest.approx(g0["hc3_ratio"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gt["curvature_t"] == pytest.approx(g0["curvature_t"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gt["curvature_p"] == pytest.approx(g0["curvature_p"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gt["lag1_autocorrelation"] == pytest.approx(g0["lag1_autocorrelation"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gt["durbin_watson"] == pytest.approx(g0["durbin_watson"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
     scaled_y = {
         g["group"]: g
         for g in stage_one([dict(r, log10_cfu_ml=repr(3.0 * float(r["log10_cfu_ml"]))) for r in rows])
     }
     for group in base:
         g0, gy = base[group], scaled_y[group]
-        assert gy["slope"] == pytest.approx(3.0 * g0["slope"], rel=1e-9, abs=1e-10)
-        assert gy["variance"] == pytest.approx(9.0 * g0["variance"], rel=1e-9, abs=1e-12)
-        assert gy["residual_variance"] == pytest.approx(9.0 * g0["residual_variance"], rel=1e-9, abs=1e-12)
-        assert gy["hc3_variance"] == pytest.approx(9.0 * g0["hc3_variance"], rel=1e-9, abs=1e-12)
-        assert gy["hc3_ratio"] == pytest.approx(g0["hc3_ratio"], rel=1e-9, abs=1e-12)
-        assert gy["curvature_t"] == pytest.approx(g0["curvature_t"], rel=1e-9, abs=1e-10)
-        assert gy["curvature_p"] == pytest.approx(g0["curvature_p"], rel=1e-9, abs=1e-10)
-        assert gy["lag1_autocorrelation"] == pytest.approx(g0["lag1_autocorrelation"], rel=1e-9, abs=1e-10)
-        assert gy["durbin_watson"] == pytest.approx(g0["durbin_watson"], rel=1e-9, abs=1e-10)
+        assert gy["slope"] == pytest.approx(3.0 * g0["slope"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gy["variance"] == pytest.approx(9.0 * g0["variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gy["residual_variance"] == pytest.approx(9.0 * g0["residual_variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gy["hc3_variance"] == pytest.approx(9.0 * g0["hc3_variance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gy["hc3_ratio"] == pytest.approx(g0["hc3_ratio"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert gy["curvature_t"] == pytest.approx(g0["curvature_t"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gy["curvature_p"] == pytest.approx(g0["curvature_p"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gy["lag1_autocorrelation"] == pytest.approx(g0["lag1_autocorrelation"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
+        assert gy["durbin_watson"] == pytest.approx(g0["durbin_watson"], rel=CROSS_PLATFORM_SERIALIZATION, abs=TIGHT)
     dup = [dict(r) for r in rows]
     dup[1]["time_h"] = dup[0]["time_h"]
     with pytest.raises(ValueError):
@@ -1266,21 +1278,21 @@ def test_r19_covariance_and_robust_factors_scale_invariance():
         assert np.asarray(q).shape == (4,)
         assert np.all(np.isfinite(q) | np.isinf(q)) and np.all(q >= 0)
         assert math.isfinite(hksj) and hksj >= 0
-        assert np.allclose(_hc3_factors(c, y, w, z, sse), q, rtol=1e-12, atol=1e-15)
-        assert _hksj_factor(c, y, w, z, sse) == pytest.approx(hksj, rel=1e-12, abs=1e-15)
+        assert np.allclose(_hc3_factors(c, y, w, z, sse), q, rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
+        assert _hksj_factor(c, y, w, z, sse) == pytest.approx(hksj, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
         for k in (0.01, 100.0):
             cov_k = _covariance(c, y, k * w, z, k * k * sse)
             for key in ("cov_z", "se_z", "se_theta", "corr", "leverage", "studentized_residuals"):
-                assert np.allclose(cov_k[key], cov[key], rtol=1e-9, atol=1e-12)
+                assert np.allclose(cov_k[key], cov[key], rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
             assert cov_k["rank"] == cov["rank"]
             if math.isinf(cov["condition_number"]):
                 assert math.isinf(cov_k["condition_number"])
             else:
-                assert cov_k["condition_number"] == pytest.approx(cov["condition_number"], rel=1e-9, abs=1e-12)
-            assert cov_k["jacobian_norm"] == pytest.approx(k * cov["jacobian_norm"], rel=1e-9)
+                assert cov_k["condition_number"] == pytest.approx(cov["condition_number"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+            assert cov_k["jacobian_norm"] == pytest.approx(k * cov["jacobian_norm"], rel=CROSS_PLATFORM_SERIALIZATION)
             q_k, hksj_k = _robust_factors(c, y, k * w, z, k * k * sse)
-            assert np.allclose(q_k, q, rtol=1e-7, atol=1e-9)
-            assert hksj_k == pytest.approx(hksj, rel=1e-7, abs=1e-9)
+            assert np.allclose(q_k, q, rtol=OPTIMIZER_TIGHT, atol=CROSS_PLATFORM_SERIALIZATION)
+            assert hksj_k == pytest.approx(hksj, rel=OPTIMIZER_TIGHT, abs=CROSS_PLATFORM_SERIALIZATION)
     c = np.geomspace(0.05, 8.0, 5)
     z = np.log(np.abs([2.0, 0.2, 2.0, 1.0]))
     y = predict(c, z)
@@ -1315,8 +1327,8 @@ def test_r19_diagnostics_replicated_and_influence():
         assert entry["group"] == keys[entry["index"]]
         assert math.isfinite(entry["cooks_distance"]) and entry["cooks_distance"] >= 0
         assert math.isfinite(entry["max_abs_dfb"]) and entry["max_abs_dfb"] >= 0
-    assert diag["effective_sample_size"] == pytest.approx(6.0, rel=1e-12)
-    assert diag["weight_ratio"] == pytest.approx(1.0, rel=1e-12)
+    assert diag["effective_sample_size"] == pytest.approx(6.0, rel=CLOSED_FORM)
+    assert diag["weight_ratio"] == pytest.approx(1.0, rel=CLOSED_FORM)
     assert diag["aicc"] is None
     assert math.isfinite(diag["r_squared"]) and math.isfinite(diag["adjusted_r_squared"])
     _json_ok(diag)
@@ -1349,24 +1361,24 @@ def test_r19_variance_trend_oracle_and_masks():
     fitted = np.array([0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
     trend = _variance_trend(groups, fitted)
     assert trend["n"] == 6
-    assert trend["log_concentration"]["spearman_rho"] == pytest.approx(1.0, abs=1e-12)
-    assert trend["log_concentration"]["p_value"] == pytest.approx(0.0, abs=1e-12)
+    assert trend["log_concentration"]["spearman_rho"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert trend["log_concentration"]["p_value"] == pytest.approx(0.0, abs=CLOSED_FORM)
     assert trend["log_concentration"]["n"] == 6
-    assert trend["absolute_fitted_slope"]["spearman_rho"] == pytest.approx(1.0, abs=1e-12)
-    assert trend["absolute_fitted_slope"]["p_value"] == pytest.approx(0.0, abs=1e-12)
+    assert trend["absolute_fitted_slope"]["spearman_rho"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert trend["absolute_fitted_slope"]["p_value"] == pytest.approx(0.0, abs=CLOSED_FORM)
     assert trend["absolute_fitted_slope"]["n"] == 6
     _json_ok(trend)
     decreasing = [dict(g, variance=float(vv)) for g, vv in zip(groups, v[::-1])]
     trend_dec = _variance_trend(decreasing, fitted)
-    assert trend_dec["log_concentration"]["spearman_rho"] == pytest.approx(-1.0, abs=1e-12)
-    assert trend_dec["absolute_fitted_slope"]["spearman_rho"] == pytest.approx(-1.0, abs=1e-12)
+    assert trend_dec["log_concentration"]["spearman_rho"] == pytest.approx(-1.0, abs=CLOSED_FORM)
+    assert trend_dec["absolute_fitted_slope"]["spearman_rho"] == pytest.approx(-1.0, abs=CLOSED_FORM)
     masked = [dict(g, variance=float(vv)) for g, vv in zip(groups, [0.0, 0.0, 0.04, 0.08, 0.16, 0.32])]
     assert _variance_trend(masked, fitted) == {"n": 6}
     c0 = [dict(g, concentration=float(cc)) for g, cc in zip(groups, [0.0, 0.2, 0.5, 1.0, 2.0, 4.0])]
     trend_c0 = _variance_trend(c0, fitted)
     assert trend_c0["log_concentration"]["n"] == 5
     assert trend_c0["absolute_fitted_slope"]["n"] == 6
-    assert trend_c0["log_concentration"]["spearman_rho"] == pytest.approx(1.0, abs=1e-12)
+    assert trend_c0["log_concentration"]["spearman_rho"] == pytest.approx(1.0, abs=CLOSED_FORM)
     const_var = [dict(g, variance=0.01) for g in groups]
     assert _variance_trend(const_var, fitted) == {"n": 6}
     const_fit = _variance_trend(groups, np.zeros(6))
@@ -1375,10 +1387,10 @@ def test_r19_variance_trend_oracle_and_masks():
     trend_no = _variance_trend(no_sxx, fitted)
     assert trend_no["n"] == trend["n"]
     assert trend_no["log_concentration"]["spearman_rho"] == pytest.approx(
-        trend["log_concentration"]["spearman_rho"], abs=1e-12
+        trend["log_concentration"]["spearman_rho"], abs=CLOSED_FORM
     )
     assert trend_no["absolute_fitted_slope"]["spearman_rho"] == pytest.approx(
-        trend["absolute_fitted_slope"]["spearman_rho"], abs=1e-12
+        trend["absolute_fitted_slope"]["spearman_rho"], abs=CLOSED_FORM
     )
     assert _variance_trend([], np.array([])) == {"n": 0}
 
@@ -1391,20 +1403,20 @@ def test_r19_stage_one_summary_oracle():
     ]
     summary = _stage_one_summary(groups)
     assert summary["groups"] == 3
-    assert summary["median_lag1_autocorrelation"] == pytest.approx(-0.05, abs=1e-12)
-    assert summary["max_abs_lag1_autocorrelation"] == pytest.approx(0.2, abs=1e-12)
-    assert summary["median_durbin_watson"] == pytest.approx(1.75, abs=1e-12)
-    assert summary["min_curvature_p_value"] == pytest.approx(0.01, abs=1e-12)
+    assert summary["median_lag1_autocorrelation"] == pytest.approx(-0.05, abs=CLOSED_FORM)
+    assert summary["max_abs_lag1_autocorrelation"] == pytest.approx(0.2, abs=CLOSED_FORM)
+    assert summary["median_durbin_watson"] == pytest.approx(1.75, abs=CLOSED_FORM)
+    assert summary["min_curvature_p_value"] == pytest.approx(0.01, abs=CLOSED_FORM)
     assert summary["n_curvature_flags"] == 1
-    assert summary["median_hc3_ratio"] == pytest.approx(1.0, abs=1e-12)
-    assert summary["max_hc3_ratio"] == pytest.approx(1.2, abs=1e-12)
+    assert summary["median_hc3_ratio"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert summary["max_hc3_ratio"] == pytest.approx(1.2, abs=CLOSED_FORM)
     assert summary["n_repeated_minimum"] == 1
     assert summary["repeated_minimum_groups"] == ["g0"]
     assert isinstance(summary["note"], str) and summary["note"]
     _json_ok(summary)
     boundary = _stage_one_summary([dict(group="g", curvature_p=0.05)])
     assert boundary["n_curvature_flags"] == 0
-    assert boundary["min_curvature_p_value"] == pytest.approx(0.05, abs=1e-12)
+    assert boundary["min_curvature_p_value"] == pytest.approx(0.05, abs=CLOSED_FORM)
     all_none = _stage_one_summary([dict(group="g")])
     assert all_none["groups"] == 1
     assert all_none["median_lag1_autocorrelation"] is None
@@ -1454,13 +1466,13 @@ def test_r19_fit_two_stage_scale_and_invalid_contracts():
     k_c = 10.0
     fit_c = fit_two_stage(k_c * c, y, w, starts=[z_true + np.array([0.0, 0.0, 0.0, math.log(k_c)])])
     assert fit_c is not None
-    assert np.allclose(fit_c["z"], fit["z"] + np.array([0.0, 0.0, 0.0, math.log(k_c)]), rtol=1e-6, atol=1e-7)
-    assert fit_c["sse"] == pytest.approx(fit["sse"], rel=1e-8, abs=1e-12)
+    assert np.allclose(fit_c["z"], fit["z"] + np.array([0.0, 0.0, 0.0, math.log(k_c)]), rtol=OPTIMIZER, atol=OPTIMIZER_TIGHT)
+    assert fit_c["sse"] == pytest.approx(fit["sse"], rel=OPTIMIZER_STRICT, abs=CLOSED_FORM)
     k_w = 2.0
     fit_w = fit_two_stage(c, y, k_w * w, starts=[z_true])
     assert fit_w is not None
-    assert np.allclose(fit_w["z"], fit["z"], rtol=1e-6, atol=1e-7)
-    assert fit_w["sse"] == pytest.approx(k_w * k_w * fit["sse"], rel=1e-8, abs=1e-12)
+    assert np.allclose(fit_w["z"], fit["z"], rtol=OPTIMIZER, atol=OPTIMIZER_TIGHT)
+    assert fit_w["sse"] == pytest.approx(k_w * k_w * fit["sse"], rel=OPTIMIZER_STRICT, abs=CLOSED_FORM)
     fit_oob = fit_two_stage(c, y, w, starts=[np.full(4, 1e6)])
     assert fit_oob is not None
     assert np.isfinite(fit_oob["z"]).all()

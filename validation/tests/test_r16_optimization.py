@@ -18,6 +18,13 @@ from validation.models.two_stage_regoes import (
     _profile_diagnostics, analyze, predict_params, stage_one,
 )
 from validation.research_replication.r06_real_data import groups_from_table
+from validation.tests._tol import (
+    CLOSED_FORM,
+    COARSE,
+    CROSS_PLATFORM_SERIALIZATION,
+    OPTIMIZER,
+    STATISTICAL,
+)
 
 ROOT = Path(__file__).parents[2]
 DATASETS = Path(__file__).parents[1] / "datasets"
@@ -192,11 +199,11 @@ def test_one_sided_interval_lower_bound_zmic():
     assert entry["boundary_status"] == "at_bound"
     assert entry["bound_side"] == "lower" and entry["side"] == "upper"
     assert entry["one_sided"] is True
-    assert entry["low"] == pytest.approx(0.0001, rel=1e-9)
-    assert entry["high"] == pytest.approx(0.0001 * math.exp(math.sqrt(thr)), rel=1e-6)
+    assert entry["low"] == pytest.approx(0.0001, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["high"] == pytest.approx(0.0001 * math.exp(math.sqrt(thr)), rel=OPTIMIZER)
     assert entry["low_at_bound"] is True and entry["high_at_bound"] is False
-    assert entry["delta_nll_low"] == pytest.approx(0.0, abs=1e-12)
-    assert entry["delta_nll_high"] == pytest.approx(thr, rel=1e-6)
+    assert entry["delta_nll_low"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert entry["delta_nll_high"] == pytest.approx(thr, rel=OPTIMIZER)
     assert entry["fit_failed"] is False and entry["open_internal"] is False
     assert entry["threshold"] == pytest.approx(thr)
     assert entry["threshold_lr"] == pytest.approx(2.0 * thr)
@@ -204,8 +211,8 @@ def test_one_sided_interval_lower_bound_zmic():
     assert entry["threshold_chi2_lr"] == pytest.approx(2.705543454095418)
     assert entry["threshold_type"] == "finite_sample_F_one_sided"
     assert entry["confidence"] == 0.95
-    assert entry["two_sided_low"] == pytest.approx(0.0001, rel=1e-9)
-    assert entry["two_sided_high"] == pytest.approx(100.0, rel=1e-9)
+    assert entry["two_sided_low"] == pytest.approx(0.0001, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["two_sided_high"] == pytest.approx(100.0, rel=CROSS_PLATFORM_SERIALIZATION)
     assert entry["two_sided_threshold"] == 3.0
     expected_ratio = (entry["high"] - entry["low"]) / (entry["two_sided_high"] - entry["two_sided_low"])
     assert entry["width_ratio"] == pytest.approx(expected_ratio)
@@ -224,11 +231,11 @@ def test_one_sided_interval_upper_bound_zmic():
     thr = _one_sided_thresholds(21)["threshold"]
     assert entry["applicable"] is True and entry["approximate"] is False
     assert entry["bound_side"] == "upper" and entry["side"] == "lower"
-    assert entry["high"] == pytest.approx(100.0, rel=1e-9)
-    assert entry["low"] == pytest.approx(100.0 * math.exp(-math.sqrt(thr)), rel=1e-6)
+    assert entry["high"] == pytest.approx(100.0, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["low"] == pytest.approx(100.0 * math.exp(-math.sqrt(thr)), rel=OPTIMIZER)
     assert entry["low_at_bound"] is False and entry["high_at_bound"] is True
-    assert entry["delta_nll_high"] == pytest.approx(0.0, abs=1e-12)
-    assert entry["delta_nll_low"] == pytest.approx(thr, rel=1e-6)
+    assert entry["delta_nll_high"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert entry["delta_nll_low"] == pytest.approx(thr, rel=OPTIMIZER)
     json.dumps(entry, allow_nan=False)
 
 
@@ -242,12 +249,12 @@ def test_one_sided_interval_psiMin_sign_mapping_lower_bound():
     thr = _one_sided_thresholds(21)["threshold"]
     assert entry["boundary_status"] == "at_bound"
     assert entry["bound_side"] == "lower" and entry["side"] == "upper"
-    assert entry["low"] == pytest.approx(-20.0, rel=1e-9)
-    assert entry["high"] == pytest.approx(-20.0 * math.exp(-math.sqrt(thr)), rel=1e-6)
+    assert entry["low"] == pytest.approx(-20.0, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["high"] == pytest.approx(-20.0 * math.exp(-math.sqrt(thr)), rel=OPTIMIZER)
     assert entry["low"] < entry["high"]
     assert entry["low_at_bound"] is True and entry["high_at_bound"] is False
-    assert entry["delta_nll_low"] == pytest.approx(0.0, abs=1e-12)
-    assert entry["delta_nll_high"] == pytest.approx(thr, rel=1e-6)
+    assert entry["delta_nll_low"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert entry["delta_nll_high"] == pytest.approx(thr, rel=OPTIMIZER)
     json.dumps(entry, allow_nan=False)
 
 
@@ -261,12 +268,12 @@ def test_one_sided_interval_psiMin_sign_mapping_upper_bound():
     thr = _one_sided_thresholds(21)["threshold"]
     assert entry["boundary_status"] == "at_bound"
     assert entry["bound_side"] == "upper" and entry["side"] == "lower"
-    assert entry["high"] == pytest.approx(-0.001, rel=1e-9)
-    assert entry["low"] == pytest.approx(-0.001 * math.exp(math.sqrt(thr)), rel=1e-6)
+    assert entry["high"] == pytest.approx(-0.001, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["low"] == pytest.approx(-0.001 * math.exp(math.sqrt(thr)), rel=OPTIMIZER)
     assert entry["low"] < entry["high"]
     assert entry["low_at_bound"] is False and entry["high_at_bound"] is True
-    assert entry["delta_nll_high"] == pytest.approx(0.0, abs=1e-12)
-    assert entry["delta_nll_low"] == pytest.approx(thr, rel=1e-6)
+    assert entry["delta_nll_high"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert entry["delta_nll_low"] == pytest.approx(thr, rel=OPTIMIZER)
     json.dumps(entry, allow_nan=False)
 
 
@@ -279,7 +286,7 @@ def test_near_bound_interval_is_approximate_and_interior_is_not_applicable():
     assert near["boundary_status"] == "near_bound"
     assert near["applicable"] is False and near["approximate"] is True
     assert near["one_sided"] is True
-    assert near["low"] == pytest.approx(0.0001, rel=1e-9)
+    assert near["low"] == pytest.approx(0.0001, rel=CROSS_PLATFORM_SERIALIZATION)
     assert near["low_at_bound"] is True and near["high_at_bound"] is False
     assert near["open_internal"] is False and near["fit_failed"] is False
     assert "approximate" in near["note"]
@@ -298,8 +305,8 @@ def test_near_bound_interval_is_approximate_and_interior_is_not_applicable():
     assert interior["fit_failed"] is None and interior["open_internal"] is False
     assert interior["bound_side"] is None and interior["side"] is None
     assert interior["width_ratio"] is None
-    assert interior["two_sided_low"] == pytest.approx(0.0001, rel=1e-9)
-    assert interior["two_sided_high"] == pytest.approx(100.0, rel=1e-9)
+    assert interior["two_sided_low"] == pytest.approx(0.0001, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert interior["two_sided_high"] == pytest.approx(100.0, rel=CROSS_PLATFORM_SERIALIZATION)
     assert interior["method"] == "not_applicable"
     assert "interior" in interior["note"]
     json.dumps(interior, allow_nan=False)
@@ -314,8 +321,8 @@ def test_one_sided_endpoint_at_opposite_bound_marks_both_sides():
     assert entry["applicable"] is False and entry["approximate"] is False
     assert entry["open_internal"] is True
     assert entry["low_at_bound"] is True and entry["high_at_bound"] is True
-    assert entry["low"] == pytest.approx(0.0001, rel=1e-9)
-    assert entry["high"] == pytest.approx(100.0, rel=1e-9)
+    assert entry["low"] == pytest.approx(0.0001, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert entry["high"] == pytest.approx(100.0, rel=CROSS_PLATFORM_SERIALIZATION)
     assert "flat profile" in entry["note"]
     json.dumps(entry, allow_nan=False)
 
@@ -333,12 +340,12 @@ def test_near_bound_with_boundary_above_threshold_uses_crossing_endpoint():
     assert entry["boundary_status"] == "near_bound"
     assert entry["applicable"] is False and entry["approximate"] is True
     assert entry["one_sided"] is True and entry["open_internal"] is False
-    assert entry["low"] == pytest.approx(0.0001 * math.exp(0.2 - dq), rel=1e-6)
-    assert entry["high"] == pytest.approx(0.0001 * math.exp(0.2 + dq), rel=1e-6)
+    assert entry["low"] == pytest.approx(0.0001 * math.exp(0.2 - dq), rel=OPTIMIZER)
+    assert entry["high"] == pytest.approx(0.0001 * math.exp(0.2 + dq), rel=OPTIMIZER)
     assert entry["low"] > 0.0001
     assert entry["low_at_bound"] is False and entry["high_at_bound"] is False
-    assert entry["delta_nll_low"] == pytest.approx(thr, rel=1e-6)
-    assert entry["delta_nll_high"] == pytest.approx(thr, rel=1e-6)
+    assert entry["delta_nll_low"] == pytest.approx(thr, rel=OPTIMIZER)
+    assert entry["delta_nll_high"] == pytest.approx(thr, rel=OPTIMIZER)
     assert entry["fit_failed"] is False
     assert "crossing between the estimate and the box boundary" in entry["note"]
     json.dumps(entry, allow_nan=False)
@@ -829,15 +836,15 @@ def test_foerster_19_3_cx_zmic_one_sided_interval():
     assert entry["applicable"] is True and entry["approximate"] is False
     assert entry["bound_side"] == "lower" and entry["side"] == "upper"
     assert entry["one_sided"] is True
-    assert entry["low"] == pytest.approx(0.0001, rel=1e-6)
-    assert entry["high"] == pytest.approx(0.000108508, rel=1e-4)
+    assert entry["low"] == pytest.approx(0.0001, rel=OPTIMIZER)
+    assert entry["high"] == pytest.approx(0.000108508, rel=STATISTICAL)
     assert entry["low_at_bound"] is True and entry["high_at_bound"] is False
     assert entry["fit_failed"] is False and entry["open_internal"] is False
-    assert entry["two_sided_low"] == pytest.approx(0.0001, rel=1e-6)
-    assert entry["two_sided_high"] == pytest.approx(0.000111568, rel=1e-4)
-    assert entry["width_ratio"] == pytest.approx(0.7355, rel=1e-3)
-    assert entry["threshold"] == pytest.approx(2.67514901234308, rel=1e-6)
-    assert entry["threshold_lr"] == pytest.approx(2.0 * 2.67514901234308, rel=1e-6)
+    assert entry["two_sided_low"] == pytest.approx(0.0001, rel=OPTIMIZER)
+    assert entry["two_sided_high"] == pytest.approx(0.000111568, rel=STATISTICAL)
+    assert entry["width_ratio"] == pytest.approx(0.7355, rel=COARSE)
+    assert entry["threshold"] == pytest.approx(2.67514901234308, rel=OPTIMIZER)
+    assert entry["threshold_lr"] == pytest.approx(2.0 * 2.67514901234308, rel=OPTIMIZER)
     zmic = res["profile_diagnostics"]["parameters"]["zMIC"]
     assert zmic["shape_class"] == "one_sided_boundary"
     assert zmic["non_identifiability"] == "none"
@@ -863,14 +870,14 @@ def test_foerster_19_3_gen_psimin_one_sided_interval():
     assert entry["applicable"] is True and entry["approximate"] is False
     assert entry["bound_side"] == "lower" and entry["side"] == "upper"
     assert entry["one_sided"] is True
-    assert entry["low"] == pytest.approx(-20.0, rel=1e-6)
-    assert entry["high"] == pytest.approx(-5.38718, rel=1e-4)
+    assert entry["low"] == pytest.approx(-20.0, rel=OPTIMIZER)
+    assert entry["high"] == pytest.approx(-5.38718, rel=STATISTICAL)
     assert entry["low_at_bound"] is True and entry["high_at_bound"] is False
     assert entry["fit_failed"] is False and entry["open_internal"] is False
-    assert entry["two_sided_low"] == pytest.approx(-20.0, rel=1e-6)
-    assert entry["two_sided_high"] == pytest.approx(-4.53852, rel=1e-4)
-    assert entry["width_ratio"] == pytest.approx(0.9451, rel=1e-3)
-    assert entry["threshold"] == pytest.approx(2.1554373395788864, rel=1e-6)
+    assert entry["two_sided_low"] == pytest.approx(-20.0, rel=OPTIMIZER)
+    assert entry["two_sided_high"] == pytest.approx(-4.53852, rel=STATISTICAL)
+    assert entry["width_ratio"] == pytest.approx(0.9451, rel=COARSE)
+    assert entry["threshold"] == pytest.approx(2.1554373395788864, rel=OPTIMIZER)
     pmin = res["profile_diagnostics"]["parameters"]["psiMin"]
     assert pmin["shape_class"] == "one_sided_boundary"
     assert pmin["non_identifiability"] == "none"

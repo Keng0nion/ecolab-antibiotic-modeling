@@ -121,6 +121,13 @@ from validation.accuracy.smoothing_vs_shape import (
     summarise as summarise_smoothing,
 )
 from validation.tools.rng import Xoshiro128SS
+from validation.tests._tol import (
+    CLOSED_FORM,
+    COARSE,
+    CROSS_PLATFORM_SERIALIZATION,
+    NUMERICAL,
+    OPTIMIZER,
+)
 
 
 def test_inventory_rounds_condition_of_precedence():
@@ -235,8 +242,8 @@ def test_k_shot_limits_and_sse_invalid():
 def test_k_shot_nelder_mead_hessian_cholesky():
     objective = lambda p: (p[0] - 1.0) ** 2 + (p[1] + 2.0) ** 2
     point, value, converged = nelder_mead(objective, [0.0, 0.0], [0.5, 0.5])
-    assert point == pytest.approx([1.0, -2.0], abs=1e-6)
-    assert value == pytest.approx(0.0, abs=1e-12)
+    assert point == pytest.approx([1.0, -2.0], abs=OPTIMIZER)
+    assert value == pytest.approx(0.0, abs=CLOSED_FORM)
     assert converged is True
     point0, value0, converged0 = nelder_mead(
         lambda p: (p[0] - 1.0) ** 2, [0.0], [1.0], max_iterations=0
@@ -263,7 +270,7 @@ def test_k_shot_nelder_mead_hessian_cholesky():
     ]
     for i in range(2):
         for j in range(2):
-            assert product[i][j] == pytest.approx(1.0 if i == j else 0.0, abs=1e-12)
+            assert product[i][j] == pytest.approx(1.0 if i == j else 0.0, abs=CLOSED_FORM)
     assert sorted(symmetric_eigenvalues([[2, 1], [1, 2]])) == pytest.approx([1.0, 3.0])
 
 
@@ -280,7 +287,7 @@ def test_k_shot_identifiability_scale_invariance_select_rmse():
         ]
         for i in range(2)
     ]
-    assert identifiability(scaled) == pytest.approx(identifiability(matrix), abs=1e-12)
+    assert identifiability(scaled) == pytest.approx(identifiability(matrix), abs=CLOSED_FORM)
     ids = ["a", "b", "c", "d", "e"]
     assert select(ids, 2, "first") == (["a", "b"], ["c", "d", "e"])
     train, _test = select(ids, 2, "spread")
@@ -317,9 +324,9 @@ def test_hierarchical_few_curve_linear_algebra():
     assert len(base) == 3
     assert len(variances) == 3
     assert all(math.isfinite(value) and value >= 0.0 for value in variances)
-    assert normal_quantile(0.5) == pytest.approx(0.0, abs=1e-12)
-    assert normal_quantile(0.975) == pytest.approx(1.95996, abs=1e-5)
-    assert normal_quantile(0.025) == pytest.approx(-1.95996, abs=1e-5)
+    assert normal_quantile(0.5) == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert normal_quantile(0.975) == pytest.approx(1.95996, abs=NUMERICAL)
+    assert normal_quantile(0.025) == pytest.approx(-1.95996, abs=NUMERICAL)
 
 
 def test_partial_pooling_penalty_sd_rmse_half_split_mean_of():
@@ -340,7 +347,7 @@ def test_shared_n0_latent_fraction_linear_fit_golden_section():
     assert latent_fraction([0], 0.4, 0.0) == [0.0]
     assert latent_fraction([0], 0.4, 1.0) == [0.0]
     sse, baseline, scale = linear_fit([0.1, 0.3, 0.5], [0.0, 0.5, 1.0])
-    assert sse == pytest.approx(0.0, abs=1e-12)
+    assert sse == pytest.approx(0.0, abs=CLOSED_FORM)
     assert baseline == pytest.approx(0.1)
     assert scale == pytest.approx(0.4)
     sse, baseline, scale = linear_fit([0.1, 0.3, 0.5], [0.2, 0.2, 0.2])
@@ -350,7 +357,7 @@ def test_shared_n0_latent_fraction_linear_fit_golden_section():
     objective = lambda x: (x - 0.3) ** 2
     argmin, value = golden_section(objective, 0.0, 1.0, 60)
     assert argmin == pytest.approx(0.30000000000002364)
-    assert value == pytest.approx(0.0, abs=1e-12)
+    assert value == pytest.approx(0.0, abs=CLOSED_FORM)
     argmin0, _ = golden_section(objective, 0.0, 1.0, 0)
     assert argmin0 == pytest.approx(0.3819660112501051)
 
@@ -360,17 +367,17 @@ def test_shared_n0_fit_curve_cache_and_profile():
     fractions = latent_fraction(times, 0.4, 10.0 ** -4.5)
     curve = {"times": times, "values": [0.08 + 0.25 * value for value in fractions]}
     fitted = fit_curve(curve, 4.5)
-    assert fitted["psi"] == pytest.approx(0.4001382, abs=1e-5)
-    assert fitted["baseline"] == pytest.approx(0.08, abs=1e-5)
-    assert fitted["scale"] == pytest.approx(0.2498252, abs=1e-5)
-    assert fitted["sse"] == pytest.approx(0.0, abs=1e-12)
+    assert fitted["psi"] == pytest.approx(0.4001382, abs=NUMERICAL)
+    assert fitted["baseline"] == pytest.approx(0.08, abs=NUMERICAL)
+    assert fitted["scale"] == pytest.approx(0.2498252, abs=NUMERICAL)
+    assert fitted["sse"] == pytest.approx(0.0, abs=CLOSED_FORM)
     cache = {}
     first = total_sse([curve], 4.5, cache)
     assert len(cache) == 1
     assert total_sse([curve], 4.5, cache) == first
     profile = profile_log10_n0([curve])
     assert profile["log10N0"] == pytest.approx(2.5)
-    assert profile["sse"] == pytest.approx(0.0, abs=1e-12)
+    assert profile["sse"] == pytest.approx(0.0, abs=CLOSED_FORM)
     assert profile["interiorMinimum"] is True
     assert len(profile["grid"]) == 33
     interval = profile_interval([curve], 4.5, 0.0, 1e-6)
@@ -378,7 +385,7 @@ def test_shared_n0_fit_curve_cache_and_profile():
     assert interval["high"] == pytest.approx(12.5)
     assert interval["widthDecades"] == pytest.approx(16.0)
     assert per_curve_residual_rmse([curve], [fitted]) == pytest.approx(
-        8.186251344396661e-10, rel=1e-3
+        8.186251344396661e-10, rel=COARSE
     )
 
 
@@ -508,12 +515,12 @@ def test_shape_models_forms_limits_fit_and_helpers():
     values = [0.08 + 0.25 * value for value in fractions]
     fitted = fit_form("logistic", times, values)
     assert fitted["converged"] is True
-    assert fitted["sse"] == pytest.approx(0.0, abs=1e-12)
+    assert fitted["sse"] == pytest.approx(0.0, abs=CLOSED_FORM)
     assert fitted["parameterCount"] == 4
-    assert fitted["parameters"]["psi"] == pytest.approx(0.4, abs=1e-3)
-    assert fitted["parameters"]["log10F0"] == pytest.approx(-2.0, abs=1e-3)
-    assert fitted["parameters"]["baseline"] == pytest.approx(0.08, abs=1e-3)
-    assert fitted["parameters"]["scale"] == pytest.approx(0.25, abs=1e-3)
+    assert fitted["parameters"]["psi"] == pytest.approx(0.4, abs=COARSE)
+    assert fitted["parameters"]["log10F0"] == pytest.approx(-2.0, abs=COARSE)
+    assert fitted["parameters"]["baseline"] == pytest.approx(0.08, abs=COARSE)
+    assert fitted["parameters"]["scale"] == pytest.approx(0.25, abs=COARSE)
     curves = [
         {"times": [0, 1], "values": [1.0, 2.0]},
         {"times": [1, 2], "values": [3.0, 4.0]},
@@ -622,7 +629,7 @@ def test_composition_parameter_model_linear_algebra_folds_gbdt():
     )
     model_large = ridge_fit_from_stats(stats, 1e12)
     assert [ridge_predict(model_large, [x]) for x in [0.0, 1.0, 2.0, 3.0]] == pytest.approx(
-        [2.5, 2.5, 2.5, 2.5], abs=1e-9
+        [2.5, 2.5, 2.5, 2.5], abs=CROSS_PLATFORM_SERIALIZATION
     )
     assert best_split([1.0, 2.0], [[0, 1]], [[0.0], [1.0]], [0, 1], [0], bytearray([1, 1])) is None
     assert build_tree(

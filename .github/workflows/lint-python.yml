@@ -1,0 +1,63 @@
+name: Lint Python (ruff no-new-violations gate)
+
+# The repository records the existing ruff findings for the rules selected in
+# ruff.toml (B, C90, F, PLW) in validation/ruff-baseline.json.  This job runs
+# validation/tools/ruff_gate.py, which fails when any file/rule pair grows or a
+# new pair appears.  Existing findings may be fixed without updating the
+# baseline; intentional changes use `python validation/tools/ruff_gate.py --update`.
+#
+# The gate is not a zero-tolerance lint: the 6.2.3 review counted 390 findings
+# (B905 174, B023 89, C901 55, F401 26, B007 18, PLW1510 9, F841 4, plus
+# PLW2901 8, B008 3, PLW3301 2, PLW0108 2).  R58 fixed the two PLW1510 findings
+# in validation/research_replication/r16_boundary_simulation.py (390 -> 388);
+# the remaining F401 and PLW1510 findings sit in validation/tests/* and
+# research-audit/* and are recorded in the baseline, not fixed in R58.  The
+# R55/R57/R59 additions (extended checker, M5 scripts and tests) brought the
+# integrated 6.2.4 tree to 413 findings; the baseline records that tree.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "validation/**"
+      - "research-audit/**"
+      - "ruff.toml"
+      - ".github/workflows/lint-python.yml"
+  pull_request:
+    paths:
+      - "validation/**"
+      - "research-audit/**"
+      - "ruff.toml"
+      - ".github/workflows/lint-python.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-python-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-python:
+    # ubuntu-latest is Ubuntu 26.04, which has no Python 3.12.7 build in
+    # actions/setup-python; pin 24.04 like python-reproduce.yml.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12.7"
+
+      - name: Install pinned ruff
+        run: python -m pip install --disable-pip-version-check --no-input ruff==0.17.8
+
+      - name: Run ruff no-new-violations gate
+        run: python validation/tools/ruff_gate.py

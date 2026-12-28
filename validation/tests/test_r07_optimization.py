@@ -11,6 +11,7 @@ from validation.models.two_stage_regoes import (
     NAMES, _analyze_groups, analyze, stage_one, tobit_slope,
 )
 from validation.research_replication.r06_real_data import groups_from_table
+from validation.tests._tol import CLOSED_FORM
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 FOERSTER = DATASETS / "foerster-2016-timekill-v1"
@@ -104,8 +105,8 @@ def test_tobit_optional_path_on_synthetic_censored_rows():
     r0 = [r for r in rows if r["group"] == "1"]
     direct = tobit_slope([float(r["time_h"]) for r in r0], [float(r["log10_cfu_ml"]) for r in r0],
                          [r["censored"] == 1 for r in r0])
-    assert direct["slope"] == pytest.approx(g_tobit[1]["slope"], rel=1e-12)
-    assert direct["se"] ** 2 == pytest.approx(g_tobit[1]["variance"], rel=1e-12)
+    assert direct["slope"] == pytest.approx(g_tobit[1]["slope"], rel=CLOSED_FORM)
+    assert direct["se"] ** 2 == pytest.approx(g_tobit[1]["variance"], rel=CLOSED_FORM)
     res = analyze(rows, "adaptive-eb", censoring="tobit")
     assert res["status"] == "GRID_CONSISTENT"
     assert res["stage_one_censoring"] == "tobit"

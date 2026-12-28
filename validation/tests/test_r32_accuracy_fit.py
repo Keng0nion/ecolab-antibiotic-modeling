@@ -30,6 +30,7 @@ from validation.accuracy import hierarchical_few_curve as hfc
 from validation.accuracy import shape_models as sm
 from validation.accuracy import smoothing_vs_shape as svs
 from validation.accuracy.k_shot_prediction import logistic
+from validation.tests._tol import CLOSED_FORM
 
 
 # ---------------------------------------------------------------------------
@@ -404,7 +405,7 @@ def test_r32_shape_models_linear_fit_degenerate_and_sse_for():
     assert baseline == pytest.approx(2.0)
     assert scale == 0.0
     sse, baseline, scale = sm.linear_fit([0.1, 0.3, 0.5], [0.0, 0.5, 1.0])
-    assert sse == pytest.approx(0.0, abs=1e-12)
+    assert sse == pytest.approx(0.0, abs=CLOSED_FORM)
     assert baseline == pytest.approx(0.1)
     assert scale == pytest.approx(0.4)
     assert sm.sse_for("logistic", {"psi": 1.0, "log10F0": 0.0}, [0.0], [0.0]) == float(

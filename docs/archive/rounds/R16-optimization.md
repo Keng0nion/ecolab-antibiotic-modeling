@@ -216,7 +216,7 @@
 - **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r10/r07-inspection/inspection` 通过（exit 0，`all manuscript number checks passed`）。
 - **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与 R10 rebased 基线 `cmp` 全部 IDENTICAL（rebase 后复跑，`~/.capy/work/r16/after3/` 对 `baseline/` 全部 IDENTICAL）。
 - **Foerster 数值**：19_3 CX 与 19_3 Gen 的单侧/双侧端点、阈值与宽度比由测试断言与 O 的算术复核确认；完整测试运行通过（62 passed 含两项 Foerster 测试）。
-- **红线核对**：`git diff origin/main..HEAD --name-status` 共 11 个文件（`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/tests/test_r15_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试仅按 Captain 授权放宽 R15 两处 status 断言（`tobit`/`tobit_maxiter`），其余零改动；应用版本 6.2.1 不变；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16 保持，未改动）。
+- **红线核对**：`git diff origin/main..HEAD --name-status` 共 11 个文件（`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/tests/test_r15_optimization.py`、`validation/research_replication/r16_boundary_simulation.py`、`docs/archive/rounds/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试仅按 Captain 授权放宽 R15 两处 status 断言（`tobit`/`tobit_maxiter`），其余零改动；应用版本 6.2.1 不变；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16 保持，未改动）。
 
 ---
 
@@ -349,7 +349,7 @@ done
 
 ## 九、交付物
 
-- 源码树（分支 `r16-boundary`，已 rebase 到 `origin/main` `1f7d518`，最终代码与结果提交 `fbbb017`）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/tests/test_r15_optimization.py`（仅两处 status 断言容差）、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
+- 源码树（分支 `r16-boundary`，已 rebase 到 `origin/main` `1f7d518`，最终代码与结果提交 `fbbb017`）：`validation/models/two_stage_regoes.py`、`validation/tests/test_r16_optimization.py`、`validation/tests/test_r15_optimization.py`（仅两处 status 断言容差）、`validation/research_replication/r16_boundary_simulation.py`、`validation/__init__.py`、`docs/archive/rounds/R16-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R16-立项.md`、`R16-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAJC1QDBXG67QGECZV50.md`。
 - 调研与验证产物：`~/.capy/work/r16/A.md`、`B.md`、`C.md`、`D.md`、`E.md`、`F.md`、`G.md`、`H.md`、`I.md`、`J.md`、`K.md`、`L.md`、`O.md`、`docs-outline.md`、`baseline/`、`after/`、`C/full/`（全量模拟输出）。

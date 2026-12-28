@@ -9,6 +9,7 @@ import pytest
 
 import validation.models.profile as profile
 from validation.models.registry import load_growth_model_parameters
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION, NUMERICAL
 
 PARAMETERS = load_growth_model_parameters()
 PSI_MAX = profile.PSI_MAX
@@ -90,7 +91,7 @@ def test_r33_profile_parameter_brentq_fallback_on_nan_gap():
     upper = result["rootRefinement"]["sides"]["upper"]
     assert lower["method"] == "linear_interpolation_fallback"
     assert lower["converged"] is True
-    assert lower["value"] == pytest.approx(0.2470423, abs=1e-5)
+    assert lower["value"] == pytest.approx(0.2470423, abs=NUMERICAL)
     assert upper["method"] == "brentq_bisection_interpolation"
     assert upper["converged"] is True
 
@@ -115,10 +116,10 @@ def test_r33_profile_parameter_relative_tolerance_zero_falls_back():
     assert sides["lower"]["converged"] is True
     assert sides["upper"]["converged"] is True
     assert result["profileCompatibleRange95"]["lower"] == pytest.approx(
-        result["gridOnlyRange95"]["lower"], abs=1e-9
+        result["gridOnlyRange95"]["lower"], abs=CROSS_PLATFORM_SERIALIZATION
     )
     assert result["profileCompatibleRange95"]["upper"] == pytest.approx(
-        result["gridOnlyRange95"]["upper"], abs=1e-9
+        result["gridOnlyRange95"]["upper"], abs=CROSS_PLATFORM_SERIALIZATION
     )
 
 
@@ -147,10 +148,10 @@ def test_r33_profile_parameter_crossing_not_in_first_grid_interval():
     assert result["status"] == "ASSESSED"
     assert result["identifiability"]["status"] == "identified"
     assert result["profileCompatibleRange95"]["lower"] == pytest.approx(
-        0.2469708, abs=1e-5
+        0.2469708, abs=NUMERICAL
     )
     assert result["profileCompatibleRange95"]["upper"] == pytest.approx(
-        0.5530293, abs=1e-5
+        0.5530293, abs=NUMERICAL
     )
     lower_bracket = result["rootRefinement"]["sides"]["lower"]["bracket"]
     assert lower_bracket[0] == pytest.approx(0.4)
@@ -183,7 +184,7 @@ def test_r33_thresholds_filter_none_and_nonfinite_scale():
     values = [None] * 20 + [1.0] * 20
     assert profile.calibrated_threshold(values) == pytest.approx(0.5)
     assert profile.bartlett_threshold(values) == pytest.approx(
-        1.920729410347062, rel=1e-12
+        1.920729410347062, rel=CLOSED_FORM
     )
     with np.errstate(over="ignore"):
         assert profile.bartlett_threshold([1e308] * 20) is None

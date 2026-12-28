@@ -11,6 +11,13 @@ from validation.models.two_stage_regoes import (
     H, L, NAMES, SIGN, _Profile, _find_endpoint, _heterogeneity, analyze,
     fit_f_dist_robustly, model_jac, predict, predict_params, stage_one, tobit_slope,
 )
+from validation.tests._tol import (
+    CLOSED_FORM,
+    CROSS_PLATFORM_SERIALIZATION,
+    EXACT,
+    NUMERICAL,
+    OPTIMIZER,
+)
 
 ROOT = Path(__file__).parents[2]
 
@@ -51,9 +58,9 @@ def test_tobit_slope_uncensored_ols_path_matches_manual():
     s2 = resid @ resid / (len(t) - 2)
     assert out["status"] == "ols"
     assert out["n"] == 5 and out["n_censored"] == 0 and out["df"] == 3
-    assert out["slope"] == pytest.approx(slope, rel=1e-12)
-    assert out["se"] == pytest.approx(math.sqrt(s2 / sxx), rel=1e-12)
-    assert out["residual_variance"] == pytest.approx(s2, rel=1e-12)
+    assert out["slope"] == pytest.approx(slope, rel=CLOSED_FORM)
+    assert out["se"] == pytest.approx(math.sqrt(s2 / sxx), rel=CLOSED_FORM)
+    assert out["residual_variance"] == pytest.approx(s2, rel=CLOSED_FORM)
 
 
 def test_tobit_slope_explicit_lod_scalar_and_array_agree():
@@ -72,8 +79,8 @@ def test_tobit_slope_explicit_lod_scalar_and_array_agree():
     assert scalar["n_censored"] == int(cens.sum())
     assert np.isfinite(scalar["slope"]) and scalar["se"] is not None and scalar["se"] > 0
     assert scalar["residual_variance"] is not None and scalar["residual_variance"] > 0
-    assert scalar["slope"] == pytest.approx(-0.6064119631113265, rel=1e-6)
-    assert scalar["se"] == pytest.approx(0.0435063803683706, rel=1e-6)
+    assert scalar["slope"] == pytest.approx(-0.6064119631113265, rel=OPTIMIZER)
+    assert scalar["se"] == pytest.approx(0.0435063803683706, rel=OPTIMIZER)
 
 
 def test_tobit_slope_accepts_integer_censoring_flags():
@@ -84,8 +91,8 @@ def test_tobit_slope_accepts_integer_censoring_flags():
     out = tobit_slope(t, y, cens)
     bool_out = tobit_slope(t, y, cens.astype(bool))
     assert out["status"] in ("tobit", "tobit_maxiter") and out["n_censored"] == int(cens.sum())
-    assert out["slope"] == pytest.approx(bool_out["slope"], rel=1e-12)
-    assert out["se"] == pytest.approx(bool_out["se"], rel=1e-12)
+    assert out["slope"] == pytest.approx(bool_out["slope"], rel=CLOSED_FORM)
+    assert out["se"] == pytest.approx(bool_out["se"], rel=CLOSED_FORM)
 
 
 # --------------------------------------------------------------------------- #
@@ -129,8 +136,8 @@ def test_find_endpoint_at_bound_and_linear_crossing():
 
     q, at_bound, delta = _find_endpoint(LinearProfile(), 1.0, +1, 0.1)
     assert at_bound is False
-    assert q == pytest.approx(0.1, abs=1e-6)
-    assert delta == pytest.approx(1.0, abs=1e-5)
+    assert q == pytest.approx(0.1, abs=OPTIMIZER)
+    assert delta == pytest.approx(1.0, abs=NUMERICAL)
 
 
 def test_fit_f_dist_robustly_edge_cases():
@@ -217,7 +224,7 @@ def test_model_jacobian_matches_finite_difference_at_zero_concentration():
         numeric[:, j] = (predict(c, z + step) - predict(c, z - step)) / (2 * h)
     assert np.isfinite(analytic).all()
     assert np.max(np.abs(analytic - numeric)) < 1e-6
-    assert np.allclose(analytic[0, [1, 2, 3]], 0.0, atol=1e-12)
+    assert np.allclose(analytic[0, [1, 2, 3]], 0.0, atol=CLOSED_FORM)
 
 
 # --------------------------------------------------------------------------- #
@@ -226,7 +233,7 @@ def test_model_jacobian_matches_finite_difference_at_zero_concentration():
 
 def test_r05_fcrit_and_dl_denominator_match_production():
     from validation.research_replication import r05_validation as r05
-    assert r05._fcrit() == pytest.approx(float(f_dist.ppf(0.95, 1, 17)), rel=1e-14)
+    assert r05._fcrit() == pytest.approx(float(f_dist.ppf(0.95, 1, 17)), rel=EXACT)
     c = np.r_[0.0, np.geomspace(0.03, 30.0, 20)]
     z = np.log([0.4, 1.2, 1.4, 1.0])
     y = predict(c, z) + np.linspace(-0.01, 0.01, len(c))
@@ -234,7 +241,7 @@ def test_r05_fcrit_and_dl_denominator_match_production():
     sse = float(np.sum((w * (predict(c, z) - y)) ** 2))
     denom = r05._dl_denominator(c, y, w, z)
     het = _heterogeneity(c, y, w, z, sse, len(c) - 4)
-    assert denom == pytest.approx(het["tau2_dl_denominator"], rel=1e-12)
+    assert denom == pytest.approx(het["tau2_dl_denominator"], rel=CLOSED_FORM)
 
 
 def test_r05_fit_none_branch_writes_four_parameter_rows(monkeypatch):
@@ -254,7 +261,7 @@ def test_mammen_multiplier_has_unit_variance():
     from validation.research_replication.r07_wild_hc2_diagnostic import (
         MAMMEN_R, two_point_multiplier,
     )
-    assert MAMMEN_R == pytest.approx(math.sqrt(5.0), rel=1e-15)
+    assert MAMMEN_R == pytest.approx(math.sqrt(5.0), rel=EXACT)
     rng = np.random.default_rng(20261231)
     v = two_point_multiplier(rng, 200_000, MAMMEN_R)
     assert abs(float(v.mean())) < 0.01
@@ -311,7 +318,7 @@ def test_r07_evidence_constants_and_refit_summary_keys():
     from validation.research_replication.r06_validation import TRUTHS
     assert ev._SCENARIO_INDEX == 6
     assert np.allclose(TRUTHS[ev._SCENARIO_INDEX], [0.20, -0.40, 0.50, 2.0])
-    assert ev._PSI_MIN_LOWER == pytest.approx(-20.0, abs=1e-9)
+    assert ev._PSI_MIN_LOWER == pytest.approx(-20.0, abs=CROSS_PLATFORM_SERIALIZATION)
     summary = ev._summarize_refits([
         dict(relative_sse_improvement=0.0, truth_covered=[True, True, True, True]),
         dict(relative_sse_improvement=1e-12, truth_covered=[True, False, True, True]),
@@ -341,7 +348,7 @@ def test_r07_evidence_fit_failed_branch_has_all_row(monkeypatch):
 def test_paper_number_check_mhk_reference():
     from validation.paper_number_check import _MHK_REFERENCE, _mhk_threshold
     for q, want in _MHK_REFERENCE.items():
-        assert _mhk_threshold(q) == pytest.approx(want, rel=1e-12)
+        assert _mhk_threshold(q) == pytest.approx(want, rel=CLOSED_FORM)
 
 
 # --------------------------------------------------------------------------- #
