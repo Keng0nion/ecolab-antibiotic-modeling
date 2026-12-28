@@ -7,9 +7,10 @@ name: Validate scientific core (Python, macOS arm64 pinned baselines)
 # the full validation test suite on that platform.
 #
 # The ubuntu-latest job in validate-python.yml stays the numeric-tolerance
-# version (compatible ranges from validation/requirements.txt).  R13 recorded
-# that `macos-14` was unavailable at that time; if the runner is unavailable
-# again, this job fails loudly instead of silently skipping the pins.
+# version (compatible ranges from validation/requirements.txt).  The `macos-14`
+# label was retired on 2026-11-02, so this job runs on `macos-26` (arm64); if
+# the runner is unavailable, this job fails loudly instead of silently skipping
+# the pins.
 #
 # Baselines and the update procedure: docs/validation-baselines.md.
 
@@ -45,7 +46,7 @@ concurrency:
 
 jobs:
   pinned-baselines:
-    runs-on: macos-14
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - name: Check out repository

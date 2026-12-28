@@ -39,7 +39,9 @@ concurrency:
 
 jobs:
   lint-python:
-    runs-on: ubuntu-latest
+    # ubuntu-latest is Ubuntu 26.04, which has no Python 3.12.7 build in
+    # actions/setup-python; pin 24.04 like python-reproduce.yml.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository
