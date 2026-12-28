@@ -1726,11 +1726,16 @@ def main(argv=None) -> int:
         try:
             _thresholds()
             _archive_layout(source)
-            _paper_hygiene(source / "paper")
+            if (source / "paper").is_dir():
+                _paper_hygiene(source / "paper")
+                paper_status = "paper hygiene"
+            else:
+                print("SKIP paper hygiene: paper/ is not present in this checkout")
+                paper_status = "paper hygiene skipped (paper/ absent)"
         except FileNotFoundError as exc:
             print(f"ERROR {exc}", file=sys.stderr)
             return 1
-        print("paper_number_check self-check passed: thresholds, archive layout, paper hygiene")
+        print(f"paper_number_check self-check passed: thresholds, archive layout, {paper_status}")
         return 0
     try:
         _thresholds()
