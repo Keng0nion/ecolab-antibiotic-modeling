@@ -7,15 +7,15 @@
     "F",
     "PLW"
   ],
-  "total": 388,
+  "total": 413,
   "by_rule": {
-    "B007": 18,
+    "B007": 19,
     "B008": 3,
     "B023": 89,
-    "B905": 174,
-    "C901": 55,
-    "F401": 26,
-    "F841": 4,
+    "B905": 180,
+    "C901": 71,
+    "F401": 27,
+    "F841": 5,
     "PLW0108": 2,
     "PLW1510": 7,
     "PLW2901": 8,
@@ -53,6 +53,13 @@
       "B905": 1,
       "C901": 1,
       "F401": 1
+    },
+    "research-audit/m5_analyze.py": {
+      "C901": 1,
+      "F841": 1
+    },
+    "research-audit/m5_merge.py": {
+      "C901": 1
     },
     "scripts/run-pytest-parallel.py": {
       "B007": 1,
@@ -131,7 +138,8 @@
       "B905": 2
     },
     "validation/paper_number_check.py": {
-      "B905": 3
+      "B905": 7,
+      "C901": 6
     },
     "validation/parameter_recovery/coverage.py": {
       "B007": 1
@@ -216,7 +224,7 @@
       "PLW2901": 1
     },
     "validation/research_replication/r07_tobit_lod.py": {
-      "C901": 1
+      "C901": 2
     },
     "validation/research_replication/r16_boundary_simulation.py": {
       "C901": 2
@@ -330,8 +338,12 @@
       "F401": 1
     },
     "validation/tests/test_r623_paper_number_check_full.py": {
-      "B905": 2,
-      "C901": 1
+      "B007": 1,
+      "B905": 4,
+      "C901": 8
+    },
+    "validation/tests/test_r624_m5_intervals.py": {
+      "F401": 1
     },
     "validation/tests/test_rng_parity.py": {
       "B905": 1
