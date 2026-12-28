@@ -13,7 +13,7 @@
 - [x] 当前示例改为 `data/examples/ecolab-stage6-research-6.2.4.{json,md}`（`precision` 预设、分析 `2.2.0`；scientific SHA-256 `a9ce96f4…`）。
 - [x] `6.2.3` 示例加入字节冻结集合（JSON `7c7e6999…`、MD `5711157b…`），`scripts/audit-release.js` 与生成脚本的冻结列表同步为 14 个历史文件；`5.0.0` / `6.0.0` / `6.1.0` / `6.2.0` / `6.2.1` / `6.2.2` 十二个历史文件字节未变。
 - [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留历史基准。
-- [x] 审阅整改：`paper_number_check` 扩展至 1,212 项；M5 新块 700–719 区间宽度实验；`_tol.py` 容差策略与 3 个脆弱测试修复；CI macOS arm64 作业；`audit:data` 显式 BLOCKED；ruff 门禁 388；docs 归档 7 份；论文措辞、表号（12–18）与 M5 结果。
+- [x] 审阅整改：`paper_number_check` 扩展至 1,212 项；M5 新块 700–719 区间宽度实验；`_tol.py` 容差策略与 3 个脆弱测试修复；CI macOS arm64 作业；`audit:data` 显式 BLOCKED；ruff 门禁 413；docs 归档 7 份；论文措辞、表号（12–18）与 M5 结果。
 - [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（77 份顶层文档含索引，编号 1–76）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.4.md` 与现行说明文档同步；`paper/` 版本表述同步到 6.2.4 并重编 PDF。
 
 ### 本轮验证
