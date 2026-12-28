@@ -836,7 +836,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--replicates", type=int, default=100)
     ap.add_argument("--m", type=int, default=M_DEFAULT)
-    ap.add_argument("--out", type=Path, default=Path.home() / ".capy/work/r16/C/full")
+    ap.add_argument("--out", type=Path, default=Path("scratch/r16/C/full"))
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--scenarios", nargs="*", default=list(SCENARIO_NAMES))

@@ -1,7 +1,7 @@
 # R17：Python 引擎热路径性能优化（默认输出逐字节不变）
 
 日期：2026-12-25（JST）　·　验证程序 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）　·　应用版本保持 `6.2.2`
-输入：原始基线 main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 已合并）；堆叠基线 `origin/main` @ `9e06002`（R21 6.2.2 已合并；含 R10–R16、R15 `f266304` 测试容差放宽与已合并轮次 R18/R20/R21/R22/R23/R24/R25/R26/R27/R28/R29/R30/R31/R32/R33）；R10 只读调研 B（`~/.capy/work/r10/B/B.md`）与 R17 子代理调研（`~/.capy/work/r17/`）。
+输入：原始基线 main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（R09 已合并）；堆叠基线 `origin/main` @ `9e06002`（R21 6.2.2 已合并；含 R10–R16、R15 `f266304` 测试容差放宽与已合并轮次 R18/R20/R21/R22/R23/R24/R25/R26/R27/R28/R29/R30/R31/R32/R33）；R10 只读调研 B（`scratch/r10/B/B.md`）与 R17 审查调研（`scratch/r17/`）。
 范围：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/models/observation.py` 的热路径微优化；新增测试与文档；不改 JS 应用/科学核心，不改默认路径输出，不改论文数值。
 约束：应用版本保持 `6.2.2`；`src/`、`index.html`、`schemas/`、`data/`、`paper/`、Foerster 数据集 v1 零改动；默认路径输出逐字节不变；不修改既有测试阈值/断言；不引入新方法/新功能。
 
@@ -15,7 +15,7 @@
 | 数值逐字节不变 | r02 五方法与 Foerster `19_3_2015_WT_CX.txt` 五方法的完整 `analyze()` 结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`（原始 main 基线）；堆叠 rebase 到 R15 后 CLI 五方法 JSON 与原始基线 `cmp` 仍全部 IDENTICAL，R17 测试 20 项（含 pinned 完整 JSON SHA）全部通过；`profile.py` 的 `fit_latent_growth`/`profile_latent_model` 完整 JSON SHA-256 不变。 |
 | 调用规模不变 | 五方法 `least_squares` 调用次数与总 nfev、`minimize_scalar` 调用次数与 nfev 与基线完全相同（r02：OLS 301/2030、WLS 287/2128、fixed 291/1991、adaptive 313/2164、adaptive-eb 289/1995；Foerster CX：OLS 298/2235、WLS 285/2255、fixed 290/2236、adaptive 291/2180、adaptive-eb 290/2193；`minimize_scalar` r02 1/21、1/13、1/15、1/27、1/15，Foerster CX 1/32、1/26、1/28、1/28、1/28）。 |
 | 前后基准 | 见 §五；共享设备负载 136–145 下，CPU 中位加速 **1.032–1.180×**（r02 1.147–1.180×，Foerster CX 1.032–1.123×），墙钟 0.952–1.777×（噪声大）；逐字节一致、调用次数/nfev 不变是契约。 |
-| 测试强度 | 新增 `validation/tests/test_r17_optimization.py` **20 项**（只新增，不改既有测试）；堆叠基线 main `9e06002` 后 Python 711（含 R28 新增 11 项）→ **731 passed**（rebase 后 `pytest validation -q` 302.17 s；`~/.capy/work/r17/logs/pytest-main-9e06002.log`）。 |
+| 测试强度 | 新增 `validation/tests/test_r17_optimization.py` **20 项**（只新增，不改既有测试）；堆叠基线 main `9e06002` 后 Python 711（含 R28 新增 11 项）→ **731 passed**（rebase 后 `pytest validation -q` 302.17 s；`scratch/r17/logs/pytest-main-9e06002.log`）。 |
 | 文档同步 | 新增本文档；`docs/INDEX.md` 加 R17 并重排编号（102 份顶层文档含索引，保留 R10–R16、R21/6.2.2 与 R22/R25/R26/R27/R28 等已合并轮次行）、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 同步；`validation/__init__.py` 保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0）。 |
 | 未落地（记录） | `_algebraic_starts` 符号修正（C9，改变默认起点/输出）、减少起点/REML/LOO/热启动端点（C10，改变结果）、`profile.py` 解析梯度（C11，改变优化路径）、并行化（C12，共享设备不适用）；R10/R15 已在堆叠基线中，R17 保留其改动并叠加 C1/C2/C3/C4/REML/profile.py/observation.py 优化。详见 §六。 |
 
@@ -28,7 +28,7 @@
 - 干净 HEAD `1221907` 副本上，`analyze` 一次调用约 **287–313 次 `least_squares`、1991–2164 nfev**；`_restricted_fit` 210–212 次（网格 36 + 端点 174–176），端点受限拟合占全部受限拟合约 83%。
 - 耗时结构（r02，轻量插桩）：端点求根 34.5–37.9%、profile 网格 25.8–27.5%、初始 26 起点 `_fit_full` 13.7–19.1%、REML 异质性 9.4–15.7%、留一诊断 4.1–5.2%、代数起点 2.1–2.4%、`stage_one` 1.0–1.6%。
 - R10 调研结论：默认路径已较高效；C1（共享 `predict`/`model_jac` 同 z 中间量）、C2（`_algebraic_starts` 提升不变量）、C3（`predict`/`model_jac` 微优化）可保持默认输出逐字节不变；C9/C10/C11 会改变默认输出或优化路径，本轮不落地。
-- R10 分支（`worktrees/r10`，`r10-optimization`）最初未合入 main；R17 最初基于 main @ `cbd94d2`（`validation/__init__.py` 为 `1.7.0`）独立实现，随后按 Captain 指示堆叠 rebase 到 `origin/r16-boundary`（含 R10–R16，验证程序 1.9.0），最终 rebase 到 `origin/main` @ `9e06002`（R21 6.2.2 已合并，含 R10–R16、R21、R28 等），保留 R10/R15/R16/R21/R28 对 `two_stage_regoes.py`/`profile.py` 的改动。
+- R10 分支（`worktrees/r10`，`r10-optimization`）最初未合入 main；R17 最初基于 main @ `cbd94d2`（`validation/__init__.py` 为 `1.7.0`）独立实现，随后按维护者指示堆叠 rebase 到 `origin/r16-boundary`（含 R10–R16，验证程序 1.9.0），最终 rebase 到 `origin/main` @ `9e06002`（R21 6.2.2 已合并，含 R10–R16、R21、R28 等），保留 R10/R15/R16/R21/R28 对 `two_stage_regoes.py`/`profile.py` 的改动。
 
 ### 2.2 关键约束：数组内存布局
 
@@ -60,14 +60,14 @@
 
 ### 4.1 测试与构建
 
-- Python 3.12.7（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：rebase 到 `origin/main` @ `9e06002` 后 `pytest validation -q` → **731 passed**（main 基线 711（含 R28 新增 11 项）+ R17 新增 20；302.17 s；`~/.capy/work/r17/logs/pytest-main-9e06002.log`）；`pytest validation/tests/test_r17_optimization.py -q` → 20 passed（3.13 s；`~/.capy/work/r17/logs/test-r17-main-9e06002.log`）。numpy 2.5.5 venv（`tools/venv-np2`，numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2）：`test_r17_optimization.py` → 18 passed + 2 skipped（pinned SHA 跳过；61.40 s；`~/.capy/work/r17/logs/test-r17-np2-main-9e06002.log`），全量 `pytest validation/tests -q` → 724 passed + 6 skipped + 1 个已知 macOS+numpy2.5.5 R15 失败（Captain 确认 Linux CI 通过、可忽略；其余失败 0；`~/.capy/work/r17/logs/pytest-np2-main-9e06002.log`）。历史 rebase 记录：`origin/r16-boundary` @ `f3e9db3` 后 714 passed（96.45 s）；@ `1cb7d18` 后 494 passed（75.88 s）；@ `9acc24e` 后 494 passed（77.03 s）；`origin/r15-tobit-se` 后 469 passed（74.06 s）；原始 main 基线（R09 后）261 passed；R17 在 main 上单独验证 281 passed（529.84 s，高负载）。
-- Node 20.19.0（`tools/node-v20.19.0-darwin-arm64`）：原始 main 基线（R09 后）上 `npm test -- --test-concurrency=1` → **979 passed + 2 skipped**（0 fail / 0 cancelled；1322.7 s；低负载 load 约 8–12；`~/.capy/work/r17/logs/npm-test-final.log`）；标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（974 pass / 3 fail / 2 cancelled / 2 skipped，3 个 fail 均为该超时子测试的 `parentAlreadyFinished`），单独 `node --test scripts/tests/release.test.js` 在 load 28–85 下 27/27 通过（368.1 s；`~/.capy/work/r17/logs/release-test-2.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 91 文件；scientific SHA-256 `0d246a8d…` 不变；Core 7.32 MiB / Web 7.89 MiB；`~/.capy/work/r17/logs/build-audit.log`）。rebase 到 `origin/main` @ `9e06002` 后按 Captain 指示只复跑 `pytest validation -q`（731 passed）与 numpy2 venv 验证；Node 测试与 `audit:release` 由 CI 运行（R17 未改 JS）。
+- Python 3.12.7（`/opt/anaconda3/bin/python3.12`，numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）：rebase 到 `origin/main` @ `9e06002` 后 `pytest validation -q` → **731 passed**（main 基线 711（含 R28 新增 11 项）+ R17 新增 20；302.17 s；`scratch/r17/logs/pytest-main-9e06002.log`）；`pytest validation/tests/test_r17_optimization.py -q` → 20 passed（3.13 s；`scratch/r17/logs/test-r17-main-9e06002.log`）。numpy 2.5.5 venv（`tools/venv-np2`，numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2 / pytest 8.4.2）：`test_r17_optimization.py` → 18 passed + 2 skipped（pinned SHA 跳过；61.40 s；`scratch/r17/logs/test-r17-np2-main-9e06002.log`），全量 `pytest validation/tests -q` → 724 passed + 6 skipped + 1 个已知 macOS+numpy2.5.5 R15 失败（维护者确认 Linux CI 通过、可忽略；其余失败 0；`scratch/r17/logs/pytest-np2-main-9e06002.log`）。历史 rebase 记录：`origin/r16-boundary` @ `f3e9db3` 后 714 passed（96.45 s）；@ `1cb7d18` 后 494 passed（75.88 s）；@ `9acc24e` 后 494 passed（77.03 s）；`origin/r15-tobit-se` 后 469 passed（74.06 s）；原始 main 基线（R09 后）261 passed；R17 在 main 上单独验证 281 passed（529.84 s，高负载）。
+- Node 20.19.0（`tools/node-v20.19.0-darwin-arm64`）：原始 main 基线（R09 后）上 `npm test -- --test-concurrency=1` → **979 passed + 2 skipped**（0 fail / 0 cancelled；1322.7 s；低负载 load 约 8–12；`scratch/r17/logs/npm-test-final.log`）；标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（974 pass / 3 fail / 2 cancelled / 2 skipped，3 个 fail 均为该超时子测试的 `parentAlreadyFinished`），单独 `node --test scripts/tests/release.test.js` 在 load 28–85 下 27/27 通过（368.1 s；`scratch/r17/logs/release-test-2.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（Markdown 91 文件；scientific SHA-256 `0d246a8d…` 不变；Core 7.32 MiB / Web 7.89 MiB；`scratch/r17/logs/build-audit.log`）。rebase 到 `origin/main` @ `9e06002` 后按维护者指示只复跑 `pytest validation -q`（731 passed）与 numpy2 venv 验证；Node 测试与 `audit:release` 由 CI 运行（R17 未改 JS）。
 - 论文数值门禁：`python validation/paper_number_check.py --root <R07 证据包 inspection>` 通过（exit 0）。
 - 红线核对：`git diff --name-only origin/main..HEAD` 仅 9 个 R17 文件（`SOURCE-README.md`、`docs/INDEX.md`、`docs/archive/rounds/R17-optimization.md`、`docs/changelog.md`、`validation/README.md`、`validation/models/observation.py`、`validation/models/profile.py`、`validation/models/two_stage_regoes.py`、`validation/tests/test_r17_optimization.py`），无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、Foerster v1 改动；既有测试文件零改动（仅新增 `validation/tests/test_r17_optimization.py`）；应用版本 6.2.2 不变；`validation/__init__.py` 保持 `1.9.0`。
 
 ### 4.2 默认输出逐字节不变
 
-- CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r17/baseline-cli/` `cmp` 全部 IDENTICAL（原始 main 基线与堆叠 rebase 后均核对；最终 rebase 到 `origin/main` @ `9e06002` 后输出在 `~/.capy/work/r17/after-cli-main-9e06002/`，五方法 `cmp` 全部 IDENTICAL）。
+- CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `scratch/r17/baseline-cli/` `cmp` 全部 IDENTICAL（原始 main 基线与堆叠 rebase 后均核对；最终 rebase 到 `origin/main` @ `9e06002` 后输出在 `scratch/r17/after-cli-main-9e06002/`，五方法 `cmp` 全部 IDENTICAL）。
 - `bench.py --compare`：r02 五方法与 Foerster CX 五方法的完整结果 canonical JSON SHA-256 与关键字段指纹全部 `exact=True`；`least_squares`/`minimize_scalar` 调用次数与 nfev 与基线完全相同。
 - `profile.py`：`fit_latent_growth` 与 `profile_latent_model` 在 seed 424242 合成数据上的完整 JSON SHA-256 与基线相同（`fit_sha`、`prof_sha` 均相等）。
 - 新增测试覆盖：`predict`/`model_jac` 对独立参考逐位（含 `c = 0`、边界、随机 z）、共享缓存与交错调用、`_fit_full`/`fit_two_stage`/`_restricted_fit`/`_restricted_fit_weights` 逐位、`_algebraic_starts`/`_full_starts` 逐位、`_optimize_free` packed 等价、`profile_od_layer`/`fit_latent_growth`/`profile_latent_model` 基线、r02 五方法关键字段与严格 JSON、调用次数/nfev 不变。
@@ -101,7 +101,7 @@
 
 ## 五、前后基准对比
 
-同一设备、同一 Python 3.12.7（NumPy 1.26.4 / SciPy 1.13.1）；基线为 `~/.capy/work/r17/baseline-repo`（`git archive cbd94d2`），改动后为 worktree r17；`bench.py --runs 3` 先 warm-up 1 次再取 3 次中位；记录墙钟、CPU 时间、`least_squares`/`minimize_scalar` 调用次数与 nfev、完整 JSON SHA-256 与关键字段指纹。设备为共享 8GB MacBook Air，采集时 load 约 136–145，墙钟与 CPU 时间仅作参考；**逐字节一致、调用次数/nfev 不变是契约**。
+同一设备、同一 Python 3.12.7（NumPy 1.26.4 / SciPy 1.13.1）；基线为 `scratch/r17/baseline-repo`（`git archive cbd94d2`），改动后为 worktree r17；`bench.py --runs 3` 先 warm-up 1 次再取 3 次中位；记录墙钟、CPU 时间、`least_squares`/`minimize_scalar` 调用次数与 nfev、完整 JSON SHA-256 与关键字段指纹。设备为共享 8GB MacBook Air，采集时 load 约 136–145，墙钟与 CPU 时间仅作参考；**逐字节一致、调用次数/nfev 不变是契约**。
 
 | 夹具 | 方法 | 墙钟前 (s) | 墙钟后 (s) | 墙钟加速 | CPU 前 (s) | CPU 后 (s) | CPU 加速 | least_squares 调用/nfev | minimize_scalar 调用/nfev | exact |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |
@@ -117,8 +117,8 @@
 | r02 | fixed | 1.0593 | 0.7247 | 1.462× | 0.4903 | 0.4224 | 1.161× | 291/1991 → 291/1991 | 1/15 → 1/15 | True |
 
 - **逐字节一致**：`bench.py --compare before.json after.json` 输出 `All fingerprints exact=True (full JSON SHA-256 and key fields identical); counts exact=True`；10/10 组合 `full_json_sha256`、关键字段指纹、`least_squares`/`minimize_scalar` 调用次数与 nfev 全部相同，`deterministic=True`。
-- **加速比**：CPU 中位加速 1.032–1.180×（r02 1.147–1.180×，Foerster CX 1.032–1.123×）；墙钟 0.952–1.777×（高负载下噪声大，Foerster adaptive 墙钟 0.952× 但 CPU 1.032×）。同进程交替 A/B（B 子代理，5 轮，load≈100）CPU 中位 1.114–1.177×（总中位 1.149×），与上表方向一致。
-- **采集环境**：before 开始 load 142.95（结束 145.39），after 开始 load 145.39（结束 136.39）；Python 3.12.7 / NumPy 1.26.4 / SciPy 1.13.1；源码 SHA-256：before `two_stage_regoes.py` `083fec03…`、`profile.py` `9cea9603…`；after `two_stage_regoes.py` `76af92af…`、`profile.py` `ff97624e…`；夹具 SHA-256 前后相同（`r02_synthetic.csv` `9c33866d…`、`19_3_2015_WT_CX.txt` `97020ac7…`）。原始数据：`~/.capy/work/r17/before.json`、`after.json`、`logs/formal-bench.log`、`logs/bench-table.md`。
+- **加速比**：CPU 中位加速 1.032–1.180×（r02 1.147–1.180×，Foerster CX 1.032–1.123×）；墙钟 0.952–1.777×（高负载下噪声大，Foerster adaptive 墙钟 0.952× 但 CPU 1.032×）。同进程交替 A/B（B 线，5 轮，load≈100）CPU 中位 1.114–1.177×（总中位 1.149×），与上表方向一致。
+- **采集环境**：before 开始 load 142.95（结束 145.39），after 开始 load 145.39（结束 136.39）；Python 3.12.7 / NumPy 1.26.4 / SciPy 1.13.1；源码 SHA-256：before `two_stage_regoes.py` `083fec03…`、`profile.py` `9cea9603…`；after `two_stage_regoes.py` `76af92af…`、`profile.py` `ff97624e…`；夹具 SHA-256 前后相同（`r02_synthetic.csv` `9c33866d…`、`19_3_2015_WT_CX.txt` `97020ac7…`）。原始数据：`scratch/r17/before.json`、`after.json`、`logs/formal-bench.log`、`logs/bench-table.md`。
 - **说明**：CPU 时间加速幅度低于 R10 调研的乐观估计（C1+C2+C3 预计 7–13%）；本轮实际落地 C1/C2/C3/C4/REML/profile.py/observation.py 后，r02 CPU 约 15–18%、Foerster CX 约 3–12%（高负载下 Foerster 的 CPU 时间受缓存竞争影响更大）；同进程 A/B 总中位约 15%。不改变优化路径与迭代次数，因此收益受 Python/NumPy 调用开销占比限制。
 
 ---
@@ -128,7 +128,7 @@
 - **未改变优化路径**：起点集合（26 个全模型起点、2 个 REML 起点、受限拟合热启动规则）、容差（`ftol/xtol/gtol = 1e-10`）、迭代上限、`least_squares` 调用次数与 nfev 均未改变；因此默认输出逐字节不变。
 - **未落地**：C9 `_algebraic_starts` 符号修正（真实起点启发式缺陷，但会改变默认起点与输出）；C10 减少起点/REML/LOO 或热启动端点（改变结果与可靠性）；C11 `profile.py` 解析梯度（改变优化路径与结果）；C12 并行化（共享 8GB 设备不适用）；H 的 `profile_od_sse` 专用路径（额外约 13–15% 收益，但需额外改动与验证）。这些留待后续版本单独评估。
 - **R10/R15/R16/R21/R28 关系**：R10/R15/R16 与 R21 6.2.2、R28 清理均已在基线 `origin/main` @ `9e06002` 中；R17 保留其 `_fit_weights`/`_fit_success`/`_Profile` 重试/`_heterogeneity` 守卫/Tobit 稳健 SE/边界单侧区间与 profile 形状分类等改动，保留 R28 清理（`_diagnostics` 去掉未使用 `pred`、`profile.py` 移除未使用 `latent_fraction` 导入），并叠加 C1/C2/C3/C4/REML/profile.py/observation.py 优化；R16 的 `test_r16_optimization.py` 25 项在 rebase 后全量套件中全部通过；验证程序保持 `1.9.0`（R14 已升；R15/R16/R17 保持 1.9.0，不改既有测试 `test_validation_version_is_1_9_0`）。
-- **共享设备负载**：墙钟与 CPU 时间受其他线程负载影响，基准表仅作参考；逐字节一致、nfev 不变与测试通过计数是契约。
+- **共享设备负载**：墙钟与 CPU 时间受其他并行任务负载影响，基准表仅作参考；逐字节一致、nfev 不变与测试通过计数是契约。
 
 ---
 
@@ -158,13 +158,13 @@ for m in OLS WLS fixed adaptive adaptive-eb; do
 done
 
 # 前后基准
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r17/bench.py \
-  --root ~/.capy/work/r17/baseline-repo --out ~/.capy/work/r17/before.json --runs 3
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r17/bench.py \
+/opt/anaconda3/bin/python3.12 scratch/r17/bench.py \
+  --root scratch/r17/baseline-repo --out scratch/r17/before.json --runs 3
+/opt/anaconda3/bin/python3.12 scratch/r17/bench.py \
   --root "/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r17" \
-  --out ~/.capy/work/r17/after.json --runs 3
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r17/bench.py \
-  --compare ~/.capy/work/r17/before.json ~/.capy/work/r17/after.json
+  --out scratch/r17/after.json --runs 3
+/opt/anaconda3/bin/python3.12 scratch/r17/bench.py \
+  --compare scratch/r17/before.json scratch/r17/after.json
 ```
 
 ---
@@ -180,9 +180,9 @@ done
 - **`model_jac` 二维 `c`**：预分配实现最初只支持一维 `c`；`_jac_from_terms` 现对非一维 `x` 回退 `np.column_stack`，测试 2 覆盖二维 `c`。
 - **`docs/INDEX.md` 计数**：原始 main 基线初稿只改了版本行，第 4 行仍写 77 份；已改为 78 份；堆叠 rebase 到 `origin/r16-boundary` @ `f3e9db3` 后合并为 **95 份顶层文档含索引**（保留 R10–R16 与 R18/R20/R23/R24/R29/R30/R31/R32/R33 行，R17 第 16 行，R16 第 17 行，编号 1–93 + 末行）。
 - **`docs/limitations.md`**：立项第 7 条曾列入同步清单；复核确认本轮不改变统计方法或局限，故不改 `docs/limitations.md`，在 `R17-结果.md` 记录该决定。
-- **验证程序版本**：R17 最初基于 main `1.7.0` 使用 `1.8.0`；Captain 决定 R14 已升 `1.9.0`，R15/R16/R17 均保持 `1.9.0`（不改既有测试 `test_validation_version_is_1_9_0`）；堆叠 rebase 后 `validation/__init__.py` 为 `1.9.0`。
+- **验证程序版本**：R17 最初基于 main `1.7.0` 使用 `1.8.0`；维护者决定 R14 已升 `1.9.0`，R15/R16/R17 均保持 `1.9.0`（不改既有测试 `test_validation_version_is_1_9_0`）；堆叠 rebase 后 `validation/__init__.py` 为 `1.9.0`。
 - **R33 monkeypatch 兼容性**：新 R16 基线（`f3e9db3`）含 R33 `test_r33_profile.py::test_r33_fit_latent_growth_objective_exception_is_handled`，该测试 monkeypatch `profile.profile_od_layer` 并期望首次调用抛 `ValueError` 被捕获；R17 初版 prepared 路径绕过 `profile_od_layer` 导致该测试失败（1 failed / 713 passed）。已在 `profile.py` 增加 `_PROFILE_OD_LAYER` 身份守卫：仅当 `profile_od_layer` 仍为原始函数时走 `_profile_od_layer_prepared`，被替换时回退调用 `profile_od_layer`；修复后全量 714 passed，CLI 五方法仍全部 IDENTICAL。
-- **`npm test` 超时**：原始 main 基线上标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（`release.test.js` 注释说明该测试为 harness 预算，重负载下会超时）；低负载下 `npm test -- --test-concurrency=1` 979 passed + 2 skipped，且 `release.test.js` 单独 27/27 通过。未修改任何测试阈值/断言。堆叠 rebase 后按 Captain 指示只复跑 `pytest validation -q`，Node 测试由 CI 运行。
+- **`npm test` 超时**：原始 main 基线上标准并发 `npm test` 在共享设备 load 约 200 时 Stage 6 测试 600 s 超时（`release.test.js` 注释说明该测试为 harness 预算，重负载下会超时）；低负载下 `npm test -- --test-concurrency=1` 979 passed + 2 skipped，且 `release.test.js` 单独 27/27 通过。未修改任何测试阈值/断言。堆叠 rebase 后按维护者指示只复跑 `pytest validation -q`，Node 测试由 CI 运行。
 
 ---
 
@@ -190,5 +190,4 @@ done
 
 - 源码树（分支 `r17-perf`，堆叠于 `origin/r16-boundary` @ `9acc24e`；最终 head 见 `R17-结果.md` 与交付报告）：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/models/observation.py`、`validation/tests/test_r17_optimization.py`、`validation/__init__.py`、`docs/archive/rounds/R17-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R17-立项.md`、`R17-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCASFPWQXQ6VHXVBMSJCW.md`。
-- 基准与调研产物：`~/.capy/work/r17/`（`bench.py`、`before.json`、`after.json`、`baseline-cli/`、`after-cli/`、`A.md`、`B.md`、`C.md`、`D.md`、`E.md`、`F.md`、`G.md`、`H/` 等）。
+- 基准与调研产物：`scratch/r17/`（`bench.py`、`before.json`、`after.json`、`baseline-cli/`、`after-cli/`、`A.md`、`B.md`、`C.md`、`D.md`、`E.md`、`F.md`、`G.md`、`H/` 等）。

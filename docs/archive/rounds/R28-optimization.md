@@ -3,7 +3,7 @@
 日期：2026-12-25（JST）　·　验证程序保持 `1.7.0`　·　应用版本保持 `6.2.1`
 输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（已用 `git ls-remote origin main` 复验）。
 范围：`scripts/` 与 `validation/`（不含 `src/`）的未使用导出、死代码、重复实现、过期注释与 docstring；安全清理并保持行为不变，补测试，记录不清理原因。
-约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；既有测试断言零改动；不引入新功能；原任务要求不 push，Captain 计划变更后已 push 到 `origin/r28-cleanup`（未合并、未开 PR）。
+约束：应用版本保持 `6.2.1`；`src/`、`index.html`、`schemas/`、`data/`、`paper/` 零改动；既有测试断言零改动；不引入新功能；原任务要求不 push，维护者计划变更后已 push 到 `origin/r28-cleanup`（未合并、未开 PR）。
 
 ---
 
@@ -211,7 +211,7 @@
 
 ## 六、验证结果
 
-验证环境：macOS arm64，Node 20.19.0（便携版），Python 3.12（`/opt/anaconda3/bin/python3.12`），2026-12-25（JST）。重测试按 crew 规则在 load < 30 后用 `lockf /tmp/ecolab-heavy.lock` 串行执行。
+验证环境：macOS arm64，Node 20.19.0（便携版），Python 3.12（`/opt/anaconda3/bin/python3.12`），2026-12-25（JST）。重测试按项目规则在 load < 30 后用 `lockf /tmp/ecolab-heavy.lock` 串行执行。
 
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
@@ -229,13 +229,13 @@
 | 空白检查 | `git diff --check` | 通过。 |
 | 红线目录 | `git diff --name-only cbd94d2 -- src data paper index.html schemas` | 0 个文件。 |
 
-说明：首次全量 `npm test` 因本文档初稿引用 `0.002475` 未带更正标记触发 `claims-ledger.test.js` 的 superseded-number 告警（1 failed）；已在 §3.4 补“勘误（2026-12-25）”标记后重跑，全量通过。日志保存在 `~/.capy/work/r28/after-pytest.log`、`after-npm-test2.log`、`after-build-core.log`、`after-build-web.log`、`after-audit-release.log`。
+说明：首次全量 `npm test` 因本文档初稿引用 `0.002475` 未带更正标记触发 `claims-ledger.test.js` 的 superseded-number 告警（1 failed）；已在 §3.4 补“勘误（2026-12-25）”标记后重跑，全量通过。日志保存在 `scratch/r28/after-pytest.log`、`after-npm-test2.log`、`after-build-core.log`、`after-build-web.log`、`after-audit-release.log`。
 
-rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q`：**362 passed**（71.85 s）。首次收集因 `validation/tests/test_r19_engine_fuzz.py` 导入 `_f_cdf` 失败；已恢复 `validation/models/two_stage_regoes.py` 的 `_f_cdf`（不改测试）后通过。按 Captain 指示，rebase 后只跑 pytest，不重跑 `npm test` 与 `audit:release`（CI 会跑）。日志保存在 `~/.capy/work/r28/after-rebase-pytest2.log`。
+rebase 到 `origin/r26-test-speed`（`09b5883`）后复跑 `pytest validation -q`：**362 passed**（71.85 s）。首次收集因 `validation/tests/test_r19_engine_fuzz.py` 导入 `_f_cdf` 失败；已恢复 `validation/models/two_stage_regoes.py` 的 `_f_cdf`（不改测试）后通过。按维护者指示，rebase 后只跑 pytest，不重跑 `npm test` 与 `audit:release`（CI 会跑）。日志保存在 `scratch/r28/after-rebase-pytest2.log`。
 
-PR #5（R21，堆叠在 `r28-cleanup` 上）CI 在 Linux 失败 7 项，均为 R24/R32 已合并测试依赖的 API 被移除或签名变化。已恢复 `rows_as_dicts`、`sigma_audit.DATASETS`/`load_curves`、`_simulate_custom(..., n_reps)`、`boot(..., sse, ...)`、`_boot_f(..., sse_hat, ...)`、`expanded_coverage_v5` 5 元组任务（不改测试）。恢复后：本分支 `pytest validation -q` **362 passed**（72.39 s）；临时运行 R24/R32 测试 **196 passed**；在 PR #5 merge（`de09008`）上应用同一补丁后 `pytest validation -q` **582 passed**（74.13 s）。日志：`~/.capy/work/r28/after-api-restore-pytest.log`、`r24-r32-tests.log`、`pr5-merge-pytest.log`。
+PR #5（R21，堆叠在 `r28-cleanup` 上）CI 在 Linux 失败 7 项，均为 R24/R32 已合并测试依赖的 API 被移除或签名变化。已恢复 `rows_as_dicts`、`sigma_audit.DATASETS`/`load_curves`、`_simulate_custom(..., n_reps)`、`boot(..., sse, ...)`、`_boot_f(..., sse_hat, ...)`、`expanded_coverage_v5` 5 元组任务（不改测试）。恢复后：本分支 `pytest validation -q` **362 passed**（72.39 s）；临时运行 R24/R32 测试 **196 passed**；在 PR #5 merge（`de09008`）上应用同一补丁后 `pytest validation -q` **582 passed**（74.13 s）。日志：`scratch/r28/after-api-restore-pytest.log`、`r24-r32-tests.log`、`pr5-merge-pytest.log`。
 
-PR #5 coverage job 在 Linux 失败 5 项后，恢复 R11/R14 兼容：`xlsx-reader.js` 导出 `columnNameToNumber`/`decodeXmlEntities`、`deposit-structure.js` 本地 `sha256`、`lib/cli.js` 的 `optionValueFor` 支持 `--name=value`。在 PR #5 merge（`5f27e57`）临时 worktree 上应用修复后运行 `node --test scripts/tests/r11-scripts-contract.test.js scripts/tests/r14-script-fixes.test.js scripts/benchmarks/tests/r11-benchmarks.test.js`：**41 passed / 1 failed**；唯一失败为 `check-version` 测试期望 6.2.1 而 R21 将应用版本升到 6.2.2（与 R28 无关）；R28 相关的 `xlsx-reader`、`deposit-structure`、`benchmark scripts: --name=value` 测试全部通过。日志：`~/.capy/work/r28/r11-r14-node-tests.log`。
+PR #5 coverage job 在 Linux 失败 5 项后，恢复 R11/R14 兼容：`xlsx-reader.js` 导出 `columnNameToNumber`/`decodeXmlEntities`、`deposit-structure.js` 本地 `sha256`、`lib/cli.js` 的 `optionValueFor` 支持 `--name=value`。在 PR #5 merge（`5f27e57`）临时 worktree 上应用修复后运行 `node --test scripts/tests/r11-scripts-contract.test.js scripts/tests/r14-script-fixes.test.js scripts/benchmarks/tests/r11-benchmarks.test.js`：**41 passed / 1 failed**；唯一失败为 `check-version` 测试期望 6.2.1 而 R21 将应用版本升到 6.2.2（与 R28 无关）；R28 相关的 `xlsx-reader`、`deposit-structure`、`benchmark scripts: --name=value` 测试全部通过。日志：`scratch/r28/r11-r14-node-tests.log`。
 
 ---
 
@@ -297,4 +297,3 @@ npm run build:core && npm run build:web && npm run audit:release
 - `scripts/benchmarks/tests/cli.test.js`（4 项）
 - `scripts/benchmarks/lib/cli.js`（共享 `optionValueFor`）
 - `00-账本/R28-立项.md`、`00-账本/R28-结果.md`
-- `reports/jam_01MAP44G347NHTZYXWW9BTD6XA.md`

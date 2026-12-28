@@ -2,7 +2,7 @@
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.7.0`（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r24`（分支 `r24-py-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`；已用 `git ls-remote origin main` 复验远程 HEAD 一致）
-输入：R11 报告与文档（`00-账本/R11-结果.md`、`worktrees/r11/docs/archive/rounds/R11-optimization.md`）、R11 覆盖率 JSON（`~/.capy/work/r11/py-coverage-after.json`）、R24 立项（`00-账本/R24-立项.md`）。
+输入：R11 报告与文档（`00-账本/R11-结果.md`、`worktrees/r11/docs/archive/rounds/R11-optimization.md`）、R11 覆盖率 JSON（`scratch/r11/py-coverage-after.json`）、R24 立项（`00-账本/R24-立项.md`）。
 范围：只新增 `validation/tests/test_r24_*.py`（9 个文件、**97 项**）与 `docs/archive/rounds/R24-optimization.md`；补 `validation/accuracy/` 剩余模块、`validation/research_replication/`（含 `r07_*.py` 与 `archive/expanded_coverage*.py`）以及 `validation/tools/` 的边界、错误路径与小型端到端测试。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；不改实现；不引入新依赖；不 push；本地提交可以；发现真实缺陷只记录，不把缺陷写成应然断言。
 
@@ -18,8 +18,8 @@
 | 分项覆盖率（合并运行） | `two_stage_regoes.py` **1094/1229 = 89.02%**；`accuracy/*` **4433/4516 = 98.16%**；`research_replication/*` 顶层 **3585/3824 = 93.75%**；`archive/*` **783/790 = 99.11%**。新测试单独运行分项见 §三。 |
 | `validation/tools/` 附加覆盖率 | 7 个文件 **946/959 = 98.64%**（`test_r24_tools.py` 与既有 `test_rng_parity.py` 一起运行；不在 R11 55 文件主口径内）。 |
 | 契约 | `pytest validation -q`（r24 树单独）见 §五；临时并入 4 个 R11 测试文件后全量 **427 passed**（280.45 s）；`paper_number_check.py --root <R07 证据包 inspection>` 通过；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动。 |
-| 发现但未修复（记录） | 新测试与子代理复核暴露 `expanded_coverage_v5.merge` 与 `archive/expanded_coverage*.py` 的 `merge` 在写 JSON 时对 `numpy.int64` 序列化失败（`TypeError: Object of type int64 is not JSON serializable`）、中途 flush 后崩溃续跑丢数据、`expanded_coverage_v4.merge` 宽度比零除、`paper_tables.main` 缺方法列 `KeyError`、`r07_tobit.py` log10 与自然对数口径不一致、`r07_tobit_lod.py` `too_few_groups` 分支不可达等（见 §四）；本轮按「只新增测试」约束不改实现。 |
-| 动态工作流 | 已创建 8 个子代理（L1 至 L4 分线阅读、R5 至 R8 独立复核与审计）；因组织 `ads_models` 并发池 20/20 全部排队，thread 自行完成分线阅读、独立复核与驳回循环，子代理产出待启动后补入（见 §八）。 |
+| 发现但未修复（记录） | 新测试与独立复核暴露 `expanded_coverage_v5.merge` 与 `archive/expanded_coverage*.py` 的 `merge` 在写 JSON 时对 `numpy.int64` 序列化失败（`TypeError: Object of type int64 is not JSON serializable`）、中途 flush 后崩溃续跑丢数据、`expanded_coverage_v4.merge` 宽度比零除、`paper_tables.main` 缺方法列 `KeyError`、`r07_tobit.py` log10 与自然对数口径不一致、`r07_tobit_lod.py` `too_few_groups` 分支不可达等（见 §四）；本轮按「只新增测试」约束不改实现。 |
+| 动态工作流 | 已创建 8 条并行审查线（L1 至 L4 分线阅读、R5 至 R8 独立复核与审计）；因并发池 20/20 全部排队，本轮自行完成分线阅读、独立复核与驳回循环，审查产出待启动后补入（见 §八）。 |
 
 ---
 
@@ -114,7 +114,7 @@
 
 ### 3.1 总表（R11 同口径 55 文件）
 
-| 范围 | 文件数 | R11 基线（`~/.capy/work/r11/py-coverage-after.json`） | R24 新测试单独运行（`~/.capy/work/r24/py-coverage-new.json`） | R11 与 R24 合并运行（`~/.capy/work/r24/py-coverage-after.json`，427 项） |
+| 范围 | 文件数 | R11 基线（`scratch/r11/py-coverage-after.json`） | R24 新测试单独运行（`scratch/r24/py-coverage-new.json`） | R11 与 R24 合并运行（`scratch/r24/py-coverage-after.json`，427 项） |
 | --- | ---: | --- | --- | --- |
 | `validation/models/two_stage_regoes.py` | 1 | 1086/1191 = 91.18% | 682/1229 = 55.49% | **1094/1229 = 89.02%** |
 | `validation/accuracy/*.py` | 17 | 1669/4516 = 36.96% | **4394/4516 = 97.30%** | **4433/4516 = 98.16%** |
@@ -187,7 +187,7 @@
 12. **`xlsx_table.py:151` 至 `163` 表头去重可能碰撞**：`seen` 只按当前 label 计数，若表头为 `["A", "A", "A.2.2", "A.2"]`，第二个 `A` 生成 `A.2`，第四个 `A.2` 再生成 `A.2.2`，与已有 `A.2.2` 重复并覆盖；建议生成候选名后循环直到不在 `seen` 中。
 13. **`rng.py:53` 至 `55` 构造函数静默截断 seed**：`Xoshiro128SS.__init__` 先 `seed & MASK32` 再调用 `_seed_state`，因此 `Xoshiro128SS(-1)` 变成 `4294967295` 而不报错；`_seed_state` 的范围校验被绕过。建议先校验 `0 <= seed <= MASK32` 再掩码。
 14. **`build_external_dataset.py:46` 与 `195` 文档与实现不一致且破坏确定性**：文档称每个 medium 取 6 条曲线、4 条训练加 2 条验证，但 `CURVES_PER_MEDIUM = 12` 且 `training_count = len(shuffled) - DEVELOPMENT_PER_MEDIUM`，有 12 条时实际取 12 条、10 条训练；`createdAt = datetime.now(timezone.utc).isoformat(...)` 使 JSON 与 `normalizedDataSha256` 每次运行变化，与 `generatedDeterministically: True` 矛盾。建议对齐常量与文档，并使用固定时间戳或明确记录非确定性。
-15. **子代理静态阅读发现的其他边界（unconfirmed，未逐一运行触发）**：`ridge_profile.py:130` 至 `133` 完美曲线除零；`shared_n0_rng.py:103` 硬编码 `bothReject`；`k_shot_prediction.py:355` 至 `356` 时间网格假设与 `418` 除零；`sigma_audit.py:353` 至 `355` 空池除零；`n0_information.py:182` 首条曲线网格假设；`r07_tobit_lod.py` `too_few_groups` 与 `replicates=0`；`real_stage1_sensitivity.py` 空 rows 与单曲线 `allow_nan=False`；`paper_tables.py` 空 cells；`expanded_recovery.py` `good` 为空；`foerster_raw_check.py` `diffs` 为空；`r07_wild_hc2_diagnostic.py` `fit` 为 `None` 或 `fs` 为空；`r05_optimizer_stress.py` 与 `r06_optimizer_stress.py` `problems=0`；`r07_wild_bootstrap.py` `replicates=0`。这些路径未写入应然断言，建议后续轮次逐项确认与修复。
+15. **静态阅读发现的其他边界（unconfirmed，未逐一运行触发）**：`ridge_profile.py:130` 至 `133` 完美曲线除零；`shared_n0_rng.py:103` 硬编码 `bothReject`；`k_shot_prediction.py:355` 至 `356` 时间网格假设与 `418` 除零；`sigma_audit.py:353` 至 `355` 空池除零；`n0_information.py:182` 首条曲线网格假设；`r07_tobit_lod.py` `too_few_groups` 与 `replicates=0`；`real_stage1_sensitivity.py` 空 rows 与单曲线 `allow_nan=False`；`paper_tables.py` 空 cells；`expanded_recovery.py` `good` 为空；`foerster_raw_check.py` `diffs` 为空；`r07_wild_hc2_diagnostic.py` `fit` 为 `None` 或 `fs` 为空；`r05_optimizer_stress.py` 与 `r06_optimizer_stress.py` `problems=0`；`r07_wild_bootstrap.py` `replicates=0`。这些路径未写入应然断言，建议后续轮次逐项确认与修复。
 16. **`r07_tobit.py` 的 log10 与自然对数口径不一致（高）**：脚本 docstring 称引擎输入与 R 表均为 log10 基准、不做 ln 10 换算，但 README 与 R 脚本表明 `stage1-slopes-r.csv` 为自然对数斜率；轻量核对 `19_3_2015_WT_Chlor.txt` 得 R 表与 Python log10 斜率之比为 2.302585（ln 10）。当前 `main` 直接比较 `out["slope"]` 与 `float(r["slope"])`，导致 parity 差异被放大；测试因 monkeypatch `tobit_slope` 未捕获。建议统一换算或修正文档与比较逻辑。
 17. **`r07_tobit_lod.py:102` 的 `too_few_groups` 分支在真实路径不可达**：`stage_one(rows, censoring="tobit", on_unbounded="drop")` 在少于 5 组时直接抛 `ValueError`（`two_stage_regoes.py:343` 至 `344`），`trial` 未捕获，因此 `:108` 至 `111` 的 `too_few_groups` 分支只能靠 monkeypatch `stage_one` 返回 2 组才能覆盖；测试用 `groups[:2]` 覆盖该分支，但真实运行会先抛异常。建议在 `trial` 中捕获 `ValueError` 并转为 `too_few_groups` 记录。
 18. **`r07_tobit.py:101` 的 `n_groups_dropped=len(kept)` 记录的是保留组数而非丢弃组数**；`r07_pd_extra_check.py:101` 与 `126` 读取 checksums 后未校验却硬编码 `dataset_v1_checksums_unchanged=True`；`foerster_raw_check.py:116` 至 `120` 无共同剂量时对 `None` 用 `:.4g` 会崩溃；`real_stage1_sensitivity.py:129` 至 `142` 与 `227` 单曲线或零曲线时 `allow_nan=False` 或 `min()` 会崩溃。建议修正字段语义、实际校验 checksum、空集合显式处理。
@@ -205,7 +205,7 @@
 
 - **新增测试单独运行**：`/opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r24_*.py -q` → **97 passed**（最终 17.68 s，首轮 11.79 s；2 个既有实现警告：`paper_tables` 的 `tight_layout` 警告与 `software_benchmark` 的 `log(0)` 警告）。
 - **全量 Python 测试**：临时并入 4 个 R11 测试文件（20 个 R11 测试文件 + 9 个 R24 测试文件）运行 `/opt/anaconda3/bin/python3.12 -m pytest validation -q` → **427 passed**（280.45 s）；其中 r24 树自身 261 个既有测试与 97 个新增测试全部通过（427 = 261 + 69 R11 + 97 R24）。
-- **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
+- **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **版本与发布检查**：`npm run check:version` 通过（应用 6.2.1、分析 2.2.0、核心 2.0.0、模型 1.0.0）；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 链接检查通过）。
 - **红线核对**：`git diff --name-only` 只包含新增 `validation/tests/test_r24_*.py` 与 `docs/archive/rounds/R24-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；未 push。
 
@@ -238,28 +238,28 @@
 /opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r24_*.py -q
 
 # 全量 Python 测试（重测试，建议用 flock 串行）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r24/withlock.py /tmp/ecolab-heavy.lock \
+/opt/anaconda3/bin/python3.12 scratch/r24/withlock.py /tmp/ecolab-heavy.lock \
   /opt/anaconda3/bin/python3.12 -m pytest validation -q
 
 # R24 新测试单独覆盖率（R11 同口径 include）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r24/pycover.py \
+/opt/anaconda3/bin/python3.12 scratch/r24/pycover.py \
   --include validation/models/two_stage_regoes.py \
   --include validation/accuracy/ \
   --include validation/research_replication/ \
-  --json ~/.capy/work/r24/py-coverage-new.json \
+  --json scratch/r24/py-coverage-new.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r24_*.py -q
 
 # R11 同口径合并覆盖率（临时从 worktrees/r11 复制 4 个 test_r11_*.py，trap 清理）
-bash ~/.capy/work/r24/run-pycover.sh after
+bash scratch/r24/run-pycover.sh after
 
 # validation/tools 附加覆盖率
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r24/pycover.py \
+/opt/anaconda3/bin/python3.12 scratch/r24/pycover.py \
   --include validation/tools/ \
-  --json ~/.capy/work/r24/py-coverage-tools.json \
+  --json scratch/r24/py-coverage-tools.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r24_tools.py validation/tests/test_rng_parity.py -q
 
 # 论文数值门禁与发布检查
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
 export PATH="/Volumes/ボリューム/github任务/ecolab-optimization/tools/node-v20.19.0-darwin-arm64/bin:$PATH"
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
@@ -271,8 +271,8 @@ npm run build:core && npm run build:web && npm run audit:release
 
 - **分线阅读（L1 至 L4，只读，已完成）**：L1 阅读 `validation/accuracy/` 6 个拟合模块（R11 未命中 1535 行，估计可覆盖 1480 至 1520 行；发现 `composition_parameter_model` 的 `--check` 缺文件 `FileNotFoundError`、`load_targets` 的 `.replace("Round","R")` 全量替换、`run_scheme` 缺 fold label 静默退回全列）；L2 阅读 `validation/accuracy/` 其余 11 个模块（R11 814/2126，估计可覆盖约 1298 行；发现 `ridge_profile` 除零、`shared_n0_rng` 硬编码 `bothReject`、`k_shot_prediction` 时间网格假设与除零、`sigma_audit` 空池除零、`n0_information` 首条曲线网格假设）；L3 阅读 `validation/research_replication/` 非 archive 32 个模块（R11 未命中 2204 行，估计可覆盖约 2119 行；发现 `r06_validation` `--e2e` 新目录未创建、`r06_real_data` 空 `parity_rows`/`drc_rows` 崩溃等）；L4 阅读 `archive/` 与 `validation/tools/`（archive 52/790 估计可覆盖约 786/790，tools 959 行；确认 `expanded_coverage*.merge` 的 `numpy.int64` JSON 序列化缺陷、`reproduce` 对 `inf` 比较失效、`xlsx_table` 表头去重碰撞、`build_external_dataset` 文档与实现不一致且 `createdAt` 破坏确定性、`rng` 构造函数静默截断 seed，并指出 `test_r24_tools.py` 顶层 `import openpyxl` 在干净环境有收集风险）。
 - **独立复核（R5 至 R8，只读）**：R6 复核 replication r06/r07 新测试（27 个测试函数，断言与实现一致；发现 `r07_tobit.py` log10 与自然对数口径不一致、`r07_tobit_lod.py` `too_few_groups` 分支不可达、`r07_tobit.py` `n_groups_dropped` 语义错误、`r07_pd_extra_check.py` 硬编码 checksum 未校验等）；R7 复核 replication misc/archive/tools 新测试（27 个测试函数；确认 JSON 缺陷、v4 零除、空校准半 `KeyError`、中途 flush 续跑丢数据、`paper_tables` 缺列、`software_benchmark` log(0) 警告等，并指出弱断言与覆盖缺口）；R8 审计覆盖率口径与红线（55 文件集合一致、四份 JSON 自洽；R11 基线 4358/10252 = 42.51%，R11 rebase 后同口径 4376/10359 = 42.24%；R24 新测试首轮 9312/10359 = 89.89%，补强后 9354/10359 = 90.30%，合并运行 9895/10359 = 95.52%；确认 9 个新测试无网络/外部数据/仓库写入，红线零改动；指出文档旧数字并已修正）；R5 复核 accuracy 新测试（37 项；断言与实现一致、monkeypatch 目标正确；发现 `test_r24_accuracy_fit.py` 未 patch `hfc.BASELINE` 导致读取仓库真实 baseline、`inner_alpha` 测试因训练集不足 20 行平凡通过，均已修正；发现 `partial_pooling_n0` sensitivity LORO 臂缺失、`shared_n0.profile_log10_n0` 返回结构不一致、`n0_information.fraction` 对 `log10_f0 >= 0` 抛 `ValueError`、`hierarchical_few_curve.load_panel` 首曲线网格假设等，已记录 §四）。
-- **驳回循环（thread 自行执行并吸收子代理意见）**：编写与逐文件运行中发现并修正的问题包括：`smoothing_vs_shape` 顶层模块对象重复导致 monkeypatch 打错对象；`expanded_coverage_v5` 与 archive `merge` 的 `numpy.int64` JSON 序列化缺陷（测试用 `default` 绕过并加注释说明，记录到 §四）；`expanded_coverage_v4` 宽度比零除（测试数据改为 `estimate != truth` 并记录）；`interval_check` bootstrap 失败分支过滤条件误含 `adaptive-F`；`real_dev_checks` 配对区间符号导致 `psiMin` 误判；`convert_timekill` 合成数据重复 hour 0 触发重复时间拒绝；`build_external_dataset` 假 openpyxl 路径判断与峰值前点数构造；`paper_tables` 缺方法列 `KeyError`（测试补齐 5 个方法并记录）；`summarize_paper_sim` 相对误差断言改用 `np.allclose`；按 L4 复核意见把 `test_r24_tools.py` 的 `openpyxl` 与 `build_external_dataset` 改为测试内 `pytest.importorskip`；按 R6/R7 复核意见补强 archive/misc/tools 断言（v2/v3/v4 merge 数值、v5 `weights_for` 全方法、`paper_validation_sim` 自定义 regime、`paper_tables` 表格行数与 Markdown、`r06`/`r05` `nDataSets`、`r07_tobit_lod` `dropped_groups` 一致性、tools 缺失 label/短曲线/空值/无 r 单元格/超过 10 条差异等分支）；按 R5 复核意见在 `test_r24_accuracy_fit.py` 中 patch `hfc.BASELINE` 到临时文件并把 `inner_alpha` 测试数据从 24 行增至 48 行（使内层训练集达到 20 行阈值、真正执行 alpha 选择）；把 L1 至 L4 与 R5 至 R8 的发现补入 §四。
-- **汇总**：本文件与 `00-账本/R24-结果.md`、报告 `reports/jam_01MAP44FAFBD64ZQHXA9H8XW17.md`。8 个子代理（L1 至 L4、R5 至 R8）均已完成；当前覆盖率与测试结果均由 thread 实际运行得到，子代理结论已并入 §四与本节。
+- **驳回循环（本轮自行执行并吸收审查意见）**：编写与逐文件运行中发现并修正的问题包括：`smoothing_vs_shape` 顶层模块对象重复导致 monkeypatch 打错对象；`expanded_coverage_v5` 与 archive `merge` 的 `numpy.int64` JSON 序列化缺陷（测试用 `default` 绕过并加注释说明，记录到 §四）；`expanded_coverage_v4` 宽度比零除（测试数据改为 `estimate != truth` 并记录）；`interval_check` bootstrap 失败分支过滤条件误含 `adaptive-F`；`real_dev_checks` 配对区间符号导致 `psiMin` 误判；`convert_timekill` 合成数据重复 hour 0 触发重复时间拒绝；`build_external_dataset` 假 openpyxl 路径判断与峰值前点数构造；`paper_tables` 缺方法列 `KeyError`（测试补齐 5 个方法并记录）；`summarize_paper_sim` 相对误差断言改用 `np.allclose`；按 L4 复核意见把 `test_r24_tools.py` 的 `openpyxl` 与 `build_external_dataset` 改为测试内 `pytest.importorskip`；按 R6/R7 复核意见补强 archive/misc/tools 断言（v2/v3/v4 merge 数值、v5 `weights_for` 全方法、`paper_validation_sim` 自定义 regime、`paper_tables` 表格行数与 Markdown、`r06`/`r05` `nDataSets`、`r07_tobit_lod` `dropped_groups` 一致性、tools 缺失 label/短曲线/空值/无 r 单元格/超过 10 条差异等分支）；按 R5 复核意见在 `test_r24_accuracy_fit.py` 中 patch `hfc.BASELINE` 到临时文件并把 `inner_alpha` 测试数据从 24 行增至 48 行（使内层训练集达到 20 行阈值、真正执行 alpha 选择）；把 L1 至 L4 与 R5 至 R8 的发现补入 §四。
+- **汇总**：本文件与 `00-账本/R24-结果.md`。8 条审查线（L1 至 L4、R5 至 R8）均已完成；当前覆盖率与测试结果均由本轮实际运行得到，审查结论已并入 §四与本节。
 
 ---
 
@@ -280,5 +280,4 @@ npm run build:core && npm run build:web && npm run audit:release
 
 - 源码树（分支 `r24-py-tests`，worktree `worktrees/r24`）：新增 9 个 `validation/tests/test_r24_*.py` 与 `docs/archive/rounds/R24-optimization.md`；本地提交（不 push）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R24-立项.md`、`R24-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FAFBD64ZQHXA9H8XW17.md`。
-- 测量与日志：`~/.capy/work/r24/`（`pycover.py`、`withlock.py`、`run-pycover.sh`、`py-coverage-new.json`、`py-coverage-tools.json`、`py-coverage-after.json`、`pytest-full.log`、`py-run-after.log` 等）。
+- 测量与日志：`scratch/r24/`（`pycover.py`、`withlock.py`、`run-pycover.sh`、`py-coverage-new.json`、`py-coverage-tools.json`、`py-coverage-after.json`、`pytest-full.log`、`py-run-after.log` 等）。

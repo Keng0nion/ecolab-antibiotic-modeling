@@ -120,7 +120,7 @@
 | A9 | [R09-optimization.md](./archive/rounds/R09-optimization.md) | R09：统计覆盖率提升——Tobit 一阶段可选 HC3 profile 区间校准（默认路径不变；新增测试与 HC3 覆盖率模拟复现）。 | 历史记录（R09 轮；归档） |
 | A10 | [R10-optimization.md](./archive/rounds/R10-optimization.md) | R10（已合并轮）：算法与数值稳健性——profile-likelihood 端点求根稳健性、Raue 2009 可识别性/收敛诊断（opt-in `--diagnostics`）、极端权重/方差数值守卫；默认路径输出逐字节不变。 | 历史记录（R10 轮；归档） |
 | A11 | [R11-optimization.md](./archive/rounds/R11-optimization.md) | R11（已合并轮）：测试强度与代码覆盖率（只新增 Python/JS 测试、覆盖率基线计数对齐；不改实现/版本）。 | 历史记录（R11 轮；归档） |
-| A12 | [R12-optimization.md](./archive/rounds/R12-optimization.md) | R12（已合并轮）：文档与证据一致性修正（H1–H9、M1–M30；只改文档/注释，M10 经 Captain 授权只改 claims-ledger `citedIn` 并重新生成；不改代码逻辑/论文数值/版本号）。 | 历史记录（R12 轮；归档） |
+| A12 | [R12-optimization.md](./archive/rounds/R12-optimization.md) | R12（已合并轮）：文档与证据一致性修正（H1–H9、M1–M30；只改文档/注释，M10 经维护者授权只改 claims-ledger `citedIn` 并重新生成；不改代码逻辑/论文数值/版本号）。 | 历史记录（R12 轮；归档） |
 | A13 | [R13-optimization.md](./archive/rounds/R13-optimization.md) | R13（已合并轮）：可复现基础设施与 CI 门禁（Python 3.12.7 + lock、provenance、覆盖率门禁加固；不改 JS 应用/科学核心）。 | 历史记录（R13 轮；归档） |
 | A14 | [R14-optimization.md](./archive/rounds/R14-optimization.md) | R14（堆叠基线轮）：脚本缺陷修复（xlsx-reader / isMain / benchmark 等号选项 / serve-static / k-shot spread / coverage-gate 核对；不改 JS 应用/科学核心）。 | 历史记录（R14 轮；归档） |
 | A15 | [R15-optimization.md](./archive/rounds/R15-optimization.md) | R15（更早轮次）：Tobit 一阶段可选稳健 SE（sandwich/HC1/HC2/HC3/BHHH）、σ 下界与退化拟合守卫（默认路径不变；新增测试与 800 数据集覆盖率/宽度/耗时对比）。 | 历史记录（R15 轮；归档） |

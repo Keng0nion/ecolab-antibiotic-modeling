@@ -25,7 +25,7 @@
 
 ## 二、热点分析（基线）
 
-基线环境：Node 20.19.0 便携版 `/Volumes/ボリューム/github任务/ecolab-optimization/tools/node-v20.19.0-darwin-arm64/bin`；共享 8GB MacBook Air，外部卷 `/Volumes/ボリューム`；测量期间设备负载 70–250（其他线程同时运行 `npm test`、`pytest` 与覆盖率任务），墙钟受负载影响明显，因此同时记录 CPU（user+sys）与 `instructions retired` 作为负载无关参考。
+基线环境：Node 20.19.0 便携版 `/Volumes/ボリューム/github任务/ecolab-optimization/tools/node-v20.19.0-darwin-arm64/bin`；共享 8GB MacBook Air，外部卷 `/Volumes/ボリューム`；测量期间设备负载 70–250（其他并行任务同时运行 `npm test`、`pytest` 与覆盖率任务），墙钟受负载影响明显，因此同时记录 CPU（user+sys）与 `instructions retired` 作为负载无关参考。
 
 1. **`scripts/check-syntax.js`（225 个 JS 文件，2.54 MB，56,810 行）**：原实现对每个文件执行 `execFile(process.execPath, ["--check", file])`，4 并发。基线 3 次中位墙钟 3.14 s、user 7.88 s、sys 1.95 s（CPU 9.83 s），instructions 1.165 B；225 次 Node 进程启动与退出是主要固定成本，V8 解析 2.54 MB 源码本身远低于此。
 2. **`scripts/audit-release.js`（基线 CPU 27.4 s，instructions 173 B）**：`auditPortfolioExample` 在 `scripts/audit-release.js:153` 调用 `inspectResearchPackage`，随后 `replayResearchPackage` 在 `src/analysis/research-replay.js:589` 再次调用 `inspectResearchPackage`。示例 JSON 15.37 MB；单次 `inspectResearchPackage` 实测约 6.4–7.6 s 墙钟、约 3.5 s CPU、约 15 B instructions（纯 JS SHA-256 与 `canonicalJson`）。重复的一次检查约占 `audit-release` CPU 的 10%–13%。其余耗时来自 `runEcolabResearchWorkflow`（`precision` preset）与 `compareScientific` 的科学重放（约 15–20 s CPU），位于 `src/analysis/`，本轮红线不可改。
@@ -113,7 +113,7 @@
 | `check:version` | 0.08 s | 0.08 s | 0.06 s | 0.05 s | 273.2 M | 272.4 M |
 | `check:reproducible` | 2.38 s | **0.99 s** | 1.55 s | 1.53 s | 1.179 B | 1.237 B |
 
-`audit:release` 单次背靠背（负载约 70–110；原始 time/out 与负载记录见 `~/.capy/work/r22/back-to-back/`）：
+`audit:release` 单次背靠背（负载约 70–110；原始 time/out 与负载记录见 `scratch/r22/back-to-back/`）：
 
 | 指标 | 基线 | 改动后 | 变化 |
 | --- | ---: | ---: | --- |
@@ -131,14 +131,14 @@
 
 | 验证 | 结果 |
 | --- | --- |
-| `dist/core` 与 `dist/web` 文件与哈希 | 改动前基线 180 文件 SHA-256 清单（`~/.capy/work/r22/baseline/dist.sha256`）与改动后逐行 `diff` 为空；core 73 文件 7.32 MiB、web 107 文件 7.89 MiB。 |
-| `audit:release` stdout 与 scientific SHA-256 | 6 行输出；`preset=precision`；`preset SHA-256=20691aa1215c4bd35113e5f98af91a0884f47fe9957b19e1a735bfa7b45ca520`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 文件数 90 → 91（新增本文档）；`~/.capy/work/r22/audit-release-final.log`。 |
+| `dist/core` 与 `dist/web` 文件与哈希 | 改动前基线 180 文件 SHA-256 清单（`scratch/r22/baseline/dist.sha256`）与改动后逐行 `diff` 为空；core 73 文件 7.32 MiB、web 107 文件 7.89 MiB。 |
+| `audit:release` stdout 与 scientific SHA-256 | 6 行输出；`preset=precision`；`preset SHA-256=20691aa1215c4bd35113e5f98af91a0884f47fe9957b19e1a735bfa7b45ca520`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 文件数 90 → 91（新增本文档）；`scratch/r22/audit-release-final.log`。 |
 | `check:version` 输出 | 与基线逐字节相同：`Application version 6.2.1 is consistent; package.json is authoritative. Analysis 2.2.0 (ecolab-research-analysis-v2); core 2.0.0; model 1.0.0.` |
 | `check:syntax` 输出 | `Syntax check passed for 228 JavaScript files.`（基线 225 + 新增 3 个测试文件）；失败 fixture 退出码 1、stderr 含 `src/bad.js` 与 `SyntaxError`。 |
 | 新增测试单跑 | 4 项全部通过（`node --test scripts/tests/r22-*.test.js`）。 |
-| `npm test`（Node 20.19.0） | **983 pass / 0 fail / 2 skipped**（985 tests，866.27 s / 14m26s，负载 150–200；`~/.capy/work/r22/npm-test.log`；基线 979 passed + 2 skipped + 新增 4 项）。 |
-| `pytest validation -q` | **261 passed in 392.74s**（6m32s，负载 150–186；`~/.capy/work/r22/pytest.log`）。 |
-| `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`；`~/.capy/work/r22/paper-number-check.log`）。 |
+| `npm test`（Node 20.19.0） | **983 pass / 0 fail / 2 skipped**（985 tests，866.27 s / 14m26s，负载 150–200；`scratch/r22/npm-test.log`；基线 979 passed + 2 skipped + 新增 4 项）。 |
+| `pytest validation -q` | **261 passed in 392.74s**（6m32s，负载 150–186；`scratch/r22/pytest.log`）。 |
+| `paper_number_check.py --root scratch/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`；`scratch/r22/paper-number-check.log`）。 |
 | `check:reproducible` | `Two clean temporary builds are byte-for-byte reproducible across 180 files.` |
 | 红线核对 | 提交 `9317335` 仅含 7 个 `scripts/` 文件、3 个 `scripts/tests/r22-*.test.js` 与 `docs/archive/rounds/R22-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`package.json`、既有测试零改动；无新依赖；未 push；工作树干净。 |
 
@@ -195,10 +195,10 @@ npm test
 
 # Python 验证与论文数字门禁
 /opt/anaconda3/bin/python3.12 -m pytest validation -q
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
 
-# 基准（3 次中位；脚本见 ~/.capy/work/r22/bench.sh 与 paired.sh）
-bash ~/.capy/work/r22/bench.sh after /Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r22
+# 基准（3 次中位；脚本见 scratch/r22/bench.sh 与 paired.sh）
+bash scratch/r22/bench.sh after /Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r22
 ```
 
 ---
@@ -208,5 +208,4 @@ bash ~/.capy/work/r22/bench.sh after /Volumes/ボリューム/github任务/ecola
 - 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r22`（分支 `r22-script-perf`，基于 `main @ cbd94d2`；本地提交 `9317335`，未 push；工作树干净）。
 - 改动文件：`scripts/check-syntax.js`、`scripts/build-core.js`、`scripts/build-web.js`、`scripts/audit-release.js`、`scripts/check-version.js`、`scripts/check-reproducible-build.js`、`scripts/lib/release-utils.js`；新增 `scripts/tests/r22-check-syntax.test.js`、`scripts/tests/r22-release-utils.test.js`、`scripts/tests/r22-check-version.test.js`、`docs/archive/rounds/R22-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R22-立项.md`、`R22-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44ER5M4XS9ZF3E66ZPZ33.md`。
-- 基准与日志：`~/.capy/work/r22/`（`baseline/`、`after/`、`paired.tsv`、`paired-load.txt`、`back-to-back/`、`bench.sh`、`paired.sh`、`npm-test.log`、`pytest.log`、`paper-number-check.log`、`audit-release-final.log` 等）。
+- 基准与日志：`scratch/r22/`（`baseline/`、`after/`、`paired.tsv`、`paired-load.txt`、`back-to-back/`、`bench.sh`、`paired.sh`、`npm-test.log`、`pytest.log`、`paper-number-check.log`、`audit-release-final.log` 等）。

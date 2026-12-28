@@ -2,7 +2,7 @@
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序版本不变（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r30`（分支 `r30-app-tests`，基于 `origin/main @ b0554060d34c0f2ca618a7f05d210f6d8a3a73c1`，已用 `git ls-remote origin main` 复验远程 main HEAD 一致）
-输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/R30-立项.md`、`~/.capy/work/r30/gaps.txt`、`~/.capy/work/r30/app-before.lcov`、`~/.capy/work/r30/after-app2.lcov`、`~/.capy/work/r30/after-full.lcov`。
+输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/R30-立项.md`、`scratch/r30/gaps.txt`、`scratch/r30/app-before.lcov`、`scratch/r30/after-app2.lcov`、`scratch/r30/after-full.lcov`。
 范围：只新增测试文件（`src/app/tests/r30-*.test.js` 6 个，共 **56 项**），补 `src/app` 顶层可加载模块与 `src/app/workers` 的边界、错误路径与分支测试；不改 `src/` 实现、不改既有测试文件/阈值/断言、不引入新依赖、不改 `data/`、`paper/`、`index.html`、`schemas/`、`validation/`、不改版本号；不 push。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与版本号；不改 `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`（由 R11/R12 统一同步，避免并行冲突）；不 push。
 
@@ -16,7 +16,7 @@
 | 定向覆盖率（`src/app/tests`，Node 20.19.0） | 改动前（274 tests）：`src/app` 分支 **955/1002 = 95.31%**，`src/app/workers` 分支 **357/418 = 85.41%**。改动后（330 tests，`after-app3.lcov`）：`src/app` 分支 **1329/1346 = 98.74%**，`src/app/workers` 分支 **507/509 = 99.61%**。 |
 | 全量覆盖率（`npm test`，Node 20.19.0） | 基线（`coverage-baseline.json`）：`src/app` 分支 **952/996 = 95.58%**，`src/app/workers` 分支 **361/419 = 86.16%**。本轮全量（1037 tests / 1035 pass / 0 fail / 2 skipped，552.4 s，`after-full.lcov`）：`src/app` 分支 **1330/1347 = 98.74%**，`src/app/workers` 分支 **508/510 = 99.61%**。 |
 | 生产文件口径 | `src/app` 顶层可加载文件：`experiment.js` 97/97、`export.js` 21/21、`i18n.js` 20/20、`persistence.js` 135/135、`course.js` 9/9、`ui-state.js` 26/26、`version.js` 1/1 全部 100%；`catalog-loader.browser.js` 25/26（仅 L78 不可达 `finally` 分支）。`src/app/workers`：`task-protocol.js` 188/188 = 100%（定向 187/187）；`task-client.js` 148/149 = 99.33%（仅 L255 不可达）；`analysis-worker.js` 172/173 = 99.42%（仅 L245 不可达）。 |
-| 契约 | `npm test`（Node 20.19.0，含覆盖率）**1037 tests / 1035 pass / 0 fail / 2 skipped**（552.4 s，exit 0）；`pytest validation -q` **342 passed**（72.27 s）；`paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` 通过；`npm run check:version` 通过；`build:core` + `build:web` + `npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）。应用 `6.2.1`、分析 `2.2.0`、核心 `2.0.0`、模型 `1.0.0` 不变。 |
+| 契约 | `npm test`（Node 20.19.0，含覆盖率）**1037 tests / 1035 pass / 0 fail / 2 skipped**（552.4 s，exit 0）；`pytest validation -q` **342 passed**（72.27 s）；`paper_number_check.py --root scratch/r08/r07-evidence/inspection` 通过；`npm run check:version` 通过；`build:core` + `build:web` + `npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）。应用 `6.2.1`、分析 `2.2.0`、核心 `2.0.0`、模型 `1.0.0` 不变。 |
 | 发现但未修复（记录） | 新测试与复核暴露若干实现边界缺陷与不可达防御分支（见 §三）：`export.js` 的 `csvCell` 对负数值加单引号；`task-client.js` 的 `#pump` 在 `#createWorker` 返回后未复查 `settled` 与 `closed` 的重入缺陷；`task-client.js` 的 `normalizeSubmission` 把 `null` options 归一化为 `{}`，使 L151 的 `options === null` 成为死代码；`analysis-worker.js` 的 `fitOptions` 未调用 `assertJsonSafe`；`persistence.js` 的 `withStorageStatus` 原样 rethrow 非 Error 值。按「只新增测试」约束不改实现，测试不把缺陷写成应然断言。 |
 | 第一轮检查与驳回循环 | 5 条只读线（A1 至 A5）与 4 个独立复核（R1 至 R4）完成。R1 指出 `serializeError({ name: "E", message: 5 })` 断言固定 `[object Object]` 回退，已改为只断言 `name` 与 `typeof message === "string"`；R2 指出负数值 CSV 断言固定实现缺陷，已改为正数并记录缺陷；R2 与 R4 指出 `globalThis.self` 恢复未包 `try/finally`、测试名与内容不符、下载测试真实计时等待，已修正；R3 指出 persistence 测试 `error === null` 断言与真实 10ms 计时，已改为只断言拒绝并捕获定时器。 |
 
@@ -99,11 +99,11 @@ catalog loader 的 HTTP 错误、content-length 过大、text 过大、JSON 解�
 | --- | --- | --- |
 | 新增测试单跑（Node 20.19.0） | 56 passed（0 failed） | `node --test src/app/tests/r30-*.test.js` |
 | 定向覆盖率（`src/app/tests`，Node 20.19.0） | 330 tests，exit 0（18.3 s） | `after-app3.lcov`：`src/app` 1329/1346 = 98.74%，`src/app/workers` 507/509 = 99.61% |
-| `npm test`（Node 20.19.0，`run_locked.py` 串行，含覆盖率） | **1037 tests / 1035 pass / 0 fail / 2 skipped**（552.4 s，exit 0） | 日志 `~/.capy/work/r30/npm-test.log`；lcov `after-full.lcov`；基线 979 passed + 2 skipped = 981 tests，新增 56 项 |
-| `pytest validation -q`（Python 3.12） | **342 passed**（72.27 s，exit 0） | 日志 `~/.capy/work/r30/pytest.log`；当前 main（b055406，含 R19）基线为 342 passed |
-| `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` | 通过 | `all manuscript number checks passed` |
+| `npm test`（Node 20.19.0，`run_locked.py` 串行，含覆盖率） | **1037 tests / 1035 pass / 0 fail / 2 skipped**（552.4 s，exit 0） | 日志 `scratch/r30/npm-test.log`；lcov `after-full.lcov`；基线 979 passed + 2 skipped = 981 tests，新增 56 项 |
+| `pytest validation -q`（Python 3.12） | **342 passed**（72.27 s，exit 0） | 日志 `scratch/r30/pytest.log`；当前 main（b055406，含 R19）基线为 342 passed |
+| `paper_number_check.py --root scratch/r08/r07-evidence/inspection` | 通过 | `all manuscript number checks passed` |
 | `npm run check:version` | 通过 | 应用 `6.2.1`、分析 `2.2.0`、核心 `2.0.0`、模型 `1.0.0` |
-| `npm run build:core && npm run build:web` | 通过 | Core 6.2.1 / Web 构建成功；日志 `~/.capy/work/r30/audit-release.log` |
+| `npm run build:core && npm run build:web` | 通过 | Core 6.2.1 / Web 构建成功；日志 `scratch/r30/audit-release.log` |
 | `npm run audit:release` | 通过 | scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；preset=precision |
 
 ---
@@ -142,17 +142,16 @@ catalog loader 的 HTTP 错误、content-length 过大、text 过大、JSON 解�
 - 测试：`worktrees/r30/src/app/tests/r30-worker-client-gaps.test.js`、`r30-worker-protocol-gaps.test.js`、`r30-worker-dispatch-gaps.test.js`、`r30-persistence-gaps.test.js`、`r30-experiment-export-gaps.test.js`、`r30-catalog-i18n-gaps.test.js`。
 - 文档：`worktrees/r30/docs/archive/rounds/R30-optimization.md`。
 - 台账：`00-账本/R30-立项.md`、`00-账本/R30-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XFBYKM9XQ18QZK33AMTP.md`。
 - 本地提交：分支 `r30-app-tests`（未 push）。
 
 ---
 
-## 八、动态工作流与子代理状态
+## 八、动态工作流与并行审查状态
 
 - 5 条只读线（A1 至 A5）：`task-client.js`、`task-protocol.js`、`analysis-worker.js`、`persistence.js` 与 `i18n.js`、`experiment.js` 与 `export.js` 与 `catalog-loader.browser.js` 与 `course.js`。
 - 4 个独立复核（R1 至 R4）：R1 复核 task-client 与 task-protocol 测试；R2 复核 analysis-worker 与 app 模块测试；R3 复核 persistence 测试；R4 红线与交付质量审计。
-- 汇总子代理（S）：已合并 A1 至 A5 与 R1 至 R4 发现，保留 unconfirmed 标记，给出 conclusion、verified、notCovered、options 与 recommendedPlan；其建议的文档数字更新、pytest 与 audit:release 验证、本地提交与台账/报告已由 thread 执行。
-- thread 驳回与修正：见 §一「第一轮检查与驳回循环」。
+- 汇总线（S）：已合并 A1 至 A5 与 R1 至 R4 发现，保留 unconfirmed 标记，给出 conclusion、verified、notCovered、options 与 recommendedPlan；其建议的文档数字更新、pytest 与 audit:release 验证、本地提交与台账/报告已由本轮执行。
+- 本轮驳回与修正：见 §一「第一轮检查与驳回循环」。
 
 ---
 
@@ -166,17 +165,17 @@ export PATH=/Volumes/ボリューム/github任务/ecolab-optimization/tools/node
 node --test src/app/tests/r30-*.test.js
 
 # 定向覆盖率（需先看 uptime，load > 30 等待；用 run_locked.py 串行）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r05-rerun/run_locked.py \
+/opt/anaconda3/bin/python3.12 scratch/r05-rerun/run_locked.py \
   node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=4 \
-  --test-reporter=lcov --test-reporter-destination=/Users/luna/.capy/work/r30/after-app3.lcov \
+  --test-reporter=lcov --test-reporter-destination=scratch/r30/after-app3.lcov \
   src/app/tests
 
 # 全量验证
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r05-rerun/run_locked.py npm test
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r05-rerun/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
+/opt/anaconda3/bin/python3.12 scratch/r05-rerun/run_locked.py npm test
+/opt/anaconda3/bin/python3.12 scratch/r05-rerun/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
 npm run check:version
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r05-rerun/run_locked.py npm run audit:release
+/opt/anaconda3/bin/python3.12 scratch/r05-rerun/run_locked.py npm run audit:release
 ```
 
 ---

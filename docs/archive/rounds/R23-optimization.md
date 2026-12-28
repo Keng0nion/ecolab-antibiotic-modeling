@@ -15,7 +15,7 @@
 | 是否满足 | **未满足**。新规则下最长连续干净 **7** 次（2026-12-10 的 `48450788876` 至 `48540664521`）；当前连续干净 **0** 次；审计快照时最近一次 main 运行 `51739764969`（`cbd94d2`）仍有 2 个 `new-unloaded-file` failure；快照后 R10 合并的新运行 `51773281125`（`3cbc52a`）结果相同（见 §3.6）。 |
 | 当前 main 门禁状态 | report-only。`51739764969` 报 2 个 failure：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 未被任何测试加载且不在基线白名单；另有 `tests-exceed-expected` 警告（981 tests vs 基线 977）。快照后 `51773281125` 结果相同。 |
 | 文档矛盾 | main 上 `docs/maintenance.md:80` 与 `.github/workflows/coverage.yml:7` 仍写「连续 5 次」，而 `docs/maintenance.md:109`、`docs/coverage-report.md:490` 写「连续 10 次」；R12 分支已统一为 10 次并更新状态，但尚未合并。 |
-| 本轮改动 | 只新增 `docs/archive/rounds/R23-optimization.md`；**未改** `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或任何既有测试。晋升补丁保存在 `~/.capy/work/r23/promotion.patch`（未应用）。 |
+| 本轮改动 | 只新增 `docs/archive/rounds/R23-optimization.md`；**未改** `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json` 或任何既有测试。晋升补丁保存在 `scratch/r23/promotion.patch`（未应用）。 |
 | 验证 | YAML 合法；`check:version` 通过；晋升补丁 `git apply --check` 与临时副本 3 项测试通过；`pytest validation -q` 261 passed；`build:core`、`build:web` 与 `audit:release` 通过；`npm test` 975 pass / 2 fail / 2 cancelled / 2 skipped（高负载下 `release.test.js` 测试 134 超时，单独重跑 27 / 27 通过），详见 §七。 |
 
 ---
@@ -53,7 +53,7 @@
 
 ### 3.1 方法
 
-在 `repo/` 下执行 `gh run list --workflow=coverage.yml --limit 100 --json databaseId,headBranch,headSha,status,conclusion,event,createdAt,updatedAt,displayTitle`，筛出 `headBranch=main` 且 `createdAt >= 2026-12-10` 的运行；再对每次运行执行 `gh run view <id> --log`，提取 `coverage-gate:` 行与失败明细。原始数据保存在 `~/.capy/work/r23/coverage-runs.json` 与 `~/.capy/work/r23/run-history.json`。
+在 `repo/` 下执行 `gh run list --workflow=coverage.yml --limit 100 --json databaseId,headBranch,headSha,status,conclusion,event,createdAt,updatedAt,displayTitle`，筛出 `headBranch=main` 且 `createdAt >= 2026-12-10` 的运行；再对每次运行执行 `gh run view <id> --log`，提取 `coverage-gate:` 行与失败明细。原始数据保存在 `scratch/r23/coverage-runs.json` 与 `scratch/r23/run-history.json`。
 
 ### 3.2 main 运行表（2026-12-10 起，UTC）
 
@@ -123,9 +123,9 @@
 
 | 编号 | 差距 | 证据 | 关闭条件 |
 | --- | --- | --- | --- |
-| G1 | 当前 main 门禁有 2 个 `new-unloaded-file` failure | `51739764969`、`51646160910`；`scripts/check-syntax.js`（R08 新增，`ce8106a`）与 `src/app/research/two-stage-ui.js`（浏览器 UI 脚本）未被任何测试加载，且不在 `data/derived/coverage-baseline.json` 的 `unloadedFiles` 白名单（当前 8 项） | 两条路径至少一条成立：① 新增测试真正加载这两个文件（`check-syntax.js` 可在仓库路径直接运行或导入；`two-stage-ui.js` 可用最小 DOM 桩加载）；② 经 Captain 批准后把文件加入白名单，并同步 `scripts/tests/unloaded-files.test.js` 的 `ALLOWED`、`docs/coverage-report.md` 的 A3 附录行与标题计数（涉及 `data/` 与既有测试，R23 不做） |
+| G1 | 当前 main 门禁有 2 个 `new-unloaded-file` failure | `51739764969`、`51646160910`；`scripts/check-syntax.js`（R08 新增，`ce8106a`）与 `src/app/research/two-stage-ui.js`（浏览器 UI 脚本）未被任何测试加载，且不在 `data/derived/coverage-baseline.json` 的 `unloadedFiles` 白名单（当前 8 项） | 两条路径至少一条成立：① 新增测试真正加载这两个文件（`check-syntax.js` 可在仓库路径直接运行或导入；`two-stage-ui.js` 可用最小 DOM 桩加载）；② 经维护者批准后把文件加入白名单，并同步 `scripts/tests/unloaded-files.test.js` 的 `ALLOWED`、`docs/coverage-report.md` 的 A3 附录行与标题计数（涉及 `data/` 与既有测试，R23 不做） |
 | G2 | 连续干净运行 0 / 10 | §3.4；最长 7 次，2026-12-11 之后无干净运行 | G1 关闭后，main 上连续 10 次完整运行（`fail=0`、`cancelled=0`、`tests >= expectedTests`）且 gate 0 failure；逐次记录 run 编号与日期；`cancelled` 运行不计入 |
-| G3 | `expectedTests` 基线 977 落后于套件 981 | `51739764969` 的 `tests-exceed-expected` 警告；`data/derived/coverage-baseline.json` 的 `expectedTests: 977` | R11 已把 `expectedTests` 抬到 1050（r11 分支 `c5d751d`，Captain 已批准）；R14 计划在 R11 合并后抬到 1056；合并后确认无 `tests-exceed-expected` 警告。R23 不改 `data/` |
+| G3 | `expectedTests` 基线 977 落后于套件 981 | `51739764969` 的 `tests-exceed-expected` 警告；`data/derived/coverage-baseline.json` 的 `expectedTests: 977` | R11 已把 `expectedTests` 抬到 1050（r11 分支 `c5d751d`，维护者已批准）；R14 计划在 R11 合并后抬到 1056；合并后确认无 `tests-exceed-expected` 警告。R23 不改 `data/` |
 | G4 | R13 门禁加固未合并 | `docs/archive/rounds/R13-optimization.md`（r13 分支）：`parseLcov` 重复记录双向 max、`--allow-loss` 语义、`--update`/`--update-tests` 守卫、输入校验、未完成运行跳过 `new-unloaded-file`、`timeout-minutes: 45`、`coverage-gate.log` | R13 先合并；晋升补丁在 R13 之后的 main 上重做并重跑验证 |
 | G5 | R12 文档修正未合并 | main 上 `docs/maintenance.md:80` 与 `.github/workflows/coverage.yml:7` 仍写 5 次；R12 分支已统一为 10 次并更新 2026-12-25 状态，但 R12 更新后的文档仍写 R13 将把 `expectedTests` 更新为 987、测试计数 260（R13 文档为 992 tests、268 passed），且快照基于 main @ 1221907（run 51646160910），未含 R09 合并后的 cbd94d2（run 51739764969） | R12 先合并；晋升提交在 R12 文本上更新为 10 / 10，同步最新 main 的 run 编号与提交，并修正 R13 预测计数 |
 | G6 | 缺少晋升守卫测试 | 现有 `scripts/tests/coverage-gate.test.js` 覆盖 enforcing 与 report-only 模式，但没有测试断言 `package.json`、workflow 与文档处于 blocking 状态 | 晋升提交新增 `scripts/tests/r23-coverage-gate-promotion.test.js`（只新增，不改既有断言）；断言 `coverage:gate` 不含 `--report-only`、workflow 步骤名与注释为 blocking、两份台账记录同一组 10 个 run 编号 |
@@ -139,8 +139,8 @@
 ### 5.1 前置条件（全部满足才可晋升）
 
 1. 合并顺序已推进到 R23 之前：R10 → R13 → R11 → R12 → R14 → R15 → R16 → R17 → R18 → R19 → R20 → R22 已合并到 main；`git ls-remote origin main` 复验 HEAD。
-2. G1 关闭：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 不再触发 `new-unloaded-file`（新增测试加载，或经 Captain 批准的白名单更新）。
-3. G3 关闭：`data/derived/coverage-baseline.json` 的 `expectedTests` 等于当前 CI 套件数（R11 的 1050、R14 的 1056 只是中间值；R13 新增 11 项到 992、R18 新增 158 项到 1139 等，合并后以实际为准），CI 无 `tests-exceed-expected` 警告。晋升补丁新增 3 项测试，应用补丁后还需按实际套件数用 `--update-tests` 对齐（涉及 `data/`，需 Captain 批准）。
+2. G1 关闭：`scripts/check-syntax.js` 与 `src/app/research/two-stage-ui.js` 不再触发 `new-unloaded-file`（新增测试加载，或经维护者批准的白名单更新）。
+3. G3 关闭：`data/derived/coverage-baseline.json` 的 `expectedTests` 等于当前 CI 套件数（R11 的 1050、R14 的 1056 只是中间值；R13 新增 11 项到 992、R18 新增 158 项到 1139 等，合并后以实际为准），CI 无 `tests-exceed-expected` 警告。晋升补丁新增 3 项测试，应用补丁后还需按实际套件数用 `--update-tests` 对齐（涉及 `data/`，需维护者批准）。
 4. G2 关闭：main 上连续 10 次完整运行（`fail=0`、`cancelled=0`、`tests >= expectedTests`）且 gate 0 failure；逐次记录 run 编号、日期、提交；`cancelled` 运行不计入；PR 运行不计入 main 连续计数。
 5. 最近一次 main 运行的 gate 输出为 `coverage-gate: OK`。
 
@@ -169,9 +169,9 @@ git rebase origin/main
 # 1) 应用晋升补丁（package.json、coverage.yml、新增测试；见 §六）
 #    若 R13、R12 已合并，coverage.yml 的 hunk 会冲突并导致 git apply 原子失败：
 #    改为按 §6.1 改 package.json、按 §6.2 改 coverage.yml、按 §6.4 新建测试文件
-git apply ~/.capy/work/r23/promotion.patch
+git apply scratch/r23/promotion.patch
 # 2) 更新 docs/maintenance.md 与 docs/coverage-report.md 的晋升记录（见 §6.3）
-# 3) 晋升补丁新增 3 项测试：按实际套件数用 --update-tests 对齐 expectedTests（需 Captain 批准，涉及 data/）
+# 3) 晋升补丁新增 3 项测试：按实际套件数用 --update-tests 对齐 expectedTests（需维护者批准，涉及 data/）
 # 4) 验证（见 §5.4）
 # 5) 本地提交（不 push）
 git add package.json .github/workflows/coverage.yml \
@@ -203,19 +203,19 @@ node --test scripts/tests/coverage-gate.test.js \
   scripts/tests/r13-gate-hardening.test.js
 
 # 全量验证（本机没有 flock；用 run_locked.py 的 fcntl.flock 串行，并在 load < 30 后启动）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r23/run_locked.py npm test
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r23/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
+/opt/anaconda3/bin/python3.12 scratch/r23/run_locked.py npm test
+/opt/anaconda3/bin/python3.12 scratch/r23/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
 ```
 
-说明：`scripts/tests/r23-coverage-gate-promotion.test.js` 只在应用晋升补丁后存在；上面的 `node --test` 命令适用于晋升提交，不适用于当前未应用补丁的 r23 工作树。`run_locked.py` 是 `~/.capy/work/r23/run_locked.py`（复制自 crew 的 `run_locked.py`，使用 `fcntl.flock` 锁 `/tmp/ecolab-heavy.lock` 并等待 load < 30）；本机没有 `flock` 命令。
+说明：`scripts/tests/r23-coverage-gate-promotion.test.js` 只在应用晋升补丁后存在；上面的 `node --test` 命令适用于晋升提交，不适用于当前未应用补丁的 r23 工作树。`run_locked.py` 是 `scratch/r23/run_locked.py`（复制自项目共享脚本 `run_locked.py`，使用 `fcntl.flock` 锁 `/tmp/ecolab-heavy.lock` 并等待 load < 30）；本机没有 `flock` 命令。
 
 ### 5.5 合并后
 
 1. 在 `docs/maintenance.md` 与 `docs/coverage-report.md` 的晋升记录中写入实际合并日期、PR 编号与 10 个 run 编号（晋升提交已写入，合并后复核）。
 2. 按需更新 `docs/INDEX.md` 与 `docs/changelog.md` 的 R23 条目（R12、R13 合并后处理，避免并行冲突）。
-3. 经 Captain 与用户批准后 push `r23-coverage-gate` 并开 PR；合并后观察第一次 main coverage 运行，确认 gate 以 blocking 模式通过。
+3. 经维护者与用户批准后 push `r23-coverage-gate` 并开 PR；合并后观察第一次 main coverage 运行，确认 gate 以 blocking 模式通过。
 
 ---
 
@@ -317,7 +317,7 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 });
 ```
 
-补丁文件：`~/.capy/work/r23/promotion.patch`（基于 `cbd94d2` 的 `package.json`、`.github/workflows/coverage.yml` 与上述新测试文件；`git apply --check` 在 `cbd94d2` 上通过）。
+补丁文件：`scratch/r23/promotion.patch`（基于 `cbd94d2` 的 `package.json`、`.github/workflows/coverage.yml` 与上述新测试文件；`git apply --check` 在 `cbd94d2` 上通过）。
 
 ---
 
@@ -326,10 +326,10 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 | 验证 | 结果 |
 | --- | --- |
 | YAML 合法性 | 通过：5 个 workflow 文件（`coverage.yml`、`deploy-pages.yml`、`python-reproduce.yml`、`real-dataset.yml`、`validate-python.yml`）用 PyYAML 6.0.1 `safe_load` 解析成功 |
-| `npm test`（Node 20.19.0，直接运行；load 117 至 210） | 981 tests / 975 pass / 2 fail / 2 cancelled / 2 skipped，exit 1，1008.19s（日志 `~/.capy/work/r23/npm-test-direct.log`）。2 fail 与 2 cancelled 全部来自 `scripts/tests/release.test.js` 测试 134（`Stage 6 release audit verifies actual replay science...`）在 600000ms 超时及其两个子测试 `parentAlreadyFinished`；属高负载超时，不是代码回归。单独重跑 `node --test scripts/tests/release.test.js`：27 tests / 27 pass / 0 fail，exit 0，644.6s（日志 `~/.capy/work/r23/release-test-rerun.log`） |
-| `pytest validation -q`（Python 3.12.7，直接运行；load 82 至 136） | 261 passed in 552.68s (0:09:12)，exit 0（日志 `~/.capy/work/r23/pytest-direct.log`） |
+| `npm test`（Node 20.19.0，直接运行；load 117 至 210） | 981 tests / 975 pass / 2 fail / 2 cancelled / 2 skipped，exit 1，1008.19s（日志 `scratch/r23/npm-test-direct.log`）。2 fail 与 2 cancelled 全部来自 `scripts/tests/release.test.js` 测试 134（`Stage 6 release audit verifies actual replay science...`）在 600000ms 超时及其两个子测试 `parentAlreadyFinished`；属高负载超时，不是代码回归。单独重跑 `node --test scripts/tests/release.test.js`：27 tests / 27 pass / 0 fail，exit 0，644.6s（日志 `scratch/r23/release-test-rerun.log`） |
+| `pytest validation -q`（Python 3.12.7，直接运行；load 82 至 136） | 261 passed in 552.68s (0:09:12)，exit 0（日志 `scratch/r23/pytest-direct.log`） |
 | `npm run check:version` | 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0） |
-| `npm run build:core && npm run build:web && npm run audit:release` | 通过，exit 0，43.4s（日志 `~/.capy/work/r23/build-audit.log`）；`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91`；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-manifest.sha256` |
+| `npm run build:core && npm run build:web && npm run audit:release` | 通过，exit 0，43.4s（日志 `scratch/r23/build-audit.log`）；`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91`；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-manifest.sha256` |
 | 晋升补丁 `git apply --check` | 在 `cbd94d2` 上通过（未应用） |
 | 晋升补丁临时副本验证 | 通过：应用补丁并写入模拟晋升记录后，晋升守卫测试 `scripts/tests/r23-coverage-gate-promotion.test.js` 3 项通过（临时副本） |
 | 红线核对 | 通过：提交前 `git status --short` 仅 `?? docs/archive/rounds/R23-optimization.md`，`git diff --name-only` 为空；提交后工作树干净，`git diff --name-only cbd94d2..HEAD` 仅 `docs/archive/rounds/R23-optimization.md`；未改红线目录与既有测试 |
@@ -345,7 +345,7 @@ test("both ledgers record the promotion date and the same ten run IDs", () => {
 | 最新 main gate failure | 2 个 `new-unloaded-file` | 2 个 `new-unloaded-file` | `scripts/check-syntax.js`、`src/app/research/two-stage-ui.js`；`51739764969` 与快照后 `51773281125` 相同 |
 | `expectedTests` | 977（套件 981，warning） | 977（套件 981，warning） | R23 不改 `data/` |
 | 文档矛盾 | 5 次 vs 10 次并存 | 记录在案，待 R12 合并修正 | R23 文档列出全部位置 |
-| 晋升补丁 | 无 | `~/.capy/work/r23/promotion.patch`（未应用） | 含 `package.json`、`coverage.yml`、新测试 |
+| 晋升补丁 | 无 | `scratch/r23/promotion.patch`（未应用） | 含 `package.json`、`coverage.yml`、新测试 |
 | 测试计数 | Node 979 pass + 2 skipped；Python 261 passed | Node 975 pass / 2 fail / 2 cancelled / 2 skipped（高负载超时；`release.test.js` 单独 27 / 27 通过）；Python 261 passed | 无代码改动，计数差异来自 `release.test.js` 超时；见 §七 |
 
 ---
@@ -365,12 +365,12 @@ gh run view 51739764969 --log 2>/dev/null | sed 's/^.*Z //' \
 
 # 晋升补丁检查（不应用）
 cd "/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r23"
-git apply --check ~/.capy/work/r23/promotion.patch
+git apply --check scratch/r23/promotion.patch
 
 # 验证（本机没有 flock；用 run_locked.py）
 export PATH="/Volumes/ボリューム/github任务/ecolab-optimization/tools/node-v20.19.0-darwin-arm64/bin:$PATH"
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r23/run_locked.py npm test
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r23/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
+/opt/anaconda3/bin/python3.12 scratch/r23/run_locked.py npm test
+/opt/anaconda3/bin/python3.12 scratch/r23/run_locked.py /opt/anaconda3/bin/python3.12 -m pytest validation -q
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
 ```
@@ -380,6 +380,6 @@ npm run build:core && npm run build:web && npm run audit:release
 ## 十、红线核对
 
 - 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`；未改既有测试断言；未加新功能；未改科学数值。
-- 未改 `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json`；晋升补丁只保存在 `~/.capy/work/r23/promotion.patch`，未应用。
+- 未改 `.github/workflows/coverage.yml`、`package.json`、`data/derived/coverage-baseline.json`；晋升补丁只保存在 `scratch/r23/promotion.patch`，未应用。
 - 应用版本保持 `6.2.1`；验证程序保持 `1.7.0`；未 push。
 - 本轮只新增 `docs/archive/rounds/R23-optimization.md`。

@@ -1,7 +1,7 @@
 # R25：CI 工作流与供应链加固（actions SHA 固定、permissions 最小化、timeout、concurrency、persist-credentials）
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.8.0`（本轮不改版本号）
-输入：`origin/r22-script-perf` @ `3b208c97d06503bae4cc2839cbf4ed5286b58512`（含 R13、R10、R19、R22 等堆叠改动；R25 原基于 `cbd94d2`，按 Captain 指示 rebase 到该分支）、`.github/workflows/` 下 5 个 workflow、7 个第三方 action 的官方 `action.yml` 与 README。
+输入：`origin/r22-script-perf` @ `3b208c97d06503bae4cc2839cbf4ed5286b58512`（含 R13、R10、R19、R22 等堆叠改动；R25 原基于 `cbd94d2`，按维护者指示 rebase 到该分支）、`.github/workflows/` 下 5 个 workflow、7 个第三方 action 的官方 `action.yml` 与 README。
 范围：`.github/workflows/coverage.yml`、`.github/workflows/deploy-pages.yml`、`.github/workflows/python-reproduce.yml`、`.github/workflows/real-dataset.yml`、`.github/workflows/validate-python.yml` 的供应链与权限加固；不改触发条件、不改验证内容、不改科学数值。
 约束：应用版本保持 `6.2.1`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 零改动；不改既有测试阈值/断言；不引入新功能；不 push 到他人分支。
 
@@ -17,7 +17,7 @@
 | concurrency 组 | 原来仅 `deploy-pages.yml` 有 `concurrency: pages`；现 5 个 workflow 均有 workflow 级 concurrency 组：`coverage-${{ github.ref }}`、`python-reproduce-${{ github.ref }}`、`validate-python-${{ github.ref }}` 在 PR 上 `cancel-in-progress: true`、在 main 与 `workflow_dispatch` 上 `false`；`real-dataset-${{ github.ref }}` 与 `pages` 保持 `cancel-in-progress: false`。 |
 | checkout 凭据 | 5 个 workflow 共 **6 个** `actions/checkout` 步骤全部增加 `with: persist-credentials: false`；已核实后续步骤无 `git push`、`gh`、私有仓库拉取或需要认证的 git 操作。 |
 | 语义不变 | 相对 `r22-script-perf` 基线，R25 只增加 SHA 替换、`persist-credentials: false`、`timeout-minutes`、`concurrency` 与 `deploy-pages` 的 job 级 `permissions`；`on:` 触发条件、`paths` 过滤、矩阵、`env`、`run` 脚本、`if` 条件、`continue-on-error`、`shell`、上传路径、artifact 名称、`environment`、`needs`、Node 20.19.0 与 Python 版本声明均保留基线内容。基线已有的 R13/R22 改动（`npm -v`、`coverage-gate.log`、可复现构建校验与 provenance 上传、`ubuntu-24.04`、Python `3.12.7`、`validation/requirements-lock.txt` 安装）全部保留。 |
-| 验证 | 5 个 YAML 均通过 PyYAML 6.0.1 解析；19/19 `uses:` 固定；相对 `r22-script-perf` 的语义核对通过；rebase 后 `pytest validation -q` **351 passed**（74.27 秒，load≈2.87）；按 Captain 指示 rebase 后不跑 `npm test` 与 `audit:release`（由 CI 执行）。rebase 前在 `cbd94d2` 基线上 `check:version`、`build:core`、`build:web`、`audit:release` 均通过（scientific SHA-256 `0d246a8d…` 不变；Markdown 91；Core 7.32 MiB / Web 7.89 MiB）。 |
+| 验证 | 5 个 YAML 均通过 PyYAML 6.0.1 解析；19/19 `uses:` 固定；相对 `r22-script-perf` 的语义核对通过；rebase 后 `pytest validation -q` **351 passed**（74.27 秒，load≈2.87）；按维护者指示 rebase 后不跑 `npm test` 与 `audit:release`（由 CI 执行）。rebase 前在 `cbd94d2` 基线上 `check:version`、`build:core`、`build:web`、`audit:release` 均通过（scientific SHA-256 `0d246a8d…` 不变；Markdown 91；Core 7.32 MiB / Web 7.89 MiB）。 |
 | 红线 | `git diff --name-only origin/r22-script-perf` 仅 `.github/workflows/` 下 5 个文件与新增 `docs/archive/rounds/R25-optimization.md`；R25 未改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`scripts/`、`package.json` 与既有测试（`r22-script-perf` 基线自带改动不计入 R25）；未 push。 |
 | 未落地（记录） | `validate-python.yml` 的 `pip install --upgrade pip` 与 `validation/requirements.txt` 未启用 `--require-hashes`、`validate-python.yml` 的 `python-version: "3.12"` 浮动补丁版本、`validate-python.yml` 的 `pull_request.paths` 未包含 workflow 文件本身、4 个 workflow 仍用 `ubuntu-latest`、GitHub 工作流依赖锁文件（`actions.lock`）方案、Dependabot/定期 SHA 更新；均因会改变运行环境或触发条件，本轮只记录不修改。详见 §十二。 |
 
@@ -111,7 +111,7 @@ jobs:
 | `deploy-pages.yml` | `deploy` | 10 | **15**（R25 提高） | 仅 `deploy-pages` 一步；action 自身 `timeout` 默认 600000 毫秒（10 分钟），job 15 分钟留出排队与收尾余量 |
 | `python-reproduce.yml` | `reproduce` | 20 | **20**（保持） | R22 基线设置；R22 新增 `validation/requirements-lock.txt` 安装、`pip check`、`check_requirements_lock.py --check-installed` 与 `pip freeze`，20 分钟留足余量 |
 | `real-dataset.yml` | `real-dataset` | 40 | **40**（保持） | `docs/maintenance.md` 记录两次 CI 墙钟 11m23s 与 11m58s，40 分钟约 3 倍余量 |
-| `validate-python.yml` | `pytest` | 无（默认 360 分钟） | **40**（R25 新增） | 独立复核子代理核实近 15 次 CI 运行中 pytest job 实测最长 28m02s（run `51767201786`，2026-12-25），另有 27m50s、27m35s、27m26s、26m06s；40 分钟留约 40% 余量。本地 `pytest validation -q` 351 项在 rebase 后实测 74.27 秒（load≈2.87）；R26 立项记录 261 项高负载 718.13 秒（R13 前基线）；CI 使用缩减环境变量 |
+| `validate-python.yml` | `pytest` | 无（默认 360 分钟） | **40**（R25 新增） | 独立复核线核实近 15 次 CI 运行中 pytest job 实测最长 28m02s（run `51767201786`，2026-12-25），另有 27m50s、27m35s、27m26s、26m06s；40 分钟留约 40% 余量。本地 `pytest validation -q` 351 项在 rebase 后实测 74.27 秒（load≈2.87）；R26 立项记录 261 项高负载 718.13 秒（R13 前基线）；CI 使用缩减环境变量 |
 
 说明：`docs/maintenance.md` 第 74、127 行仍写有“没有超时门”或“no timeout gate”的旧表述；R22 已为 6 个 job 设置超时，R25 补齐 `validate-python` 并提高 `deploy deploy` 后该表述已过时，留待后续文档同步（本轮不改共享文档，避免与并行轮次冲突）。
 
@@ -163,13 +163,13 @@ jobs:
 | --- | --- |
 | YAML 解析（`/opt/anaconda3/bin/python3.12`，PyYAML 6.0.1） | 5 个 workflow 全部解析通过；`on` 键在 PyYAML 中解析为布尔 `True`，属 YAML 1.1 正常行为 |
 | `uses:` 固定检查 | 19/19 处均为 `owner/repo@<40位十六进制SHA> # vX`，0 处浮动标签 |
-| 语义 diff 核对（`~/.capy/work/r25/verify_semantics.py`，对比 `origin/r22-script-perf`） | **通过**：`on`、`jobs` 结构、`run` 脚本、`env`、矩阵、`if`、上传路径、`environment`、`needs` 与基线一致；仅新增 SHA 替换、`persist-credentials: false`、`concurrency`、`validate-python` 的 `timeout-minutes: 40`、`deploy deploy` 的 10 → 15 与 `deploy-pages` 的 job 级 `permissions` |
+| 语义 diff 核对（`scratch/r25/verify_semantics.py`，对比 `origin/r22-script-perf`） | **通过**：`on`、`jobs` 结构、`run` 脚本、`env`、矩阵、`if`、上传路径、`environment`、`needs` 与基线一致；仅新增 SHA 替换、`persist-credentials: false`、`concurrency`、`validate-python` 的 `timeout-minutes: 40`、`deploy deploy` 的 10 → 15 与 `deploy-pages` 的 job 级 `permissions` |
 | rebase 后 `pytest validation -q`（Python 3.12.7） | **351 passed**，74.27 秒（load≈2.87；锁内 74.6 秒，rc=0） |
 | rebase 前 `npm run check:version`（Node 20.19.0，`cbd94d2` 基线） | 通过：应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0 |
 | rebase 前 `npm run build:core`、`npm run build:web`（Node 20.19.0，`cbd94d2` 基线） | 通过：Core 6.2.1 与 Browser application 构建成功（实测各约 1 秒） |
 | rebase 前 `npm run audit:release`（Node 20.19.0，`cbd94d2` 基线） | **通过**：`Release audit passed for application 6.2.1.`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；`Markdown files checked: 91.`；Core 7.32 MiB / Web 7.89 MiB；两次实测耗时约 62.6 秒与 56.6 秒 |
-| rebase 后 `npm test`、`npm run audit:release` | 按 Captain 指示不跑（由 CI 执行）；未把未运行的验证写成已完成 |
-| 独立复核 | 4 条只读线（子代理 1 至 4）与 4 个独立复核（子代理 5 至 8）逐条核实；实现 diff 由子代理 9 复核，文档与红线由子代理 10 复核，最终综合由子代理 11 完成；记录保存在 `~/.capy/work/r25/drafts/` 与 `~/.capy/work/r25/reviews/`。复核发现 `validate-python` 原定 30 分钟偏紧（实测最长 28m02s），已提高到 40 分钟并复跑语义检查 |
+| rebase 后 `npm test`、`npm run audit:release` | 按维护者指示不跑（由 CI 执行）；未把未运行的验证写成已完成 |
+| 独立复核 | 4 条只读线（审查线 1 至 4）与 4 个独立复核（审查线 5 至 8）逐条核实；实现 diff 由审查线 9 复核，文档与红线由审查线 10 复核，最终综合由审查线 11 完成；记录保存在 `scratch/r25/drafts/` 与 `scratch/r25/reviews/`。复核发现 `validate-python` 原定 30 分钟偏紧（实测最长 28m02s），已提高到 40 分钟并复跑语义检查 |
 | rebase 冲突处理 | `coverage.yml`、`deploy-pages.yml`、`python-reproduce.yml` 冲突按“保留 `r22-script-perf` 基线改动 + 应用 R25 加固”解决；`real-dataset.yml`、`validate-python.yml` 自动合并；冲突解决后复跑 YAML 解析、固定检查与语义核对 |
 
 ---
@@ -186,7 +186,7 @@ jobs:
 | 其余 4 个 workflow permissions | workflow 级 `contents: read` | 保持 `contents: read` |
 | YAML 合法 | 5/5 | **5/5** |
 | `pytest validation -q` | 基线 351 passed（R13 记录） | **351 passed**（74.27 秒，load≈2.87） |
-| `check:version` / `audit:release` | 基线通过（R13 记录） | rebase 前在 `cbd94d2` 上通过；rebase 后按 Captain 指示未跑（CI 执行） |
+| `check:version` / `audit:release` | 基线通过（R13 记录） | rebase 前在 `cbd94d2` 上通过；rebase 后按维护者指示未跑（CI 执行） |
 | 改动文件 | — | `.github/workflows/` 5 个文件 + `docs/archive/rounds/R25-optimization.md` |
 
 ---
@@ -195,7 +195,7 @@ jobs:
 
 ```bash
 # 环境
-# Node 20.19.0：~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin
+# Node 20.19.0：scratch/r18/node20/node-v20.19.0-darwin-arm64/bin
 # Python 3.12.7：/opt/anaconda3/bin/python3.12（PyYAML 6.0.1）
 
 # YAML 解析与固定检查
@@ -210,14 +210,14 @@ for p in sorted(pathlib.Path('.github/workflows').glob('*.yml')):
 PY
 
 # 语义核对（对比 r22-script-perf 基线）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r25/verify_semantics.py
+/opt/anaconda3/bin/python3.12 scratch/r25/verify_semantics.py
 
-# rebase 后验证（Captain 指定只跑 pytest）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r25/run_with_lock.py \
+# rebase 后验证（维护者指定只跑 pytest）
+/opt/anaconda3/bin/python3.12 scratch/r25/run_with_lock.py \
   /opt/anaconda3/bin/python3.12 -m pytest validation -q
 
 # rebase 前在 cbd94d2 上跑过的版本与发布审计
-export PATH="$HOME/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH"
+export PATH="scratch/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH"
 npm run check:version
 npm run build:core
 npm run build:web
@@ -236,8 +236,7 @@ git diff --name-only origin/r22-script-perf
 - Workflow 改动：`.github/workflows/coverage.yml`、`.github/workflows/deploy-pages.yml`、`.github/workflows/python-reproduce.yml`、`.github/workflows/real-dataset.yml`、`.github/workflows/validate-python.yml`。
 - 文档：`docs/archive/rounds/R25-optimization.md`（本文件）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R25-立项.md`、`R25-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FHEMMT58V8N1DVTK1YC.md`。
-- 调研与复核记录：`~/.capy/work/r25/`（`draft/`、`drafts/lineA.json` 至 `lineD.json`、`reviews/reviewA.json` 至 `reviewD.json`、`reviews/review-impl.json`、`reviews/review-docs.json`、`transform.py`、`transform2.py`、`verify_semantics.py`、`run_with_lock.py` 等）。
+- 调研与复核记录：`scratch/r25/`（`draft/`、`drafts/lineA.json` 至 `lineD.json`、`reviews/reviewA.json` 至 `reviewD.json`、`reviews/review-impl.json`、`reviews/review-docs.json`、`transform.py`、`transform2.py`、`verify_semantics.py`、`run_with_lock.py` 等）。
 
 ---
 
@@ -248,7 +247,7 @@ git diff --name-only origin/r22-script-perf
 - `00-账本/R25-立项.md` 初稿中 `coverage.yml` 的 `setup-node` 行号写作 126（实际 125）、`deploy-pages.yml` 的 `setup-node` 行号写作 27（实际 26），已在立项台账中更正。
 - 独立复核发现 `validate-python.yml` 原定 `timeout-minutes: 30` 相对实测最长 28m02s 偏紧，已提高到 40 分钟；rebase 后保持 40。
 - 独立复核指出 `release.test.js` 的“355 秒”无本地记录依据，已改为 R08 记录的 460.4 秒与 R26 立项记录的 574.0 秒（单项 505.8 秒）。
-- 计划变更：R25 原基于 `cbd94d2` 完成并提交 `0681b88` + `65664b8`；按 Captain 指示改为独立栈 B，rebase 到 `origin/r22-script-perf` @ `3b208c9`，冲突解决保留 R22 的 `timeout-minutes`、`ubuntu-24.04`、Python `3.12.7`、`requirements-lock.txt`、可复现构建与 provenance 上传，并叠加 R25 加固；rebase 后提交为 `904f862` + `9f65179` + 文档修订提交。
+- 计划变更：R25 原基于 `cbd94d2` 完成并提交 `0681b88` + `65664b8`；按维护者指示改为独立栈 B，rebase 到 `origin/r22-script-perf` @ `3b208c9`，冲突解决保留 R22 的 `timeout-minutes`、`ubuntu-24.04`、Python `3.12.7`、`requirements-lock.txt`、可复现构建与 provenance 上传，并叠加 R25 加固；rebase 后提交为 `904f862` + `9f65179` + 文档修订提交。
 
 ---
 

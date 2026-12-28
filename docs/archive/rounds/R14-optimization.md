@@ -16,7 +16,7 @@
 | C benchmark 等号选项 | 7 个 benchmark 脚本的本地 `optionValue` 同时支持 `--name value` 与 `--name=value`；空值/缺值/值以 `--` 开头抛 `${name} requires a value.`；默认值、数值校验与默认输出不变。 |
 | D `serve-static.js` 符号链接逃逸 | `root` 取 `realRoot = await realpath(root)`；`safePath` 对存在路径 `realpath` 并校验仍在 `realRoot` 内；目录 `index.html` 再次校验；逃逸返回 400 `Invalid path`，缺失文件仍 404；root 内符号链接仍可服务。 |
 | E `k_shot_prediction.py` spread 测试集污染 | `select(..., "spread")` 的 `test` 按未选中的整数下标取 `unit_ids`，`train`/`test` 不交且并集完整；`k <= 0` 或空输入不再除零；`selection="first"` 默认路径不变；R11 测试 `train == ["b","d"]` 仍成立。 |
-| F `coverage-gate.js` 核对 | R13 分支（已 rebase 到 main，`9c9224b`）已修 R11 §五 的 `end_of_record` 永不匹配与 `--allow-loss`/`--update-tests` 组合守卫；R13 的 21 + 6 项测试通过。R13 未覆盖的剩余问题（`parseLcov` 去重键未归一化、`--lcov`/`--tests-report`/`--baseline` 目录/不可读路径未捕获）已复现并记录（§二 F），因 R13 未合并且改动区域重叠，本轮不重复修改 `coverage-gate.js`；R11 与 R13 测试在 `--allow-loss=0` 上存在冲突，记录给 Captain 协调。 |
+| F `coverage-gate.js` 核对 | R13 分支（已 rebase 到 main，`9c9224b`）已修 R11 §五 的 `end_of_record` 永不匹配与 `--allow-loss`/`--update-tests` 组合守卫；R13 的 21 + 6 项测试通过。R13 未覆盖的剩余问题（`parseLcov` 去重键未归一化、`--lcov`/`--tests-report`/`--baseline` 目录/不可读路径未捕获）已复现并记录（§二 F），因 R13 未合并且改动区域重叠，本轮不重复修改 `coverage-gate.js`；R11 与 R13 测试在 `--allow-loss=0` 上存在冲突，记录给维护者协调。 |
 | G 版本与文档 | `validation/__init__.py` `__version__` `1.7.0 → 1.9.0`；新增本文档；`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 由 R12 统一同步（R14 提供要点）。 |
 | 测试 | 新增 `scripts/tests/r14-script-fixes.test.js` **6 项**（只新增）与 `validation/tests/test_r14_script_fixes.py` **5 项**（只新增）；既有测试文件零改动。 |
 | 版本契约 | 应用版本保持 `6.2.1`；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`/`dist/web` SHA-256 清单与 scientific SHA-256 `0d246a8d…` 不变。 |
@@ -73,7 +73,7 @@
 - **证据（R11 §五 #7）**：`select(unit_ids, k, mode)` 的 `chosen` 是整数下标集合，`test = [unit_id for unit_id in unit_ids if unit_id not in chosen]` 用字符串 id 与整数集合比较，`test` 恒等于全部 `unit_ids`（训练曲线留在测试集）。
 - **复现**：`select(["a","b","c","d","e"], 2, "spread")` 返回 `(["b","d"], ["a","b","c","d","e"])`；期望 `test == ["a","c","e"]`。
 - **修复**：`test = [unit_ids[index] for index in range(len(unit_ids)) if index not in chosen]`；`k <= 0 or not unit_ids` 返回 `([], list(unit_ids))`，避免 `len(unit_ids) / k` 除零。
-- **影响面**：`selection="first"` 的 headline 路径不变；R11 测试 `train == ["b","d"]` 仍成立；`data/derived/accuracy-k-shot.json` 不重生成（`data/` 红线），其 `robustness` 段仍为旧 spread 结果，待 Captain 批准后重算并更新 `accuracy-baseline.json`；`accuracy-baseline.test.js` 比较的是已提交 artifact 与 baseline，仍通过。
+- **影响面**：`selection="first"` 的 headline 路径不变；R11 测试 `train == ["b","d"]` 仍成立；`data/derived/accuracy-k-shot.json` 不重生成（`data/` 红线），其 `robustness` 段仍为旧 spread 结果，待维护者批准后重算并更新 `accuracy-baseline.json`；`accuracy-baseline.test.js` 比较的是已提交 artifact 与 baseline，仍通过。
 - **回归测试**：`validation/tests/test_r14_script_fixes.py` 5 项（spread 分区、其他尺寸、k=0/空输入、first 不变、版本 1.9.0）。
 
 ### F. `scripts/coverage-gate.js` 核对与剩余问题
@@ -85,7 +85,7 @@
   3. `--update` 不校验 `jitter`/`margin`：`--update --jitter abc` 写 `jitter: null`，`--margin -1` 写 `-1`；report 路径才校验非负，坏基线后续会 exit 2 或 null 静默回退 0。
   4. `parseTestSummary` 缺失 `fail`/`cancelled` 时按 0 处理：仅含 `ℹ tests 725 / ℹ pass 725` 的 report 可被 `--update-tests` 当作完整运行记录并写入 `expectedTests 725`。
   - 未在 R14 落地原因：R13 尚未合并，且上述问题与 R13 的 `parseLcov`/`main()` 改动区域重叠；在 main-based `r14-fixes` 上重复修改会与 R13 冲突。建议 R13 合并后由 R15 或 R13 后续提交处理。
-- **跨轮测试冲突（记录，不改任何一方测试）**：R11 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 并记录零损失 allowance；R13 `r13-gate-hardening.test.js` 期望 exit 2（`no branch hits were lost`）。此外 R11 的删除文件测试 deepEqual `lossAllowances[1]` 不含 `directories` 键，而 R13 在 allowance 中新增 `"directories": []`，即使 exit 0 也会失败。两者基于同一 main 基线，合并时需 Captain 协调；R14 不依赖该行为。
+- **跨轮测试冲突（记录，不改任何一方测试）**：R11 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 并记录零损失 allowance；R13 `r13-gate-hardening.test.js` 期望 exit 2（`no branch hits were lost`）。此外 R11 的删除文件测试 deepEqual `lossAllowances[1]` 不含 `directories` 键，而 R13 在 allowance 中新增 `"directories": []`，即使 exit 0 也会失败。两者基于同一 main 基线，合并时需维护者协调；R14 不依赖该行为。
 - **R13 同类 isMain**：R13 `coverage-gate.js:882` 仍为 `path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)`，符号链接调用静默 exit 0；与 R14 的 3 个脚本同类，留给 R13 后续或 R15。
 
 ### G. 版本与文档
@@ -98,12 +98,12 @@
 
 ## 三、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **985 pass / 0 fail / 2 skipped**（987 tests；745.1 s / 12m25s；起始负载 9.16，结束负载 24.14；`~/.capy/work/r14/after-npm-test.log`）。基线 979 pass + 2 skipped（981 tests）；新增 6 项 JS 测试。
-- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **266 passed**（197.59 s / 3m17s；起始负载 23.73，结束负载 13.67；`~/.capy/work/r14/after-pytest.log`）。基线 261 passed（R09 后）；新增 5 项 Python 测试。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **985 pass / 0 fail / 2 skipped**（987 tests；745.1 s / 12m25s；起始负载 9.16，结束负载 24.14；`scratch/r14/after-npm-test.log`）。基线 979 pass + 2 skipped（981 tests）；新增 6 项 JS 测试。
+- **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **266 passed**（197.59 s / 3m17s；起始负载 23.73，结束负载 13.67；`scratch/r14/after-pytest.log`）。基线 261 passed（R09 后）；新增 5 项 Python 测试。
 - 新增测试单独运行：`node --test scripts/tests/r14-script-fixes.test.js` → **6 pass / 0 fail**（2.8 s）；`pytest validation/tests/test_r14_script_fixes.py -q` → **5 passed**（0.06 s）。
 - R11 兼容性（从 R11 分支 `133f356`（含 `dfdde66` 测试提交）提取测试到临时文件运行，不改既有测试）：`r11-coverage-gate.test.js` **14 pass**；`r11-scripts-contract.test.js` 的 xlsx/licence/serve-static **8 pass**（14 skipped by pattern）；`r11-benchmarks.test.js` 的 benchmark CLI + deposit-structure CLI **3 pass**（11 skipped by pattern）；`test_r11_accuracy_properties.py -k k_shot` **4 passed**（17 deselected）。
 - R13 核对（在 `worktrees/r13` @ `9c9224b` 运行）：`coverage-gate.test.js` + `r13-gate-hardening.test.js` → **27 pass / 0 fail**（21 + 6）。
-- `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`；`after-paper-check.log`）。
+- `paper_number_check.py --root scratch/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`；`after-paper-check.log`）。
 - `npm run check:version` → 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0；`after-check-version.log`）。
 - `npm run check:syntax` → 通过（226 个 JS 文件；`after-check-syntax.log`）。
 - `npm run build:core && npm run build:web && npm run audit:release` → 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件；Core 7.32 MiB / Web 7.89 MiB；`dist/core` 73 文件 / 7,679,483 B、`dist/web` 107 文件 / 8,275,190 B，与 R11/R13 基线一致；`after-build.log`、`after-audit-release.log`）。
@@ -136,21 +136,21 @@
 - `git diff --name-only`：仅 `scripts/`（12 文件）、`validation/__init__.py`、`validation/accuracy/k_shot_prediction.py`、新增 `docs/archive/rounds/R14-optimization.md`、`scripts/tests/r14-script-fixes.test.js`、`validation/tests/test_r14_script_fixes.py`；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动。
 - 既有测试文件零改动（只新增 2 个测试文件）；未改既有测试阈值/断言。
 - 应用版本 6.2.1 不变；验证程序 1.9.0；`dist/core`/`dist/web` 哈希与 scientific SHA-256 不变。
-- 未安装软件；未 push；本地分支 `r14-fixes` 待 Captain 批准。
-- 3 个只读子代理（A/B/C）已创建；A 完成复现核对，B/C 仍在运行/等待；A 的发现已并入本文档 §二 F。
+- 未安装软件；未 push；本地分支 `r14-fixes` 待维护者批准。
+- 3 条只读审查线（A/B/C）已创建；A 完成复现核对，B/C 仍在运行/等待；A 的发现已并入本文档 §二 F。
 
 ---
 
 ## 六、风险与后续
 
 1. **R13 尚未合并**：R14 基于 main `cbd94d2`，未包含 R13 的 `coverage-gate.js` 修复；R13 合并后 R14 需 rebase（R14 只改 `scripts/`、`validation/`、`docs/`，与 R13 的 `coverage-gate.js` 无重叠；若后续在 R13 上补 coverage-gate 剩余问题，需在 R13 合并后处理）。
-2. **R11/R13 `--allow-loss=0` 测试冲突**：R11 期望 exit 0 并记录零损失 allowance，R13 期望 exit 2（`no branch hits were lost`）；R14 不改任何一方测试，需 Captain 协调。
+2. **R11/R13 `--allow-loss=0` 测试冲突**：R11 期望 exit 0 并记录零损失 allowance，R13 期望 exit 2（`no branch hits were lost`）；R14 不改任何一方测试，需维护者协调。
 3. **R10 版本 1.8.0**：R14 已升 `1.9.0`；合并顺序 R10 → R14，或 R14 rebase 后保持 `1.9.0`。
-4. **k-shot robustness artifact**：`data/derived/accuracy-k-shot.json` 的 `robustness` 段仍为旧 spread 结果（train/test 重叠）；R14 按 `data/` 红线不重生成；需 Captain/用户批准后重算并更新 `data/derived/accuracy-baseline.json`。
+4. **k-shot robustness artifact**：`data/derived/accuracy-k-shot.json` 的 `robustness` 段仍为旧 spread 结果（train/test 重叠）；R14 按 `data/` 红线不重生成；需维护者/用户批准后重算并更新 `data/derived/accuracy-baseline.json`。
 5. **xlsx-reader 下游**：修复后缺失单元格行会被跳过；若重跑 `build-cross-condition-panel.js`/`extract-figshare-bw25113.js`/`validate-bw25113-expanded.js`，行数可能变化；本轮未重生成 `data/`，现有测试通过。
 6. **R12 文档同步**：`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 仍写 `1.7.0`；R14 未改（R12 认领），需 R12 同步 `1.9.0` 与 R14 要点。
 7. **设备负载**：`npm test` 745.1 s（起始负载 9.16，期间峰值 ~155，结束 24.14）；耗时仅参考，通过计数与逐字节一致性是契约。
-8. **子代理**：A 完成；B 完成（发现已并入本文档）；C 因组织并发池排队/等待中；若未完成，报告注明。
+8. **并行审查**：A 完成；B 完成（发现已并入本文档）；C 因组织并发池排队/等待中；若未完成，报告注明。
 9. **coverage baseline expectedTests**：main 基线 977，R11 待合并分支 1050；R14 新增 6 项 JS 测试，CI coverage gate 会报 `tests-exceed-expected` 警告（非失败）；R11 合并后预计约 1056，需一次获批的 `--update-tests` 提交（`data/` 红线）。
 10. **k-shot roadmap 文档**：`docs/accuracy-roadmap.md` §2.2 引用旧 spread 数值（如 0.007681/0.004856/0.004626）与排序表述；重算 `accuracy-k-shot.json` 后需同步；`paper/` 未检出 k-shot robustness 数值（grep 无匹配），论文结论暂不受影响。
 11. **release-utils `--json-out=` 空值**：`resolveFileOption` 对 `--json-out=` 返回 `""` 并解析到项目根目录，最终写文件 EISDIR；R14 未改 `release-utils.js`（影响所有脚本，建议单独评估）。

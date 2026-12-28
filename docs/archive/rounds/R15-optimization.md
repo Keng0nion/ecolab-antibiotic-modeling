@@ -70,7 +70,7 @@
 
 ## 三、覆盖率、宽度与耗时证据
 
-> 800 数据集结果由 B 原型对比脚本（`~/.capy/work/r15/B/run_experiments.py`，与生产 `tobit_slope`/`stage_one` 公式一致）产出；A 的生产 `r07_tobit_lod.py --include-hc3` 基线复现了 R09 的 `adaptive-eb` 逐 m F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406、联合 0.7375/0.7063/0.6000/0.5500/0.5625、HC3 0.9812/0.9688/0.9453/0.9500/0.9500、HC3 联合 0.9438/0.9125/0.8125/0.8250/0.8062，与原型 `observed` 逐项一致（见 §三.D）。
+> 800 数据集结果由 B 原型对比脚本（`scratch/r15/B/run_experiments.py`，与生产 `tobit_slope`/`stage_one` 公式一致）产出；A 的生产 `r07_tobit_lod.py --include-hc3` 基线复现了 R09 的 `adaptive-eb` 逐 m F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406、联合 0.7375/0.7063/0.6000/0.5500/0.5625、HC3 0.9812/0.9688/0.9453/0.9500/0.9500、HC3 联合 0.9438/0.9125/0.8125/0.8250/0.8062，与原型 `observed` 逐项一致（见 §三.D）。
 
 ### A 主设计
 
@@ -140,7 +140,7 @@
 
 ### D 生产 CLI 复现
 
-- A 的生产 `r07_tobit_lod.py --replicates 20 --workers 3 --include-hc3 --out ~/.capy/work/r15/A/baseline` 输出 `adaptive-eb` 逐 m F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 0.8609）、联合 0.7375/0.7063/0.6000/0.5500/0.5625（总体 0.6312）、HC3 0.9812/0.9688/0.9453/0.9500/0.9500（总体 0.9591）、HC3 联合 0.9438/0.9125/0.8125/0.8250/0.8062（总体 0.8600），与 R09 文档和 B 原型 `observed` 逐项一致。
+- A 的生产 `r07_tobit_lod.py --replicates 20 --workers 3 --include-hc3 --out scratch/r15/A/baseline` 输出 `adaptive-eb` 逐 m F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 0.8609）、联合 0.7375/0.7063/0.6000/0.5500/0.5625（总体 0.6312）、HC3 0.9812/0.9688/0.9453/0.9500/0.9500（总体 0.9591）、HC3 联合 0.9438/0.9125/0.8125/0.8250/0.8062（总体 0.8600），与 R09 文档和 B 原型 `observed` 逐项一致。
 - 生产 CLI 候选复现：`r07_tobit_lod.py --replicates 2 --workers 2 --methods adaptive-eb --tobit-se observed --tobit-guard drop_sigma_bound_or_high_cens --max-censored-fraction 0.8`（80 数据集，replicates 0–1）用时 338.1 s（共享设备负载波动），逐 m F 覆盖 0.9688/0.9688/0.8906/1.0000/0.9688、联合 0.8750/0.8750/0.8125/1.0000/0.9375、boundary 0.8750/0.5000/0.5000/0.6250/0.4375、rel_rmse 6.1362/8.5538/15.4300/6.4959/9.8455、dropped 9.625/8.0625/8.25/8.0625/7.5625，与 B 原型 `full800/results.csv` 中 `replicate<2` 的候选子集 80/80 行逐项一致（最大差 0.0）。全 800 数据集生产候选未跑（原型 `observed` 已由 A 生产基线逐项复现；候选守卫逻辑与原型逐行一致）。
 
 ---
@@ -190,7 +190,7 @@
 | 联合覆盖 0.86 | 4 个边际 95% 区间未做多重性校正的定义性结果；R06 familywise Scheffé/Bonferroni、R09 HC3+Bonferroni/Scheffé 已提供 | 不是算法失败；本轮不把联合覆盖当唯一目标，报告联合覆盖与宽度 |
 | 默认路径替换为稳健 SE/守卫 | 候选 `drop_sigma_bound_or_high_cens_0.80` 覆盖 0.9597、宽度中位数 1.06×/p90 4.12×（80 子集）、丢弃 8.24 组 | 改变默认 Tobit 行为/估计对象与论文数值；本轮只做 opt-in，默认与论文数值不变 |
 
-> 预研 scratch 复核（Captain 2026-12-25）：`drop_sigma_bound_or_high_cens_0.8` 0.9597/0.8800 与本轮完全一致；另 `drop_n_unc_le2_or_high_cens_0.8` 0.9669/0.9012（n=12.41，改变估计对象）、`sigma_fix_0.02` 0.8969/0.7013（宽度最窄 log 1.187/p90 1.450）、`cens_weight_p1` 0.9056/0.7575、bootstrap 不推荐；均不改变本轮结论。
+> 预研 scratch 复核（维护者 2026-12-25）：`drop_sigma_bound_or_high_cens_0.8` 0.9597/0.8800 与本轮完全一致；另 `drop_n_unc_le2_or_high_cens_0.8` 0.9669/0.9012（n=12.41，改变估计对象）、`sigma_fix_0.02` 0.8969/0.7013（宽度最窄 log 1.187/p90 1.450）、`cens_weight_p1` 0.9056/0.7575、bootstrap 不推荐；均不改变本轮结论。
 
 ---
 
@@ -212,12 +212,12 @@
 
 ## 七、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次测试；本轮未改 JS；rebase 后按 Captain 指示只跑 pytest，`npm test` / `audit:release` 由 CI 运行（`check:version` 通过；R10 合并后曾通过：979/2 skipped、Markdown 92、scientific SHA-256 不变）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次测试；本轮未改 JS；rebase 后按维护者指示只跑 pytest，`npm test` / `audit:release` 由 CI 运行（`check:version` 通过；R10 合并后曾通过：979/2 skipped、Markdown 92、scientific SHA-256 不变）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **669 passed**（main 基线 645 + R15 新增 24；rebase 后耗时 80.97 s，`pytest-main-a3c37de.log`；r14-fixes 上 449 passed / 75.60 s；R10 合并后 314 passed / 267.50 s）；`pytest validation/tests/test_r15_optimization.py -q` → 24 passed（rebase 前 30.07 s；rebase 后全量 669 passed 已含）。
 - **论文数值门禁**：`python validation/paper_number_check.py --root <R07 报告证据包 inspection>` → 通过（exit 0）。
-- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r15/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `tobit_slope`/`stage_one(censoring='tobit')`/`analyze(censoring='tobit')` 无新键、数值与 `~/.capy/work/r15/baseline-tobit/` 一致（main `a3c37de` 上重跑：`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）。
+- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `scratch/r15/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `tobit_slope`/`stage_one(censoring='tobit')`/`analyze(censoring='tobit')` 无新键、数值与 `scratch/r15/baseline-tobit/` 一致（main `a3c37de` 上重跑：`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）。
 - **红线核对**：`git diff --name-only origin/main`（`a3c37de`）仅 9 个 R15 文件，无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/foerster-2016-timekill-v1/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；`validation/__init__.py` 1.9.0（R14 已升，R15 保持）。
-- **rebase 后复验**：rebase 到 main（`a3c37de`）后按 Captain 指示只跑 `pytest validation -q`：**669 passed**（80.97 s，`pytest-main-a3c37de.log`）；R24 兼容修复保留（`trial` 默认路径不再向 `stage_one` 传额外 kwargs，见 §六.11）；CLI 五方法 JSON 与默认 Tobit 输出与基线 `cmp` 全 IDENTICAL（`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）；`paper_number_check.py` 通过；`check:version` 通过；`npm test` / `audit:release` 由 CI 运行。
+- **rebase 后复验**：rebase 到 main（`a3c37de`）后按维护者指示只跑 `pytest validation -q`：**669 passed**（80.97 s，`pytest-main-a3c37de.log`）；R24 兼容修复保留（`trial` 默认路径不再向 `stage_one` 传额外 kwargs，见 §六.11）；CLI 五方法 JSON 与默认 Tobit 输出与基线 `cmp` 全 IDENTICAL（`after-main-a3c37de-cli/`、`after-main-a3c37de-tobit/`）；`paper_number_check.py` 通过；`check:version` 通过；`npm test` / `audit:release` 由 CI 运行。
 
 ---
 
@@ -231,8 +231,8 @@
 | `pytest validation/tests/test_r15_optimization.py -q` | — | 24 passed（30.07 s，rebase 前） | 新增测试文件 |
 | `npm test`（Node 20.19.0） | main 已含 R11/R13/R14 与 R18/R20/R29/R30/R31 等合并轮次测试 | 未改 JS；rebase 后由 CI 运行 | 测试计数契约不变；本轮只改 Python/文档 |
 | `paper_number_check.py --root <R07 报告证据包>` | 通过（exit 0） | 通过（exit 0） | 期望值/证据未改 |
-| CLI 五方法 JSON | 基线 `~/.capy/work/r15/baseline-cli/` | 全部 IDENTICAL | `cmp` 逐字节 |
-| 默认 Tobit 输出 | 基线 `~/.capy/work/r15/baseline-tobit/` | 一致 | `tobit_slope`/`stage_one`/`analyze` 无新键 |
+| CLI 五方法 JSON | 基线 `scratch/r15/baseline-cli/` | 全部 IDENTICAL | `cmp` 逐字节 |
+| 默认 Tobit 输出 | 基线 `scratch/r15/baseline-tobit/` | 一致 | `tobit_slope`/`stage_one`/`analyze` 无新键 |
 | Tobit LOD 覆盖率模拟（seed 20261226，20 重复，800 数据集，adaptive-eb；B 原型） | F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 0.8609）；联合 0.6312 | 候选 `drop_sigma_bound_or_high_cens_0.80`：F 0.9688/0.9391/0.9500/0.9719/0.9688（总体 0.9597）；联合 0.8800；宽度中位数 1.060、p90 4.124（80 子集）；耗时 0.671 s/数据集 | 同一 800 数据集；对照 R09 HC3 0.9591/0.8600 |
 | `dist/core` / `dist/web` | 7,679,483 B / 73 文件；8,275,190 B / 107 文件 | 不变（未改 `src/`/`data/`；`audit:release` 通过） | 发布哈希不变 |
 | 新增测试数 | 0 | 24 | `validation/tests/test_r15_optimization.py` |
@@ -271,12 +271,12 @@ done
 
 # Tobit LOD 覆盖率（基线 800 数据集；默认输出与 R09 一致）
 /opt/anaconda3/bin/python3.12 validation/research_replication/r07_tobit_lod.py \
-  --replicates 20 --workers 3 --out ~/.capy/work/r15/after-tobit-default
+  --replicates 20 --workers 3 --out scratch/r15/after-tobit-default
 
 # opt-in 候选对比（推荐候选：默认 observed SE + 守卫）
 /opt/anaconda3/bin/python3.12 validation/research_replication/r07_tobit_lod.py \
   --replicates 20 --workers 3 --tobit-se observed --tobit-guard drop_sigma_bound_or_high_cens \
-  --max-censored-fraction 0.8 --out ~/.capy/work/r15/after-tobit-optin
+  --max-censored-fraction 0.8 --out scratch/r15/after-tobit-optin
 ```
 
 ---
@@ -285,5 +285,4 @@ done
 
 - 源码树（分支 `r15-tobit-se`，基于 main @ `a3c37de`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r15_optimization.py`、`docs/archive/rounds/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`（`validation/__init__.py` 保持 1.9.0，未改）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R15-立项.md`、`R15-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAB378HQ03BV4A63X55C.md`。
-- 基准/证据日志：`~/.capy/work/r15/`（`baseline-cli/`、`baseline-tobit/`、`A/`、`B/`、`C/`、`D/`、`main/` 等）。
+- 基准/证据日志：`scratch/r15/`（`baseline-cli/`、`baseline-tobit/`、`A/`、`B/`、`C/`、`D/`、`main/` 等）。

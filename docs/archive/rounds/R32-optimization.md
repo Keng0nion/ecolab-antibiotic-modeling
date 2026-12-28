@@ -13,7 +13,7 @@
 | 覆盖率（`pycover.py`，`validation/accuracy/` 17 文件 4516 可执行行） | R11 基线 **1669/4516 = 36.96%**；R32 新测试单独 **4339/4516 = 96.08%**；R11 + R32 合并（120 项）**4504/4516 = 99.73%**；R11 + R24 accuracy + R32 合并 **4504/4516 = 99.73%** |
 | 残余未覆盖 | 12 行：9 个 `if __name__ == "__main__"` 入口行（`shared_n0_rng.py:131`、`od_range_check.py:139`、`inventory_rounds.py:147`、`k_shot_prediction.py:485`、`ridge_profile.py:191`、`peak_decline.py:199`、`builtin_generalisation.py:260`、`composition_parameter_model.py:766`、`shape_models.py:616`）与 3 个不可达行（`composition_parameter_model.py:306`、`k_shot_prediction.py:139` 与 `244`） |
 | 全量 Python 测试 | `pytest validation -q` **441 passed**（71.87 s；342 既有 + 99 新增） |
-| 论文数值门禁 | `paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` 通过（`all manuscript number checks passed`） |
+| 论文数值门禁 | `paper_number_check.py --root scratch/r08/r07-evidence/inspection` 通过（`all manuscript number checks passed`） |
 | 版本与发布检查 | `npm run check:version` 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件） |
 | 发现但未修复 | 本轮未发现新缺陷；复核确认 R11 §五 与 R24 §四 已记录缺陷仍在，测试未把缺陷写成应然断言（见 §四） |
 
@@ -67,7 +67,7 @@
 | R11 + R32 合并 | 21 + 99 = 120 项 | 4504/4516 | **99.73%** |
 | R11 + R24 accuracy + R32 合并 | 21 + R24 的 3 个 accuracy 文件 + 99 项（临时并入 R24 测试，测后清理） | 4504/4516 | **99.73%** |
 
-> **口径注**：R11 报告与 JSON 记录 `accuracy/*` 1669/4516 = 36.96%（`~/.capy/work/r11/py-coverage-after.json`）；本轮用同一 `pycover.py`（仅标准库 `sys.settrace`，可执行行由 `co_lines()` 推导）在当前 r32 树（main @ b055406）复测，基线一致（`~/.capy/work/r32/baseline-r11-verify.json`）。R32 新测试单独运行 4339/4516 = 96.08%（`~/.capy/work/r32/coverage-r32-alone.json`）；R11 + R32 合并 4504/4516 = 99.73%（`~/.capy/work/r32/coverage-r11-r32.json`）。R24 的 3 个 accuracy 测试文件（`test_r24_accuracy_fit.py`、`test_r24_accuracy_n0.py`、`test_r24_accuracy_misc.py`，位于 `worktrees/r24`，未合并）临时复制到 r32 树与 R11 + R32 合并运行，结果同为 4504/4516 = 99.73%（`~/.capy/work/r32/coverage-r11-r24-r32.json`），测后已删除临时文件；即 R32 已覆盖 R24 accuracy 测试覆盖的全部行，且 R24 accuracy 测试未额外增加命中行。R32 单独运行未覆盖的 177 行主要是 `k_shot_prediction.py` 的拟合与线性代数函数（112 行）与 `shape_models.py` 的 `fit_form` 等（43 行），这些由 R11 测试覆盖；R11 + R32 合并后仅剩 12 行（见 §3.2）。
+> **口径注**：R11 报告与 JSON 记录 `accuracy/*` 1669/4516 = 36.96%（`scratch/r11/py-coverage-after.json`）；本轮用同一 `pycover.py`（仅标准库 `sys.settrace`，可执行行由 `co_lines()` 推导）在当前 r32 树（main @ b055406）复测，基线一致（`scratch/r32/baseline-r11-verify.json`）。R32 新测试单独运行 4339/4516 = 96.08%（`scratch/r32/coverage-r32-alone.json`）；R11 + R32 合并 4504/4516 = 99.73%（`scratch/r32/coverage-r11-r32.json`）。R24 的 3 个 accuracy 测试文件（`test_r24_accuracy_fit.py`、`test_r24_accuracy_n0.py`、`test_r24_accuracy_misc.py`，位于 `worktrees/r24`，未合并）临时复制到 r32 树与 R11 + R32 合并运行，结果同为 4504/4516 = 99.73%（`scratch/r32/coverage-r11-r24-r32.json`），测后已删除临时文件；即 R32 已覆盖 R24 accuracy 测试覆盖的全部行，且 R24 accuracy 测试未额外增加命中行。R32 单独运行未覆盖的 177 行主要是 `k_shot_prediction.py` 的拟合与线性代数函数（112 行）与 `shape_models.py` 的 `fit_form` 等（43 行），这些由 R11 测试覆盖；R11 + R32 合并后仅剩 12 行（见 §3.2）。
 
 ### 3.2 逐模块对比
 
@@ -140,10 +140,10 @@
 
 - **新增测试单独运行**：`/opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r32_accuracy_*.py -q` → **99 passed in 0.58 s**（首轮 0.99 s；单文件均小于 1 秒）。
 - **全量 Python 测试**：`/opt/anaconda3/bin/python3.12 -m pytest validation -q`（`flock /tmp/ecolab-heavy.lock` 串行）→ **441 passed in 71.87 s**（342 既有 + 99 新增；首轮 75.84 s）。
-- **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
+- **论文数值门禁**：`/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **版本检查**：`npm run check:version` → 通过（应用 6.2.1、分析 2.2.0、核心 2.0.0、模型 1.0.0）。
 - **发布审计**：`npm run build:core && npm run build:web && npm run audit:release` → 通过（`Release audit passed for application 6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件）。
-- **红线核对**：`git diff --name-only` 与 `git status --short` 只包含 4 个新增 `validation/tests/test_r32_accuracy_*.py` 与 `docs/archive/rounds/R32-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；应用版本 6.2.1、验证程序 1.8.0 不变；已按 Captain 指示 push 并开 PR #16（未合并）。
+- **红线核对**：`git diff --name-only` 与 `git status --short` 只包含 4 个新增 `validation/tests/test_r32_accuracy_*.py` 与 `docs/archive/rounds/R32-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件零改动；应用版本 6.2.1、验证程序 1.8.0 不变；已按维护者指示 push 并开 PR #16（未合并）。
 
 ## 六、前后基准对比
 
@@ -168,26 +168,26 @@ cd /Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r32
 /opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r32_accuracy_*.py -q
 
 # 全量 Python 测试（重测试，flock 串行）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r05-rerun/run_locked.py \
+/opt/anaconda3/bin/python3.12 scratch/r05-rerun/run_locked.py \
   /opt/anaconda3/bin/python3.12 -m pytest validation -q
 
 # R32 新测试单独覆盖率（include validation/accuracy/）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r32/pycover.py \
+/opt/anaconda3/bin/python3.12 scratch/r32/pycover.py \
   --include validation/accuracy/ \
-  --json ~/.capy/work/r32/coverage-r32-alone.json \
+  --json scratch/r32/coverage-r32-alone.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r32_accuracy_*.py -q
 
-# R11 + R32 合并覆盖率（R11 测试从 ~/.capy/work/r32/test_r11_accuracy_properties.py 传入）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r32/pycover.py \
+# R11 + R32 合并覆盖率（R11 测试从 scratch/r32/test_r11_accuracy_properties.py 传入）
+/opt/anaconda3/bin/python3.12 scratch/r32/pycover.py \
   --include validation/accuracy/ \
-  --json ~/.capy/work/r32/coverage-r11-r32.json \
+  --json scratch/r32/coverage-r11-r32.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest \
-     ~/.capy/work/r32/test_r11_accuracy_properties.py \
+     scratch/r32/test_r11_accuracy_properties.py \
      validation/tests/test_r32_accuracy_*.py -q
 
 # 论文数值门禁与发布检查
 /opt/anaconda3/bin/python3.12 validation/paper_number_check.py \
-  --root ~/.capy/work/r08/r07-evidence/inspection
+  --root scratch/r08/r07-evidence/inspection
 export PATH=/Volumes/ボリューム/github任务/ecolab-optimization/tools/node-v20.19.0-darwin-arm64/bin:$PATH
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
@@ -195,12 +195,12 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 八、动态工作流记录
 
-- **分线阅读（L1 至 L5，只读，5 个子代理）**：按模块分组阅读 17 个 accuracy 模块、`gaps.md`、R11 测试与 R11/R24 缺陷记录，产出 120 条测试用例建议（每条附 path:line 与原文证据，初稿 status 一律 unconfirmed）。
-- **独立复核（R6 至 R10，只读，5 个子代理）**：逐条打开引用位置核实，121 条发现中 112 条标 verified、9 条保留 unconfirmed 并写明原因与修正（主要是 `__main__` 入口 runpy 方案与若干缺少 monkeypatch 的测试思路）；复核员用只读 Python 探针核实了关键边界（`k_shot_prediction.identifiability` 两个矩阵、`shared_n0_rng.lambda_for` 阈值、`ridge_profile.profile` 与 `k_shot.evaluate` 合成输入、`inventory_rounds` 文本分支等）。
-- **写手（W11 至 W15，4+1 个子代理）**：W11 写 `test_r32_accuracy_fit.py`（34 项）、W12 写 `test_r32_accuracy_n0.py`（25 项）、W13 写 `test_r32_accuracy_info.py`（15 项）、W14 写 `test_r32_accuracy_misc.py`（20 项）；W15 补齐 R11+R32 剩余可达未覆盖行（`bridging_correction` 76/82/441 至 458、`n0_information` 169/180/206、`n0_information_v2` 220 至 240、`shared_n0_rng` 114），共 +5 项。
-- **独立测试复核（R16，只读，1 个子代理）**：逐行复核 4 个测试文件与 17 个源码模块，确认断言与实现一致、未把已记录缺陷写成应然断言、未写仓库目录、未依赖真实数据、随机性已固定；提出 4 条低风险建议（6 个模块入口行保留未覆盖、2 处浮点边界断言、5 个 runpy 测试未恢复 `sys.path`）。thread 采纳 `sys.path` 恢复（5 个 runpy 测试加 `monkeypatch.setattr(sys, "path", list(sys.path))`）与两处浮点边界注释，其余按 R24 先例保留并记录于 §3.3。
-- **驳回循环**：thread 审阅复核结果，确认 9 条 unconfirmed 均有修正方案或明确保留原因；写手初稿运行中发现并修正 `pytest.approx` 不支持嵌套元组列表的问题；最终 99 项测试全绿。
-- **汇总**：本文件、`00-账本/R32-结果.md` 与报告 `~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XFZNMDQWDQP8AFAEV370.md`。共 17 个子代理（L1 至 L5、R6 至 R10、W11 至 W15、R16、汇总 S17）；当前覆盖率与测试结果均由 thread 实际运行得到。
+- **分线阅读（L1 至 L5，只读，5 条审查线）**：按模块分组阅读 17 个 accuracy 模块、`gaps.md`、R11 测试与 R11/R24 缺陷记录，产出 120 条测试用例建议（每条附 path:line 与原文证据，初稿 status 一律 unconfirmed）。
+- **独立复核（R6 至 R10，只读，5 条审查线）**：逐条打开引用位置核实，121 条发现中 112 条标 verified、9 条保留 unconfirmed 并写明原因与修正（主要是 `__main__` 入口 runpy 方案与若干缺少 monkeypatch 的测试思路）；复核员用只读 Python 探针核实了关键边界（`k_shot_prediction.identifiability` 两个矩阵、`shared_n0_rng.lambda_for` 阈值、`ridge_profile.profile` 与 `k_shot.evaluate` 合成输入、`inventory_rounds` 文本分支等）。
+- **写手（W11 至 W15，4+1 条审查线）**：W11 写 `test_r32_accuracy_fit.py`（34 项）、W12 写 `test_r32_accuracy_n0.py`（25 项）、W13 写 `test_r32_accuracy_info.py`（15 项）、W14 写 `test_r32_accuracy_misc.py`（20 项）；W15 补齐 R11+R32 剩余可达未覆盖行（`bridging_correction` 76/82/441 至 458、`n0_information` 169/180/206、`n0_information_v2` 220 至 240、`shared_n0_rng` 114），共 +5 项。
+- **独立测试复核（R16，只读，1 条审查线）**：逐行复核 4 个测试文件与 17 个源码模块，确认断言与实现一致、未把已记录缺陷写成应然断言、未写仓库目录、未依赖真实数据、随机性已固定；提出 4 条低风险建议（6 个模块入口行保留未覆盖、2 处浮点边界断言、5 个 runpy 测试未恢复 `sys.path`）。本轮采纳 `sys.path` 恢复（5 个 runpy 测试加 `monkeypatch.setattr(sys, "path", list(sys.path))`）与两处浮点边界注释，其余按 R24 先例保留并记录于 §3.3。
+- **驳回循环**：本轮审阅复核结果，确认 9 条 unconfirmed 均有修正方案或明确保留原因；写手初稿运行中发现并修正 `pytest.approx` 不支持嵌套元组列表的问题；最终 99 项测试全绿。
+- **汇总**：本文件与 `00-账本/R32-结果.md`。共 17 条审查线（L1 至 L5、R6 至 R10、W11 至 W15、R16、汇总 S17）；当前覆盖率与测试结果均由本轮实际运行得到。
 
 ## 九、交付物
 
@@ -208,5 +208,4 @@ npm run build:core && npm run build:web && npm run audit:release
 - 新增测试：`validation/tests/test_r32_accuracy_fit.py`、`test_r32_accuracy_n0.py`、`test_r32_accuracy_info.py`、`test_r32_accuracy_misc.py`。
 - 文档：`docs/archive/rounds/R32-optimization.md`（本文件）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R32-立项.md`、`R32-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XFZNMDQWDQP8AFAEV370.md`。
-- 测量与日志：`~/.capy/work/r32/`（`pycover.py`、`baseline-r11-verify.json`、`coverage-r32-alone.json`、`coverage-r11-r32.json`、`coverage-r11-r24-r32.json`、`gaps.md`、`line-L1.json` 至 `line-L5.json`、`review-R6.json` 至 `review-R10.json`、`pytest-full.log` 等）。
+- 测量与日志：`scratch/r32/`（`pycover.py`、`baseline-r11-verify.json`、`coverage-r32-alone.json`、`coverage-r11-r32.json`、`coverage-r11-r24-r32.json`、`gaps.md`、`line-L1.json` 至 `line-L5.json`、`review-R6.json` 至 `review-R10.json`、`pytest-full.log` 等）。

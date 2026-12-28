@@ -32,7 +32,7 @@
 
 ### 分发
 
-- 本轮仅本地提交到 `r624-version`，未 push、未开 PR；论文不公开，后续 push/PR 线程会排除 `paper/`。
+- 本轮仅本地提交到 `r624-version`，未 push、未开 PR；论文不公开，后续 push/PR 轮次会排除 `paper/`。
 - 离线压缩包与 Pages 部署沿用既有流程；本轮未重打交付物。
 
 ## 6.2.3 发布记录 / 6.2.3 release record
@@ -105,7 +105,7 @@
 | `scripts/smoke-startup-chrome.js` | rebase 前实跑：断言通过（normal、withoutStorage、watchdog）；脚本清理临时 profile 时 ENOTEMPTY，非产品失败。 |
 | `npm run audit:data` | 未运行；本轮不改数据注册表/原始数据，`build:public` 不包含该命令。 |
 
-> 注：rebase 到 `main @ efc75b9` 后按 Captain 指示复跑 `pytest validation/tests -q`：numpy 2.5.5 venv / scipy 1.18.1 为 706 passed / 1 failed / 4 skipped（唯一失败为 R15 `test_tobit_slope_sandwich_matches_numerical_score_formula`，macOS + scipy 1.18.1 特有，Linux CI 通过）；系统 Python numpy 1.26.4 / scipy 1.13.1 为 711 passed，0 failed。其余验证为 rebase 前实跑结果，最终合并前会在新 main 上重跑。
+> 注：rebase 到 `main @ efc75b9` 后按维护者指示复跑 `pytest validation/tests -q`：numpy 2.5.5 venv / scipy 1.18.1 为 706 passed / 1 failed / 4 skipped（唯一失败为 R15 `test_tobit_slope_sandwich_matches_numerical_score_formula`，macOS + scipy 1.18.1 特有，Linux CI 通过）；系统 Python numpy 1.26.4 / scipy 1.13.1 为 711 passed，0 failed。其余验证为 rebase 前实跑结果，最终合并前会在新 main 上重跑。
 
 ### 分发
 
