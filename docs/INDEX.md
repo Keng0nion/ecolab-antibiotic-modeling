@@ -87,7 +87,7 @@
 | 59 | [maintenance.md](./maintenance.md) | 版本策略、维护流程与数据更新规则。 | 现行 |
 | 60 | [test-suites.md](./test-suites.md) | Node 与 Python 测试的快速集/完整集入口、预期耗时与 release.test.js 拆分说明。 | 现行 |
 | 61 | [release-checklist.md](./release-checklist.md) | 发布检查表与未发布变更范围。 | 现行 |
-| 62 | [release-notes-6.2.4.md](./release-notes-6.2.4.md) | 6.2.4 应用级版本升级说明（版本契约同步 + 6.2.3 审阅整改：checker 扩展、M5 区间宽度实验、测试容差策略、CI/ruff/文档归档、论文措辞与表号）。 | 现行（发布说明） |
+| 62 | [release-notes-6.2.4.md](./release-notes-6.2.4.md) | 6.2.4 应用级版本升级说明（版本契约同步 + 6.2.3 审阅整改：checker 扩展、M5 区间宽度实验、测试容差策略、ruff 门禁/文档归档、论文措辞与表号）。 | 现行（发布说明） |
 | 63 | [release-notes-6.2.3.md](./release-notes-6.2.3.md) | 6.2.3 应用级版本升级说明（纯版本契约同步；无模型/参数/数据变化）。 | 历史记录（发布说明） |
 | 64 | [release-notes-6.2.2.md](./release-notes-6.2.2.md) | 6.2.2 应用级发布说明（首屏 JS 优化与版本契约同步；无模型/参数/数据变化）。 | 历史记录（发布说明） |
 | 65 | [release-notes-6.2.1.md](./release-notes-6.2.1.md) | 6.2.1 应用级发布说明（无模型/参数/数据变化）。 | 历史记录（发布说明） |
