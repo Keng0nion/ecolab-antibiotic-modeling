@@ -34,6 +34,7 @@ from validation.research_replication import (
     software_benchmark as sb,
     summarize_paper_sim as sps,
 )
+from validation.tests._tol import COARSE, CROSS_PLATFORM_SERIALIZATION
 
 try:
     from validation.research_replication import paper_tables as pt
@@ -591,7 +592,7 @@ def test_software_benchmark_run_and_fit(tmp_path, monkeypatch, capsys):
     c = np.array([0.0, 0.03, 0.3, 3.0, 30.0])
     y = engine_predict(c, np.log([0.4, 1.2, 1.4, 1.0]))
     est, sse = sb.independent_fit(c, y, n_starts=1)
-    assert est == pytest.approx([0.4, -1.2, 1.4, 1.0], abs=1e-3)
+    assert est == pytest.approx([0.4, -1.2, 1.4, 1.0], abs=COARSE)
     assert sse >= 0.0 and sse < 1e-8
 
 
@@ -653,7 +654,7 @@ def test_independent_recompute_helpers():
     assert ir.threshold_df(5) == 1 and ir.threshold_df(21) == 17
     with pytest.raises(ValueError, match="at least five"):
         ir.threshold_df(4)
-    assert ir.f_threshold(21) == pytest.approx(4.451321772468133, rel=1e-9)
+    assert ir.f_threshold(21) == pytest.approx(4.451321772468133, rel=CROSS_PLATFORM_SERIALIZATION)
     assert ir.r06_wrong_threshold(12) == pytest.approx(float(f_dist.ppf(0.95, 1, 8)))
     lo, hi, centre, half = ir.wilson_interval(5, 10)
     assert lo < 0.5 < hi

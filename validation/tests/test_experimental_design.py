@@ -15,6 +15,7 @@ from validation.experimental_design.run import (
 )
 from validation.models.profile import LOG10_N0, PSI_MAX, fit_latent_growth, latent_fractions_at
 from validation.models.registry import load_growth_model_parameters
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION, OPTIMIZER
 
 PARAMETERS = load_growth_model_parameters()
 THETA = (0.4231, 4.6197)
@@ -48,8 +49,8 @@ def test_derivatives_match_finite_differences():
         - latent_fractions_at(times, THETA[0], THETA[1] - step_n0, carrying)
     ) / (2 * step_n0)
 
-    assert np.allclose(df_dpsi, numeric_psi, rtol=1e-6, atol=1e-12)
-    assert np.allclose(df_dn0, numeric_n0, rtol=1e-6, atol=1e-12)
+    assert np.allclose(df_dpsi, numeric_psi, rtol=OPTIMIZER, atol=CLOSED_FORM)
+    assert np.allclose(df_dn0, numeric_n0, rtol=OPTIMIZER, atol=CLOSED_FORM)
 
 
 def test_more_observations_never_reduce_information():
@@ -64,7 +65,7 @@ def test_replicate_count_scales_information_quadratically():
     one = design_information(times, THETA, PARAMETERS, SCALE, sigma_od=1.0, replicate_count=1)
     eight = design_information(times, THETA, PARAMETERS, SCALE, sigma_od=1.0, replicate_count=8)
     assert eight["logDeterminant"] - one["logDeterminant"] == pytest.approx(
-        2 * np.log(8), rel=1e-9
+        2 * np.log(8), rel=CROSS_PLATFORM_SERIALIZATION
     )
 
 

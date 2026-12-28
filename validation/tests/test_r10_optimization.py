@@ -23,6 +23,12 @@ from validation.models.two_stage_regoes import (
     fit_two_stage, predict_params, stage_one,
 )
 from validation.research_replication.r06_real_data import groups_from_table
+from validation.tests._tol import (
+    BOUNDARY_ABS,
+    CROSS_PLATFORM_SERIALIZATION,
+    NUMERICAL,
+    OPTIMIZER,
+)
 
 ROOT = Path(__file__).parents[2]
 DATASETS = Path(__file__).parents[1] / "datasets"
@@ -143,8 +149,8 @@ def test_weight_scale_invariance_of_full_fit(r02_rows):
     starts = _full_starts(20261202, 26, c, y, np.ones(n))
     sse1, r1 = _fit_full(c, y, np.ones(n), starts)
     sse2, r2 = _fit_full(c, y, np.full(n, 1e-6), starts)
-    assert sse2 == pytest.approx(sse1 * 1e-12, rel=1e-9)
-    assert np.allclose(r2.x, r1.x, atol=1e-8)
+    assert sse2 == pytest.approx(sse1 * 1e-12, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert np.allclose(r2.x, r1.x, atol=BOUNDARY_ABS)
 
 
 def test_extreme_uniform_variance_is_not_misclassified_exact_fit(r02_rows):
@@ -154,8 +160,8 @@ def test_extreme_uniform_variance_is_not_misclassified_exact_fit(r02_rows):
         for method in ("WLS", "adaptive"):
             res = _analyze_groups(scaled, method)
             assert res["status"] == "GRID_CONSISTENT"
-            assert res["parameters"]["psiMax"] == pytest.approx(0.3853621081, rel=1e-6)
-            assert res["parameters"]["zMIC"] == pytest.approx(1.0495578238, rel=1e-6)
+            assert res["parameters"]["psiMax"] == pytest.approx(0.3853621081, rel=OPTIMIZER)
+            assert res["parameters"]["zMIC"] == pytest.approx(1.0495578238, rel=OPTIMIZER)
 
 
 def test_bisect_crossing_finds_root_and_handles_failed_eval():
@@ -173,7 +179,7 @@ def test_bisect_crossing_finds_root_and_handles_failed_eval():
             return float(q) * 2.0
 
     root = _bisect_crossing(FakeProfile(), 1.0, 0.0, 1.0)
-    assert root == pytest.approx(0.5, abs=1e-5)
+    assert root == pytest.approx(0.5, abs=NUMERICAL)
     assert _bisect_crossing(FakeProfile(fail_after=0.7), 1.0, 0.0, 1.0) is None
 
 
@@ -221,8 +227,8 @@ def test_find_endpoint_refines_non_monotone_profile_to_first_crossing():
     profile = NonMonoProfile()
     q, at_bound, delta = _find_endpoint(profile, 1.0, +1, 0.1)
     expected = 0.516 + 0.6 / (1.1 / (0.9256 - 0.516))
-    assert q == pytest.approx(expected, rel=1e-6)
-    assert delta == pytest.approx(1.0, rel=1e-6) and at_bound is False
+    assert q == pytest.approx(expected, rel=OPTIMIZER)
+    assert delta == pytest.approx(1.0, rel=OPTIMIZER) and at_bound is False
     rec = profile.endpoint_records[(1, 1.0)]
     assert rec["non_monotone"] is True and rec["refined"] is True
     assert rec["fit_failed"] is False
@@ -244,8 +250,8 @@ def test_find_endpoint_retries_with_smaller_step_across_failed_gap():
 
     profile = GapProfile()
     q, at_bound, delta = _find_endpoint(profile, 1.0, +1, 0.1)
-    assert q == pytest.approx(0.5, abs=1e-6) and at_bound is False
-    assert delta == pytest.approx(1.0, abs=1e-5)
+    assert q == pytest.approx(0.5, abs=OPTIMIZER) and at_bound is False
+    assert delta == pytest.approx(1.0, abs=NUMERICAL)
     assert profile.endpoint_records[(1, 1.0)]["fit_failed"] is False
 
 
@@ -259,8 +265,8 @@ def test_find_endpoint_keeps_minimal_fake_profile_compatibility():
 
     q, at_bound, delta = _find_endpoint(LinearProfile(), 1.0, +1, 0.1)
     assert at_bound is False
-    assert q == pytest.approx(0.1, abs=1e-6)
-    assert delta == pytest.approx(1.0, abs=1e-5)
+    assert q == pytest.approx(0.1, abs=OPTIMIZER)
+    assert delta == pytest.approx(1.0, abs=NUMERICAL)
 
 
 def test_profile_eval_retries_from_alternate_starts(monkeypatch, r02_rows):

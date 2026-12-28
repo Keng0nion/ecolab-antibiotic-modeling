@@ -71,6 +71,13 @@ from validation.models.two_stage_regoes import (
     profile_f_statistics,
     tobit_slope,
 )
+from validation.tests._tol import (
+    BOUNDARY_ABS,
+    CLOSED_FORM,
+    CROSS_PLATFORM_SERIALIZATION,
+    OPTIMIZER,
+    STATISTICAL,
+)
 
 ROOT = Path(__file__).parents[2]
 PARAMETERS = load_growth_model_parameters()
@@ -103,8 +110,8 @@ def _exact_rows(truth, concentrations, times):
 def test_predict_exact_zmic_zero_and_scale_invariance():
     z = np.log([5.0, 0.02, 8.0, 1.0])
     c = np.array([1.0, 0.0, 1e-6, 1e6])
-    assert predict(np.array([1.0]), z)[0] == pytest.approx(0.0, abs=1e-12)
-    assert predict(np.array([0.0]), z)[0] == pytest.approx(5.0, abs=1e-12)
+    assert predict(np.array([1.0]), z)[0] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert predict(np.array([0.0]), z)[0] == pytest.approx(5.0, abs=CLOSED_FORM)
     # Rescaling concentration units shifts zMIC only; the curve is invariant.
     z_scaled = z + np.array([0.0, 0.0, 0.0, math.log(10.0)])
     assert np.max(np.abs(predict(10.0 * c, z_scaled) - predict(c, z))) < 1e-12
@@ -137,8 +144,8 @@ def test_is_left_censored_flag_precedence_and_invalid():
 def test_trigamma_inverse_and_f_ppf_limits():
     x = float(polygamma(1, 0.5))
     assert abs(_trigamma_inverse(x) - 0.5) < 1e-12
-    assert _f_ppf(0.95, 1, np.inf) == pytest.approx(3.8414588206941205, rel=1e-12)
-    assert _f_ppf(0.95, 1, 3) == pytest.approx(float(f_dist.ppf(0.95, 1, 3)), rel=1e-12)
+    assert _f_ppf(0.95, 1, np.inf) == pytest.approx(3.8414588206941205, rel=CLOSED_FORM)
+    assert _f_ppf(0.95, 1, 3) == pytest.approx(float(f_dist.ppf(0.95, 1, 3)), rel=CLOSED_FORM)
 
 
 def test_fit_f_dist_short_and_robustly_n3():
@@ -155,7 +162,7 @@ def test_fit_f_dist_short_and_robustly_n3():
 def test_winsorized_moments_match_analytic_log_f():
     mean, variance = _winsorized_moments(3, 3, (1e-6, 1e-6))
     assert abs(mean) < 1e-6
-    assert variance == pytest.approx(2.0 * float(polygamma(1, 1.5)), abs=1e-4)
+    assert variance == pytest.approx(2.0 * float(polygamma(1, 1.5)), abs=STATISTICAL)
 
 
 def test_algebraic_starts_degenerate_and_empty_starts_fit():
@@ -268,10 +275,10 @@ def test_profile_parameter_identified_and_refinement():
     result = profile_parameter(objective, _MLE, PSI_MAX, _BOUNDS, 10)
     assert result["status"] == "ASSESSED"
     assert result["identifiability"]["status"] == "identified"
-    assert result["profileCompatibleRange95"]["lower"] == pytest.approx(0.2469704, abs=1e-6)
-    assert result["profileCompatibleRange95"]["upper"] == pytest.approx(0.5530294, abs=1e-6)
-    assert result["gridOnlyRange95"]["lower"] == pytest.approx(0.2470423, abs=1e-6)
-    assert result["gridOnlyRange95"]["upper"] == pytest.approx(0.5085706, abs=1e-6)
+    assert result["profileCompatibleRange95"]["lower"] == pytest.approx(0.2469704, abs=OPTIMIZER)
+    assert result["profileCompatibleRange95"]["upper"] == pytest.approx(0.5530294, abs=OPTIMIZER)
+    assert result["gridOnlyRange95"]["lower"] == pytest.approx(0.2470423, abs=OPTIMIZER)
+    assert result["gridOnlyRange95"]["upper"] == pytest.approx(0.5085706, abs=OPTIMIZER)
     assert result["rootRefinement"]["enabled"] is True
     unrefined = profile_parameter(objective, _MLE, PSI_MAX, _BOUNDS, 10, refine=False)
     assert unrefined["profileCompatibleRange95"] == unrefined["gridOnlyRange95"]
@@ -320,8 +327,8 @@ def test_profile_parameter_not_assessed_and_tiny_threshold():
     objective = lambda x: (x[0] - 0.4) ** 2 + (x[1] - 5.0) ** 2 + 0.5
     tiny = profile_parameter(objective, _MLE, PSI_MAX, _BOUNDS, 10, threshold=1e-9)
     assert tiny["status"] == "ASSESSED"
-    assert tiny["profileCompatibleRange95"]["lower"] == pytest.approx(0.3999899, abs=1e-6)
-    assert tiny["profileCompatibleRange95"]["upper"] == pytest.approx(0.4000101, abs=1e-6)
+    assert tiny["profileCompatibleRange95"]["lower"] == pytest.approx(0.3999899, abs=OPTIMIZER)
+    assert tiny["profileCompatibleRange95"]["upper"] == pytest.approx(0.4000101, abs=OPTIMIZER)
 
 
 def test_profile_grid_clamp_equal_bounds_and_three_points():
@@ -346,21 +353,21 @@ def test_profile_threshold_short_and_invalid_inputs():
 
 def test_observation_profile_boundary_constraints_and_scipy_divergence():
     all_zero_x = profile_od_layer([0.0, 0.0, 0.0], [0.1, 0.2, 0.3])
-    assert all_zero_x.baseline_od == pytest.approx(0.2, abs=1e-12)
-    assert all_zero_x.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=1e-9)
+    assert all_zero_x.baseline_od == pytest.approx(0.2, abs=CLOSED_FORM)
+    assert all_zero_x.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=CROSS_PLATFORM_SERIALIZATION)
     assert all_zero_x.active_constraint == "scaleOd_lower_limit"
     single = profile_od_layer([0.0], [0.5])
-    assert single.baseline_od == pytest.approx(0.5, abs=1e-12)
-    assert single.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=1e-9)
+    assert single.baseline_od == pytest.approx(0.5, abs=CLOSED_FORM)
+    assert single.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=CROSS_PLATFORM_SERIALIZATION)
     assert single.sum_squared_error == 0.0
     assert single.active_constraint == "scaleOd_lower_limit"
     const_x = profile_od_layer([0.2, 0.2, 0.2], [0.1, 0.2, 0.3])
     assert const_x.baseline_od == 0.0
-    assert const_x.scale_od == pytest.approx(1.0, abs=1e-12)
+    assert const_x.scale_od == pytest.approx(1.0, abs=CLOSED_FORM)
     assert const_x.active_constraint == "baselineOd_lower_bound"
     zero_y = profile_od_layer([0.0, 0.5, 1.0], [0.0, 0.0, 0.0])
     assert zero_y.baseline_od == 0.0
-    assert zero_y.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=1e-9)
+    assert zero_y.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=CROSS_PLATFORM_SERIALIZATION)
     assert zero_y.active_constraint == "baselineOd_lower_bound"
     for fractions, observed in (
         ([], []),
@@ -371,12 +378,12 @@ def test_observation_profile_boundary_constraints_and_scipy_divergence():
         with pytest.raises(ValueError):
             profile_od_layer(fractions, observed)
     scipy_layer = profile_od_layer_scipy([0.0, 1.0], [-0.1, 0.5])
-    assert scipy_layer.baseline_od == pytest.approx(0.0, abs=1e-12)
-    assert scipy_layer.scale_od == pytest.approx(0.5, abs=1e-12)
+    assert scipy_layer.baseline_od == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert scipy_layer.scale_od == pytest.approx(0.5, abs=CLOSED_FORM)
     assert scipy_layer.active_constraint == "baselineOd_lower_bound"
     # 10**-10 is not exactly representable and libm pow can differ by 1 ulp
     # across platforms (~1.3e-26 relative), so compare with rel=1e-12.
-    assert latent_fraction(-1.0, 9.0) == pytest.approx(1e-10, rel=1e-12)
+    assert latent_fraction(-1.0, 9.0) == pytest.approx(1e-10, rel=CLOSED_FORM)
     assert np.allclose(latent_fraction(np.array([8.0, 9.0, 9.0]), 9.0), [0.1, 1.0, 1.0])
     with pytest.raises(ValueError):
         latent_fraction(np.array([9.0, 10.0]), 9.0)
@@ -402,7 +409,7 @@ def test_growth_curves_scalar_empty_and_invalid_inputs():
     }
     scalar = curve("logistic", 2.0, parameters)
     assert isinstance(scalar, float)
-    assert scalar == pytest.approx(0.7224593312, abs=1e-9)
+    assert scalar == pytest.approx(0.7224593312, abs=CROSS_PLATFORM_SERIALIZATION)
     empty = curve("logistic", [], parameters)
     assert isinstance(empty, np.ndarray) and empty.size == 0
     with pytest.raises(ValueError):
@@ -441,9 +448,9 @@ def test_regoes_logistic_boundary_and_error_branches():
     assert simulate_piecewise([Segment(0.0, 2.0, 1.0)], [], 1.0, PARAMETERS, drug) == []
     rows = simulate_piecewise([Segment(0.0, 2.0, 1.0)], [0.0, 1.0], 1.0, PARAMETERS, None)
     assert rows[0]["netGrowthLog10PerHour"] == pytest.approx(
-        PARAMETERS.psi_max_log10_per_h, rel=1e-12
+        PARAMETERS.psi_max_log10_per_h, rel=CLOSED_FORM
     )
-    assert rows[0]["netGrowthLog10PerHour"] == pytest.approx(0.43004285, abs=1e-8)
+    assert rows[0]["netGrowthLog10PerHour"] == pytest.approx(0.43004285, abs=BOUNDARY_ABS)
     assert no_drug_growth_curve([], 1.0, PARAMETERS) == []
 
 
@@ -462,7 +469,7 @@ def test_curve_meta_degenerate_filtering_and_empty_pool():
     two = random_effects([0.5, 0.7], [0.01, 0.02])
     assert two["count"] == 2
     assert two["method"] == "dersimonian_laird"
-    assert two["betweenCurveVariance"] == pytest.approx(0.005, abs=1e-12)
+    assert two["betweenCurveVariance"] == pytest.approx(0.005, abs=CLOSED_FORM)
     assert two["remlHksj"]["betweenCurveVariance"] == 0.0
     pooled = pool_curves({}, PARAMETERS)
     assert pooled["curveCount"] == 0
@@ -488,4 +495,4 @@ def test_registry_unknown_ids_and_custom_dir():
     with pytest.raises(KeyError, match="No registry record nope@1.0.0"):
         load_growth_model_parameters(parameter_set_id="nope")
     custom = load_growth_model_parameters(registry_dir=ROOT / "data" / "registry")
-    assert custom.psi_max_log10_per_h == pytest.approx(0.43004285, abs=1e-8)
+    assert custom.psi_max_log10_per_h == pytest.approx(0.43004285, abs=BOUNDARY_ABS)

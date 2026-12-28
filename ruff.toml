@@ -1,0 +1,12 @@
+# Ruff configuration for the Python validation and research-audit scripts.
+#
+# The selected rules are the ones counted in the 6.2.3 review (390 findings:
+# B905 174, B023 89, C901 55, F401 26, B007 18, PLW1510 9, F841 4, plus
+# PLW2901 8, B008 3, PLW3301 2, PLW0108 2).  The gate in
+# validation/tools/ruff_gate.py enforces "no new violations" against
+# validation/ruff-baseline.json; it is not a zero-tolerance lint yet.
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = ["B", "C90", "F", "PLW"]

@@ -223,7 +223,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 九、交付物
 
-- 源码树（分支 `r11-tests`，worktree `worktrees/r11`）：新增 8 个测试文件、`docs/R11-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`data/derived/coverage-baseline.json`（仅 `expectedTests`）；R13 合并后提交 `ad80b55`（测试+文档，含 R13 语义测试适配与 R13/R19 文档同步）、`6d9d004`（`expectedTests` 1061，单独提交）、`22314f4`（R09 合并后文档同步）、`e7773bc`（R10 语义测试适配与文档同步）、R11: sync docs with R13 and R19 merges（HEAD），见 §十。
+- 源码树（分支 `r11-tests`，worktree `worktrees/r11`）：新增 8 个测试文件、`docs/archive/rounds/R11-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`data/derived/coverage-baseline.json`（仅 `expectedTests`）；R13 合并后提交 `ad80b55`（测试+文档，含 R13 语义测试适配与 R13/R19 文档同步）、`6d9d004`（`expectedTests` 1061，单独提交）、`22314f4`（R09 合并后文档同步）、`e7773bc`（R10 语义测试适配与文档同步）、R11: sync docs with R13 and R19 merges（HEAD），见 §十。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R11-立项.md`、`R11-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
 - 调研与基准日志：`~/.capy/work/r11/`（`A-coverage.md`、`B-python-gaps.md`、`C-js-gaps.md`、`pycover.py`、`after-npm-test.log`、`after-coverage.log`、`after-build-audit.log`、`py-coverage-after.json`、`r13-pytest.log`、`r13-npm-test.log`、`r13-coverage.log`、`r13-gate-report.log`、`r13-audit-release.log` 等）。

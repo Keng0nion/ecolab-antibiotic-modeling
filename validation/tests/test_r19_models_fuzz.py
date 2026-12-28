@@ -75,6 +75,16 @@ from validation.models.registry import (
     GrowthModelParameters,
     load_growth_model_parameters,
 )
+from validation.tests._tol import (
+    BOUNDARY_ABS,
+    CLOSED_FORM,
+    CROSS_PLATFORM_SERIALIZATION,
+    NUMERICAL,
+    OPTIMIZER,
+    OPTIMIZER_STRICT,
+    STATISTICAL,
+    TIGHT,
+)
 
 PARAMETERS = load_growth_model_parameters()
 DRUG = PARAMETERS.drug("ciprofloxacin")
@@ -105,21 +115,21 @@ def test_r19_profile_thresholds_and_nll_properties():
     values = [float(v) for v in np.linspace(0.5, 4.0, 25)]
     assert calibrated_threshold(values[:19]) is None
     calibrated = calibrated_threshold(values)
-    assert calibrated == pytest.approx(0.5 * float(np.quantile(values, 0.95)), rel=1e-12)
-    assert calibrated_threshold([1.0] * 20) == pytest.approx(0.5, rel=1e-12)
+    assert calibrated == pytest.approx(0.5 * float(np.quantile(values, 0.95)), rel=CLOSED_FORM)
+    assert calibrated_threshold([1.0] * 20) == pytest.approx(0.5, rel=CLOSED_FORM)
     assert calibrated_threshold([float("nan")] * 20) is None
     assert calibrated_threshold(values, 0.90) <= calibrated <= calibrated_threshold(values, 0.99)
 
     assert bartlett_threshold(values[:19]) is None
     assert bartlett_threshold([0.0] * 20) is None
     bartlett = bartlett_threshold([2.0] * 20)
-    assert bartlett == pytest.approx(0.5 * 2.0 * float(chi2_dist.ppf(0.95, 1)), rel=1e-12)
+    assert bartlett == pytest.approx(0.5 * 2.0 * float(chi2_dist.ppf(0.95, 1)), rel=CLOSED_FORM)
     assert bartlett_threshold(values, 0.90) <= bartlett <= bartlett_threshold(values, 0.99)
     assert bartlett_threshold([float("inf")] * 20) is None
 
     for sse in (1e-6, 0.1, 1.0, 100.0):
         nll = gaussian_profile_nll(sse, 20)
-        assert nll == pytest.approx(0.5 * 20 * math.log(sse / 20.0), rel=1e-12)
+        assert nll == pytest.approx(0.5 * 20 * math.log(sse / 20.0), rel=CLOSED_FORM)
     assert gaussian_profile_nll(0.0, 20) is None
     assert gaussian_profile_nll(-1.0, 20) is None
     assert gaussian_profile_nll(float("nan"), 20) is None
@@ -139,7 +149,7 @@ def test_r19_latent_fractions_monotone_and_bounded():
         assert np.isfinite(values).all()
         assert np.all(values >= 0.0) and np.all(values <= 1.0 + 1e-12)
         assert np.all(np.diff(values) >= -1e-12)
-        assert values[0] == pytest.approx(10.0 ** (initial - carrying), rel=1e-12)
+        assert values[0] == pytest.approx(10.0 ** (initial - carrying), rel=CLOSED_FORM)
         negative = latent_fractions_at([-1.0], psi, initial, carrying)
         assert negative[0] <= values[0] + 1e-12
         _json_ok(values.tolist())
@@ -157,8 +167,8 @@ def test_r19_profile_grid_and_parameter_properties():
         count = int(rng.integers(3, 10))
         grid = profile_grid(lo, hi, estimate, count)
         assert len(grid) == count
-        assert grid[0] == pytest.approx(lo, rel=1e-12, abs=1e-12)
-        assert grid[-1] == pytest.approx(hi, rel=1e-12, abs=1e-12)
+        assert grid[0] == pytest.approx(lo, rel=CLOSED_FORM, abs=CLOSED_FORM)
+        assert grid[-1] == pytest.approx(hi, rel=CLOSED_FORM, abs=CLOSED_FORM)
         assert all(grid[i] < grid[i + 1] for i in range(count - 1))
         assert any(abs(v - estimate) < 1e-12 for v in grid)
     outside = profile_grid(0.0, 1.0, 2.0, 5)
@@ -261,7 +271,7 @@ def test_r19_observation_layer_properties():
         assert fraction.shape == x.shape
         assert np.isfinite(fraction).all()
         assert np.all(fraction >= 0.0) and np.all(fraction <= 1.0)
-        assert np.allclose(fraction, np.minimum(1.0, 10.0 ** (x - carrying)), rtol=1e-12)
+        assert np.allclose(fraction, np.minimum(1.0, 10.0 ** (x - carrying)), rtol=CLOSED_FORM)
         ordered = np.sort(x)
         assert np.all(np.diff(latent_fraction(ordered, carrying)) >= -1e-12)
         assert latent_fraction(carrying, carrying) == pytest.approx(1.0)
@@ -273,7 +283,7 @@ def test_r19_observation_layer_properties():
         baseline = float(rng.uniform(0.0, 0.5))
         scale = float(rng.uniform(0.05, 2.0))
         od = apply_od_layer(fraction, baseline, scale)
-        assert np.allclose(od, baseline + scale * fraction, rtol=1e-12)
+        assert np.allclose(od, baseline + scale * fraction, rtol=CLOSED_FORM)
         assert np.all(np.diff(od[np.argsort(fraction)]) >= -1e-12)
     with pytest.raises(ValueError):
         apply_od_layer([0.5], -0.1, 1.0)
@@ -291,16 +301,16 @@ def test_r19_observation_layer_properties():
         assert layer.scale_od >= MINIMUM_SCALE_OD
         assert layer.sum_squared_error >= 0.0
         assert layer.root_mean_squared_error == pytest.approx(
-            math.sqrt(layer.sum_squared_error / n), rel=1e-12
+            math.sqrt(layer.sum_squared_error / n), rel=CLOSED_FORM
         )
         assert layer.observation_count == n
         assert layer.active_constraint in {"none", "baselineOd_lower_bound", "scaleOd_lower_limit"}
         _json_ok(layer.as_dict())
         assert profile_od_layer(fraction, observed) == layer
         scipy_layer = profile_od_layer_scipy(fraction, observed)
-        assert scipy_layer.sum_squared_error == pytest.approx(layer.sum_squared_error, rel=1e-5, abs=1e-8)
-        assert scipy_layer.baseline_od == pytest.approx(layer.baseline_od, rel=1e-4, abs=1e-6)
-        assert scipy_layer.scale_od == pytest.approx(layer.scale_od, rel=1e-4, abs=1e-6)
+        assert scipy_layer.sum_squared_error == pytest.approx(layer.sum_squared_error, rel=NUMERICAL, abs=BOUNDARY_ABS)
+        assert scipy_layer.baseline_od == pytest.approx(layer.baseline_od, rel=STATISTICAL, abs=OPTIMIZER)
+        assert scipy_layer.scale_od == pytest.approx(layer.scale_od, rel=STATISTICAL, abs=OPTIMIZER)
         _json_ok(scipy_layer.as_dict())
 
     for fraction, observed in (
@@ -310,7 +320,7 @@ def test_r19_observation_layer_properties():
     ):
         layer = profile_od_layer(fraction, observed)
         scipy_layer = profile_od_layer_scipy(fraction, observed)
-        assert layer.sum_squared_error == pytest.approx(scipy_layer.sum_squared_error, rel=1e-5, abs=1e-9)
+        assert layer.sum_squared_error == pytest.approx(scipy_layer.sum_squared_error, rel=NUMERICAL, abs=CROSS_PLATFORM_SERIALIZATION)
         assert layer.baseline_od >= 0.0 and layer.scale_od >= MINIMUM_SCALE_OD
 
     with pytest.raises(ValueError):
@@ -348,14 +358,14 @@ def test_r19_regoes_logistic_rate_and_population_properties():
         assert np.all(rates <= psi_max + 1e-12)
         assert np.all(rates >= drug.psi_min_log10_per_h - 1e-12)
         assert np.all(np.diff(rates) <= 1e-12)
-        assert rates[0] == pytest.approx(psi_max, rel=1e-12)
+        assert rates[0] == pytest.approx(psi_max, rel=CLOSED_FORM)
         at_mic = net_growth_rate_log_space(drug.z_mic_mg_per_l, drug, psi_max)
-        assert at_mic == pytest.approx(0.0, abs=1e-12)
+        assert at_mic == pytest.approx(0.0, abs=CLOSED_FORM)
         for c, rate in zip(concentrations, rates):
             if c == 0.0:
                 continue
             textbook = net_growth_rate(float(c), drug, psi_max)
-            assert textbook == pytest.approx(float(rate), rel=1e-9, abs=1e-12)
+            assert textbook == pytest.approx(float(rate), rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
         with pytest.raises(ValueError):
             net_growth_rate_log_space(-1.0, drug, psi_max)
         with pytest.raises(ValueError):
@@ -368,9 +378,9 @@ def test_r19_regoes_logistic_rate_and_population_properties():
         a = advance_population(x, rate, duration, 9.0)
         b = advance_population_log_odds(x, rate, duration, 9.0)
         assert math.isfinite(a) and math.isfinite(b)
-        assert a == pytest.approx(b, rel=1e-9, abs=1e-9)
+        assert a == pytest.approx(b, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION)
         if rate <= 0.0:
-            assert a == pytest.approx(x + rate * duration, rel=1e-12, abs=1e-12)
+            assert a == pytest.approx(x + rate * duration, rel=CLOSED_FORM, abs=CLOSED_FORM)
         else:
             assert x - 1e-12 <= a <= 9.0 + 1e-12
         assert advance_population(x, rate, 0.0, 9.0) == x
@@ -380,10 +390,10 @@ def test_r19_regoes_logistic_rate_and_population_properties():
         if rate <= 0.0:
             assert derivative == rate
         else:
-            assert derivative == pytest.approx(rate * (1.0 - 10.0 ** (x - 9.0)), rel=1e-12)
+            assert derivative == pytest.approx(rate * (1.0 - 10.0 ** (x - 9.0)), rel=CLOSED_FORM)
             h = 1e-6
             numeric = (advance_population(x, rate, h, 9.0) - x) / h
-            assert numeric == pytest.approx(derivative, rel=1e-4, abs=1e-6)
+            assert numeric == pytest.approx(derivative, rel=STATISTICAL, abs=OPTIMIZER)
     with pytest.raises(ValueError):
         advance_population(5.0, 0.4, -1.0, 9.0)
     with pytest.raises(ValueError):
@@ -395,7 +405,7 @@ def test_r19_regoes_logistic_piecewise_and_no_drug():
     times = [0.0, 1.0, 2.0, 3.0, 4.0]
     rows = simulate_piecewise(segments, times, 5.0, PARAMETERS, DRUG)
     assert [row["timeHours"] for row in rows] == times
-    assert rows[0]["log10PopulationDensity"] == pytest.approx(5.0, rel=1e-12)
+    assert rows[0]["log10PopulationDensity"] == pytest.approx(5.0, rel=CLOSED_FORM)
     assert rows[2]["concentrationMgPerL"] == 1.0
     assert rows[1]["concentrationMgPerL"] == 0.0
     assert all(math.isfinite(row["log10PopulationDensity"]) for row in rows)
@@ -403,7 +413,7 @@ def test_r19_regoes_logistic_piecewise_and_no_drug():
     expected_at_two = advance_population(
         5.0, PARAMETERS.psi_max_log10_per_h, 2.0, PARAMETERS.carrying_capacity_log10
     )
-    assert rows[2]["log10PopulationDensity"] == pytest.approx(expected_at_two, rel=1e-9)
+    assert rows[2]["log10PopulationDensity"] == pytest.approx(expected_at_two, rel=CROSS_PLATFORM_SERIALIZATION)
     _json_ok(rows)
     assert simulate_piecewise(segments, times, 5.0, PARAMETERS, DRUG) == rows
 
@@ -428,13 +438,13 @@ def test_r19_regoes_logistic_piecewise_and_no_drug():
     assert len(values) == len(curve_times)
     assert all(math.isfinite(v) for v in values)
     assert all(values[i] <= values[i + 1] + 1e-12 for i in range(len(values) - 1))
-    assert values[0] == pytest.approx(5.0, rel=1e-12)
+    assert values[0] == pytest.approx(5.0, rel=CLOSED_FORM)
     assert all(5.0 - 1e-12 <= v <= PARAMETERS.carrying_capacity_log10 + 1e-12 for v in values)
     for t, value in zip(curve_times, values):
         expected = advance_population(
             5.0, PARAMETERS.psi_max_log10_per_h, float(t), PARAMETERS.carrying_capacity_log10
         )
-        assert value == pytest.approx(expected, rel=1e-9, abs=1e-9)
+        assert value == pytest.approx(expected, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION)
     _json_ok(values)
 
 
@@ -466,7 +476,7 @@ def test_r19_growth_curves_and_jacobian_properties():
                 if model == "logistic"
                 else parameters["baselineOd"] + parameters["amplitudeOd"] / math.e
             )
-            assert at_timing == pytest.approx(expected, rel=1e-9)
+            assert at_timing == pytest.approx(expected, rel=CROSS_PLATFORM_SERIALIZATION)
             analytic = jacobian(model, times, parameters)
             assert analytic.shape == (times.size, len(PARAMETER_NAMES))
             assert np.isfinite(analytic).all()
@@ -486,7 +496,7 @@ def test_r19_growth_curves_and_jacobian_properties():
             expected_slope = parameters["amplitudeOd"] * parameters["ratePerHour"] / (
                 4.0 if model == "logistic" else math.e
             )
-            assert slope == pytest.approx(expected_slope, rel=1e-12)
+            assert slope == pytest.approx(expected_slope, rel=CLOSED_FORM)
             assert slope > 0
 
     parameters = {"baselineOd": 0.05, "amplitudeOd": 0.8, "ratePerHour": 0.5, "timingHours": 4.0}
@@ -504,9 +514,9 @@ def test_r19_growth_curves_and_jacobian_properties():
     assert mean_trajectory_mse("logistic", [(times, perfect)], parameters) == pytest.approx(0.0, abs=1e-20)
     noisy = perfect + rng.normal(0.0, 0.01, times.size)
     mse = mean_trajectory_mse("logistic", [(times, noisy)], parameters)
-    assert mse == pytest.approx(float(np.mean((noisy - perfect) ** 2)), rel=1e-12)
+    assert mse == pytest.approx(float(np.mean((noisy - perfect) ** 2)), rel=CLOSED_FORM)
     assert mean_trajectory_mse("logistic", [(times, noisy), (times, perfect)], parameters) == pytest.approx(
-        mse / 2.0, rel=1e-12
+        mse / 2.0, rel=CLOSED_FORM
     )
     with pytest.raises(ValueError):
         mean_trajectory_mse("logistic", [], parameters)
@@ -569,16 +579,16 @@ def test_r19_curve_meta_random_effects_properties():
         assert math.isfinite(result["estimate"])
         assert result["standardError"] > 0
         assert result["fixedEffectEstimate"] == pytest.approx(
-            float(np.sum(values / variances) / np.sum(1.0 / variances)), rel=1e-10
+            float(np.sum(values / variances) / np.sum(1.0 / variances)), rel=TIGHT
         )
         assert result["betweenCurveVariance"] >= 0
         assert result["betweenCurveStandardDeviation"] == pytest.approx(
-            math.sqrt(result["betweenCurveVariance"]), rel=1e-12
+            math.sqrt(result["betweenCurveVariance"]), rel=CLOSED_FORM
         )
         assert 0.0 <= result["iSquared"] <= 1.0
         assert result["q"] >= 0
         assert min(values) - 1e-9 <= result["estimate"] <= max(values) + 1e-9
-        assert result["dl"]["estimate"] == pytest.approx(result["estimate"], rel=1e-12)
+        assert result["dl"]["estimate"] == pytest.approx(result["estimate"], rel=CLOSED_FORM)
         assert result["remlHksj"]["estimate"] >= min(values) - 1e-9
         assert result["remlHksj"]["estimate"] <= max(values) + 1e-9
         assert result["remlHksj"]["standardError"] > 0
@@ -592,15 +602,15 @@ def test_r19_curve_meta_random_effects_properties():
         affine = random_effects(
             (scale * values + offset).tolist(), (scale * scale * variances).tolist()
         )
-        assert affine["estimate"] == pytest.approx(scale * result["estimate"] + offset, rel=1e-9, abs=1e-9)
+        assert affine["estimate"] == pytest.approx(scale * result["estimate"] + offset, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION)
         assert affine["betweenCurveVariance"] == pytest.approx(
-            scale * scale * result["betweenCurveVariance"], rel=1e-8, abs=1e-10
+            scale * scale * result["betweenCurveVariance"], rel=OPTIMIZER_STRICT, abs=TIGHT
         )
         order = rng.permutation(k)
         permuted = random_effects(values[order].tolist(), variances[order].tolist())
-        assert permuted["estimate"] == pytest.approx(result["estimate"], rel=1e-10, abs=1e-12)
+        assert permuted["estimate"] == pytest.approx(result["estimate"], rel=TIGHT, abs=CLOSED_FORM)
         assert permuted["betweenCurveVariance"] == pytest.approx(
-            result["betweenCurveVariance"], rel=1e-9, abs=1e-12
+            result["betweenCurveVariance"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
         )
 
     single = random_effects([0.3], [0.01])
@@ -624,7 +634,7 @@ def test_r19_curve_meta_random_effects_properties():
         q = float(np.sum(weights_fixed * (y - fixed) ** 2))
         denominator = float(np.sum(weights_fixed) - np.sum(weights_fixed**2) / np.sum(weights_fixed))
         expected_dl = max(0.0, (q - (k - 1)) / denominator) if denominator > 0 else 0.0
-        assert dl == pytest.approx(expected_dl, rel=1e-10, abs=1e-12)
+        assert dl == pytest.approx(expected_dl, rel=TIGHT, abs=CLOSED_FORM)
         ceiling = max(float(np.var(y, ddof=1)), dl)
         assert reml <= ceiling + 1e-9
         assert _reml_tau_squared(y, v) == reml
@@ -682,10 +692,10 @@ def test_r19_registry_properties():
     second = load_growth_model_parameters()
     assert first == second
     assert first.psi_max_log10_per_h == pytest.approx(
-        math.log10(2.0) / (first.doubling_time_minutes / 60.0), rel=1e-12
+        math.log10(2.0) / (first.doubling_time_minutes / 60.0), rel=CLOSED_FORM
     )
     assert first.carrying_capacity_log10 == pytest.approx(
-        math.log10(first.carrying_capacity_cfu_per_ml), rel=1e-12
+        math.log10(first.carrying_capacity_cfu_per_ml), rel=CLOSED_FORM
     )
     assert first.drugs
     for drug_id in first.drugs:
@@ -727,7 +737,7 @@ def test_r19_profile_thresholds_seeded_fuzz():
         expected = 0.5 * n * math.log1p(
             f_dist.ppf(confidence, 1, n - p) / (n - p)
         )
-        assert value == pytest.approx(expected, rel=1e-12)
+        assert value == pytest.approx(expected, rel=CLOSED_FORM)
         if n + 1 > p:
             assert finite_sample_threshold(n + 1, p, confidence) <= value + 1e-12
         assert finite_sample_threshold(n, p, min(0.999, confidence + 0.01)) >= value - 1e-12
@@ -739,11 +749,11 @@ def test_r19_profile_thresholds_seeded_fuzz():
         calibrated = calibrated_threshold(values, confidence)
         bartlett = bartlett_threshold(values, confidence)
         assert calibrated == pytest.approx(
-            0.5 * float(np.quantile(values, confidence)), rel=1e-12
+            0.5 * float(np.quantile(values, confidence)), rel=CLOSED_FORM
         )
         assert bartlett == pytest.approx(
             0.5 * float(np.mean(values)) * float(chi2_dist.ppf(confidence, 1)),
-            rel=1e-12,
+            rel=CLOSED_FORM,
         )
         assert calibrated > 0 and bartlett > 0
         assert calibrated_threshold(values, min(0.999, confidence + 0.01)) >= calibrated - 1e-12
@@ -753,7 +763,7 @@ def test_r19_profile_thresholds_seeded_fuzz():
         sse = float(10.0 ** rng.uniform(-6.0, 6.0))
         n = int(rng.integers(1, 100))
         nll = gaussian_profile_nll(sse, n)
-        assert nll == pytest.approx(0.5 * n * math.log(sse / n), rel=1e-12)
+        assert nll == pytest.approx(0.5 * n * math.log(sse / n), rel=CLOSED_FORM)
         assert gaussian_profile_nll(sse * 2.0, n) > nll
     for bad_sse in (0.0, -1.0, float("nan"), float("inf"), float("-inf")):
         assert gaussian_profile_nll(bad_sse, 10) is None
@@ -780,14 +790,14 @@ def test_r19_latent_fractions_seeded_fuzz():
         assert np.all(values >= 0.0) and np.all(values <= 1.0 + 1e-12)
         assert np.all(np.diff(values) >= -1e-12)
         assert values[0] == pytest.approx(
-            min(1.0, 10.0 ** (initial - carrying)), rel=1e-12
+            min(1.0, 10.0 ** (initial - carrying)), rel=CLOSED_FORM
         )
         _json_ok(values.tolist())
         if initial <= carrying:
             for t, fraction in zip(times, values):
                 advanced = advance_population(initial, psi, float(t), carrying)
                 assert 10.0 ** (advanced - carrying) == pytest.approx(
-                    float(fraction), rel=1e-9, abs=1e-12
+                    float(fraction), rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
                 )
             negative = latent_fractions_at([-5.0, 0.0], psi, initial, carrying)
             assert 0.0 <= negative[0] <= negative[1] + 1e-12
@@ -795,10 +805,10 @@ def test_r19_latent_fractions_seeded_fuzz():
             assert np.allclose(values, 1.0)
         constant = latent_fractions_at(times, 0.0, initial, carrying)
         assert np.allclose(
-            constant, min(1.0, 10.0 ** (initial - carrying)), rtol=1e-12
+            constant, min(1.0, 10.0 ** (initial - carrying)), rtol=CLOSED_FORM
         )
         saturated = latent_fractions_at([0.0, 200.0], 1.5, 8.0, 9.0)
-        assert saturated[1] == pytest.approx(1.0, rel=1e-12)
+        assert saturated[1] == pytest.approx(1.0, rel=CLOSED_FORM)
     above = latent_fractions_at([0.0, 1.0, 100.0], 0.4, 10.0, 9.0)
     assert np.allclose(above, 1.0)
     assert latent_fractions_at([], 0.4, 5.0, 9.0).size == 0
@@ -813,8 +823,8 @@ def test_r19_profile_grid_seeded_fuzz():
         count = int(rng.integers(3, 13))
         grid = profile_grid(lower, upper, estimate, count)
         assert len(grid) == count
-        assert grid[0] == pytest.approx(lower, rel=1e-12, abs=1e-12)
-        assert grid[-1] == pytest.approx(upper, rel=1e-12, abs=1e-12)
+        assert grid[0] == pytest.approx(lower, rel=CLOSED_FORM, abs=CLOSED_FORM)
+        assert grid[-1] == pytest.approx(upper, rel=CLOSED_FORM, abs=CLOSED_FORM)
         assert all(grid[i] < grid[i + 1] for i in range(count - 1))
         assert all(lower - 1e-12 <= value <= upper + 1e-12 for value in grid)
         clamped = min(upper, max(lower, estimate))
@@ -987,7 +997,7 @@ def test_r19_fit_latent_growth_seeded_fuzz():
     assert math.isfinite(fit["sumSquaredError"]) and fit["sumSquaredError"] >= 0
     if fit["sumSquaredError"] > 0:
         assert fit["negativeLogLikelihood"] == pytest.approx(
-            gaussian_profile_nll(fit["sumSquaredError"], count), rel=1e-12
+            gaussian_profile_nll(fit["sumSquaredError"], count), rel=CLOSED_FORM
         )
     else:
         assert fit["negativeLogLikelihood"] is None
@@ -1010,10 +1020,10 @@ def test_r19_fit_latent_growth_seeded_fuzz():
     assert fit["metrics"]["observationCount"] == count
     assert fit["metrics"]["independentUnitCount"] == 2
     assert fit["metrics"]["pooledRmse"] == pytest.approx(
-        float(np.sqrt(np.mean(residual**2))), rel=1e-9, abs=1e-12
+        float(np.sqrt(np.mean(residual**2))), rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
     )
     assert fit["metrics"]["macroRmse"] == pytest.approx(
-        float(np.mean([row["rmse"] for row in fit["perUnit"]])), rel=1e-9, abs=1e-12
+        float(np.mean([row["rmse"] for row in fit["perUnit"]])), rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
     )
     assert len(fit["perUnit"]) == 2
     assert len(fit["runs"]) == 4
@@ -1126,8 +1136,8 @@ def test_r19_observation_layer_seeded_fuzz():
         scale = float(rng.uniform(0.1, 2.0))
         observed = apply_od_layer(fractions, baseline, scale)
         layer = profile_od_layer(fractions, observed)
-        assert layer.baseline_od == pytest.approx(baseline, rel=1e-9, abs=1e-12)
-        assert layer.scale_od == pytest.approx(scale, rel=1e-9, abs=1e-12)
+        assert layer.baseline_od == pytest.approx(baseline, rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
+        assert layer.scale_od == pytest.approx(scale, rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM)
         assert layer.sum_squared_error <= 1e-24
         assert layer.active_constraint == "none"
         _json_ok(layer.as_dict())
@@ -1149,7 +1159,7 @@ def test_r19_observation_layer_seeded_fuzz():
         if layer.active_constraint == "baselineOd_lower_bound":
             assert layer.baseline_od == 0.0
         elif layer.active_constraint == "scaleOd_lower_limit":
-            assert layer.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=1e-12)
+            assert layer.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=CLOSED_FORM)
         else:
             assert layer.baseline_od >= 0.0 and layer.scale_od >= MINIMUM_SCALE_OD
         _json_ok(layer.as_dict())
@@ -1166,7 +1176,7 @@ def test_r19_observation_layer_seeded_fuzz():
         assert constrained.scale_od >= minimum_scale - 1e-15
         assert constrained.sum_squared_error >= unconstrained.sum_squared_error - 1e-12
         if constrained.active_constraint == "scaleOd_lower_limit":
-            assert constrained.scale_od == pytest.approx(minimum_scale, rel=1e-12)
+            assert constrained.scale_od == pytest.approx(minimum_scale, rel=CLOSED_FORM)
         _json_ok(constrained.as_dict())
 
     for fractions, observed in (
@@ -1179,14 +1189,14 @@ def test_r19_observation_layer_seeded_fuzz():
         layer = profile_od_layer(fractions, observed)
         scipy_layer = profile_od_layer_scipy(fractions, observed)
         assert layer.sum_squared_error == pytest.approx(
-            scipy_layer.sum_squared_error, rel=1e-5, abs=1e-8
+            scipy_layer.sum_squared_error, rel=NUMERICAL, abs=BOUNDARY_ABS
         )
         if len(set(fractions)) > 1:
             assert layer.baseline_od == pytest.approx(
-                scipy_layer.baseline_od, rel=1e-4, abs=1e-6
+                scipy_layer.baseline_od, rel=STATISTICAL, abs=OPTIMIZER
             )
             assert layer.scale_od == pytest.approx(
-                scipy_layer.scale_od, rel=1e-4, abs=1e-6
+                scipy_layer.scale_od, rel=STATISTICAL, abs=OPTIMIZER
             )
         _json_ok(scipy_layer.as_dict())
 
@@ -1194,7 +1204,7 @@ def test_r19_observation_layer_seeded_fuzz():
         carrying = float(rng.uniform(5.0, 12.0))
         fraction = float(rng.uniform(1e-12, 1.0))
         x = carrying + math.log10(fraction)
-        assert latent_fraction(x, carrying) == pytest.approx(fraction, rel=1e-12)
+        assert latent_fraction(x, carrying) == pytest.approx(fraction, rel=CLOSED_FORM)
     assert latent_fraction(9.0, 9.0) == pytest.approx(1.0)
     with pytest.raises(ValueError):
         latent_fraction(9.0 + math.log10(1.0 + 1e-8), 9.0)
@@ -1222,15 +1232,15 @@ def test_r19_regoes_logistic_seeded_fuzz():
         assert np.all(rates <= psi_max + 1e-12)
         assert np.all(rates >= drug.psi_min_log10_per_h - 1e-12)
         assert np.all(np.diff(rates) <= 1e-12)
-        assert rates[0] == pytest.approx(psi_max, rel=1e-12)
+        assert rates[0] == pytest.approx(psi_max, rel=CLOSED_FORM)
         assert net_growth_rate_log_space(drug.z_mic_mg_per_l, drug, psi_max) == pytest.approx(
-            0.0, abs=1e-12
+            0.0, abs=CLOSED_FORM
         )
-        assert rates[-1] == pytest.approx(drug.psi_min_log10_per_h, rel=1e-12)
+        assert rates[-1] == pytest.approx(drug.psi_min_log10_per_h, rel=CLOSED_FORM)
         for c in (0.0, 1e-6, 1e-3, 1.0, 1e3, 1e6):
             textbook = net_growth_rate(c, drug, psi_max)
             assert textbook == pytest.approx(
-                net_growth_rate_log_space(c, drug, psi_max), rel=1e-9, abs=1e-12
+                net_growth_rate_log_space(c, drug, psi_max), rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
             )
         _json_ok(rates.tolist())
 
@@ -1244,9 +1254,9 @@ def test_r19_regoes_logistic_seeded_fuzz():
         b = advance_population(a, rate, t2, carrying)
         c = advance_population(x, rate, t1 + t2, carrying)
         assert math.isfinite(a) and math.isfinite(b) and math.isfinite(c)
-        assert b == pytest.approx(c, rel=1e-9, abs=1e-9)
+        assert b == pytest.approx(c, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION)
         assert advance_population_log_odds(x, rate, t1, carrying) == pytest.approx(
-            a, rel=1e-9, abs=1e-9
+            a, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION
         )
         assert advance_population(x, rate, 0.0, carrying) == x
         assert advance_population(x, 0.0, t1, carrying) == x
@@ -1254,7 +1264,7 @@ def test_r19_regoes_logistic_seeded_fuzz():
         low_state = advance_population(x, rate, low_t, carrying)
         high_state = advance_population(x, rate, high_t, carrying)
         if rate <= 0.0:
-            assert a == pytest.approx(x + rate * t1, rel=1e-12, abs=1e-12)
+            assert a == pytest.approx(x + rate * t1, rel=CLOSED_FORM, abs=CLOSED_FORM)
             assert high_state <= low_state + 1e-12
         else:
             assert x - 1e-12 <= a <= carrying + 1e-12
@@ -1266,7 +1276,7 @@ def test_r19_regoes_logistic_seeded_fuzz():
         else:
             h = 1e-6
             numeric = (advance_population(x, rate, h, carrying) - x) / h
-            assert numeric == pytest.approx(derivative, rel=1e-4, abs=1e-6)
+            assert numeric == pytest.approx(derivative, rel=STATISTICAL, abs=OPTIMIZER)
 
     for _ in range(6):
         start = float(rng.uniform(0.0, 5.0))
@@ -1285,7 +1295,7 @@ def test_r19_regoes_logistic_seeded_fuzz():
         initial = float(rng.uniform(3.0, 8.5))
         rows = simulate_piecewise(segments, sample_times, initial, PARAMETERS, DRUG)
         assert [row["timeHours"] for row in rows] == sample_times
-        assert rows[0]["log10PopulationDensity"] == pytest.approx(initial, rel=1e-12)
+        assert rows[0]["log10PopulationDensity"] == pytest.approx(initial, rel=CLOSED_FORM)
         assert all(math.isfinite(row["log10PopulationDensity"]) for row in rows)
         assert all(math.isfinite(row["netGrowthLog10PerHour"]) for row in rows)
         state = initial
@@ -1310,11 +1320,11 @@ def test_r19_regoes_logistic_seeded_fuzz():
                         PARAMETERS.carrying_capacity_log10,
                     )
                     assert rows[position]["log10PopulationDensity"] == pytest.approx(
-                        expected, rel=1e-9, abs=1e-9
+                        expected, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION
                     )
                     assert rows[position]["concentrationMgPerL"] == segment.concentration_mg_per_l
                     assert rows[position]["netGrowthLog10PerHour"] == pytest.approx(
-                        rate, rel=1e-12, abs=1e-12
+                        rate, rel=CLOSED_FORM, abs=CLOSED_FORM
                     )
                 position += 1
             state = advance_population(
@@ -1325,7 +1335,7 @@ def test_r19_regoes_logistic_seeded_fuzz():
             )
         while position < len(sample_times):
             assert rows[position]["log10PopulationDensity"] == pytest.approx(
-                state, rel=1e-9, abs=1e-9
+                state, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION
             )
             position += 1
         _json_ok(rows)
@@ -1370,10 +1380,10 @@ def test_r19_regoes_logistic_seeded_fuzz():
                 float(t),
                 PARAMETERS.carrying_capacity_log10,
             )
-            assert value == pytest.approx(expected, rel=1e-9, abs=1e-9)
+            assert value == pytest.approx(expected, rel=CROSS_PLATFORM_SERIALIZATION, abs=CROSS_PLATFORM_SERIALIZATION)
         _json_ok(values)
     assert no_drug_growth_curve([], 5.0, PARAMETERS) == []
-    assert no_drug_growth_curve([0.0], 5.0, PARAMETERS)[0] == pytest.approx(5.0, rel=1e-12)
+    assert no_drug_growth_curve([0.0], 5.0, PARAMETERS)[0] == pytest.approx(5.0, rel=CLOSED_FORM)
 
 
 def test_r19_growth_curves_seeded_fuzz():
@@ -1401,7 +1411,7 @@ def test_r19_growth_curves_seeded_fuzz():
                 if model == "logistic"
                 else parameters["baselineOd"] + parameters["amplitudeOd"] / math.e
             )
-            assert at_timing == pytest.approx(expected, rel=1e-9)
+            assert at_timing == pytest.approx(expected, rel=CROSS_PLATFORM_SERIALIZATION)
             analytic = jacobian(model, times, parameters)
             assert analytic.shape == (times.size, len(PARAMETER_NAMES))
             assert np.isfinite(analytic).all()
@@ -1422,7 +1432,7 @@ def test_r19_growth_curves_seeded_fuzz():
                 parameters["amplitudeOd"]
                 * parameters["ratePerHour"]
                 / (4.0 if model == "logistic" else math.e),
-                rel=1e-12,
+                rel=CLOSED_FORM,
             )
             assert slope > 0
             _json_ok(values.tolist())
@@ -1456,7 +1466,7 @@ def test_r19_growth_curves_seeded_fuzz():
             )
         )
         assert mean_trajectory_mse("logistic", trajectories, parameters) == pytest.approx(
-            manual, rel=1e-12
+            manual, rel=CLOSED_FORM
         )
 
     bounds = {
@@ -1479,12 +1489,12 @@ def test_r19_growth_curves_seeded_fuzz():
         assert fit["converged"] is True
         assert fit["objective"] <= 1e-6
         assert fit["objective"] == pytest.approx(
-            fit["sumSquaredError"], rel=1e-9, abs=1e-12
+            fit["sumSquaredError"], rel=CROSS_PLATFORM_SERIALIZATION, abs=CLOSED_FORM
         )
         assert fit["objective"] == pytest.approx(
             mean_trajectory_mse(model, [(fit_times, values)], fit["parameters"]),
-            rel=1e-9,
-            abs=1e-12,
+            rel=CROSS_PLATFORM_SERIALIZATION,
+            abs=CLOSED_FORM,
         )
         for name in PARAMETER_NAMES:
             assert bounds[name][0] <= fit["parameters"][name] <= bounds[name][1]
@@ -1565,7 +1575,7 @@ def test_r19_curve_meta_seeded_fuzz():
 
     equal = random_effects([0.4, 0.4], [0.01, 0.02])
     assert equal["count"] == 2
-    assert equal["estimate"] == pytest.approx(0.4, rel=1e-12)
+    assert equal["estimate"] == pytest.approx(0.4, rel=CLOSED_FORM)
     assert equal["q"] == 0.0
     assert equal["iSquared"] == 0.0
     assert equal["betweenCurveVariance"] == 0.0
@@ -1590,7 +1600,7 @@ def test_r19_curve_meta_seeded_fuzz():
     )
     assert mixed["count"] == 2
     assert mixed["estimate"] == pytest.approx(
-        random_effects([0.3, 0.5], [0.01, 0.03])["estimate"], rel=1e-12
+        random_effects([0.3, 0.5], [0.01, 0.03])["estimate"], rel=CLOSED_FORM
     )
     _json_ok(mixed)
 
@@ -1611,7 +1621,7 @@ def test_r19_curve_meta_seeded_fuzz():
         assert set(entry["parameters"]) == set(LATENT_PARAMETER_NAMES)
         assert set(entry["standardErrors"]) == set(LATENT_PARAMETER_NAMES)
         assert math.isfinite(entry["macroRmse"]) and math.isfinite(entry["pooledRmse"])
-        assert entry["carryingCapacityLog10"] == pytest.approx(carrying, rel=1e-12)
+        assert entry["carryingCapacityLog10"] == pytest.approx(carrying, rel=CLOSED_FORM)
         for value in entry["standardErrors"].values():
             assert value is None or (math.isfinite(value) and value >= 0.0)
         _json_ok(entry)
@@ -1624,7 +1634,7 @@ def test_r19_curve_meta_seeded_fuzz():
         assert summary["count"] == 1
         assert summary["method"] == "insufficient_curves"
         assert summary["estimate"] == pytest.approx(
-            single_pool["curves"][0]["parameters"][name], rel=1e-12
+            single_pool["curves"][0]["parameters"][name], rel=CLOSED_FORM
         )
     _json_ok(single_pool)
 
@@ -1645,7 +1655,7 @@ def test_r19_curve_meta_seeded_fuzz():
     if information["covariance"] is not None:
         covariance = information["covariance"]
         assert covariance.shape == (2, 2)
-        assert np.allclose(covariance, covariance.T, rtol=1e-9, atol=1e-12)
+        assert np.allclose(covariance, covariance.T, rtol=CROSS_PLATFORM_SERIALIZATION, atol=CLOSED_FORM)
     for value in information["standardErrors"].values():
         assert value is None or (math.isfinite(value) and value >= 0.0)
     _json_ok(information["standardErrors"])
@@ -1691,18 +1701,18 @@ def test_r19_registry_seeded_fuzz(tmp_path):
             registry_dir=tmp_path,
         )
         assert loaded.psi_max_log10_per_h == pytest.approx(
-            math.log10(2.0) / (doubling / 60.0), rel=1e-12
+            math.log10(2.0) / (doubling / 60.0), rel=CLOSED_FORM
         )
         assert loaded.carrying_capacity_log10 == pytest.approx(
-            math.log10(carrying), rel=1e-12
+            math.log10(carrying), rel=CLOSED_FORM
         )
-        assert loaded.doubling_time_minutes == pytest.approx(doubling, rel=1e-12)
-        assert loaded.carrying_capacity_cfu_per_ml == pytest.approx(carrying, rel=1e-12)
+        assert loaded.doubling_time_minutes == pytest.approx(doubling, rel=CLOSED_FORM)
+        assert loaded.carrying_capacity_cfu_per_ml == pytest.approx(carrying, rel=CLOSED_FORM)
         assert set(loaded.drugs) == {"drugA"}
         drug = loaded.drug("drugA")
-        assert drug.z_mic_mg_per_l == pytest.approx(z_mic, rel=1e-12)
-        assert drug.hill_kappa == pytest.approx(hill, rel=1e-12)
-        assert drug.psi_min_log10_per_h == pytest.approx(psi_min, rel=1e-12)
+        assert drug.z_mic_mg_per_l == pytest.approx(z_mic, rel=CLOSED_FORM)
+        assert drug.hill_kappa == pytest.approx(hill, rel=CLOSED_FORM)
+        assert drug.psi_min_log10_per_h == pytest.approx(psi_min, rel=CLOSED_FORM)
         _json_ok(drug.as_dict())
         assert load_growth_model_parameters(
             parameter_set_id="test.set",
@@ -1766,7 +1776,7 @@ def test_r19_registry_seeded_fuzz(tmp_path):
     copied = load_growth_model_parameters(registry_dir=tmp_path)
     assert copied == PARAMETERS
     assert copied.psi_max_log10_per_h == pytest.approx(
-        PARAMETERS.psi_max_log10_per_h, rel=1e-12
+        PARAMETERS.psi_max_log10_per_h, rel=CLOSED_FORM
     )
 
     carrying = float(10.0 ** rng.uniform(6.0, 10.0))
@@ -1780,7 +1790,7 @@ def test_r19_registry_seeded_fuzz(tmp_path):
         carrying_capacity_cfu_per_ml=carrying,
         drugs={"a": DrugParameters("a", 1.0, 1.0, -2.0)},
     )
-    assert custom.carrying_capacity_log10 == pytest.approx(math.log10(carrying), rel=1e-12)
+    assert custom.carrying_capacity_log10 == pytest.approx(math.log10(carrying), rel=CLOSED_FORM)
     with pytest.raises(KeyError) as error:
         custom.drug("missing")
     assert "a" in str(error.value)

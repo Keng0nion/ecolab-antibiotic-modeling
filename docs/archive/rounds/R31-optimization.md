@@ -29,7 +29,7 @@
 - **B 只读分线**（`~/.capy/work/r31/line-B.md`）：`scripts/lib/release-utils.js` 第 93 行 `fileInventory` 默认空前缀分支；复核 B 确认 R11 测试传 `"core"`、R22 测试传 `"prefix"`，生产调用只传 `"core"` 与 `"web"`，并提示 R28 新增 `excludeTests` 与 `assertMissing` 需在合并后复测。
 - **C 只读分线**（`~/.capy/work/r31/line-C.md`）：`scripts/benchmarks/lib/prediction-coverage.js` 的 183、393、408 不可达，347、353 可由零覆盖退化触发；复核 C 用 Node 20.19.0 实测 seed 8 命中零覆盖，并修正概率与 168/171 口径。
 - **D 只读分线**（`~/.capy/work/r31/line-D.md`）：12 个 benchmark 脚本的 CLI 与报告不变量缺口；复核 D 修正 R28 行号前移、`conformal-round-aware` Round04 完整曲线数 312、`conformal-marginal-coverage` 至少 24 条完整曲线、`claims-ledger` 夹具与 `validate` 合成工作簿不可通过 `verifySourceBuffer` 等表述。
-- **既有基线**：`docs/R11-optimization.md` §7.2、`data/derived/coverage-baseline.json`、`/tmp/r31-bench.lcov`、`/tmp/r31-lib.lcov`、`/tmp/r31-lib2.lcov`、`/tmp/r31-precision.lcov`、`/tmp/r31-validate.lcov`。
+- **既有基线**：`docs/archive/rounds/R11-optimization.md` §7.2、`data/derived/coverage-baseline.json`、`/tmp/r31-bench.lcov`、`/tmp/r31-lib.lcov`、`/tmp/r31-lib2.lcov`、`/tmp/r31-precision.lcov`、`/tmp/r31-validate.lcov`。
 
 ### 2.2 关键发现
 
@@ -60,7 +60,7 @@
 
 ## 四、覆盖率前后对比
 
-口径：Node 20.19.0；R11 基线取自 `docs/R11-optimization.md` §7.2（R11 测试合入后）；R31 后为 `/tmp/r31-combined` 中 R11/R22 测试与 R31 新测试合并运行的结果（benchmark 测试排除 R28 `cli.test.js`，因为 main 上尚无 `scripts/benchmarks/lib/cli.js`；lib 测试为 `r11-scripts-contract.test.js`、`r22-release-utils.test.js` 与两个 r31 lib 测试）。分支分母随运行合并方式可能变化，表中同时给出命中数与分母。
+口径：Node 20.19.0；R11 基线取自 `docs/archive/rounds/R11-optimization.md` §7.2（R11 测试合入后）；R31 后为 `/tmp/r31-combined` 中 R11/R22 测试与 R31 新测试合并运行的结果（benchmark 测试排除 R28 `cli.test.js`，因为 main 上尚无 `scripts/benchmarks/lib/cli.js`；lib 测试为 `r11-scripts-contract.test.js`、`r22-release-utils.test.js` 与两个 r31 lib 测试）。分支分母随运行合并方式可能变化，表中同时给出命中数与分母。
 
 | 文件 | 行 %（R11 → R31） | 分支 %（R11 → R31） | 函数 %（R31） | 分支命中（R31） |
 | --- | --- | --- | ---: | --- |

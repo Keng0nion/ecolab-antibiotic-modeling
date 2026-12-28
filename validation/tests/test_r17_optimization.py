@@ -55,6 +55,14 @@ from validation.models.two_stage_regoes import (
     stage_one,
     weights,
 )
+from validation.tests._tol import (
+    BOUNDARY_ABS,
+    CLOSED_FORM,
+    MACHINE_EPS_ABS,
+    NUMERICAL,
+    OPTIMIZER,
+    OPTIMIZER_TIGHT,
+)
 
 # --------------------------------------------------------------------------- #
 # Reference arithmetic (pre-R17 formulas)
@@ -324,8 +332,10 @@ LOCKED_STACK = (np.__version__, __import__("scipy").__version__) == ("1.26.4", "
 # The full-JSON SHA-256 baselines were recorded on macOS arm64 with the locked
 # NumPy 1.26.4 / SciPy 1.13.1 stack; other OS/arch combinations produce
 # different last digits in the serialized floats, so the byte-level pin only
-# runs on the recording platform.  The 1e-9 numeric tests below cover other
-# platforms running the same locked stack.
+# runs on the recording platform.  The cross-platform numeric tests below are
+# not gated: optimizer outputs use OPTIMIZER (1e-6; paper Table 12 reports
+# maximum inter-implementation parameter differences of 6.2e-6) and
+# closed-form quantities use CLOSED_FORM (1e-12).
 PINNED_ENV = (
     platform.system() == "Darwin"
     and platform.machine() == "arm64"
@@ -767,7 +777,7 @@ def test_algebraic_starts_and_full_starts_bitwise_baseline(r02_ols):
     c, y, w = r02_ols["c"], r02_ols["y"], r02_ols["w"]
     alg = _algebraic_starts(c, y, w)
     assert len(alg) == 8
-    assert np.allclose(np.array(alg), np.array(BASELINE_ALGEBRAIC_R02), rtol=1e-12, atol=1e-15)
+    assert np.allclose(np.array(alg), np.array(BASELINE_ALGEBRAIC_R02), rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
     ref_alg = _ref_algebraic_starts(c, y, w)
     assert len(ref_alg) == len(alg)
     for got, want in zip(alg, ref_alg):
@@ -777,7 +787,7 @@ def test_algebraic_starts_and_full_starts_bitwise_baseline(r02_ols):
     ys = _ref_predict(cs, np.log([0.35, 0.9, 1.7, 0.8])) + rng.normal(0, 0.02, len(cs))
     ws = rng.uniform(0.5, 2.0, len(cs))
     alg_s = _algebraic_starts(cs, ys, ws)
-    assert np.allclose(np.array(alg_s), np.array(BASELINE_ALGEBRAIC_SYNTH), rtol=1e-12, atol=1e-15)
+    assert np.allclose(np.array(alg_s), np.array(BASELINE_ALGEBRAIC_SYNTH), rtol=CLOSED_FORM, atol=MACHINE_EPS_ABS)
     ref_alg_s = _ref_algebraic_starts(cs, ys, ws)
     assert len(ref_alg_s) == len(alg_s)
     for got, want in zip(alg_s, ref_alg_s):
@@ -841,10 +851,10 @@ def test_profile_od_layer_baseline():
         expected = BASELINE_OD_LAYER[name]
         assert layer.active_constraint == expected["active_constraint"]
         assert layer.observation_count == len(fx)
-        assert layer.baseline_od == pytest.approx(expected["baseline_od"], rel=1e-12, abs=1e-15)
-        assert layer.scale_od == pytest.approx(expected["scale_od"], rel=1e-12, abs=1e-15)
-        assert layer.sum_squared_error == pytest.approx(expected["sse"], rel=1e-12, abs=1e-15)
-        assert layer.root_mean_squared_error == pytest.approx(expected["rmse"], rel=1e-12, abs=1e-15)
+        assert layer.baseline_od == pytest.approx(expected["baseline_od"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
+        assert layer.scale_od == pytest.approx(expected["scale_od"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
+        assert layer.sum_squared_error == pytest.approx(expected["sse"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
+        assert layer.root_mean_squared_error == pytest.approx(expected["rmse"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
 
 
 def test_fit_latent_growth_baseline(latent_fit):
@@ -852,14 +862,14 @@ def test_fit_latent_growth_baseline(latent_fit):
     expected = BASELINE_LATENT_FIT
     assert fit["status"] == "FIT_COMPLETED"
     assert fit["converged"] is True
-    assert fit["parameters"][PSI_MAX] == pytest.approx(expected["parameters"][PSI_MAX], rel=1e-7)
-    assert fit["parameters"][LOG10_N0] == pytest.approx(expected["parameters"][LOG10_N0], rel=1e-7)
-    assert fit["sumSquaredError"] == pytest.approx(expected["sumSquaredError"], rel=1e-7)
-    assert fit["negativeLogLikelihood"] == pytest.approx(expected["negativeLogLikelihood"], rel=1e-7)
-    assert fit["nuisance"]["baselineOd"] == pytest.approx(expected["nuisance"]["baselineOd"], rel=1e-7)
-    assert fit["nuisance"]["scaleOd"] == pytest.approx(expected["nuisance"]["scaleOd"], rel=1e-7)
+    assert fit["parameters"][PSI_MAX] == pytest.approx(expected["parameters"][PSI_MAX], rel=OPTIMIZER_TIGHT)
+    assert fit["parameters"][LOG10_N0] == pytest.approx(expected["parameters"][LOG10_N0], rel=OPTIMIZER_TIGHT)
+    assert fit["sumSquaredError"] == pytest.approx(expected["sumSquaredError"], rel=OPTIMIZER_TIGHT)
+    assert fit["negativeLogLikelihood"] == pytest.approx(expected["negativeLogLikelihood"], rel=OPTIMIZER_TIGHT)
+    assert fit["nuisance"]["baselineOd"] == pytest.approx(expected["nuisance"]["baselineOd"], rel=OPTIMIZER_TIGHT)
+    assert fit["nuisance"]["scaleOd"] == pytest.approx(expected["nuisance"]["scaleOd"], rel=OPTIMIZER_TIGHT)
     assert fit["nuisance"]["activeConstraint"] == expected["nuisance"]["activeConstraint"]
-    assert fit["metrics"]["macroRmse"] == pytest.approx(expected["macroRmse"], rel=1e-7)
+    assert fit["metrics"]["macroRmse"] == pytest.approx(expected["macroRmse"], rel=OPTIMIZER_TIGHT)
 
 
 def test_profile_latent_model_baseline(latent_fit):
@@ -872,8 +882,8 @@ def test_profile_latent_model_baseline(latent_fit):
         assert got["status"] == want["status"]
         assert got["identifiability"]["status"] == want["identifiability"]
         for key in ("profileCompatibleRange95", "gridOnlyRange95"):
-            assert got[key]["lower"] == pytest.approx(want[key]["lower"], rel=1e-7)
-            assert got[key]["upper"] == pytest.approx(want[key]["upper"], rel=1e-7)
+            assert got[key]["lower"] == pytest.approx(want[key]["lower"], rel=OPTIMIZER_TIGHT)
+            assert got[key]["upper"] == pytest.approx(want[key]["upper"], rel=OPTIMIZER_TIGHT)
 
 
 # --------------------------------------------------------------------------- #
@@ -901,32 +911,32 @@ def test_analyze_r02_five_methods_matches_baseline(r02_analysis):
             "hc3_factors", "hksj_factor", "mhk_factor", "hksj_factor_note",
             "hc3_standard_errors", "robust_standard_errors", "leverage", "studentized_residuals",
         }
-        assert r["sse"] == pytest.approx(expected["sse"], rel=1e-6, abs=1e-15)
+        assert r["sse"] == pytest.approx(expected["sse"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         for name in NAMES:
-            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=1e-6, abs=1e-15)
+            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
             iv = r["profile_intervals"][name]
             assert iv["low_at_bound"] is False and iv["high_at_bound"] is False
-            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=1e-6, abs=1e-15)
-            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=1e-6, abs=1e-15)
-            assert iv["threshold"] == pytest.approx(r["delta_nll_threshold"], rel=1e-12)
+            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+            assert iv["threshold"] == pytest.approx(r["delta_nll_threshold"], rel=CLOSED_FORM)
         for key in ("q_statistic", "i_squared", "tau2_dl", "tau2_reml"):
-            assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=1e-6, abs=1e-8)
+            assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=OPTIMIZER, abs=BOUNDARY_ABS)
         for key in ("r_squared", "residual_standard_error", "aic", "bic"):
-            assert r["diagnostics"][key] == pytest.approx(expected["diagnostics"][key], rel=1e-6, abs=1e-15)
+            assert r["diagnostics"][key] == pytest.approx(expected["diagnostics"][key], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         inf = r["inference"]
         assert inf["jacobian_rank"] == expected["inference"]["jacobian_rank"]
         assert inf["jacobian_condition_number"] == pytest.approx(
-            expected["inference"]["jacobian_condition_number"], rel=1e-6, abs=1e-15)
-        assert inf["kkt_violation"] == pytest.approx(expected["inference"]["kkt_violation"], rel=1e-6, abs=1e-5)
-        assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=1e-6, abs=1e-15)
+            expected["inference"]["jacobian_condition_number"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+        assert inf["kkt_violation"] == pytest.approx(expected["inference"]["kkt_violation"], rel=OPTIMIZER, abs=NUMERICAL)
+        assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         assert inf["mhk_factor"] == inf["hksj_factor"]
         for name in NAMES:
             assert inf["hc3_factors"][name] == pytest.approx(
-                expected["inference"]["hc3_factors"][name], rel=1e-6, abs=1e-15)
+                expected["inference"]["hc3_factors"][name], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         assert r["boundary"] == {name: False for name in NAMES}
         assert r["restarts"] == 0
-        assert r["initial_sse"] == pytest.approx(r["sse"], rel=1e-6, abs=1e-15)
-        assert r["shrinkage"] == pytest.approx(expected["shrinkage"], rel=1e-6, abs=1e-15)
+        assert r["initial_sse"] == pytest.approx(r["sse"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+        assert r["shrinkage"] == pytest.approx(expected["shrinkage"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         assert len(r["weights"]) == 21
         assert all(np.isfinite(r["weights"])) and all(w > 0 for w in r["weights"])
         if method == "OLS":
@@ -1103,57 +1113,67 @@ def test_profile_full_json_sha_pinned(latent_fit):
     assert hashlib.sha256(prof_text.encode()).hexdigest() == BASELINE_PROFILE_JSON_SHA["profile"]
 
 
-@pytest.mark.skipif(
-    not LOCKED_STACK,
-    reason="1e-9 cross-platform numeric baseline calibrated for NumPy 1.26.4 / SciPy 1.13.1",
-)
 def test_analyze_r02_key_numbers_cross_platform(r02_analysis):
-    """Cross-platform companion to the full-JSON SHA pin: key numbers within 1e-9 relative."""
+    """Cross-platform companion to the full-JSON SHA pin.
+
+    Optimizer-derived quantities (parameters, profile intervals, SSE,
+    diagnostics, inference factors and heterogeneity) use ``OPTIMIZER``
+    (1e-6): paper Table 12 reports maximum relative parameter differences of
+    6.2e-6 between independent implementations, and the observed macOS arm64
+    vs Linux x86_64 drift on the locked stack is 4.4e-9.  The closed-form
+    shrinkage coefficient uses ``CLOSED_FORM`` (1e-12).  Runs on every
+    platform and stack; only the byte-level JSON SHA pin is gated by
+    ``PINNED_ENV``.
+    """
     results, _counts = r02_analysis
     for method in METHODS:
         r = results[method]
         expected = BASELINE_ANALYZE[method]
         assert r["status"] == expected["status"]
-        assert r["sse"] == pytest.approx(expected["sse"], rel=1e-9, abs=1e-15)
+        assert r["sse"] == pytest.approx(expected["sse"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         for name in NAMES:
-            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=1e-9, abs=1e-15)
+            assert r["parameters"][name] == pytest.approx(expected["parameters"][name], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
             iv = r["profile_intervals"][name]
-            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=1e-9, abs=1e-15)
-            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=1e-9, abs=1e-15)
+            assert iv["low"] == pytest.approx(expected["profile_intervals"][name]["low"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+            assert iv["high"] == pytest.approx(expected["profile_intervals"][name]["high"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         for key in ("q_statistic", "i_squared", "tau2_dl", "tau2_reml"):
             # near-zero variance components can sit on the boundary (0 vs ~5e-9),
             # so keep the 1e-8 absolute floor used by the existing baseline test
-            assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=1e-9, abs=1e-8)
+            assert r["heterogeneity"][key] == pytest.approx(expected["heterogeneity"][key], rel=OPTIMIZER, abs=BOUNDARY_ABS)
         for key in ("r_squared", "residual_standard_error", "aic", "bic"):
-            assert r["diagnostics"][key] == pytest.approx(expected["diagnostics"][key], rel=1e-9, abs=1e-15)
+            assert r["diagnostics"][key] == pytest.approx(expected["diagnostics"][key], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         inf = r["inference"]
         assert inf["jacobian_rank"] == expected["inference"]["jacobian_rank"]
         assert inf["jacobian_condition_number"] == pytest.approx(
-            expected["inference"]["jacobian_condition_number"], rel=1e-9, abs=1e-15)
-        assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=1e-9, abs=1e-15)
+            expected["inference"]["jacobian_condition_number"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+        assert inf["hksj_factor"] == pytest.approx(expected["inference"]["hksj_factor"], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
         for name in NAMES:
             assert inf["hc3_factors"][name] == pytest.approx(
-                expected["inference"]["hc3_factors"][name], rel=1e-9, abs=1e-15)
-        assert r["shrinkage"] == pytest.approx(expected["shrinkage"], rel=1e-9, abs=1e-15)
+                expected["inference"]["hc3_factors"][name], rel=OPTIMIZER, abs=MACHINE_EPS_ABS)
+        assert r["shrinkage"] == pytest.approx(expected["shrinkage"], rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
 
 
-@pytest.mark.skipif(
-    not LOCKED_STACK,
-    reason="1e-9 cross-platform numeric baseline calibrated for NumPy 1.26.4 / SciPy 1.13.1",
-)
 def test_profile_key_numbers_cross_platform(latent_fit):
-    """Cross-platform companion to the full-JSON SHA pin: key numbers within 1e-9 relative."""
+    """Cross-platform companion to the full-JSON SHA pin.
+
+    All numeric quantities here are optimizer-derived (fit parameters, SSE,
+    negative log-likelihood, nuisance parameters, macro RMSE and profile
+    intervals), so they use ``OPTIMIZER`` (1e-6; paper Table 12 reports
+    maximum inter-implementation parameter differences of 6.2e-6).  Status
+    and identifiability labels are exact.  Runs on every platform and stack;
+    only the byte-level JSON SHA pin is gated by ``PINNED_ENV``.
+    """
     _parameters, _dataset, fit, profiles = latent_fit
     expected_fit = BASELINE_LATENT_FIT
     assert fit["status"] == "FIT_COMPLETED" and fit["converged"] is True
-    assert fit["parameters"][PSI_MAX] == pytest.approx(expected_fit["parameters"][PSI_MAX], rel=1e-9)
-    assert fit["parameters"][LOG10_N0] == pytest.approx(expected_fit["parameters"][LOG10_N0], rel=1e-9)
-    assert fit["sumSquaredError"] == pytest.approx(expected_fit["sumSquaredError"], rel=1e-9)
-    assert fit["negativeLogLikelihood"] == pytest.approx(expected_fit["negativeLogLikelihood"], rel=1e-9)
-    assert fit["nuisance"]["baselineOd"] == pytest.approx(expected_fit["nuisance"]["baselineOd"], rel=1e-9)
-    assert fit["nuisance"]["scaleOd"] == pytest.approx(expected_fit["nuisance"]["scaleOd"], rel=1e-9)
+    assert fit["parameters"][PSI_MAX] == pytest.approx(expected_fit["parameters"][PSI_MAX], rel=OPTIMIZER)
+    assert fit["parameters"][LOG10_N0] == pytest.approx(expected_fit["parameters"][LOG10_N0], rel=OPTIMIZER)
+    assert fit["sumSquaredError"] == pytest.approx(expected_fit["sumSquaredError"], rel=OPTIMIZER)
+    assert fit["negativeLogLikelihood"] == pytest.approx(expected_fit["negativeLogLikelihood"], rel=OPTIMIZER)
+    assert fit["nuisance"]["baselineOd"] == pytest.approx(expected_fit["nuisance"]["baselineOd"], rel=OPTIMIZER)
+    assert fit["nuisance"]["scaleOd"] == pytest.approx(expected_fit["nuisance"]["scaleOd"], rel=OPTIMIZER)
     assert fit["nuisance"]["activeConstraint"] == expected_fit["nuisance"]["activeConstraint"]
-    assert fit["metrics"]["macroRmse"] == pytest.approx(expected_fit["macroRmse"], rel=1e-9)
+    assert fit["metrics"]["macroRmse"] == pytest.approx(expected_fit["macroRmse"], rel=OPTIMIZER)
     expected_profile = BASELINE_LATENT_PROFILE
     assert profiles["status"] == expected_profile["status"]
     for name in LATENT_PARAMETER_NAMES:
@@ -1162,5 +1182,5 @@ def test_profile_key_numbers_cross_platform(latent_fit):
         assert got["status"] == want["status"]
         assert got["identifiability"]["status"] == want["identifiability"]
         for key in ("profileCompatibleRange95", "gridOnlyRange95"):
-            assert got[key]["lower"] == pytest.approx(want[key]["lower"], rel=1e-9)
-            assert got[key]["upper"] == pytest.approx(want[key]["upper"], rel=1e-9)
+            assert got[key]["lower"] == pytest.approx(want[key]["lower"], rel=OPTIMIZER)
+            assert got[key]["upper"] == pytest.approx(want[key]["upper"], rel=OPTIMIZER)

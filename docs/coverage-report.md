@@ -1,6 +1,6 @@
 # Node 内置代码覆盖率：逐文件报告与短板
 
-更新：2026-12-25（新增当前基线快照；逐文件表保留 2026-12-09 历史快照）。应用 `6.2.3`、分析 `2.2.0`。6.2.3 未重跑覆盖率；数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
+更新：2026-12-25（新增当前基线快照；逐文件表保留 2026-12-09 历史快照）。应用 `6.2.4`、分析 `2.2.0`。6.2.4 未重跑覆盖率；数据来源：`npm run test:coverage` = `node --test --experimental-test-coverage --test-timeout=600000 --test-concurrency=8`。
 
 ## 当前基线快照（2026-12-25，main @ 1221907；R11/R13 合并前）
 
@@ -22,7 +22,7 @@
 | `scripts/benchmarks` | 24（13/11） | 91.83 / 86.86 / 96.47 | 1018 / 1172 | 86.83 / 1101 / 1268 |
 | **overall** | **185**（`files` 102 生产） | **94.39 / 88.12 / 95.75** | **10432 / 11838** | **88.16 / 10577 / 11997** |
 
-> 来源：R11 合并前的 `data/derived/coverage-baseline.json` 快照（只读）；run `51646160910` gate 日志（覆盖率审计 `00-账本/覆盖率审计-2026-12-25.md` 核验）。`src` 行 69.70% 含 `src/tests/real-dataset.test.js` 15.21%（7 个子测试在缺载荷时跳过），不是生产代码信号。R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 的 `coverage-baseline.json` 记录 977 作为历史。
+> 来源：R11 合并前的 `data/derived/coverage-baseline.json` 快照（只读）；run `51646160910` gate 日志（覆盖率审计 `00-账本/覆盖率审计-2026-12-25.md` 核验）。`src` 行 69.70% 含 `src/tests/real-dataset.test.js` 15.21%（7 个子测试在缺载荷时跳过），不是生产代码信号。R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/archive/rounds/R11-optimization.md`）；本快照仍按 main @ 1221907 的 `coverage-baseline.json` 记录 977 作为历史。
 
 ## 2026-12-09 历史快照（逐文件表与当时 CI）
 
@@ -636,7 +636,7 @@ A3 的要求是"每个文件给一个处置：子进程端到端测试，或带�
 | `scripts/serve-static.js` | `scripts/tests/serve-static.test.js` | 扩展名 → MIME（含 `application/octet-stream` 兜底）、目录取 `index.html`、非 GET/HEAD 405、缺失 404、越界路径 400、坏百分号编码不把服务打死、SIGTERM 退出码 0 且释放端口、端口占用按名字报错 | 1.5 s |
 | `scripts/benchmarks/prediction-band-coverage.js` | `scripts/benchmarks/tests/prediction-band-coverage.test.js` | 数据集哈希自洽；calibration 计数由 level 现算并与 lib 对账；两块 coverage 的语义标签不同；同种子逐字节一致 | 7.6 s |
 | `scripts/benchmarks/parameter-precision.js` | `scripts/benchmarks/tests/parameter-precision.test.js` | 残差结构自洽（`designEffect ≥ 1`、有效样本 ≤ 曲线数 × 时间点数）；`data/derived/parameter-precision.json` 与本次代码输出逐字节相同 | 26.2 s |
-| `scripts/generate-example-research.js` | `scripts/tests/generate-example-research.test.js`（新增 1 项） | 已提交的 `data/examples/ecolab-stage6-research-6.2.3.{json,md}` 与仓库内脚本的输出逐字节相同 | 8.8 s |
+| `scripts/generate-example-research.js` | `scripts/tests/generate-example-research.test.js`（新增 1 项） | 已提交的 `data/examples/ecolab-stage6-research-6.2.4.{json,md}` 与仓库内脚本的输出逐字节相同 | 8.8 s |
 
 两项逐字节对比是这次处置的主要收获，不是副产品：它们把"这份已入库产物是当前代码生成的"从口头声明变成每次 `npm test` 都会检查的事实。
 
@@ -667,7 +667,7 @@ file:///private/var/folders/.../ecolab-generator-test-g8Zuof/scripts/generate-ex
 
 | 文件 | 处置 | 依据 |
 | --- | --- | --- |
-| `scripts/audit-data.js` | 允许清单（**已实测执行**） | 需要 `data/raw/figshare-bw25113-growth-v1/` 下的三份 XLSX；`.gitignore` 明确排除 `data/raw/*` 且只放行 `acquisition.json`，所以任何 clone 与 CI 都没有载荷，脚本会在读取处失败。A5 已在本机取回载荷后实跑：`npm run audit:data` → `Data audit passed: 1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records.`（退出 0，自然结束）。常规套件里它仍记 0%，因为载荷不进仓库；由 `.github/workflows/real-dataset.yml` 每周带载荷执行。 |
+| `scripts/audit-data.js` | 允许清单（**已实测执行**） | 需要 `data/raw/figshare-bw25113-growth-v1/` 下的三份 XLSX；`.gitignore` 明确排除 `data/raw/*` 且只放行 `acquisition.json`，所以任何 clone 与 CI 都没有载荷。A5 已在本机取回载荷后实跑：`npm run audit:data` → `Data audit passed: 1 model, 1 parameter set, 14 sources, 7 dataset records, 6 drug records.`（退出 0，自然结束）。R58 起缺载荷时脚本明确报告 `Data audit BLOCKED (not applicable in this public checkout)` 并退出 0（注册表、派生产物、清单与计数仍校验；`--require-source` 让缺载荷失败），不再在读取处直接失败；常规套件里它仍记 0%，因为载荷不进仓库；由 `.github/workflows/real-dataset.yml` 每周带载荷执行（`--require-source`）。 |
 | `scripts/clean-dist.js` | 允许清单 | 测试存在且是端到端的（`scripts/tests/clean-dist.test.js`，3 项，0.3 s），但它必须跑**副本**：脚本按自身位置找 `dist/`，跑仓库副本会清掉开发者正在用的构建产物。于是 V8 把这次执行记在临时路径上，仓库路径一条都没有——与 `generate-example-research.js` 同一个机制。这里没有像生成器那样补一项"跑仓库路径"的测试，因为那会真的删掉 `dist/`。 |
 | `scripts/build-cross-condition-panel.js` | 允许清单 | 需要 Round02 原始工作簿（同样被排除）才能重建面板；重建产物 `validation/datasets/figshare-cross-condition-panel-v1` 已入库，并被 `scripts/benchmarks/tests/conformal-cross-condition.test.js` 消费。要测"重建可复现"必须有载荷，属于 A5 的范围。 |
 | `scripts/smoke-safari.js` | 允许清单 | 需要 macOS 的 `/System/Cryptexes/App/usr/bin/safaridriver` 与已构建的 `dist/web`；CI runner 两者都没有，测试机上也不该启动真实浏览器。 |
@@ -691,7 +691,7 @@ SIGTERM 之后 coverage 文件数：0     ← 默认 SIGTERM 也不会 flush
 
 ### 五、未做 / 未验证
 
-- `audit-data.js` 的端到端执行**已在 A5 完成**（本机取回载荷后 `npm run audit:data` 通过）；`build-cross-condition-panel.js` 的重建可复现性仍未执行。
+- `audit-data.js` 的端到端执行**已在 A5 完成**（本机取回载荷后 `npm run audit:data` 通过）；R58 起公开克隆缺载荷时明确报告 BLOCKED 并退出 0（`--require-source` 仍失败）；`build-cross-condition-panel.js` 的重建可复现性仍未执行。
 - `smoke-safari.js`、`smoke-startup-chrome.js` 仍未运行过；`charts.js` / `boot-watchdog.js` / `main.js` 按 A3 要求本轮不动。
 - 白名单从 13 项减到 8 项（其中 `clean-dist.js` 是"有测试但覆盖率记在临时路径"，不是没测），`expectedTests` 随本轮新增测试上调；`unloadedFiles` 的收敛由门禁的 `new-unloaded-file` 规则与新增的 `unloaded-files` 测试共同约束，但门禁本身仍然只检查"集合不再变大"，不检查理由文本——理由由测试检查。
 
@@ -865,7 +865,7 @@ A4 的对象是分支覆盖率最低的 13 个文件。**纪律是特性测试�
 
 ### 六、新规则下的晋级计数起点（P1/A1）
 
-> 以下 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。
+> 以下 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/archive/rounds/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。
 
 A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录级 + 文件级），百分比只作信息输出。换规则之后，**`expectedTests` 这个晋级计数从 954 起算**——这是新规则下第一个被承认的计数起点，记录在此以免日后被当成"一直是这个数"。
 
@@ -889,4 +889,4 @@ A1 把门禁的强制指标换成了"命中分支数"（`branchesHit`，目录�
 
 `expectedTests` 记为 **965**（不带载荷口径），因为 CI 的 coverage 作业不下载载荷。带载荷本地跑时门禁会报 `tests-exceed-expected: 972 vs 965`，这是**预期的两本账**，不是回归。
 
-> 以上 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。
+> 以上 954 / 960 / 965 / 972 为 2026-12-10 当时口径；当前 main @ 1221907 基线 `expectedTests` 为 **977**，最新 CI run `51646160910` 为 **981 tests（979 pass + 2 skipped）**；R11 已合并，`expectedTests` 已对齐到 **1061**（`docs/archive/rounds/R11-optimization.md`）；本快照仍按 main @ 1221907 记录 977。

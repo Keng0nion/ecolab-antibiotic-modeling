@@ -91,7 +91,7 @@
 ### G. 版本与文档
 
 - `validation/__init__.py`：`__version__` `1.7.0 → 1.9.0`（R10 待合并分支已升 `1.8.0`；合并顺序 R10 → R14，或 R14 rebase 后保持 `1.9.0`）。
-- 新增 `docs/R14-optimization.md`（本文档）。
+- 新增 `docs/archive/rounds/R14-optimization.md`（本文档）。
 - `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md` 由 R12 统一同步；R14 要点：验证程序 1.9.0；新增 R14 文档；新增 6 项 JS + 5 项 Python 测试；修复 A–E；R13 核对与剩余问题记录。
 
 ---
@@ -123,7 +123,7 @@
 | `paper_number_check.py` | 通过 | 通过（exit 0） | 论文数值未改 |
 | `check:version` | 通过 | 通过 | 应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0 |
 | `check:syntax` | 通过 | 通过（226 个 JS 文件） | 新增测试文件计入 |
-| `audit:release` | 通过（scientific SHA-256 `0d246a8d…`） | 通过（scientific SHA-256 `0d246a8d…` 不变；Markdown 91 文件） | 新增 `docs/R14-optimization.md` |
+| `audit:release` | 通过（scientific SHA-256 `0d246a8d…`） | 通过（scientific SHA-256 `0d246a8d…` 不变；Markdown 91 文件） | 新增 `docs/archive/rounds/R14-optimization.md` |
 | `dist/core` | 73 文件 / 7,679,483 B | 73 文件 / 7,679,483 B | 与 R11/R13 基线一致 |
 | `dist/web` | 107 文件 / 8,275,190 B | 107 文件 / 8,275,190 B | 与 R11/R13 基线一致 |
 | k-shot `results`（first） | — | `results_equal True` | 默认 headline 逐字节不变 |
@@ -133,7 +133,7 @@
 
 ## 五、红线核对
 
-- `git diff --name-only`：仅 `scripts/`（12 文件）、`validation/__init__.py`、`validation/accuracy/k_shot_prediction.py`、新增 `docs/R14-optimization.md`、`scripts/tests/r14-script-fixes.test.js`、`validation/tests/test_r14_script_fixes.py`；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动。
+- `git diff --name-only`：仅 `scripts/`（12 文件）、`validation/__init__.py`、`validation/accuracy/k_shot_prediction.py`、新增 `docs/archive/rounds/R14-optimization.md`、`scripts/tests/r14-script-fixes.test.js`、`validation/tests/test_r14_script_fixes.py`；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/` 改动。
 - 既有测试文件零改动（只新增 2 个测试文件）；未改既有测试阈值/断言。
 - 应用版本 6.2.1 不变；验证程序 1.9.0；`dist/core`/`dist/web` 哈希与 scientific SHA-256 不变。
 - 未安装软件；未 push；本地分支 `r14-fixes` 待 Captain 批准。

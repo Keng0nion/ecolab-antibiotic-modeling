@@ -32,6 +32,15 @@ from validation.research_replication import (
     software_benchmark as sb,
     summarize_paper_sim as sps,
 )
+from validation.tests._tol import (
+    CLOSED_FORM,
+    COARSE,
+    CROSS_PLATFORM_SERIALIZATION,
+    MACHINE_EPS_ABS,
+    OPTIMIZER,
+    OPTIMIZER_TIGHT,
+    STATISTICAL,
+)
 
 try:
     from validation.research_replication import paper_tables as pt
@@ -77,11 +86,11 @@ def test_r06_real_data_clean_and_paper_stage_rows():
     d1 = rows[1.0]
     assert [p[0] for p in d1] == [0.0, 1.0, 2.0]
     assert [p[2] for p in d1] == [False, False, True]
-    assert [math.exp(p[1]) for p in d1] == pytest.approx([1e6, 5e5, 100.0], rel=1e-12)
+    assert [math.exp(p[1]) for p in d1] == pytest.approx([1e6, 5e5, 100.0], rel=CLOSED_FORM)
     d2 = rows[2.0]
     assert [p[0] for p in d2] == [0.0, 1.0]
     assert [p[2] for p in d2] == [False, False]
-    assert [math.exp(p[1]) for p in d2] == pytest.approx([1e6, 1e4], rel=1e-12)
+    assert [math.exp(p[1]) for p in d2] == pytest.approx([1e6, 1e4], rel=CLOSED_FORM)
 
 
 def test_r06_real_data_groups_from_table_scaling_and_se_filtering():
@@ -96,23 +105,23 @@ def test_r06_real_data_groups_from_table_scaling_and_se_filtering():
     assert len(req) == 1
     g = req[0]
     assert g["group"] == "1" and g["concentration"] == 1.0
-    assert g["slope"] == pytest.approx(1.0, abs=1e-12)
-    assert g["variance"] == pytest.approx(0.01, rel=1e-12)
+    assert g["slope"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert g["variance"] == pytest.approx(0.01, rel=CLOSED_FORM)
     assert g["df"] == 3 and g["sxx"] == 1.0
 
     noreq = r06rd.groups_from_table(tab, require_se=False)
     assert [g["group"] for g in noreq] == ["1", "2", "5"]
     assert noreq[1]["concentration"] == 2.0
-    assert noreq[1]["slope"] == pytest.approx(1.0 / math.log(10), rel=1e-12)
+    assert noreq[1]["slope"] == pytest.approx(1.0 / math.log(10), rel=CLOSED_FORM)
     assert math.isnan(noreq[1]["variance"]) and noreq[1]["df"] == 1
     assert noreq[2]["concentration"] == 5.0
-    assert noreq[2]["slope"] == pytest.approx(1.0 / math.log(10), rel=1e-12)
+    assert noreq[2]["slope"] == pytest.approx(1.0 / math.log(10), rel=CLOSED_FORM)
     assert math.isnan(noreq[2]["variance"]) and noreq[2]["df"] == 2
 
     raw = r06rd.groups_from_table(tab, ln_units=False)
     assert len(raw) == 1
-    assert raw[0]["slope"] == pytest.approx(math.log(10), rel=1e-12)
-    assert raw[0]["variance"] == pytest.approx((0.1 * math.log(10)) ** 2, rel=1e-12)
+    assert raw[0]["slope"] == pytest.approx(math.log(10), rel=CLOSED_FORM)
+    assert raw[0]["variance"] == pytest.approx((0.1 * math.log(10)) ** 2, rel=CLOSED_FORM)
 
 
 def test_r06_real_data_python_stage1_and_naive_stage_one():
@@ -128,8 +137,8 @@ def test_r06_real_data_python_stage1_and_naive_stage_one():
     assert len(rows) == 5
     assert [r["dose"] for r in rows] == list(DOSES)
     for r in rows:
-        assert r["slope"] == pytest.approx(-0.3, abs=1e-12)
-        assert r["se"] == pytest.approx(0.0, abs=1e-12)
+        assert r["slope"] == pytest.approx(-0.3, abs=CLOSED_FORM)
+        assert r["se"] == pytest.approx(0.0, abs=CLOSED_FORM)
         assert r["status"] == "ols"
         assert r["n_censored"] == 0 and r["censored"] == 0
         assert r["n"] == 4 and r["df"] == 2
@@ -138,17 +147,17 @@ def test_r06_real_data_python_stage1_and_naive_stage_one():
     assert len(groups) == 5
     assert [g["concentration"] for g in groups] == list(DOSES)
     for g in groups:
-        assert g["slope"] == pytest.approx(-0.3, abs=1e-12)
+        assert g["slope"] == pytest.approx(-0.3, abs=CLOSED_FORM)
         assert g["df"] == 2
-        assert g["sxx"] == pytest.approx(5.0, rel=1e-12)
+        assert g["sxx"] == pytest.approx(5.0, rel=CLOSED_FORM)
         assert g["variance"] >= 0 and math.isfinite(g["variance"])
 
 
 def test_r07_evidence_log_width_and_weights_for():
-    assert r07e._log_width(0.5, 2.0) == pytest.approx(math.log(4), rel=1e-12)
-    assert r07e._log_width(-0.5, 2.0) == pytest.approx(math.log(4), rel=1e-12)
+    assert r07e._log_width(0.5, 2.0) == pytest.approx(math.log(4), rel=CLOSED_FORM)
+    assert r07e._log_width(-0.5, 2.0) == pytest.approx(math.log(4), rel=CLOSED_FORM)
     assert r07e._log_width(0, 1) is None
-    assert r07e._log_width(-1, -2) == pytest.approx(math.log(2), rel=1e-12)
+    assert r07e._log_width(-1, -2) == pytest.approx(math.log(2), rel=CLOSED_FORM)
 
     groups = [
         {"group": str(i), "concentration": c, "slope": 0.4 - 0.1 * i,
@@ -246,7 +255,7 @@ def test_r07_pd_extra_check_sha256_parse_and_fit_timekill(tmp_path, monkeypatch)
     assert len(result["slopes"]) == 5
     for row in result["slopes"]:
         assert row["status"] == "ols" and row["n_censored"] == 0 and row["n"] == 4
-        assert row["slope"] == pytest.approx(-0.3 * math.log(10), abs=1e-12)
+        assert row["slope"] == pytest.approx(-0.3 * math.log(10), abs=CLOSED_FORM)
     assert result["fits"]["OLS"]["status"] == "STUB"
     assert result["fits"]["adaptive-eb"]["status"] == "STUB"
     assert result["fits"]["OLS"]["n_groups"] == 5
@@ -277,11 +286,11 @@ def test_foerster_raw_check_read_cfu_ols_and_slopes_for_file(tmp_path):
     assert set(out) == {1.0, 2.0}
     d1 = out[1.0]
     assert d1["n"] == 3 and d1["censored"] == 0 and d1["tobit_ok"] is True
-    assert d1["ols_slope"] == pytest.approx(-math.log(10) / 2, abs=1e-12)
-    assert d1["tobit_slope"] == pytest.approx(-math.log(10) / 2, abs=1e-6)
+    assert d1["ols_slope"] == pytest.approx(-math.log(10) / 2, abs=CLOSED_FORM)
+    assert d1["tobit_slope"] == pytest.approx(-math.log(10) / 2, abs=OPTIMIZER)
     d2 = out[2.0]
     assert d2["n"] == 3 and d2["censored"] == 1 and d2["tobit_ok"] is True
-    assert d2["ols_slope"] == pytest.approx(-math.log(100), abs=1e-12)
+    assert d2["ols_slope"] == pytest.approx(-math.log(100), abs=CLOSED_FORM)
     assert math.isfinite(d2["tobit_slope"]) and d2["tobit_slope"] < 0
 
 
@@ -289,10 +298,10 @@ def test_real_stage1_sensitivity_window_select_screen_shrinkage_summarise(tmp_pa
     t = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
     y = np.array([1.0, 10.0, 100.0, 1000.0, 10000.0])
     stats = rss.window_stats(t, y)
-    assert stats["slope"] == pytest.approx(1.0, abs=1e-12)
-    assert stats["r2"] == pytest.approx(1.0, abs=1e-12)
-    assert stats["sse"] == pytest.approx(0.0, abs=1e-12)
-    assert stats["variance"] == pytest.approx(0.0, abs=1e-12)
+    assert stats["slope"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert stats["r2"] == pytest.approx(1.0, abs=CLOSED_FORM)
+    assert stats["sse"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert stats["variance"] == pytest.approx(0.0, abs=CLOSED_FORM)
     const = rss.window_stats(t, np.array([5.0, 5.0, 5.0, 5.0, 5.0]))
     assert const["r2"] == 1.0
     assert abs(const["slope"]) < 1e-12
@@ -300,7 +309,7 @@ def test_real_stage1_sensitivity_window_select_screen_shrinkage_summarise(tmp_pa
 
     win = rss.select_window(t, y, 0.99)
     assert win["n"] == 5 and win["t0"] == 0.0 and win["t1"] == 4.0
-    assert win["slope"] == pytest.approx(1.0, abs=1e-12)
+    assert win["slope"] == pytest.approx(1.0, abs=CLOSED_FORM)
     assert rss.select_window(t, np.array([1.0, 10.0, 1.0, 10.0, 1.0]), 0.999) is None
     assert rss.select_window(np.array([0.0, 0.2, 0.4, 0.6, 0.8]), y, 0.9) is None
 
@@ -314,7 +323,7 @@ def test_real_stage1_sensitivity_window_select_screen_shrinkage_summarise(tmp_pa
     assert len(rows) == 1 and len(dropped) == 3
     assert rows[0]["curve"] == "good" and rows[0]["condition"] == "c" and rows[0]["role"] == "r"
     assert rows[0]["n"] == 5 and rows[0]["t0"] == 0.0 and rows[0]["t1"] == 4.0
-    assert rows[0]["slope"] == pytest.approx(1.0, abs=1e-12)
+    assert rows[0]["slope"] == pytest.approx(1.0, abs=CLOSED_FORM)
     assert dropped == [
         ("short", "nonpositive_or_too_short"),
         ("neg", "nonpositive_or_too_short"),
@@ -322,11 +331,11 @@ def test_real_stage1_sensitivity_window_select_screen_shrinkage_summarise(tmp_pa
     ]
 
     lam, noise, d = rss.shrinkage(list(range(1, 11)), [100] * 10)
-    assert lam == pytest.approx(0.08235294117647059, rel=1e-12)
-    assert noise == pytest.approx(7.549019607843137, rel=1e-12)
-    assert d == pytest.approx(82.5, rel=1e-12)
+    assert lam == pytest.approx(0.08235294117647059, rel=CLOSED_FORM)
+    assert noise == pytest.approx(7.549019607843137, rel=CLOSED_FORM)
+    assert d == pytest.approx(82.5, rel=CLOSED_FORM)
     lam_c, noise_c, d_c = rss.shrinkage([2.0, 2.0, 2.0], [3, 3, 3])
-    assert lam_c == 1.0 and noise_c == pytest.approx(4.8, rel=1e-12) and d_c == 0.0
+    assert lam_c == 1.0 and noise_c == pytest.approx(4.8, rel=CLOSED_FORM) and d_c == 0.0
 
     rows_rss = [
         {"n": 5, "variance": 0.01, "df": 3, "slope": 0.5, "r2": 0.999},
@@ -343,7 +352,7 @@ def test_real_stage1_sensitivity_window_select_screen_shrinkage_summarise(tmp_pa
     }
     assert set(summary) == set(expected)
     for key, value in expected.items():
-        assert summary[key] == pytest.approx(value, rel=1e-12, abs=1e-15)
+        assert summary[key] == pytest.approx(value, rel=CLOSED_FORM, abs=MACHINE_EPS_ABS)
 
     p = tmp_path / "obs.csv"
     p.write_text("curveLabel,timeHours,value,conditionId,role\nc1,0,1,cond,role\nc1,1,10,cond,role\n")
@@ -355,7 +364,7 @@ def test_recovery_model_jac_fd_and_estimate():
     z_true = np.log([0.4, 1.2, 1.4, 1.0])
     J = rec.model_jac(c8, z_true)
     assert J.shape == (8, 4) and np.all(np.isfinite(J))
-    assert J[0] == pytest.approx([0.4, 0.0, 0.0, 0.0], abs=1e-12)
+    assert J[0] == pytest.approx([0.4, 0.0, 0.0, 0.0], abs=CLOSED_FORM)
     max_err = max(
         abs(J[i, j] - (
             rv.predict(c8, np.exp(z_true + 1e-6 * np.eye(4)[j]) * rec.SIGN)[i]
@@ -368,25 +377,25 @@ def test_recovery_model_jac_fd_and_estimate():
     rng = np.random.default_rng(1)
     y = rv.predict(c8, rec.TRUE) + rng.normal(0, 0.03, len(c8))
     params, ok, edge, rank, cond, sse = rec.estimate(c8, y, rng)
-    assert params == pytest.approx([0.40481084, -1.19784212, 1.40205015, 1.02322902], abs=1e-3)
+    assert params == pytest.approx([0.40481084, -1.19784212, 1.40205015, 1.02322902], abs=COARSE)
     assert ok is True and edge is False and rank == 4
-    assert cond == pytest.approx(5.249979001624851, rel=1e-3)
-    assert sse == pytest.approx(0.003497686079754879, rel=1e-4)
+    assert cond == pytest.approx(5.249979001624851, rel=COARSE)
+    assert sse == pytest.approx(0.003497686079754879, rel=STATISTICAL)
 
 
 def test_run_validation_predict_and_fit():
     p = rv.predict(np.array([0.0, 1.0]), [0.4, -1.2, 1.4, 1.0])
     assert p.shape == (2,)
-    assert p[0] == pytest.approx(0.4, abs=1e-12)
-    assert p[1] == pytest.approx(0.0, abs=1e-12)
+    assert p[0] == pytest.approx(0.4, abs=CLOSED_FORM)
+    assert p[1] == pytest.approx(0.0, abs=CLOSED_FORM)
 
     c8 = np.r_[0, np.geomspace(0.03, 30, 7)]
     y8 = rv.predict(c8, [0.4, -1.2, 1.4, 1.0]) + np.array([0.0, 0.01, -0.02, 0.015, -0.01, 0.02, -0.015, 0.005])
     r = rv.fit(c8, y8, [0.001, -20, 0.1, 0.0001], [5, -0.001, 8, 100])
     assert r["parameters"] == pytest.approx(
-        [0.39956880102053527, -1.2062267631884969, 1.3893796000472567, 1.007618587099181], abs=1e-3
+        [0.39956880102053527, -1.2062267631884969, 1.3893796000472567, 1.007618587099181], abs=COARSE
     )
-    assert r["sse"] == pytest.approx(0.001398989677767469, rel=1e-4)
+    assert r["sse"] == pytest.approx(0.001398989677767469, rel=STATISTICAL)
     assert r["success"] is True and r["starts"] == 16 and r["rank"] == 4 and r["boundary"] is False
     assert math.isfinite(r["condition"]) and r["condition"] > 1
 
@@ -397,7 +406,7 @@ def test_software_benchmark_independent_fit_recovers_truth():
     y = predict(c8, z_true)
     with np.errstate(divide="ignore"):
         params, sse = sb.independent_fit(c8, y, n_starts=2)
-    assert params == pytest.approx([0.4, -1.2, 1.4, 1.0], abs=1e-3)
+    assert params == pytest.approx([0.4, -1.2, 1.4, 1.0], abs=COARSE)
     assert 0.0 <= sse < 1e-12
 
 
@@ -465,12 +474,12 @@ def test_expanded_coverage_v5_weights_for_all_methods():
         w, lam = ec5.weights_for(v, 12, 1.0, name)
         w_prod, lam_prod = production_weights(groups, name)
         assert np.allclose(w, w_prod)
-        assert lam == pytest.approx(lam_prod, rel=1e-12)
-    assert ec5.weights_for(v, 12, 1.0, "adaptive")[1] == pytest.approx(0.7333333333333334, rel=1e-12)
-    assert ec5.weights_for(v, 12, 1.0, "adaptive-eb")[1] == pytest.approx(0.5439142445850825, rel=1e-12)
+        assert lam == pytest.approx(lam_prod, rel=CLOSED_FORM)
+    assert ec5.weights_for(v, 12, 1.0, "adaptive")[1] == pytest.approx(0.7333333333333334, rel=CLOSED_FORM)
+    assert ec5.weights_for(v, 12, 1.0, "adaptive-eb")[1] == pytest.approx(0.5439142445850825, rel=CLOSED_FORM)
 
     w, lam = ec5.weights_for(v, 12, 1.0, "adaptive-eb-v1")
-    assert lam == pytest.approx(0.9, rel=1e-12)
+    assert lam == pytest.approx(0.9, rel=CLOSED_FORM)
     assert np.allclose(w, 1.0 / np.sqrt(0.1 * v + 0.9 * 0.03))
     with pytest.raises(ValueError, match="nope"):
         ec5.weights_for(v, 12, 1.0, "nope")
@@ -515,7 +524,7 @@ def test_expanded_recovery_run_cell_and_summarize_paper_sim_and_paper_tables(tmp
     assert (per["N"] == 2).all() and (per["V"] == 2).all() and (per["C"] == 2).all()
     assert (per["C_over_V"] == 1.0).all() and (per["C_over_N"] == 1.0).all()
     assert (per["bias"] == 0.0).all() and (per["rmse"] == 0.0).all()
-    assert per["wilson_low"].iloc[0] == pytest.approx(0.3423802239546494, rel=1e-12)
+    assert per["wilson_low"].iloc[0] == pytest.approx(0.3423802239546494, rel=CLOSED_FORM)
     assert (per["wilson_high"] == 1.0).all()
     assert set(joint["method"]) == {"OLS", "adaptive-eb"}
     assert (joint["joint_N"] == 2).all() and (joint["joint_V"] == 2).all() and (joint["joint_C"] == 2).all()
@@ -537,7 +546,7 @@ def test_interval_check_and_formal_coverage_small():
     raw = 2.0 + 0.5 * t5[None, :] + rng.normal(0, 0.05, (21, 5))
     y, a, v, lam = ic.stats(raw, t5)
     assert y.shape == (21,) and a.shape == (21,) and v.shape == (21,)
-    assert lam == pytest.approx(0.9832723315690806, rel=1e-12)
+    assert lam == pytest.approx(0.9832723315690806, rel=CLOSED_FORM)
 
     vv = np.linspace(0.01, 0.05, 21)
     assert np.allclose(ic.weight(vv, 0.2, "OLS"), np.ones(21))
@@ -550,20 +559,20 @@ def test_interval_check_and_formal_coverage_small():
 
     r, fun, jac = ic.fit(y, np.ones(21), [(ic.L + ic.H) / 2])
     assert r.success is True
-    assert float(r.fun @ r.fun) == pytest.approx(0.06743997545028402, rel=1e-4)
+    assert float(r.fun @ r.fun) == pytest.approx(0.06743997545028402, rel=STATISTICAL)
     assert r.x.shape == (4,) and np.all(np.isfinite(r.x))
     assert fun(r.x).shape == (21,) and jac(r.x).shape == (21, 4)
 
     lo, hi, status, err, robust = ic.profile(r, fun, jac, 0, ic.CUT)
-    assert lo == pytest.approx(0.4701864322624786, abs=1e-4)
-    assert hi == pytest.approx(0.5291193189456945, abs=1e-4)
+    assert lo == pytest.approx(0.4701864322624786, abs=STATISTICAL)
+    assert hi == pytest.approx(0.5291193189456945, abs=STATISTICAL)
     assert status == "FINITE" and robust is False
-    assert err == pytest.approx(1.313507639544298e-06, abs=1e-7) and err < 2e-5
+    assert err == pytest.approx(1.313507639544298e-06, abs=OPTIMIZER_TIGHT) and err < 2e-5
 
     assert fc.N == 21 and fc.P == 4 and fc.DF == 17
-    assert fc.F_LR == pytest.approx(4.884031330781268, rel=1e-6)
-    assert fc.LR == pytest.approx(3.8414588206941205, rel=1e-6)
-    assert fc.FC == pytest.approx(4.451321772468133, rel=1e-6)
+    assert fc.F_LR == pytest.approx(4.884031330781268, rel=OPTIMIZER)
+    assert fc.LR == pytest.approx(3.8414588206941205, rel=OPTIMIZER)
+    assert fc.FC == pytest.approx(4.451321772468133, rel=OPTIMIZER)
     rows = fc.trial((0, 0, 0))
     rows2 = fc.trial((0, 0, 0))
     assert len(rows) == 20 and rows == rows2
@@ -583,7 +592,7 @@ def test_r07_wild_bootstrap_boot_f_none_and_finite():
     assert np.all(np.isfinite(F)) and np.all(F >= 0)
     assert F == pytest.approx(
         [0.2412597837847743, 1.3334628665401196, 4.081181027273717, 1.4913984638397153],
-        rel=1e-6, abs=1e-9,
+        rel=OPTIMIZER, abs=CROSS_PLATFORM_SERIALIZATION,
     )
     F2 = wb._boot_f(c8, y8, w, fit8["z"], fit8["sse"], np.random.default_rng(1))
     assert np.array_equal(F, F2)
