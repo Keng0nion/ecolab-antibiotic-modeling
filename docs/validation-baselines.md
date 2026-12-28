@@ -8,7 +8,7 @@
 
 | 基线 | 位置 | 门控 / 平台 | 比较方式 | CI 作业 |
 | --- | --- | --- | --- | --- |
-| R02 五方法完整 JSON SHA | `validation/tests/test_r17_optimization.py` 的 `BASELINE_R02_JSON_SHA`（`OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`） | `PINNED_ENV`：`Darwin` + `arm64` + NumPy `1.26.4` / SciPy `1.13.1` | `json.dumps(results[method], sort_keys=True, allow_nan=False)` 的 SHA-256 | `validate-python-macos.yml` 的 `pinned-baselines`（`macos-14`，Python `3.12.7`，`validation/requirements-lock.txt`） |
+| R02 五方法完整 JSON SHA | `validation/tests/test_r17_optimization.py` 的 `BASELINE_R02_JSON_SHA`（`OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`） | `PINNED_ENV`：`Darwin` + `arm64` + NumPy `1.26.4` / SciPy `1.13.1` | `json.dumps(results[method], sort_keys=True, allow_nan=False)` 的 SHA-256 | `validate-python-macos.yml` 的 `pinned-baselines`（`macos-26`，Python `3.12.7`，`validation/requirements-lock.txt`） |
 | Latent fit / profile 完整 JSON SHA | 同文件的 `BASELINE_PROFILE_JSON_SHA`（`fit`、`profile`） | 同上 `PINNED_ENV` | `json.dumps(fit/profiles, sort_keys=True, allow_nan=False)` 的 SHA-256 | 同上 |
 | R02 关键数值跨平台容差 | 同文件的 `BASELINE_ANALYZE` | `LOCKED_STACK`：NumPy `1.26.4` / SciPy `1.13.1`（任意 OS/arch） | 相对 `1e-9`（近零方差分量保留 `1e-8` 绝对下限） | `validate-python.yml` 的 `pytest`（`ubuntu-latest`，兼容范围）；`validate-python-macos.yml` 的 `pinned-baselines`（锁定栈） |
 | Latent fit / profile 关键数值跨平台容差 | 同文件的 `BASELINE_LATENT_FIT`、`BASELINE_LATENT_PROFILE` | 同上 `LOCKED_STACK` | 相对 `1e-9` | 同上 |
@@ -36,11 +36,11 @@
 | 工作流 / 作业 | Runner | Python 与依赖 | 运行内容 |
 | --- | --- | --- | --- |
 | `validate-python.yml` / `pytest` | `ubuntu-latest` | Python `3.12` + `validation/requirements.txt`（兼容范围） | 数值容差版本：`pytest validation/tests -q` 与缩减规模的 `validation/run_validation.py all` |
-| `validate-python-macos.yml` / `pinned-baselines` | `macos-14`（arm64） | Python `3.12.7` + `validation/requirements-lock.txt`（NumPy `1.26.4` / SciPy `1.13.1` / pandas `2.2.2` / pytest `7.4.4`） | 先断言平台与栈满足 `PINNED_ENV`，运行 `pytest validation/tests/test_r17_optimization.py -q -k pinned` 并断言 `2 passed` 且无 skipped，再运行完整 `pytest validation/tests -q` |
+| `validate-python-macos.yml` / `pinned-baselines` | `macos-26`（arm64） | Python `3.12.7` + `validation/requirements-lock.txt`（NumPy `1.26.4` / SciPy `1.13.1` / pandas `2.2.2` / pytest `7.4.4`） | 先断言平台与栈满足 `PINNED_ENV`，运行 `pytest validation/tests/test_r17_optimization.py -q -k pinned` 并断言 `2 passed` 且无 skipped，再运行完整 `pytest validation/tests -q` |
 | `python-reproduce.yml` / `reproduce` | `ubuntu-24.04` | Python `3.12.7` + `validation/requirements-lock.txt` | 五个 `--check` 脚本（三个结构 + `1e-6` 容差，两个逐字节；report-only） |
-| `lint-python.yml` / `lint-python` | `ubuntu-latest` | Python `3.12.7` + `ruff==0.17.8` | `python validation/tools/ruff_gate.py`（ruff 不得新增门禁，见 `ruff.toml` 与 `validation/ruff-baseline.json`） |
+| `lint-python.yml` / `lint-python` | `ubuntu-24.04` | Python `3.12.7` + `ruff==0.17.8` | `python validation/tools/ruff_gate.py`（ruff 不得新增门禁，见 `ruff.toml` 与 `validation/ruff-baseline.json`） |
 
-> R13 曾记录 `macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`），当时把 `validate-python.yml` 回退为 `ubuntu-latest` + `requirements.txt`。R58 把 macOS 作业放在独立工作流 `validate-python-macos.yml`，不改变 `validate-python.yml` 的 Ubuntu 容差作业；若 runner 仍不可用，该作业会直接失败，不会静默跳过逐字节 pin。
+> R13 曾记录 `macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`），当时把 `validate-python.yml` 回退为 `ubuntu-latest` + `requirements.txt`。R58 把 macOS 作业放在独立工作流 `validate-python-macos.yml`，不改变 `validate-python.yml` 的 Ubuntu 容差作业；`macos-14` 标签已于 2026-11-02 退役，该作业改用 `macos-26`（arm64）；若 runner 不可用，该作业会直接失败，不会静默跳过逐字节 pin。`lint-python.yml` 固定 `ubuntu-24.04`，因为 `ubuntu-latest`（Ubuntu 26.04）没有 Python `3.12.7` 构建。
 
 ## 3 更新方法
 
