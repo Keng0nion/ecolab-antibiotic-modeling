@@ -3,7 +3,7 @@
 日期：2026-12-25（JST）　·　验证程序 `1.8.0`（合并 main `b0554060` 后；R14–R17 合并后更新为 `1.12.0`）　·　应用版本断言以 `package.json` 为准（当前 `6.2.1`，已适配 `6.2.2`）
 输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`（开工时已用 `git ls-remote origin main` 复验；本轮进行中远程 main 推进到 `3cbc52af610cdf02a2936043d2cadedc376c97b5`，随后 R19 合并到 `b0554060d34c0f2ca618a7f05d210f6d8a3a73c1`；R27 分支已合并 `origin/main` @ `b0554060`，不 rebase、不 force-push）、R04–R09 文档与台账、`docs/release-checklist.md`、`scripts/check-version.js`、`scripts/audit-release.js`。
 范围：审计现有测试对版本契约的覆盖，补齐缺失的回归测试（只新增测试文件）；不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`，不改既有测试断言，不改实现。
-约束：应用版本保持 `6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 与 release manifest SHA-256 `396bde9b3a99f776c43264fd5a5dcd0c937da4245adbf37edfe003ddfc52c15b` 不变；不合并 PR。按 Captain 指示，应用版本断言改为以 `package.json` 为准的一致性断言（`package.json` == `src/app/version.js` == 再导出层 == 示例），保留 6.2.1 冻结示例哈希，并加入 6.2.2 期望映射，使 R21（6.2.2，最后合并）合并后测试仍成立。
+约束：应用版本保持 `6.2.1`；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 与 release manifest SHA-256 `396bde9b3a99f776c43264fd5a5dcd0c937da4245adbf37edfe003ddfc52c15b` 不变；不合并 PR。按维护者指示，应用版本断言改为以 `package.json` 为准的一致性断言（`package.json` == `src/app/version.js` == 再导出层 == 示例），保留 6.2.1 冻结示例哈希，并加入 6.2.2 期望映射，使 R21（6.2.2，最后合并）合并后测试仍成立。
 
 ---
 
@@ -79,10 +79,10 @@
 | --- | --- | --- |
 | `node --test scripts/tests/r27-version-contract.test.js scripts/tests/r27-release-contract.test.js` | **35 pass / 0 fail**（21 + 14；合并 main 后 3.44 s；适配提交时 3.15 s，单独运行 version 21 pass 0.96 s、release 14 pass 1.47 s） | 终端输出 |
 | `/opt/anaconda3/bin/python3.12 -m pytest validation/tests/test_r27_version_contract.py -q` | **6 passed**（合并 main 后 1.74 s；适配提交时 1.28 s） | 终端输出 |
-| `npm test`（Node 20.19.0，合并 main 后） | **1016 tests：1014 pass / 0 fail / 2 skipped**，504.80 s（8m25s），exit 0 | `~/.capy/work/r27/npm-test-merged.log` |
-| `/opt/anaconda3/bin/python3.12 -m pytest validation -q`（合并 main 后） | **348 passed**，97.67 s（1m38s），exit 0；含 R10/R19 新增测试与 R27 新增 6 项 | `~/.capy/work/r27/heavy-validation-merged.log` |
-| `npm run check:version` | 通过：`Application version 6.2.1 is consistent; package.json is authoritative. Analysis 2.2.0 (ecolab-research-analysis-v2); core 2.0.0; model 1.0.0.` | `~/.capy/work/r27/release-merged.log` |
-| `npm run build:core && npm run build:web && npm run audit:release` | 通过：`Release audit passed for application 6.2.1.`；`preset=precision`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37`；Markdown 93 文件；Core 7.32 MiB、Web 7.89 MiB；最大单文件 4.10 MiB；exit 0 | `~/.capy/work/r27/release-merged.log` |
+| `npm test`（Node 20.19.0，合并 main 后） | **1016 tests：1014 pass / 0 fail / 2 skipped**，504.80 s（8m25s），exit 0 | `scratch/r27/npm-test-merged.log` |
+| `/opt/anaconda3/bin/python3.12 -m pytest validation -q`（合并 main 后） | **348 passed**，97.67 s（1m38s），exit 0；含 R10/R19 新增测试与 R27 新增 6 项 | `scratch/r27/heavy-validation-merged.log` |
+| `npm run check:version` | 通过：`Application version 6.2.1 is consistent; package.json is authoritative. Analysis 2.2.0 (ecolab-research-analysis-v2); core 2.0.0; model 1.0.0.` | `scratch/r27/release-merged.log` |
+| `npm run build:core && npm run build:web && npm run audit:release` | 通过：`Release audit passed for application 6.2.1.`；`preset=precision`；`scientific SHA-256=0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37`；Markdown 93 文件；Core 7.32 MiB、Web 7.89 MiB；最大单文件 4.10 MiB；exit 0 | `scratch/r27/release-merged.log` |
 | `dist/release-manifest.sha256` | 180 行（73 core + 107 web），SHA-256 `396bde9b3a99f776c43264fd5a5dcd0c937da4245adbf37edfe003ddfc52c15b`；`dist/core` 73 文件 7,679,483 B、`dist/web` 107 文件 8,275,190 B | 终端输出与 `dist/` |
 | 6.2.2 兼容性预检（R21 @ `e00537f` 临时归档，复制 3 个新增测试文件） | JS **35 pass / 0 fail**（0.84 s）；Python **6 passed**（1.30 s；验证程序 `1.8.0` 与更新后的常量一致） | 终端输出 |
 | CI 说明（PR #11） | GitHub Actions `pytest` 在 Linux 上失败：R27 的 2 项版本断言已通过合并 main 并更新为 `1.8.0` 修复；剩余 1 项为 main `b0554060` 已有的 `test_r19_engine_fuzz.py::test_r19_analyze_tobit_and_invalid_inputs` 失败（main 运行 51813266417 同样失败；本地 macOS 全量 348 passed） | GitHub Actions |
@@ -114,7 +114,7 @@
 - `src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；既有测试文件零改动；实现零改动。
 - 应用版本 `6.2.1` 不变；验证程序 `1.8.0`（合并 main `b0554060` 后）不变；scientific SHA-256 `0d246a8d…` 与 release manifest SHA-256 `396bde9b…` 不变；6.2.1 冻结示例哈希保留。
 - 未安装软件；已推送 `r27-contract-tests` 并开 PR #11（OPEN，未合并）；未 force-push；未 rebase，使用 `git merge origin/main` 合入 main `b0554060`。
-- 动态工作流：4 条只读阅读线（子代理 1 至 4）→ 4 条独立复核线（子代理 5 至 8）→ 汇总（子代理 9）→ 终审（子代理 10），共 10 个子代理；复核发现的文档表述、超时与 kill-workflow 覆盖问题已修正。Captain 最新指示的 6.2.2 适配与合并 main 后的 `1.8.0` 更新由本线程直接完成并复验。
+- 动态工作流：4 条只读阅读线（审查线 1 至 4）→ 4 条独立复核线（审查线 5 至 8）→ 汇总（审查线 9）→ 终审（审查线 10），共 10 条审查线；复核发现的文档表述、超时与 kill-workflow 覆盖问题已修正。维护者最新指示的 6.2.2 适配与合并 main 后的 `1.8.0` 更新由本轮直接完成并复验。
 
 ---
 
@@ -128,7 +128,7 @@
 6. **`validation/datasets/reference.py:16` 仍指向 6.2.0 示例**：现有 `test_reference_agreement.py` 只比较数值，不校验参考示例版本；R27 不改实现，记录为后续评估项。
 7. **6.2.0 示例 replay 拒绝未直接测试**：`cli.test.js` 覆盖 6.0.0 与 6.1.0，`research-replay.test.js` 覆盖 99.0.0；6.2.0 走同一 `UNSUPPORTED_SOFTWARE_VERSION` 门禁，直接 `inspectResearchPackage` 约 7 秒，R27 未新增该重型测试，6.2.0 历史字节由测试 4 固定。
 8. **验证程序版本合并注意**：R27 最初基于 main `cbd94d2`（`validation/__init__.py` 为 `1.7.0`）；远程 main 已推进到 `b0554060`（R10+R19 合并，验证程序 `1.8.0`），分支已合并 `origin/main` 并把 `VALIDATION_VERSION` 更新为 `1.8.0`。R14–R17 合并后预计为 `1.12.0`，届时需再次更新该新增测试常量（只改新增测试常量，不改既有测试）并复跑。
-9. **6.2.2 升级适配**：按 Captain 指示，应用版本断言已改为以 `package.json` 为准的一致性断言（`package.json` == `src/app/version.js` == 再导出层 == 示例），保留 6.2.1 冻结示例哈希（`49767b0f…`、`0f97c872…`、`0d246a8d…`），并加入 6.2.2 期望映射（示例 `b3136c3e…`、`fce5e989…`、`c026c4a6…`；manifest `8799792d…`；dist web 107 文件 8,279,146 B、总 180 文件 15,958,629 B）。已在 R21 @ `e00537f` 临时归档上预检：JS 35 pass / 0 fail，Python 6 passed；R21 最终合并内容若与 `e00537f` 不同，需同步更新 `CURRENT_EXAMPLE_EXPECTATIONS` 与 `RELEASE_EXPECTATIONS` 的 6.2.2 条目。
+9. **6.2.2 升级适配**：按维护者指示，应用版本断言已改为以 `package.json` 为准的一致性断言（`package.json` == `src/app/version.js` == 再导出层 == 示例），保留 6.2.1 冻结示例哈希（`49767b0f…`、`0f97c872…`、`0d246a8d…`），并加入 6.2.2 期望映射（示例 `b3136c3e…`、`fce5e989…`、`c026c4a6…`；manifest `8799792d…`；dist web 107 文件 8,279,146 B、总 180 文件 15,958,629 B）。已在 R21 @ `e00537f` 临时归档上预检：JS 35 pass / 0 fail，Python 6 passed；R21 最终合并内容若与 `e00537f` 不同，需同步更新 `CURRENT_EXAMPLE_EXPECTATIONS` 与 `RELEASE_EXPECTATIONS` 的 6.2.2 条目。
 10. **CI Linux 预存失败**：PR #11 的 `pytest` 在 Linux 上失败于 `validation/tests/test_r19_engine_fuzz.py::test_r19_analyze_tobit_and_invalid_inputs`（`tobit_singular`），main `b0554060` 的 Validate scientific core 运行 51813266417 同样失败；本地 macOS 全量 `pytest validation -q` 为 348 passed。该失败非 R27 引入，按红线不改既有测试，记录待 R19 或后续轮次处理。
 
 ---
@@ -160,5 +160,4 @@ npm run build:core && npm run build:web && npm run audit:release
 - 新增测试：`scripts/tests/r27-version-contract.test.js`（21 项）、`scripts/tests/r27-release-contract.test.js`（14 项）、`validation/tests/test_r27_version_contract.py`（6 项）。
 - 文档：`docs/archive/rounds/R27-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R27-立项.md`、`R27-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FXCS9JQT8EAGX4GXSS0.md`。
 - 本地分支：`r27-contract-tests`（基于 `cbd94d2`，已合并 `origin/main` @ `b0554060`；提交 `c2958a8`、`65c427f`、`872275e` 及本次 `1.8.0` 更新提交；已推送并开 PR #11，未合并、未 force-push）。

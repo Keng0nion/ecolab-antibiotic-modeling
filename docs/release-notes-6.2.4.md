@@ -42,10 +42,10 @@ This is an application-level version upgrade that also carries the 6.2.3 code-re
 - Node 20.19.0 `npm test`: **1548 tests: 1545 passed, 0 failed, 0 cancelled, 3 skipped** (685.48 s).
 - `pytest validation -q` (system Python 3.12 / numpy 1.26.4 / scipy 1.13.1): **799 passed**, 5 warnings (179.09 s).
 - `validation/paper_number_check.py --self-check` and the full check against the `evidence/r6.2.3/` tree: **1,212 OK / 0 FAIL**; `all manuscript number checks passed`.
-- Typst 0.15.1 `main.pdf`: 28 pages, SHA-256 `81e90fc087921d280c61b4084908b885ece3b2546708609877d5237b2fcfd530`; no `6.2.1`, `6.2.2`, `1.5.0` or `Figure 8`; three `[待作者提供]` placeholders (release tag, archival DOI, final commit).
+- Typst 0.15.1 `main.pdf`: 28 pages, SHA-256 `36efcd4de45b200cb82937481183d96034e1bc2a349ef14c10451cdc6ec844d2`; no `6.2.1`, `6.2.2`, `1.5.0` or `Figure 8`; one `[待作者提供]` placeholder (archival DOI); release tag `v6.2.4` and final commit `8117049` are filled.
 
 ## Boundaries
 
 - This release changes the application version contract, versioned examples, review-remediation code/tests/documentation and manuscript version/wording. It does not change the scientific core, analysis engine, model, datasets, parameter defaults, model equations or analysis algorithms.
 - Software tests still cannot establish experimental generalisation, confidence coverage or clinical effectiveness. See [limitations.md](./limitations.md).
-- The manuscript remains local; the release tag, archival DOI and final commit remain `[待作者提供]`.
+- The manuscript remains local; the release tag (`v6.2.4`) and final commit (`8117049`) are recorded in the manuscript, while the archival DOI remains `[待作者提供]`.

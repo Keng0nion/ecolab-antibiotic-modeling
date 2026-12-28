@@ -15,7 +15,7 @@
 | 机制 | 高删失组（10–11/12 删失）的 Tobit 观测信息 SE 反保守（`z=(slope−truth)/se` 可达 −612.9/+261.7；σ 顶到下界 1e-4 仍被接受；`tobit_maxiter` 占 22.1%）；adaptive-eb 在 Tobit 删失下先验 df 过小（d0≈0.8–2.7、λ≈0.133、权重比≈29.6），极端小 SE 组获得极大逆方差权重，使 F 统计量在真值处爆炸。欠覆盖主要来自 `psiMin`（基线 F 0.6188–0.90；HC3 0.85–0.9625）。 |
 | A 可选 HC3 profile 区间 | `analyze(..., hc3_intervals=True)` / `_analyze_groups(..., hc3_intervals=True)` 新增 `hc3_profile_intervals` 与 `hc3_thresholds`：逐参数 `q_j = max(1, HC3 factor)`（非有限因子用 `1e9`），阈值 `0.5·n·log1p(q_j·F(1,n−4;0.95)/(n−4))`，端点用现有 `_Profile` 缓存 + `_find_endpoint`（延续法 + Brent）。默认 `hc3_intervals=False` **不新增任何键、输出逐字节不变**；CLI 新增可选 `--hc3-intervals`。 |
 | B 覆盖率（基线 800 数据集，adaptive-eb） | F 覆盖 0.8969/0.8781/0.8453/0.8438/0.8406（总体 **0.8609**）→ 可选 HC3 **0.9812/0.9688/0.9453/0.9500/0.9500（总体 0.9591）**；HC3+mHK 总体 **0.9672**；联合 F 0.7375/0.7062/0.6000/0.5500/0.5625（总体 0.6312）→ 联合 HC3 **0.9438/0.9125/0.8125/0.8250/0.8062（总体 0.8600）**；联合 HC3+mHK 总体 0.8863。独立块 IDs 100–199（R07 报告证据）同方向：F 0.9113/0.8981/0.8538/0.8203/0.8244 → HC3 **0.9847/0.9719/0.9562/0.9400/0.9219**。 |
-| 宽度代价 | HC3 区间比 F 区间宽：基线块（IDs 0–19，本线程 800 数据集）adaptive-eb 宽度因子中位数 **3.39/2.93/2.04/1.87/1.73**（m=5..40），总体中位数 2.12、p90 51.1、p95 747、p99 18,596、均值 36,189（极端尾）；R07 报告证据块（IDs 100–199）`hc3-width-summary.csv` 中位数 **3.70/2.48/2.20/1.83/1.60**，q90 1081/105/26.3/7.21/4.26，q95 9365/1643/106/18.2/9.71。HC3 是“覆盖换宽度”的校准，不是无损改进。 |
+| 宽度代价 | HC3 区间比 F 区间宽：基线块（IDs 0–19，本轮 800 数据集）adaptive-eb 宽度因子中位数 **3.39/2.93/2.04/1.87/1.73**（m=5..40），总体中位数 2.12、p90 51.1、p95 747、p99 18,596、均值 36,189（极端尾）；R07 报告证据块（IDs 100–199）`hc3-width-summary.csv` 中位数 **3.70/2.48/2.20/1.83/1.60**，q90 1081/105/26.3/7.21/4.26，q95 9365/1643/106/18.2/9.71。HC3 是“覆盖换宽度”的校准，不是无损改进。 |
 | C 复现能力 | `r07_tobit_lod.py` 恢复 `--replicate-start`、`--methods`、`--include-hc3`；默认 20 重复输出字段/JSON 与 R07 基线一致；`--include-hc3` 输出 HC3/HC3+mHK/Bonferroni/Scheffé 覆盖、联合覆盖、宽度因子与逐参数 `covered_*`/`F_*`/`hc3_q_*`（对齐 R07 报告证据 `tobit-hc3-validation` 的 summary 列）。 |
 | D 测试与文档 | 新增 `validation/tests/test_r09_optimization.py` **8 项**（只新增，不改既有测试）；Python 基线 253 → **261 passed**。新增本文档；`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md` 同步；`validation/__init__.py` `1.6.0 → 1.7.0`。 |
 | 默认路径与论文数值 | 默认 `analyze()` 与 CLI 五方法 JSON 与改动前**逐字节相同**（`cmp` 全 IDENTICAL）；`profile_intervals`/`robust_profile_intervals`/`familywise_profile_intervals` 不变；`paper/`、`docs/claims-ledger.md`、R07 证据包、`paper_number_check.py` 期望值不改；`paper_number_check.py --root <R07 报告证据包>` 通过。论文报告的 Tobit F 覆盖 0.841–0.897 / 0.817–0.896 与“默认 F 区间仍低于 0.95”的结论仍由默认路径复现；HC3 是 opt-in 校准，不改变默认声明。 |
@@ -37,7 +37,7 @@
 ### A2 默认路径不变的证据
 
 - `analyze(rows, 'adaptive-eb')` 与 `analyze(rows, 'adaptive-eb', hc3_intervals=False)` 相等，且不含 `hc3_profile_intervals`/`hc3_thresholds`；`analyze(rows, 'OLS')` 同样不含。
-- CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r08/baseline-cli/` 逐字节相同（`cmp` 全 IDENTICAL）。
+- CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `scratch/r08/baseline-cli/` 逐字节相同（`cmp` 全 IDENTICAL）。
 - 既有测试 `test_r07_optimization.py`、`test_r08_optimization.py` 零改动、全部通过。
 
 ---
@@ -46,7 +46,7 @@
 
 ### B1 基线 800 数据集（seed 20261226，20 重复，8 真值 × 5 m，5 方法）
 
-运行：`r07_tobit_lod.py --replicates 20 --workers 4 --include-hc3 --out ~/.capy/work/r09/after-tobit-hc3`；Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2；4 workers；elapsed **521.4 s**（8m44s；设备负载 ~6.4–17.1，共享 8GB MacBook Air）；4,000 trial 行（800 数据集 × 5 方法）。R07 基线同一设计 8 workers 为 167.7 s（`tobit-lod/config.json`），耗时差异来自 worker 数与设备负载。
+运行：`r07_tobit_lod.py --replicates 20 --workers 4 --include-hc3 --out scratch/r09/after-tobit-hc3`；Python 3.12.7 / numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2；4 workers；elapsed **521.4 s**（8m44s；设备负载 ~6.4–17.1，共享 8GB MacBook Air）；4,000 trial 行（800 数据集 × 5 方法）。R07 基线同一设计 8 workers 为 167.7 s（`tobit-lod/config.json`），耗时差异来自 worker 数与设备负载。
 
 **adaptive-eb 按 m（`r07_tobit_lod_summary.csv`）**
 
@@ -70,7 +70,7 @@
 | 40 | 0.9562 | 0.6250 | 0.8625 | 0.9188 | 0.9812 | 0.8562 | 0.9812 | 0.9812 |
 | 总体 | 0.9388 | **0.7325** | 0.8800 | 0.8925 | 0.9812 | **0.8962** | 0.9775 | 0.9812 |
 
-读法：HC3 把总体边际覆盖从 0.8609 提到 0.9591（接近名义 0.95），主要修复 `psiMin`（0.7325 → 0.8962）与 `kappa`/`zMIC`（0.88–0.89 → 0.98）；`psiMin` 在 m=20/40 仍只有 0.85–0.86，HC3 不是万能。联合覆盖从 0.6312 提到 0.8600（HC3+mHK 0.8863），仍低于 0.95；若需要同时覆盖，应使用 familywise 组合：HC3+Bonferroni 联合 **0.9350**（边际 0.9828）、HC3+Scheffé 联合 **0.9600**（边际 0.9894），宽度中位数 2.87/3.53、p90 70.3/85.1（预研 B1 同一 800 数据集；本线程从 trials 复算一致）。单独 familywise Scheffé 联合 0.8438，因为 HC3 是逐参数校准而非同时校准。
+读法：HC3 把总体边际覆盖从 0.8609 提到 0.9591（接近名义 0.95），主要修复 `psiMin`（0.7325 → 0.8962）与 `kappa`/`zMIC`（0.88–0.89 → 0.98）；`psiMin` 在 m=20/40 仍只有 0.85–0.86，HC3 不是万能。联合覆盖从 0.6312 提到 0.8600（HC3+mHK 0.8863），仍低于 0.95；若需要同时覆盖，应使用 familywise 组合：HC3+Bonferroni 联合 **0.9350**（边际 0.9828）、HC3+Scheffé 联合 **0.9600**（边际 0.9894），宽度中位数 2.87/3.53、p90 70.3/85.1（预研 B1 同一 800 数据集；本轮从 trials 复算一致）。单独 familywise Scheffé 联合 0.8438，因为 HC3 是逐参数校准而非同时校准。
 
 **其他方法（同一 800 数据集，`coverage_f` → `coverage_hc3`）**
 
@@ -84,7 +84,7 @@
 
 ### B2 独立块 IDs 100–199（R07 报告证据 `tobit-hc3-validation/`）
 
-R07 报告证据包（`~/.capy/work/r08/r07-evidence/inspection/evidence/r07/tobit-hc3-validation/`，source hash `r07_tobit_lod.py` 26241a…，seed 20261226，replicates 100，replicate_start 100，800 数据集/m）给出同方向结果（adaptive-eb）：
+R07 报告证据包（`scratch/r08/r07-evidence/inspection/evidence/r07/tobit-hc3-validation/`，source hash `r07_tobit_lod.py` 26241a…，seed 20261226，replicates 100，replicate_start 100，800 数据集/m）给出同方向结果（adaptive-eb）：
 
 | m | F 覆盖 | mHK | **HC3** | HC3+mHK | 联合 F | 联合 HC3 | 联合 HC3+mHK |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -98,7 +98,7 @@ R07 报告证据包（`~/.capy/work/r08/r07-evidence/inspection/evidence/r07/tob
 
 ### B3 宽度代价
 
-宽度因子 = 每个数据集 4 个参数的 `sqrt(max(1, q_hc3))` 均值（与 R07 报告证据 `hc3-width-summary.csv` 的 `mean_hc3_width_factor` 同口径）。**基线块（IDs 0–19，本线程 800 数据集，adaptive-eb）**：
+宽度因子 = 每个数据集 4 个参数的 `sqrt(max(1, q_hc3))` 均值（与 R07 报告证据 `hc3-width-summary.csv` 的 `mean_hc3_width_factor` 同口径）。**基线块（IDs 0–19，本轮 800 数据集，adaptive-eb）**：
 
 | m | 中位数 | q90 | q95 | q99 | 均值 | 最大 | >2 比例 | >10 比例 | >100 比例 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -127,7 +127,7 @@ R07 报告证据包（`~/.capy/work/r08/r07-evidence/inspection/evidence/r07/tob
 
 - 基线 800 数据集保留的 12,266 组：`tobit` 7,829、`tobit_maxiter` 2,710（22.1%）、`ols` 1,727；`rv<=1e-6` 102 组（93 数据集）、`rv<=1e-4` 293 组（231 数据集）、`se<0.01` 141 组。
 - 20 数据集诊断（scenario 1、m=12、287 组）：`z=(slope−truth)/se` 的 IQR 1.613（标准正态 1.349）、`|z|>1.96` 14.6%、99% 分位 14.08；最差 `z=−612.9`（se=0.0016、σ=0.0001、10/12 删失）、`z=+261.7`（se=0.0031、σ=0.00032、10/12 删失）。
-- 退化拟合过滤诊断（`~/.capy/work/r09/filter_hc3_results.csv`，同一 800 数据集，adaptive-eb）：丢弃 `rv<=1e-4` 且 `tobit_maxiter` 的组后，F 覆盖总体 0.8609 → 0.9377（m=5..40：0.9796/0.9562/0.9406/0.9172/0.8953），HC3 覆盖总体 0.9812（m=5..40：0.9953/0.9875/0.9906/0.9688/0.9641），联合 HC3 0.9337（HC3+mHK 0.9499）；但平均保留组数从 15.33 降到 11.66，改变了“条件于保留组”的估计对象。本轮不把它作为默认或可选 API，只记录为后续候选（若要做，需单独预注册并报告保留组变化）。
+- 退化拟合过滤诊断（`scratch/r09/filter_hc3_results.csv`，同一 800 数据集，adaptive-eb）：丢弃 `rv<=1e-4` 且 `tobit_maxiter` 的组后，F 覆盖总体 0.8609 → 0.9377（m=5..40：0.9796/0.9562/0.9406/0.9172/0.8953），HC3 覆盖总体 0.9812（m=5..40：0.9953/0.9875/0.9906/0.9688/0.9641），联合 HC3 0.9337（HC3+mHK 0.9499）；但平均保留组数从 15.33 降到 11.66，改变了“条件于保留组”的估计对象。本轮不把它作为默认或可选 API，只记录为后续候选（若要做，需单独预注册并报告保留组变化）。
 - 非 LOD production-aligned（R06/R07 修正后，adaptive-eb，60 重复，21,600 数据集）：F 覆盖 0.9423–0.9510、mHK 0.9639–0.9695、联合 F 0.8344–0.8539、联合 Scheffé 0.9812–0.9878；该缺口已接近名义，且联合 F 低是多重性定义结果，R09 不改默认区间。
 
 ---
@@ -163,19 +163,19 @@ R07 报告证据包（`~/.capy/work/r08/r07-evidence/inspection/evidence/r07/tob
 
 ## 六、调研但未落地的方向（记录）
 
-R09 调研由 3 个只读子代理完成（A 覆盖率缺口与证据核实、B 可借鉴统计方法、C 代码与测试现状），报告见 `~/.capy/work/r09/{A,B,C}.md`；Captain 覆盖率审计见 `00-账本/覆盖率审计-2026-12-25.md`；第二轮文献扫描见 `00-账本/文献扫描-2026-12-25-覆盖率校准.md`。以下方向经评估后本轮不落地：
+R09 调研由 3 条只读审查线完成（A 覆盖率缺口与证据核实、B 可借鉴统计方法、C 代码与测试现状），报告见 `scratch/r09/{A,B,C}.md`；维护者覆盖率审计见 `00-账本/覆盖率审计-2026-12-25.md`；第二轮文献扫描见 `00-账本/文献扫描-2026-12-25-覆盖率校准.md`。以下方向经评估后本轮不落地：
 
 | 方向 | 证据/收益 | 不落地原因 |
 | --- | --- | --- |
 | Conformal 预测带有限样本修正 / CV+ / jackknife+ | 可交换场景已达名义（模拟 79.57%；真实 80.23/90.18/95.24%）；`ceil((n+1)(1−α))` 已在 JS 引擎/benchmark lib 实现；Mondrian 已评估（88.9/82.4/81.2%）；CV+ 未实现 | 真正限制是可交换边界（内置 12 条对同条件其他 300 条 21.19%，跨轮次 51.0%，跨条件 24.53%），不是算法；JS 分析 2.2.0 与 `src/` 冻结，不能改算法/半径/schema/版本 |
-| Wild bootstrap 改进（B=199 + max-stat + Mammen+HC2） | R07 原型 B=19、逐参数校准、Rademacher 无 HC2、单起点，无稳定改善；R08 已修 Mammen 方差；Captain 线程已完成 r=√5 重跑（`00-账本/wild-bootstrap-重跑-2026-12-25.md`）：Mammen 臂 marginal 4/4 格低于标准、joint 2 格变差/2 格持平，旧 r=√2 唯一亮点 12/contam（+0.0500）消失，「无稳定改善」结论更强；预期 max-stat 联合 0.85–0.90，仍难到 0.95 | 需新方法/重计算（320 数据集 B=199 约 5–20 min/8 进程；完整 null-restricted bootstrap 更重）；论文明确“无稳定改善，不做 bootstrap 校正”；属未来工作 |
+| Wild bootstrap 改进（B=199 + max-stat + Mammen+HC2） | R07 原型 B=19、逐参数校准、Rademacher 无 HC2、单起点，无稳定改善；R08 已修 Mammen 方差；维护者侧已完成 r=√5 重跑（`00-账本/wild-bootstrap-重跑-2026-12-25.md`）：Mammen 臂 marginal 4/4 格低于标准、joint 2 格变差/2 格持平，旧 r=√2 唯一亮点 12/contam（+0.0500）消失，「无稳定改善」结论更强；预期 max-stat 联合 0.85–0.90，仍难到 0.95 | 需新方法/重计算（320 数据集 B=199 约 5–20 min/8 进程；完整 null-restricted bootstrap 更重）；论文明确“无稳定改善，不做 bootstrap 校正”；属未来工作 |
 | 联合 F 覆盖 0.834–0.854 | 4 个边际 95% 区间未做多重性校正的定义性结果；R06 familywise Scheffé 0.981–0.988 / Bonferroni 0.946–0.958 已提供 | 不是算法失败；不应改边际区间去“修”联合 F；论文 Table 7 已并列 Joint F/Joint Scheffé |
 | EB 先验 df 下限 / 收缩下限（B 的 C2） | Tobit LOD 下 adaptive-eb d0≈0.8–2.7、λ≈0.133、权重比≈29.6；`adaptive` λ≈0.213、权重比≈5.5，F 覆盖每个 m 更高（0.970/0.925/0.892/0.862/0.884） | 改变权重/拟合与默认 adaptive-eb 行为；需 opt-in 参数、非 LOD 8 结构回归检查与更多证据；本轮优先做更小的 HC3 区间校准 |
 | Tobit 退化拟合守卫（σ 顶界 / `tobit_maxiter` 丢弃） | 诊断显示 F 覆盖总体 0.8609 → 0.9377、HC3 0.9812；但平均保留组数 15.33 → 11.66，改变“条件于保留组”的估计对象 | 改变 stage-one 保留组与默认 Tobit 行为；需单独预注册与保留组分层报告；本轮只记录诊断 |
 | 边界参数单侧阈值（0.5χ²₀+0.5χ²₁ / Feldman–Cousins） | 文献扫描第二轮建议；ψmin 触界、κ 大时 Wald/双侧 F 不适用 | 需新阈值/新 API 与新模拟设计（n−p=6–20、删失率 0/25/75%）；属新功能/后续轮次 |
 | Profile 形状/可识别性分类（Raue 2009） | 区分结构/实际不可识别、边界单侧区间、自适应网格 | 不直接提高覆盖率；若加进引擎/API 属新功能；可作后续诊断原型 |
 | 放宽参数盒 | R07 C3 已证无覆盖收益（边际最多差 0.0016、联合逐格相同）、RMSE 爆炸（0.63–1.43 → 5.92–31.34）、优化器失败 0→5.4%、真实数据 max 相对差 0.775→4.62 | 明确否决，保留默认盒与 `box_constrained` 提示 |
-| 文档/数字不一致（R07 doc 第 24/236 行、R06 doc tau m=40 Scheffé、HC2 Mammen 未重跑、环境版本混写等） | 见 `~/.capy/work/r09/A.md` §7 | 非覆盖率主目标；交文档审计线程/后续轮次，本轮不改历史文档数值（除 R09 文档记录） |
+| 文档/数字不一致（R07 doc 第 24/236 行、R06 doc tau m=40 Scheffé、HC2 Mammen 未重跑、环境版本混写等） | 见 `scratch/r09/A.md` §7 | 非覆盖率主目标；交文档审计/后续轮次，本轮不改历史文档数值（除 R09 文档记录） |
 
 ---
 
@@ -187,17 +187,17 @@ R09 调研由 3 个只读子代理完成（A 覆盖率缺口与证据核实、B 
 4. **R07 文档第 236 行“全部加权方法有效率 1.0”**：`r07_tobit_lod_summary.csv` 中 m=40 WLS `n_valid=159/160`（valid_rate 0.99375）；adaptive-eb 全部 160/160 valid。R09 的 `r07_tobit_lod.py` 默认输出保留该事实。
 5. **R07 文档第 205 行“ln 单位”**：R08 已把 `r07_tobit.py` docstring 改为 log10 单位（引擎与 R 表均为 log10）；R07 文档表仍写“ln 单位”。R09 不改历史文档，记录于此。
 6. **R06 文档 tau m=40 联合 Scheffé 0.9375**：R07 修正后为 0.9604（`r07_r06_coverage_corrected` / `r06_joint.csv.gz`）；R06 表为历史记录，引用应用 R07 修正值。
-7. **HC2 Mammen 0.919**：R08 修正 Mammen 乘子 `r=√2 → √5` 后，Captain 线程已完成 80 数据集重跑（`00-账本/wild-bootstrap-重跑-2026-12-25.md`）：Mammen 臂 marginal 4/4 格低于标准、joint 无改善，「无稳定改善」结论仍成立且更强；论文 0.919 仍是旧 r=√2 结果，R09 不改论文数值，记录为已知不一致。
+7. **HC2 Mammen 0.919**：R08 修正 Mammen 乘子 `r=√2 → √5` 后，维护者侧已完成 80 数据集重跑（`00-账本/wild-bootstrap-重跑-2026-12-25.md`）：Mammen 臂 marginal 4/4 格低于标准、joint 无改善，「无稳定改善」结论仍成立且更强；论文 0.919 仍是旧 r=√2 结果，R09 不改论文数值，记录为已知不一致。
 8. **R07 报告证据 `tobit-hc3-validation` 列数**：summary 23 列、trials 38 列；R09 `--include-hc3` summary 24 列（多 `joint_mhk`）、trials 46 列（多 `F_*` 与 `hc3_q_*` 诊断列），包含证据全部列。
 
 ---
 
 ## 八、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`~/.capy/work/r09/after-npm-test.log`）；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 不变；Markdown 链接检查含新增 `docs/archive/rounds/R09-optimization.md`）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`scratch/r09/after-npm-test.log`）；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 不变；Markdown 链接检查含新增 `docs/archive/rounds/R09-optimization.md`）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **261 passed**（基线 253 + R09 新增 8；耗时见 §九）；`pytest validation/tests/test_r09_optimization.py -q` → 8 passed。
 - **论文数值门禁**：`python validation/paper_number_check.py --root <R07 报告证据包 inspection>` → 通过（exit 0）。
-- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `~/.capy/work/r08/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `analyze()` 无 HC3 键。
+- **默认输出逐字节不变**：CLI 五方法（OLS/WLS/fixed/adaptive/adaptive-eb）`r02_synthetic.csv` JSON 与改动前 `scratch/r08/baseline-cli/` `cmp` 全部 IDENTICAL；默认 `analyze()` 无 HC3 键。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/foerster-2016-timekill-v1/` 改动；既有测试文件零改动；应用版本 6.2.1 不变；`validation/__init__.py` 1.6.0 → 1.7.0。
 
 ---
@@ -210,9 +210,9 @@ R09 调研由 3 个只读子代理完成（A 覆盖率缺口与证据核实、B 
 | --- | --- | --- | --- |
 | `pytest validation -q` | 253 passed（R08 基线；本轮未重跑改动前全量，沿用 R08 记录 65.9–73.6 s 低负载） | **261 passed**，221.40 s（负载 ~5.5–11.7） | 新增 8 项；耗时差异主要来自设备负载 |
 | `pytest validation/tests/test_r09_optimization.py -q` | — | 8 passed（与 R07/R08 合计 38 passed，46.13 s） | 新增测试文件 |
-| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（R08 记录 707.1 s） | **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`~/.capy/work/r09/after-npm-test.log`） | 测试计数契约不变；本轮只改 Python/文档 |
+| `npm test`（Node 20.19.0） | 979 pass / 0 fail / 2 skipped（R08 记录 707.1 s） | **979 pass / 0 fail / 2 skipped**（981 tests；589.5 s / 9m50s；起始负载 19.24；`scratch/r09/after-npm-test.log`） | 测试计数契约不变；本轮只改 Python/文档 |
 | `paper_number_check.py --root <R07 报告证据包>` | 通过（exit 0） | 通过（exit 0） | 期望值/证据未改 |
-| CLI 五方法 JSON | 基线 `~/.capy/work/r08/baseline-cli/` | 全部 IDENTICAL | `cmp` 逐字节 |
+| CLI 五方法 JSON | 基线 `scratch/r08/baseline-cli/` | 全部 IDENTICAL | `cmp` 逐字节 |
 | Tobit LOD 覆盖率模拟（seed 20261226，20 重复，800 数据集，5 方法） | F 覆盖 adaptive-eb 0.8969/0.8781/0.8453/0.8438/0.8406（R07 基线 8 workers 167.7 s） | F 同左；**可选 HC3 0.9812/0.9688/0.9453/0.9500/0.9500**；4 workers 521.4 s（8m44s；负载 ~6.4–17.1） | 同一 800 数据集；耗时差异来自 4 vs 8 workers 与负载 |
 | 独立块 IDs 100–199（R07 报告证据） | F 0.9113/0.8981/0.8538/0.8203/0.8244 | HC3 0.9847/0.9719/0.9562/0.9400/0.9219 | 800 数据集/m；R07 报告证据，未重跑 |
 | `dist/core` / `dist/web` | 7,679,483 B / 73 文件；8,275,190 B / 107 文件 | 不变（未改 `src/`/`data/`；`audit:release` 通过） | 发布哈希不变 |
@@ -251,7 +251,7 @@ done
 
 # Tobit LOD 覆盖率（基线 800 数据集；F 与可选 HC3 同一运行）
 /opt/anaconda3/bin/python3.12 validation/research_replication/r07_tobit_lod.py \
-  --replicates 20 --workers 4 --include-hc3 --out ~/.capy/work/r09/after-tobit-hc3
+  --replicates 20 --workers 4 --include-hc3 --out scratch/r09/after-tobit-hc3
 
 # 独立块（IDs 100–199，800 数据集/m；R07 报告证据同口径）
 /opt/anaconda3/bin/python3.12 validation/research_replication/r07_tobit_lod.py \
@@ -264,5 +264,4 @@ done
 
 - 源码树（分支 `r09-optimization`，基于 main @ `1221907`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r09_optimization.py`、`validation/__init__.py`、`docs/archive/rounds/R09-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R09-立项.md`、`R09-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMNYNMXD5CB3SRPY16DTDV7.md`。
-- 基准/证据日志：`~/.capy/work/r09/`（`after-tobit-hc3/`、`after-tobit-hc3.log`、`after-cli/`、`filter_results.csv`、`filter_hc3_results.csv`、`tobit_groups.csv`、`A.md`、`B.md`、`C.md`、`after-npm-test.log` 等）。
+- 基准/证据日志：`scratch/r09/`（`after-tobit-hc3/`、`after-tobit-hc3.log`、`after-cli/`、`filter_results.csv`、`filter_hc3_results.csv`、`tobit_groups.csv`、`A.md`、`B.md`、`C.md`、`after-npm-test.log` 等）。

@@ -2,7 +2,6 @@
 
 日期：2026-12-26（JST）　·　应用版本保持 `6.2.1`　·　验证程序版本不变（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r33`（分支 `r33-models-tests`，基于 `origin/main @ b0554060d34c0f2ca618a7f05d210f6d8a3a73c1`；已用 `git ls-remote origin main` 复验远程 main HEAD 一致）
-线程：`jam_01MAQ0XGC80JBRRD9G4ZVPFDFY`
 范围：只新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`（3 个文件、**24 项**）与 `docs/archive/rounds/R33-optimization.md`；补 `validation/models` 其余 6 个模块（`profile.py`、`observation.py`、`regoes_logistic.py`、`growth_curves.py`、`curve_meta.py`、`registry.py`）的分支、边界与错误路径测试。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试文件与版本号；不改实现；不引入新依赖；不 push；本地提交可以；发现真实缺陷只记录，不把缺陷写成应然断言。
 
@@ -17,9 +16,9 @@
 | Python 行覆盖率（6 模块，R11 同口径 `pycover.py`） | 现有测试单独运行 **1091/1117 = 97.67%**；R11 基线（411 项）**1098/1117 = 98.30%**；R11 与 R33 合并运行（435 项）**1111/1117 = 99.46%**（较 R11 基线 +13 行、+1.16 个百分点）。 |
 | 分支覆盖率（6 模块，`branchcover.py`） | R11 基线（411 项）236 个条件分支中 **195 个完全覆盖（82.63%）**，37 partial、4 unreached；R11 与 R33 合并运行（435 项）**207 个完全覆盖（87.71%）**，27 partial、2 unreached（+12 个完全覆盖分支、+5.08 个百分点）。 |
 | 剩余未覆盖 | 行 6 行：`profile.py` 465、468、476、481、486 与 `curve_meta.py` 146；分支 29 个：18 个死分支或不可达、8 个工具伪分支、3 个疑似缺陷路径（逐条见 §3.3 与 §3.4）。 |
-| 契约验证 | `pytest validation -q`（r33 树单独）**366 passed**（71.87 s，342 项既有加 24 项新增）；`paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` 通过；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件）。 |
+| 契约验证 | `pytest validation -q`（r33 树单独）**366 passed**（71.87 s，342 项既有加 24 项新增）；`paper_number_check.py --root scratch/r08/r07-evidence/inspection` 通过；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件）。 |
 | 发现但未修复（记录） | 22 条疑似缺陷（§四），含高严重度 `simulate_piecewise` 采样时间晚于最后一段结束死循环、`fit_latent_growth` 全起点失败抛 `TypeError`、`profile_parameter` 负阈值返回 `identified` 但区间为空等；本轮按「只新增测试」约束不改实现，测试未将其写成应然断言。 |
-| 动态工作流 | 共创建 **13 个子代理**：L1 至 L3 分线阅读、R1 至 R3 独立复核、W1 至 W3 写手、V1 至 V3 测试独立复核、S1 汇总；W2 与 W3 首稿各有一处断言错误被 thread 驳回并修正，V1 至 V3 的测试质量建议由 thread 在提交前收紧（见 §八）。 |
+| 动态工作流 | 共创建 **13 条并行审查线**：L1 至 L3 分线阅读、R1 至 R3 独立复核、W1 至 W3 写手、V1 至 V3 测试独立复核、S1 汇总；W2 与 W3 首稿各有一处断言错误被本轮驳回并修正，V1 至 V3 的测试质量建议由本轮在提交前收紧（见 §八）。 |
 
 ---
 
@@ -80,7 +79,7 @@
 | `validation/models/registry.py` | 94/94 = 100.00% | 94/94 = 100.00% | **94/94 = 100.00%** | 0 |
 | **合计** | **1091/1117 = 97.67%** | **1098/1117 = 98.30%** | **1111/1117 = 99.46%** | **+13 行，+1.16pp** |
 
-> 口径注：`pycover.py` 仅用标准库 `sys.settrace`，可执行行由 `co_lines()` 推导，与 coverage.py 口径可能有 1 至 2 行差异。现有测试单独运行基线为 `~/.capy/work/r33/baseline-existing.json`；R11 基线为临时并入 R11 的 4 个 `test_r11_*.py` 后运行 411 项（`baseline-r11.json`）；合并结果为同一 4 个 R11 文件加 3 个 R33 文件运行 435 项（`after-r11-r33.json`）。R33 树自身不含 R11 测试文件，`pytest validation -q` 为 366 passed（342 项既有加 24 项新增）。
+> 口径注：`pycover.py` 仅用标准库 `sys.settrace`，可执行行由 `co_lines()` 推导，与 coverage.py 口径可能有 1 至 2 行差异。现有测试单独运行基线为 `scratch/r33/baseline-existing.json`；R11 基线为临时并入 R11 的 4 个 `test_r11_*.py` 后运行 411 项（`baseline-r11.json`）；合并结果为同一 4 个 R11 文件加 3 个 R33 文件运行 435 项（`after-r11-r33.json`）。R33 树自身不含 R11 测试文件，`pytest validation -q` 为 366 passed（342 项既有加 24 项新增）。
 
 ### 3.2 分支覆盖率（`branchcover.py`，Python 3.12 `sys.monitoring` BRANCH 事件加 `dis` 静态分支）
 
@@ -165,12 +164,12 @@
 
 | 验证 | 结果 |
 | --- | --- |
-| 新增 3 个测试文件单独运行 | **24 passed**（1.12 s，2 条 scipy `_numdiff` RuntimeWarning；命令输出见 `~/.capy/work/r33/` 最终运行记录）。 |
-| Python 3.12.7 `pytest validation -q`（r33 树单独） | **366 passed**（71.87 s；342 项既有加 24 项新增；`~/.capy/work/r33/pytest-full.log`）。 |
+| 新增 3 个测试文件单独运行 | **24 passed**（1.12 s，2 条 scipy `_numdiff` RuntimeWarning；命令输出见 `scratch/r33/` 最终运行记录）。 |
+| Python 3.12.7 `pytest validation -q`（r33 树单独） | **366 passed**（71.87 s；342 项既有加 24 项新增；`scratch/r33/pytest-full.log`）。 |
 | 覆盖率运行（临时并入 R11 的 4 个测试文件） | 行覆盖 **435 passed**（147.09 s，`after-r11-r33.log`）；分支覆盖 **435 passed**（108.45 s，`after-branch-r11-r33.log`）；临时复制的 R11 测试文件已删除，`git status` 仅 3 个新增测试文件。 |
-| `validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`）。 |
+| `validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection` | 通过（exit 0，`all manuscript number checks passed`）。 |
 | `npm run check:version` | 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）。 |
-| `npm run build:core && npm run build:web && npm run audit:release` | 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件；`dist/release-manifest.sha256` 生成；`~/.capy/work/r33/build-audit-release.log`）。注：未构建时直接运行 `npm run audit:release` 会因缺少 `dist/core` 失败，先构建后通过。 |
+| `npm run build:core && npm run build:web && npm run audit:release` | 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 92 文件；`dist/release-manifest.sha256` 生成；`scratch/r33/build-audit-release.log`）。注：未构建时直接运行 `npm run audit:release` 会因缺少 `dist/core` 失败，先构建后通过。 |
 | 红线核对 | `git status` 仅 3 个新增测试文件与 `docs/archive/rounds/R33-optimization.md`；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/datasets/`、既有测试零改动；应用版本 6.2.1 不变；未 push；未安装软件或引入依赖；`dist/` 已被 `.gitignore` 忽略。 |
 
 ---
@@ -192,29 +191,29 @@
 /opt/anaconda3/bin/python3.12 -m pytest validation -q
 
 # 行覆盖率（R11 基线：临时复制 R11 的 4 个 test_r11_*.py 后运行 411 项）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r24/pycover.py \
+/opt/anaconda3/bin/python3.12 scratch/r24/pycover.py \
   --include validation/models/profile.py \
   --include validation/models/observation.py \
   --include validation/models/regoes_logistic.py \
   --include validation/models/growth_curves.py \
   --include validation/models/curve_meta.py \
   --include validation/models/registry.py \
-  --json ~/.capy/work/r33/after-r11-r33.json \
+  --json scratch/r33/after-r11-r33.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest validation/tests -q
 
 # 分支覆盖率（同一测试集合）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r33/branchcover.py \
+/opt/anaconda3/bin/python3.12 scratch/r33/branchcover.py \
   --include validation/models/profile.py \
   --include validation/models/observation.py \
   --include validation/models/regoes_logistic.py \
   --include validation/models/growth_curves.py \
   --include validation/models/curve_meta.py \
   --include validation/models/registry.py \
-  --json ~/.capy/work/r33/after-branch-r11-r33.json \
+  --json scratch/r33/after-branch-r11-r33.json \
   -- /opt/anaconda3/bin/python3.12 -m pytest validation/tests -q
 
 # 论文数值门禁与发布检查
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
 ```
@@ -223,13 +222,13 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ## 七、动态工作流记录
 
-- **分线阅读（3 个子代理）**：L1 负责 `profile.py`，L2 负责 `observation.py`、`growth_curves.py`、`registry.py`，L3 负责 `regoes_logistic.py`、`curve_meta.py`；每条 finding 附 `path:line` 与原文证据，初稿 status 一律 `unconfirmed`，输出保存于 `~/.capy/work/r33/reading-L1.json`、`reading-L2.json`、`reading-L3.json`。
-- **独立复核（3 个子代理）**：R1 至 R3 未参与初稿，逐条打开引用位置核实并修正初稿错误（如 R1 修正第 401 行组合已覆盖、R2 修正 `growth_curves.py:172` 两种结果已覆盖、R3 修正 `regoes_logistic.py:162` 已被 R19 覆盖），输出保存于 `~/.capy/work/r33/review-R1.json`、`review-R2.json`、`review-R3.json`。
-- **写手（3 个子代理）**：W1 写 `test_r33_profile.py`，W2 写 `test_r33_observation_growth_registry.py`，W3 写 `test_r33_regoes_curve_meta.py`；只写各自文件，不运行重测试。
-- **驳回循环**：W2 首稿把「model 合法、parameter-sets 为 `{}`」的 `KeyError` 消息误写成 model id，W3 首稿把 `standardErrors` 全为 `None` 时 `pool_curves` 的 `count` 误写成 1、`estimate` 误写成 0.4；thread 运行新增测试发现 2 项失败后驳回，W2 与 W3 各自修正，复跑 24 passed。
-- **测试独立复核（3 个子代理）**：V1 至 V3 未参与写稿，逐条核对测试输入、断言、重复性与红线；V1 指出 `evaluations >= 0` 恒真，V2 指出 `pytest.approx(1.0)` 容差过宽且 `fit_direct_od` 未触发 `candidate < best` 真分支，V3 指出 docstring 把正 softplus argument 写成 negative；thread 已收紧 `abs=1e-12`、改为 `evaluations > 0`、增加 `starts=[far, truth]` 第二次调用并修正 docstring，输出保存于 `~/.capy/work/r33/test-review-V1.json`、`test-review-V2.json`、`test-review-V3.json`。
-- **汇总（1 个子代理）**：S1 合并去重、保留 `unconfirmed` 标记，给出 conclusion、verified、notCovered、options、recommendedPlan、remainingBranches 与 defects；输出保存于 `~/.capy/work/r33/` 汇总记录，并据此撰写本文件与台账结果。
-- **子代理统计**：共 13 个（L1 至 L3、R1 至 R3、W1 至 W3、V1 至 V3、S1），均继承线程模型，分批启动；子代理只读或只写自己负责的文件，未运行重测试；重测试与覆盖率由 thread 用共享锁串行执行。
+- **分线阅读（3 条审查线）**：L1 负责 `profile.py`，L2 负责 `observation.py`、`growth_curves.py`、`registry.py`，L3 负责 `regoes_logistic.py`、`curve_meta.py`；每条 finding 附 `path:line` 与原文证据，初稿 status 一律 `unconfirmed`，输出保存于 `scratch/r33/reading-L1.json`、`reading-L2.json`、`reading-L3.json`。
+- **独立复核（3 条审查线）**：R1 至 R3 未参与初稿，逐条打开引用位置核实并修正初稿错误（如 R1 修正第 401 行组合已覆盖、R2 修正 `growth_curves.py:172` 两种结果已覆盖、R3 修正 `regoes_logistic.py:162` 已被 R19 覆盖），输出保存于 `scratch/r33/review-R1.json`、`review-R2.json`、`review-R3.json`。
+- **写手（3 条审查线）**：W1 写 `test_r33_profile.py`，W2 写 `test_r33_observation_growth_registry.py`，W3 写 `test_r33_regoes_curve_meta.py`；只写各自文件，不运行重测试。
+- **驳回循环**：W2 首稿把「model 合法、parameter-sets 为 `{}`」的 `KeyError` 消息误写成 model id，W3 首稿把 `standardErrors` 全为 `None` 时 `pool_curves` 的 `count` 误写成 1、`estimate` 误写成 0.4；本轮运行新增测试发现 2 项失败后驳回，W2 与 W3 各自修正，复跑 24 passed。
+- **测试独立复核（3 条审查线）**：V1 至 V3 未参与写稿，逐条核对测试输入、断言、重复性与红线；V1 指出 `evaluations >= 0` 恒真，V2 指出 `pytest.approx(1.0)` 容差过宽且 `fit_direct_od` 未触发 `candidate < best` 真分支，V3 指出 docstring 把正 softplus argument 写成 negative；本轮已收紧 `abs=1e-12`、改为 `evaluations > 0`、增加 `starts=[far, truth]` 第二次调用并修正 docstring，输出保存于 `scratch/r33/test-review-V1.json`、`test-review-V2.json`、`test-review-V3.json`。
+- **汇总（1 条审查线）**：S1 合并去重、保留 `unconfirmed` 标记，给出 conclusion、verified、notCovered、options、recommendedPlan、remainingBranches 与 defects；输出保存于 `scratch/r33/` 汇总记录，并据此撰写本文件与台账结果。
+- **并行审查统计**：共 13 条（L1 至 L3、R1 至 R3、W1 至 W3、V1 至 V3、S1），均继承同一模型，分批启动；审查线只读或只写自己负责的文件，未运行重测试；重测试与覆盖率由本轮用共享锁串行执行。
 
 ---
 
@@ -237,5 +236,4 @@ npm run build:core && npm run build:web && npm run audit:release
 
 - 源码树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r33`（分支 `r33-models-tests`，本地提交，不 push）：新增 `validation/tests/test_r33_profile.py`、`test_r33_observation_growth_registry.py`、`test_r33_regoes_curve_meta.py`、`docs/archive/rounds/R33-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R33-立项.md`、`R33-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAQ0XGC80JBRRD9G4ZVPFDFY.md`。
-- 测量与日志：`~/.capy/work/r33/`（`branchcover.py`、`baseline-existing.json`、`baseline-r11.json`、`branch-baseline-r11-v2.json`、`after-r11-r33.json`、`after-branch-r11-r33.json`、`pytest-full.log`、`build-audit-release.log`、`reading-L1.json` 至 `reading-L3.json`、`review-R1.json` 至 `review-R3.json`、`test-review-V1.json` 至 `test-review-V3.json` 等）。
+- 测量与日志：`scratch/r33/`（`branchcover.py`、`baseline-existing.json`、`baseline-r11.json`、`branch-baseline-r11-v2.json`、`after-r11-r33.json`、`after-branch-r11-r33.json`、`pytest-full.log`、`build-audit-release.log`、`reading-L1.json` 至 `reading-L3.json`、`review-R1.json` 至 `review-R3.json`、`test-review-V1.json` 至 `test-review-V3.json` 等）。

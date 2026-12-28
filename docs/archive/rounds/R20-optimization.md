@@ -2,7 +2,7 @@
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.6.0`（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r20`（分支 `r20-js-tests`，基于 `main @ cbd94d2fa6e79ee390355b51a6a2bb98f2428102`）
-输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/覆盖率审计-2026-12-25.md`、R20 调研（`~/.capy/work/r20/A-gaps.md`、`B1-model-design.md`、`B2-registry-experiment-export-design.md`、`B3-cli-design.md`）、定向覆盖率 `~/.capy/work/r20/before-target.lcov`。
+输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/覆盖率审计-2026-12-25.md`、R20 调研（`scratch/r20/A-gaps.md`、`B1-model-design.md`、`B2-registry-experiment-export-design.md`、`B3-cli-design.md`）、定向覆盖率 `scratch/r20/before-target.lcov`。
 范围：只新增测试文件（`src/tests/r20-model-*.test.js` 8 个、`src/tests/r20-registry.test.js`、`src/tests/r20-run-manifest.test.js`、`src/app/tests/r20-export.test.js`、`src/cli/tests/r20-*.test.js` 9 个，共 **20 个文件 147 项**），补 `src/cli`、`src/model`、`src/experiment`、`src/registry` 与 `src/app/export.js` 的边界/属性/回归测试；不改 `src/` 实现、不改既有测试文件/阈值/断言、不引入新依赖、不改 `data/`（含 `coverage-baseline.json`）、不改版本号。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与版本号；不改 `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`（由 R11/R12 统一同步，避免并行冲突）；不 push。
 
@@ -19,7 +19,7 @@
 | 覆盖率（Node） | 基线（`coverage-baseline.json`）：overall 行 94.39% / 分支 88.12% / 函数 95.75%，`branchesHit 10432/11838`；`src/experiment` 分支 79.17%（19/24）、`src/registry` 79.17%（38/48）、`src/model` 85.00%（102/120）、`src/cli` 93.74%（449/479）。本轮 after 全量 lcov（`--test-concurrency=4`，1128 tests / 1126 pass / 0 fail / 2 skipped，659.1 s）：overall 行 **94.92%** / 分支 **89.65%** / 函数 **95.94%**，`branchesHit 11872/13242`（**+1440 hits**，分支 **+1.53pp**，行 **+0.53pp**，函数 **+0.19pp**）；目标目录 `src/model` 100.00%、`src/registry` 100.00%、`src/experiment` 100.00%、`src/cli` 97.15%；目标文件 `src/cli/task.js` 100%、`src/app/export.js` 100%。 |
 | 契约 | `paper_number_check.py --root <R07 证据包 inspection>` 通过；`check:version` 通过；`audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试零改动；应用 6.2.1、验证程序 1.6.0 不变。 |
 | 发现但未修复（记录） | 新测试暴露若干实现边界缺陷与不可达防御分支（见 §五）；按「只新增测试」约束不改实现，测试不把缺陷写成应然断言，留待后续轮次修复。 |
-| 第一轮检查 | 13 个子代理：4 个只读调研（A 缺口定位、B1/B2/B3 测试设计）→ 4 个编写（C1 至 C4，互不重叠的新测试文件）→ 4 个独立复核（R1 至 R4，未参与初稿，逐条核实 path:line 证据）→ 1 个汇总（S，合并去重，`~/.capy/work/r20/summary.md`）。R2 发现 2 处 medium（`r20-registry.test.js` 把缺 version 默认 null 与 `drugs: {}` 解析成功写成应然断言），R3 发现 1 处 medium（`r20-qc.test.js` 把 CSV 零 metadata 抛原始 Error 写成应然断言）；thread 驳回 C2、C3 修正后重跑全绿，R1、R4 无 medium/high。 |
+| 第一轮检查 | 13 条并行审查线：4 个只读调研（A 缺口定位、B1/B2/B3 测试设计）→ 4 个编写（C1 至 C4，互不重叠的新测试文件）→ 4 个独立复核（R1 至 R4，未参与初稿，逐条核实 path:line 证据）→ 1 个汇总（S，合并去重，`scratch/r20/summary.md`）。R2 发现 2 处 medium（`r20-registry.test.js` 把缺 version 默认 null 与 `drugs: {}` 解析成功写成应然断言），R3 发现 1 处 medium（`r20-qc.test.js` 把 CSV 零 metadata 抛原始 Error 写成应然断言）；本轮驳回 C2、C3 修正后重跑全绿，R1、R4 无 medium/high。 |
 
 ---
 
@@ -141,9 +141,9 @@ CSV 自动嗅探与显式 `--format csv`；零 metadata 在 import 前拒绝、�
 
 ## 六、测试与验收
 
-- **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin`）：新增 20 个测试文件单独运行 **147 pass / 0 fail / 0 skipped**（约 1.4 s）；`npm test` → **1126 pass / 0 fail / 2 skipped**（1128 tests，479.6 s，`~/.capy/work/r20/after-npm-test.log`）；全量覆盖率运行 **1128 tests / 1126 pass / 0 fail / 2 skipped**（659.1 s，`~/.capy/work/r20/after-coverage.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件；Core 7.32 MiB / Web 7.89 MiB）。
+- **Node 20.19.0**（本地副本 `scratch/r18/node20/node-v20.19.0-darwin-arm64/bin`）：新增 20 个测试文件单独运行 **147 pass / 0 fail / 0 skipped**（约 1.4 s）；`npm test` → **1126 pass / 0 fail / 2 skipped**（1128 tests，479.6 s，`scratch/r20/after-npm-test.log`）；全量覆盖率运行 **1128 tests / 1126 pass / 0 fail / 2 skipped**（659.1 s，`scratch/r20/after-coverage.log`）；`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 文件；Core 7.32 MiB / Web 7.89 MiB）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **261 passed**（91.76 s）。
-- **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
+- **论文数值门禁**：`python validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **红线核对**：`git diff --stat` 与 `git diff --cached --stat` 为空；`git status --short` 仅 21 个未跟踪文件（20 个 `r20-*.test.js` 与 `docs/archive/rounds/R20-optimization.md`）；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；应用版本 6.2.1、验证程序 1.6.0 不变。
 
 ---
@@ -212,30 +212,30 @@ CSV 自动嗅探与显式 `--format csv`；零 metadata 在 import 前拒绝、�
 
 ```bash
 # 环境
-# Node 20.19.0 本地副本：/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin
+# Node 20.19.0 本地副本：scratch/r18/node20/node-v20.19.0-darwin-arm64/bin
 # Python 3.12.7：/opt/anaconda3/bin/python3.12（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 
 # 新增测试（单独）
 cd /Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r20
-/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node --test \
+scratch/r18/node20/node-v20.19.0-darwin-arm64/bin/node --test \
   src/tests/r20-*.test.js src/app/tests/r20-*.test.js src/cli/tests/r20-*.test.js
 
 # 全量
-PATH="/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" NODE_OPTIONS= npm test
+PATH="scratch/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" NODE_OPTIONS= npm test
 /opt/anaconda3/bin/python3.12 -m pytest validation -q
 
 # 覆盖率（本机安静时段用并发 4；CI 用并发 2；package.json 默认并发 8 在共享负载下可能超时）
-/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node --test \
+scratch/r18/node20/node-v20.19.0-darwin-arm64/bin/node --test \
   --experimental-test-coverage --test-timeout=600000 --test-concurrency=4 \
   --test-reporter=spec --test-reporter-destination=coverage-report.txt \
   --test-reporter=lcov --test-reporter-destination=coverage.lcov
-/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node \
+scratch/r18/node20/node-v20.19.0-darwin-arm64/bin/node \
   scripts/coverage-gate.js --lcov coverage.lcov --tests-report coverage-report.txt --report-only
 
 # 论文数值门禁与发布检查
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
-PATH="/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" npm run check:version
-PATH="/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" npm run audit:release
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
+PATH="scratch/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" npm run check:version
+PATH="scratch/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" npm run audit:release
 ```
 
 ---
@@ -244,5 +244,4 @@ PATH="/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin:$PATH" np
 
 - 源码树（分支 `r20-js-tests`，worktree `worktrees/r20`）：本地提交（HEAD，未 push）：20 个 `r20-*.test.js` 与 `docs/archive/rounds/R20-optimization.md`；未改既有文件。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R20-立项.md`、`R20-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
-- 调研与基准日志：`~/.capy/work/r20/`（`A-gaps.md`、`B1-model-design.md`、`B2-registry-experiment-export-design.md`、`B3-cli-design.md`、`before-target.lcov`、`after-target.lcov`、`after-npm-test.log`、`after-pytest.log`、`after-coverage.log`、`after-gate.json`、`review-R1.md` 至 `review-R4.md` 等）。
+- 调研与基准日志：`scratch/r20/`（`A-gaps.md`、`B1-model-design.md`、`B2-registry-experiment-export-design.md`、`B3-cli-design.md`、`before-target.lcov`、`after-target.lcov`、`after-npm-test.log`、`after-pytest.log`、`after-coverage.log`、`after-gate.json`、`review-R1.md` 至 `review-R4.md` 等）。

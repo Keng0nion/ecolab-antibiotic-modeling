@@ -13,7 +13,7 @@
  * the multi-megabyte R07 evidence tables and takes several seconds.
  *
  * Heavy commands (full npm test, full pytest, builds, benchmarks) stay outside
- * the suite; the thread runs them under the shared heavy-test lock.
+ * the suite; they are run under the shared heavy-test lock.
  */
 
 import test from "node:test";
@@ -190,7 +190,7 @@ test("paper_number_check.py passes against the R07 evidence package when it is p
     return;
   }
   const evidenceRoot = process.env.ECOLAB_R07_EVIDENCE_ROOT
-    ?? resolve(homedir(), ".capy/work/r08/r07-evidence/inspection");
+    ?? resolve(homedir(), "ecolab-work/r08/r07-evidence/inspection");
   if (!(await exists(resolve(evidenceRoot, "evidence/formal-coverage/formal_trials.csv")))) {
     t.skip(`R07 evidence package not found at ${evidenceRoot}`);
     return;

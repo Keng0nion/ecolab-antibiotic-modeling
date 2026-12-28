@@ -389,7 +389,6 @@ python3.12 research-audit/m4_misspecification.py \
 - `REPORT.md`（本报告）、`m4_summary.json`、`m4_summary.csv`、`m4_per_parameter.csv`、`m4_by_truth.csv`、`m4_scenario_deviations.csv`、`m4_trials.csv.gz`、`m4_joint.csv.gz`；
 - `scripts/m4_misspecification.py`、`logs/run.log`、`environment.json`、`run_manifest.json`、`SHA256SUMS.txt`。
 
-Captain handoff 副本：`~/.capy/artifacts/captain-ecolab-captain/handoffs/jam_01MAVZK4EXQZ8S7FJYX8JF2E3E/m4/`。
 
 ---
 

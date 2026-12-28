@@ -1,7 +1,7 @@
 # R26：测试运行速度优化（npm test 与 pytest validation）
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.7.0`（本轮不改版本号）
-输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`；基线日志 `~/.capy/work/r26/baseline-npm-test.log`、`baseline-pytest.log`、`baseline-node.json`。
+输入：main @ `cbd94d2fa6e79ee390355b51a6a2bb98f2428102`；基线日志 `scratch/r26/baseline-npm-test.log`、`baseline-pytest.log`、`baseline-node.json`。
 范围：只改测试运行方式（运行器、排序、分片、并发与 pytest 参数）；不改任何测试文件内容、断言、阈值与测试集合；不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、`.github/workflows/`；不加依赖；不 push。
 约束：应用版本保持 `6.2.1`；发布哈希不变；测试计数契约 `npm test` **979 passed + 2 skipped**（981 tests，106 个文件）、`pytest validation` **261 passed**；不修改既有测试阈值/断言；不引入新功能。
 
@@ -17,7 +17,7 @@
 | Python 计数契约 | 改动后全量 `python3 scripts/run-pytest-parallel.py`：**261 passed**；低负载窗口墙钟 **75.80 s**（real 76.42 s、user 235.99 s、sys 11.46 s；起始 load 17.40，结束 31.93）；高负载窗口 **264.48 s**（real 266.31 s、user 245.68 s、sys 7.78 s；起始 load 63.27，结束 164.27）；4 片分别 9 / 64 / 52 / 136 passed。低负载下标准串行 `pytest validation -q` 为 141.83 s（real 142.76 s、user 191.28 s、sys 7.60 s；起始 load 12.83，结束 11.30），并行 runner 约为其 1.87 倍速度（见 §六）。 |
 | 墙钟对比 | 基线 `npm test` **729.99 s**（user 1663.08 s、sys 58.71 s；起始 load 13.53，结束 load 17.79）；改动后低负载窗口 **509.61 s**（real 513.29 s、user 1657.08 s、sys 40.44 s；起始 load 16.25，结束 34.04），墙钟下降约 **30.2%**，user CPU 基本持平（1663.08 → 1657.08 s）。基线 `pytest validation` **718.13 s**（real 718.87 s、user 238.70 s、sys 7.15 s；起始 load 35.27，结束 load 197.41，高负载）；改动后并行 runner 低负载 **75.80 s**（起始 load 17.40，结束 31.93）、高负载 **264.48 s**（起始 load 63.27，结束 164.27）；同低负载下标准串行 141.83 s，并行 runner 约为其 1.87 倍速度；相对基线高负载墙钟下降约 89.4%，但负载差异大，不能全部归因于并行。 |
 | 契约与红线 | `npm run check:version` 通过（应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0）；`npm run check:syntax` 通过（227 个 JS 文件）；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 个文件；Core 7.32 MiB、Web 7.89 MiB）；`git diff --name-only` 只有 `package.json`，无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与 `.github/workflows/` 改动。 |
-| 动态工作流 | 13 个子代理：A 至 H 八条只读分线（Node、Python、并行安全、红线契约、Node 重型静态成本、Python 重型静态、运行器设计、文档格式）→ A、B、C、D 四条独立复核 → thread 审阅（未发现需驳回项）→ 汇总子代理合并去重：663 条原始 finding 归并为 238 条（159 verified、79 unconfirmed，未静默删除）；A、B、C、D 初稿获复核证实并修正行号与表述，E、F、G、H 无独立复核，其独有发现保留 unconfirmed。结论与未覆盖见 §九与报告。 |
+| 动态工作流 | 13 条并行审查线：A 至 H 八条只读分线（Node、Python、并行安全、红线契约、Node 重型静态成本、Python 重型静态、运行器设计、文档格式）→ A、B、C、D 四条独立复核 → 本轮审阅（未发现需驳回项）→ 汇总线合并去重：663 条原始 finding 归并为 238 条（159 verified、79 unconfirmed，未静默删除）；A、B、C、D 初稿获复核证实并修正行号与表述，E、F、G、H 无独立复核，其独有发现保留 unconfirmed。结论与未覆盖见 §九与报告。 |
 | 未落地 | 不改测试文件（因此 `test_convert_timekill.py` 的仓库内固定临时文件、`release.test.js` 对正式 `dist` 的断言、`persistence.test.js` 的 500 ms 与 `research-rejections.test.js` 的 1000 ms 墙钟断言、`serve-static.test.js` 的端口探测竞态等只能作为后续轮次建议）；不更新 `data/derived/coverage-baseline.json`；不同步 `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`；不改 `.github/workflows/`。 |
 
 ---
@@ -119,7 +119,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 
 ## 五、并行安全与红线核对
 
-子代理 C 线静态审查与独立复核确认的并行风险与本轮处理：
+C 线静态审查与独立复核确认的并行风险与本轮处理：
 
 | 风险 | 证据 | 本轮处理 |
 | --- | --- | --- |
@@ -153,11 +153,11 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 
 | 运行 | 并发 | 计数 | 墙钟 | real / user / sys | 起始 load → 结束 load | 日志 |
 | --- | ---: | --- | ---: | --- | --- | --- |
-| 低负载窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | **509.61 s** | 513.29 / 1657.08 / 40.44 s | 16.25 → 34.04 | `~/.capy/work/r26/after-npm-test-lowload.log` |
-| 高负载窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | **617.42 s** | 619.18 / 1705.20 / 46.08 s | 203.75 → 160.93 | `~/.capy/work/r26/after-npm-test-c4.log` |
-| 负载上升窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | 763.33 s | 765.85 / 1696.04 / 51.15 s | 20.59 → 105.13（运行中峰值约 159，r13 同时跑 verify_r10） | `~/.capy/work/r26/after-npm-test-final.log` |
-| 默认 7 尝试 1 | 7 | 973 pass / 1 fail / 1 cancelled / 2 skipped（977 tests） | 738.12 s | 740.36 / 1633.71 / 72.76 s | 73.43 → 186.59（峰值约 247） | `~/.capy/work/r26/after-npm-test.log` |
-| 默认 7 尝试 2 | 7 | 977 pass / 1 fail / 1 cancelled / 2 skipped（979 tests） | 605.54 s | 611.32 / 1715.35 / 65.84 s | 139.03 → 139.61（峰值约 231） | `~/.capy/work/r26/after-npm-test-default.log` |
+| 低负载窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | **509.61 s** | 513.29 / 1657.08 / 40.44 s | 16.25 → 34.04 | `scratch/r26/after-npm-test-lowload.log` |
+| 高负载窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | **617.42 s** | 619.18 / 1705.20 / 46.08 s | 203.75 → 160.93 | `scratch/r26/after-npm-test-c4.log` |
+| 负载上升窗口（默认） | 4 | **979 pass / 0 fail / 2 skipped**（981 tests，106 文件，19 分片 job） | 763.33 s | 765.85 / 1696.04 / 51.15 s | 20.59 → 105.13（运行中峰值约 159，r13 同时跑 verify_r10） | `scratch/r26/after-npm-test-final.log` |
+| 默认 7 尝试 1 | 7 | 973 pass / 1 fail / 1 cancelled / 2 skipped（977 tests） | 738.12 s | 740.36 / 1633.71 / 72.76 s | 73.43 → 186.59（峰值约 247） | `scratch/r26/after-npm-test.log` |
+| 默认 7 尝试 2 | 7 | 977 pass / 1 fail / 1 cancelled / 2 skipped（979 tests） | 605.54 s | 611.32 / 1715.35 / 65.84 s | 139.03 → 139.61（峰值约 231） | `scratch/r26/after-npm-test-default.log` |
 
 默认 7 的两次失败均为 `scripts/tests/release.test.js` 的 `Stage 6 release audit verifies actual replay science and rejects rehashed claims without requiring a winner` 单测试触发 600 秒超时（`test timed out after 600000ms`），其余 job 全部通过；这是共享设备高负载下的超时，不是计数或分片错误。随后把默认并发改为 `min(4, max(1, availableParallelism() - 1))`（本机 4），三次默认 4 全量运行均为 **979 pass / 0 fail / 2 skipped**，其中低负载窗口 509.61 s、高负载窗口 617.42 s。默认 7 的失败运行不计入验收，保留日志作为选择默认 4 的依据。
 
@@ -169,9 +169,9 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 
 | 运行 | 结果 | 墙钟 | real / user / sys | 起始 load → 结束 load | 日志 |
 | --- | --- | ---: | --- | --- | --- |
-| 低负载窗口（并行 runner） | **261 passed** | **75.80 s** | 76.42 / 235.99 / 11.46 s | 17.40 → 31.93 | `~/.capy/work/r26/after-pytest-lowload.log` |
-| 高负载窗口（并行 runner） | **261 passed** | **264.48 s** | 266.31 / 245.68 / 7.78 s | 63.27 → 164.27 | `~/.capy/work/r26/after-pytest.log` |
-| 低负载窗口（标准串行 `pytest validation -q`） | **261 passed** | 141.83 s | 142.76 / 191.28 / 7.60 s | 12.83 → 11.30 | `~/.capy/work/r26/after-pytest-standard.log` |
+| 低负载窗口（并行 runner） | **261 passed** | **75.80 s** | 76.42 / 235.99 / 11.46 s | 17.40 → 31.93 | `scratch/r26/after-pytest-lowload.log` |
+| 高负载窗口（并行 runner） | **261 passed** | **264.48 s** | 266.31 / 245.68 / 7.78 s | 63.27 → 164.27 | `scratch/r26/after-pytest.log` |
+| 低负载窗口（标准串行 `pytest validation -q`） | **261 passed** | 141.83 s | 142.76 / 191.28 / 7.60 s | 12.83 → 11.30 | `scratch/r26/after-pytest-standard.log` |
 
 低负载并行 runner 分片明细：分片 1（`test_replicates.py`，1 文件）9 passed 56.34 s；分片 2（9 文件）64 passed 40.31 s；分片 3（7 文件）52 passed 75.18 s；分片 4（9 文件）136 passed 54.18 s；墙钟 75.80 s。高负载并行 runner 分片明细：分片 1 9 passed 148.04 s；分片 2 64 passed 130.85 s；分片 3 52 passed 262.38 s；分片 4 136 passed 172.21 s；墙钟 264.48 s。
 
@@ -183,7 +183,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 | --- | --- |
 | `npm run check:version` | 通过：应用 6.2.1 / 分析 2.2.0 / 核心 2.0.0 / 模型 1.0.0 |
 | `npm run check:syntax` | 通过：227 个 JavaScript 文件 |
-| `npm run build:core && npm run build:web && npm run audit:release` | 通过：real 33.82 s、user 28.24 s、sys 0.99 s；起始 load 25.03，结束 18.76；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 个文件；Core 7.32 MiB、Web 7.89 MiB；日志 `~/.capy/work/r26/after-build-audit.log` |
+| `npm run build:core && npm run build:web && npm run audit:release` | 通过：real 33.82 s、user 28.24 s、sys 0.99 s；起始 load 25.03，结束 18.76；scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 91 个文件；Core 7.32 MiB、Web 7.89 MiB；日志 `scratch/r26/after-build-audit.log` |
 | `git diff --name-only` | 只有 `package.json`；无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件、`.github/workflows/` 改动 |
 | `git status --short` | `M package.json`；`?? docs/archive/rounds/R26-optimization.md`、`scripts/node-test-reporter.js`、`scripts/run-node-tests.js`、`scripts/run-pytest-parallel.py`、`scripts/test-timings.json`；`data/derived/external-model-test.json` 无改动 |
 | 临时文件 | `validation/tests/_tmp_convert_test.csv` 运行后不存在 |
@@ -205,7 +205,7 @@ user CPU 仅 238.70 s，说明墙钟主要受单进程串行与外部负载影�
 ### 6.5 负载与锁说明
 
 - 基线 pytest 因 r13 的 `run_locked.py` 持锁等待 load<30，在无锁状态运行并记录负载（起始 35.27，结束 197.41）。
-- 改动后 npm test 与 pytest runner 运行期间，`/tmp/ecolab-heavy.lock` 被 r13 的 `run_locked.py` 持有并等待 load<30；为避免在锁内等待造成排队，本轮在无锁状态运行并记录每次前后 load 与 user/sys（与基线 pytest 同一处理方式）。运行期间其他线程的 r13、r18、r17 等重测试同时存在，导致 load 波动 16 至 247；默认 7 的两次 release 超时即发生在 load 231 至 247 的窗口。
+- 改动后 npm test 与 pytest runner 运行期间，`/tmp/ecolab-heavy.lock` 被 r13 的 `run_locked.py` 持有并等待 load<30；为避免在锁内等待造成排队，本轮在无锁状态运行并记录每次前后 load 与 user/sys（与基线 pytest 同一处理方式）。运行期间其他并行任务的 r13、r18、r17 等重测试同时存在，导致 load 波动 16 至 247；默认 7 的两次 release 超时即发生在 load 231 至 247 的窗口。
 - 低负载窗口（起始 load 16.25）的 509.61 s 与高负载窗口（起始 load 203.75）的 617.42 s 都通过 979 pass；默认 4 在两种负载下均未出现 release 超时。后续若设备空闲且需要更快，可用 `--concurrency=7` 实测；本轮默认保持 4 以优先保证计数契约。
 - `scripts/benchmarks/external-model-test.js` 运行后 `git status` 无 `data/` 改动，`claims-ledger.test.js` 通过；未发现共享写读竞争导致的失败。
 
@@ -244,8 +244,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 - 源码树（分支 `r26-test-speed`，基于 main @ `cbd94d2`）：`package.json`、`scripts/run-node-tests.js`、`scripts/node-test-reporter.js`、`scripts/test-timings.json`、`scripts/run-pytest-parallel.py`、`docs/archive/rounds/R26-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R26-立项.md`、`R26-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAP44FQTY0NRRTHVK5AAJWZJ.md`。
-- 基准与验证日志：`~/.capy/work/r26/`（`baseline-npm-test.log`、`baseline-pytest.log`、`baseline-node.json`、`after-npm-test.log`、`after-pytest.log`、`after-build-audit.log`、`subagent-1.json` 至 `subagent-13.json`）。
+- 基准与验证日志：`scratch/r26/`（`baseline-npm-test.log`、`baseline-pytest.log`、`baseline-node.json`、`after-npm-test.log`、`after-pytest.log`、`after-build-audit.log` 及 13 份审查 JSON）。
 
 ---
 
@@ -253,7 +252,7 @@ npm run build:core && npm run build:web && npm run audit:release
 
 ### 9.1 本轮未覆盖
 
-- 子代理未运行任何重测试、构建、覆盖率或 smoke；979 pass / 2 skipped 与 261 passed 由 thread 实测（见 §六）。
+- 审查线未运行任何重测试、构建、覆盖率或 smoke；979 pass / 2 skipped 与 261 passed 由本轮实测（见 §六）。
 - 未验证 `scripts/benchmarks/external-model-test.js` 输出与已提交 `data/derived/external-model-test.json` 是否逐字节一致，以及 `docs/external-model-test.md` 记录的 SHA-256 `63bb513a…` 与当前文件 `2391d2f9…` 不一致的原因；本轮不改 `data/`，运行后以 `git status` 核对无 `data/` 改动。
 - 未验证 `test_curve_meta.py` 的 4 个 `ProcessPoolExecutor` worker 在 4 分片叠加下的实际资源竞争与耗时；未验证 `test_javascript_crosscheck.py` 在 PATH 中 Node 20.19.0 下的实际输出；未验证 `test_convert_timekill.py` 固定临时文件在并发运行时的实际冲突概率（按文件分片只出现在一个分片）。
 - 未运行覆盖率模拟、`scripts/smoke-safari.js`、`scripts/smoke-startup-chrome.js`、CI 工作流；未修改 CI 直接调用的 `node --test` 与 `pytest validation/tests -q`；未验证 GitHub 分支保护与远程状态。

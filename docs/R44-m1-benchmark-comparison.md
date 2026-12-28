@@ -3,7 +3,7 @@
 日期：2026-12-27（JST）　·　分支：`r623-m1`　·　基线：`origin/main @ f3723915c5b533607cbf8c1edfed5564bd24f5d2`（应用 `6.2.2`，未改版本常量）
 范围：只新增对比脚本（`research-audit/m1_*`）、本报告与 `docs/INDEX.md` 计数同步；不改 `src/`、`data/`、`paper/`、`schemas/`、`index.html`、版本常量或既有测试。
 
-> **外置卷离线说明**：2026-12-27 18:41 JST 外置卷「ボリューム」因 USB 集线器硬件断开而离线（与 R38/R45 记录同一次事件）。本轮在内部盘 `~/.capy/work/r44/` 完成，证据暂存 `~/.capy/work/r44/evidence/m1/` 并复制到 Captain handoff；卷恢复后复制到 `/Volumes/ボリューム/github任务/ecolab-optimization/r623/evidence/r6.2.3/m1/`。两个 Python venv 也建在内部盘（未全局安装）。
+> **外置卷离线说明**：2026-12-27 18:41 JST 外置卷「ボリューム」因 USB 集线器硬件断开而离线（与 R38/R45 记录同一次事件）。本轮在本地工作目录 `scratch/r44/` 完成，证据暂存 `scratch/r44/evidence/m1/`；卷恢复后复制到 `/Volumes/ボリューム/github任务/ecolab-optimization/r623/evidence/r6.2.3/m1/`。两个 Python venv 也建在内部盘（未全局安装）。
 
 ---
 
@@ -46,10 +46,10 @@
 | --- | --- | --- |
 | Python（系统 Anaconda） | 3.12.7；numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 | 可用；EcoLab 引擎与独立 SciPy 实现使用 |
 | R | 4.6.2（`/opt/homebrew/bin/Rscript`） | 可用；`stats::nls(algorithm="port")` 与 `profile.nls` 可用 |
-| R `censReg` | 0.5.40，源码安装到本地 `~/.capy/work/r44/Rlib-src`（非全局） | 可用；已重跑 Foerster stage-one，与仓库存表逐值一致 |
+| R `censReg` | 0.5.40，源码安装到本地 `scratch/r44/Rlib-src`（非全局） | 可用；已重跑 Foerster stage-one，与仓库存表逐值一致 |
 | R `drc` | 4.0.0 | **未安装**；使用仓库存表 `drc-parameters-r.csv`（未在本次环境重跑） |
-| PhysioFit | 3.4.1，`uv` venv `~/.capy/work/r44/venv-physiofit`（Python 3.12.7，numpy 1.26.4 / scipy 1.17.1 / pandas 2.3.3） | 可用；已运行 12 条 OD 曲线 |
-| pyPESTO | 0.8.0，`uv` venv `~/.capy/work/r44/venv-pypesto`（Python 3.12.7，numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2） | 可用；已运行 23 文件 × OLS/WLS 的优化与 profile |
+| PhysioFit | 3.4.1，`uv` venv `scratch/r44/venv-physiofit`（Python 3.12.7，numpy 1.26.4 / scipy 1.17.1 / pandas 2.3.3） | 可用；已运行 12 条 OD 曲线 |
+| pyPESTO | 0.8.0，`uv` venv `scratch/r44/venv-pypesto`（Python 3.12.7，numpy 2.5.5 / scipy 1.18.1 / pandas 3.1.2） | 可用；已运行 23 文件 × OLS/WLS 的优化与 profile |
 
 > 未全局安装任何软件；两个 venv 与本地 R 库均在内部盘（外置卷离线期间）。外置卷恢复后可将 venv 留在内部盘或按需迁移；证据目录会复制到外置卷。
 
@@ -114,7 +114,7 @@
 
 ### 5.4 失败与差异
 
-- **EcoLab `19_3_2015_WT_Spec.txt` WLS**：EcoLab 返回 `NOT_ASSESSED`，`cycles[0].failed_points = 2`；但点估计与独立 SciPy/pyPESTO 一致（EcoLab SSE `0.6534970627323493`，SciPy `0.6534970627321549`，pyPESTO `0.65349706273216`；参数相对差 `<1e-8`）。这是 EcoLab 的保守状态判定（profile 网格 2 个受限拟合失败），不是点估计失败；独立 SciPy 与 pyPESTO 均返回 `OK`。建议 6.2.3 代码修复线程检查该 profile 网格失败路径（本轮不改实现）。
+- **EcoLab `19_3_2015_WT_Spec.txt` WLS**：EcoLab 返回 `NOT_ASSESSED`，`cycles[0].failed_points = 2`；但点估计与独立 SciPy/pyPESTO 一致（EcoLab SSE `0.6534970627323493`，SciPy `0.6534970627321549`，pyPESTO `0.65349706273216`；参数相对差 `<1e-8`）。这是 EcoLab 的保守状态判定（profile 网格 2 个受限拟合失败），不是点估计失败；独立 SciPy 与 pyPESTO 均返回 `OK`。建议后续代码修复轮检查该 profile 网格失败路径（本轮不改实现）。
 - **R `nls` WLS 失败**：`22_3_2015_WT_Gen.txt` WLS 所有起点均未收敛（`NOT_ASSESSED`）；`19_3_2015_WT_Spec.txt` WLS 收敛到边界局部最优（psiMax=5、kappa=8、zMIC=1e-4，SSE `75026.8` vs SciPy `0.6535`），`profile` 失败。R `nls` 在 OLS 与其余 WLS 上与 EcoLab/SciPy 一致（参数 `<6e-6`，SSE `<1.5e-11`）。
 - **R `profile.nls` 区间离群**：`22_3_2015_WT_Spec.txt` OLS 的 zMIC 下界 R 为 `0.0317`，EcoLab/独立 SciPy 为 `2.3088`（相对差 `71.9×`）；`22_3_2015_WT_Tet.txt` OLS 的 zMIC 上界 R `3.9307` vs `3.7437`（`4.8%`），psiMin 上界 `3.4%`。其余区间中位差 `1e-5` 至 `1.5e-4`。这是 `profile.nls` 的剖面步长/插值差异，不是点估计差异。
 - **pyPESTO 区间差异**：F 阈值区间最大 `1.2%`（如 `22_5_2015_WHOL_CIP.txt` OLS zMIC 下界 `5.2168` vs `5.1550`），中位 `0.2%` 至 `0.5%`；来自 pyPESTO profile 网格的线性插值（其 profile 点 fval 与精确受限最优一致到 `1e-12`）。chi2 阈值区间显著更窄，是阈值定义不同。
@@ -153,7 +153,7 @@
 | PhysioFit 用于时间杀菌数据 | **not assessed** | PhysioFit 模型面向 OD/生物量生长曲线（含 lag/底物/产物），没有 log-CFU 时间杀菌似然；本轮只做 OD 功能对比 |
 | pyPESTO 全两阶段联合似然（Tobit + Regoes） | **not assessed** | 本轮 pyPESTO 只用于 stage-two Regoes 目标（与 EcoLab stage-two 同目标/边界/参数化）；未实现联合 Tobit+Regoes 似然 |
 | R `nls` 全两阶段 | **not assessed** | R `nls` 只用于 stage-two；stage-one 由 R `censReg` 单独对比 |
-| 外置卷证据路径 | 待复制 | 外置卷 18:41 JST 离线；证据暂存内部盘 `~/.capy/work/r44/evidence/m1/` 与 Captain handoff；卷恢复后复制到 `/Volumes/ボリューム/github任务/ecolab-optimization/r623/evidence/r6.2.3/m1/` |
+| 外置卷证据路径 | 待复制 | 外置卷 18:41 JST 离线；证据暂存本地工作目录 `scratch/r44/evidence/m1/`；卷恢复后复制到 `/Volumes/ボリューム/github任务/ecolab-optimization/r623/evidence/r6.2.3/m1/` |
 | 独立 SciPy 实现 | 数值基准，不是独立验证 | 与 EcoLab 共享预处理、Tobit 似然、Regoes 函数、参数化、边界、权重、profile-F 阈值；只独立编写代码/优化器/求根 |
 | R `nls` / pyPESTO / R `censReg` | 数值基准，不是独立验证 | 共享同一模型/目标/数据；外部工具只提供独立实现/优化器/剖面机制 |
 | R `drc` / PhysioFit | 功能对比，不是数值基准 | 模型定义/参数化/边界不同 |
@@ -225,8 +225,7 @@ python3.12 research-audit/m1_compare.py --out <out> --repo .
 
 ### 10.3 证据文件
 
-- 证据目录（内部盘暂存）：`~/.capy/work/r44/evidence/m1/`，含 `REPORT.md`、`comparison_summary.json`、`stage1_comparison.csv`、`stage2_*.csv`、`functional_*.csv`、`inputs/`、`results/`、`scripts/`、`logs/`、`environment.json`、`run_manifest.json`、`SHA256SUMS.txt`。
-- Captain handoff 副本：`~/.capy/artifacts/captain-ecolab-captain/handoffs/jam_01MAVB40R4G5QXG8ZV9CNSV486/m1/`。
+- 证据目录（本地暂存）：`scratch/r44/evidence/m1/`，含 `REPORT.md`、`comparison_summary.json`、`stage1_comparison.csv`、`stage2_*.csv`、`functional_*.csv`、`inputs/`、`results/`、`scripts/`、`logs/`、`environment.json`、`run_manifest.json`、`SHA256SUMS.txt`。
 - 外置卷恢复后目标：`/Volumes/ボリューム/github任务/ecolab-optimization/r623/evidence/r6.2.3/m1/`。
 
 ---

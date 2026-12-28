@@ -26,9 +26,9 @@
 
 ### 2.1 调研输入
 
-- **B 只读调研**（`~/.capy/work/r10/B/B.md`）：在干净 HEAD `1221907` 副本上做 cProfile、阶段分解与数值探针。r02 五方法单次中位 0.615–0.733 s（load≈7.8–8.2）；耗时结构为端点求根 34.5–37.9%、profile 网格 25.8–27.5%、初始 26 起点 13.7–19.1%、REML 9.4–15.7%、LOO 4.1–5.2%。探针发现 §一 所列真实缺陷（权重尺度、均匀/混合方差、`fit_f_dist_robustly` 极端方差、`_algebraic_starts` 符号）。
-- **A 只读调研**（`~/.capy/work/r10/A.md`）：独立复核 profile 端点/失败路径、Raue 分类缺口、多起点选择、Tobit 极端 `zc`、Foerster 19_3 CIP 两组 σ 顶下界、`_winsorized_moments`/`_heterogeneity`/`_algebraic_starts`/`latent_fractions_at` 数值边界与性能热点；其候选与本轮实现高度重叠，未落地项见 §七。
-- **C 只读调研**（`~/.capy/work/r10/C.md`）：Raue et al. (2009) 的 profile-likelihood 分类、收敛诊断与测试缺口对照；确认现有测试未覆盖失败受限拟合、非单调 profile、诊断分类与极端权重。
+- **B 只读调研**（`scratch/r10/B/B.md`）：在干净 HEAD `1221907` 副本上做 cProfile、阶段分解与数值探针。r02 五方法单次中位 0.615–0.733 s（load≈7.8–8.2）；耗时结构为端点求根 34.5–37.9%、profile 网格 25.8–27.5%、初始 26 起点 13.7–19.1%、REML 9.4–15.7%、LOO 4.1–5.2%。探针发现 §一 所列真实缺陷（权重尺度、均匀/混合方差、`fit_f_dist_robustly` 极端方差、`_algebraic_starts` 符号）。
+- **A 只读调研**（`scratch/r10/A.md`）：独立复核 profile 端点/失败路径、Raue 分类缺口、多起点选择、Tobit 极端 `zc`、Foerster 19_3 CIP 两组 σ 顶下界、`_winsorized_moments`/`_heterogeneity`/`_algebraic_starts`/`latent_fractions_at` 数值边界与性能热点；其候选与本轮实现高度重叠，未落地项见 §七。
+- **C 只读调研**（`scratch/r10/C.md`）：Raue et al. (2009) 的 profile-likelihood 分类、收敛诊断与测试缺口对照；确认现有测试未覆盖失败受限拟合、非单调 profile、诊断分类与极端权重。
 - **文献扫描**（`00-账本/文献扫描-2026-12-25-覆盖率校准.md`）：Venzon–Moolgavkar Newton → bisection/自适应网格 → trust-region 的端点回退链；F 阈值与 LR 的换算 `LR ≤ n log(1 + F/(n-p))`；边界参数（ψmin≈0、κ 大）的 `0.5χ²_0 + 0.5χ²_1` 混合阈值（95% 单侧 2.706）或 Feldman–Cousins；Raue 2009 结构/实际不可识别分类；Kreutz 2012 PPL 预测带。本轮只实现 Raue 风格分类与收敛诊断，混合阈值/PPL 未落地（见 §七）。
 
 ### 2.2 既有行为与缺口
@@ -135,7 +135,7 @@
 
 ## 六、前后基准对比
 
-同一设备、同一 Python 3.12.7；设备为共享 8GB MacBook Air，load≈9–14，耗时仅作参考；**指纹逐字段相等与通过计数是契约**。基线为干净 HEAD `1221907` 副本（`~/.capy/work/r10/B/baseline`），改动后为 `r10-optimization` worktree；`r10_bench.py --runs 3` 先 warm-up 1 次再取 3 次中位。
+同一设备、同一 Python 3.12.7；设备为共享 8GB MacBook Air，load≈9–14，耗时仅作参考；**指纹逐字段相等与通过计数是契约**。基线为干净 HEAD `1221907` 副本（`scratch/r10/B/baseline`），改动后为 `r10-optimization` worktree；`r10_bench.py --runs 3` 先 warm-up 1 次再取 3 次中位。
 
 | 夹具/方法 | 改动前中位（s） | 改动后中位（s） | 指纹 |
 | --- | ---: | ---: | --- |
@@ -217,11 +217,11 @@ done
   validation/datasets/r02_synthetic.csv --method OLS --out /tmp/r10-diag.json --diagnostics
 
 # 前后基准（B 提供脚本）
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r10/B/r10_bench.py \
+/opt/anaconda3/bin/python3.12 scratch/r10/B/r10_bench.py \
   --root "/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r10" \
-  --out ~/.capy/work/r10/B/after.json --runs 3
-/opt/anaconda3/bin/python3.12 ~/.capy/work/r10/B/r10_bench.py \
-  --compare ~/.capy/work/r10/B/before_r10.json ~/.capy/work/r10/B/after_r10.json
+  --out scratch/r10/B/after.json --runs 3
+/opt/anaconda3/bin/python3.12 scratch/r10/B/r10_bench.py \
+  --compare scratch/r10/B/before_r10.json scratch/r10/B/after_r10.json
 ```
 
 ---
@@ -230,5 +230,4 @@ done
 
 - 源码树（分支 `r10-optimization`，本地提交 `3b66f97`（rebase 到 R09 后），不 push）：`validation/models/two_stage_regoes.py`、`validation/models/profile.py`、`validation/tests/test_r10_optimization.py`、`validation/__init__.py`、`docs/archive/rounds/R10-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`docs/limitations.md`、`SOURCE-README.md`、`validation/README.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R10-立项.md`、`R10-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMNYNWXVE5DSRNFWZRT907V.md`。
-- 基准与探针产物：`~/.capy/work/r10/B/`（`before_r10.json`、`after_r10.json`、`B.md`）、`~/.capy/work/r10/C.md`、`~/.capy/work/r10/A/`。
+- 基准与探针产物：`scratch/r10/B/`（`before_r10.json`、`after_r10.json`、`B.md`）、`scratch/r10/C.md`、`scratch/r10/A/`。

@@ -11,7 +11,7 @@
 
 | 项 | 结论 |
 | --- | --- |
-| A1 CI 环境固定 | `python-reproduce.yml` 固定为 `runs-on: ubuntu-24.04`、Python `3.12.7`，安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 因 `macos-14` runner 不可用且 Linux x86_64 与 macOS arm64 存在 1-ulp/优化器收敛差异（4 项既有测试失败），按 Captain 回退方案恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`；lock 文件与检查脚本保留供本地/文档使用。 |
+| A1 CI 环境固定 | `python-reproduce.yml` 固定为 `runs-on: ubuntu-24.04`、Python `3.12.7`，安装 `validation/requirements-lock.txt`（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4），执行 `pip check` 与 `check_requirements_lock.py --check-installed`；`validate-python.yml` 因 `macos-14` runner 不可用且 Linux x86_64 与 macOS arm64 存在 1-ulp/优化器收敛差异（4 项既有测试失败），按维护者回退方案恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`；lock 文件与检查脚本保留供本地/文档使用。 |
 | A2 lock 一致性校验 | 新增 `validation/tools/check_requirements_lock.py`（纯标准库）：校验 `requirements.txt` 每个范围都有精确 lock 且满足、无多余/重复项；`--check-installed` 校验已安装版本。 |
 | A3 `paper_number_check` 自检 | `validation/paper_number_check.py` 新增 `--self-check`，运行仓库侧 `_thresholds()`、`_archive_layout(source)`、`_paper_hygiene(source/paper)`，不依赖 R07 证据包；`validate-python.yml` 回退后未接入该步骤，保留为本地/后续 CI 入口；完整 `--root <证据包>` 检查不变。 |
 | A4 发布/覆盖率 provenance | `deploy-pages.yml` 在 `build:public` 后运行 `npm run check:reproducible -- --out dist/reproducible-build.json`，上传 `release-provenance` artifact（`dist/release-manifest.sha256`、`dist/release-provenance.json`、`dist/reproducible-build.json`）；`coverage.yml` 将 gate 输出 tee 到 `coverage-gate.log` 并随 artifact 上传，记录 `npm -v`，job `timeout-minutes: 45`。 |
@@ -21,7 +21,7 @@
 | D 测试 | 新增 `scripts/tests/r13-gate-hardening.test.js` **11 项**（6 项初版 + 5 项 R14 §二 F 剩余问题回归；只新增）；新增 `validation/tests/test_r13_repro_infra.py` **7 项** 与 `validation/tests/test_r13_tobit_boundary.py` **2 项**（只新增）；既有测试文件零改动。Node 981 → **992 tests**（990 pass + 2 skipped）；Python 253 → **351 passed**（含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项、R13 新增 9 项）。 |
 | 文档 | 新增本文档；更新 `docs/reproducibility-design.md` §5/§6、`docs/deployment.md` 中英文；`docs/INDEX.md` 加 R13 条目并补 R19 行（80 份顶层文档，编号 1–78 顺延）、`docs/changelog.md` 加 R13 条目（R13 在上、R10 在下）；`validation/models/two_stage_regoes.py` 的 `tobit_slope` 增加奇异信息矩阵 `pinv` 回退；保留 R10 的 `docs/archive/rounds/R10-optimization.md`、`validation/__init__.py` 1.8.0、`validation/README.md` 290 项与 `SOURCE-README.md`；`docs/maintenance.md`、`docs/coverage-report.md`、`validation/research_replication/README.md` 由 R12 统一同步；`SOURCE-README.md`、`validation/README.md` 已由 R10 更新，R12 后续按 R13 计数再同步。 |
 | 版本契约 | 应用版本保持 `6.2.1`；验证程序 `1.8.0`（R10 合并后保持）；`validation/models/two_stage_regoes.py` 仅改 `tobit_slope` 奇异信息矩阵回退；`src/`、`data/`、`paper/`、`index.html`、`schemas/` 零改动；`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单逐字节相同；`audit:release` scientific SHA-256 `0d246a8d…` 不变。 |
-| 未落地（记录） | `aggregate` 排除测试文件（需重记基线，独立轮次）；`data/derived/coverage-baseline.json` 的 `expectedTests` 更新（data/ 红线，需 Captain 批准；R13 新增 11 项 Node 测试后预期 992，含 R11 新增测试后以实际为准）；`audit-release` Markdown 链接根扩展（C-13，会破坏 `release.test.js` fixture）；action SHA pinning；lock 传递依赖/哈希；完整 R07 证据包重跑。 |
+| 未落地（记录） | `aggregate` 排除测试文件（需重记基线，独立轮次）；`data/derived/coverage-baseline.json` 的 `expectedTests` 更新（data/ 红线，需维护者批准；R13 新增 11 项 Node 测试后预期 992，含 R11 新增测试后以实际为准）；`audit-release` Markdown 链接根扩展（C-13，会破坏 `release.test.js` fixture）；action SHA pinning；lock 传递依赖/哈希；完整 R07 证据包重跑。 |
 
 ---
 
@@ -31,7 +31,7 @@
 
 - **证据**：`validate-python.yml` 原为 `python-version: "3.12"`、`pip install --upgrade pip`、`pip install -r validation/requirements.txt`（范围 `numpy>=1.24,<3` 等）；`python-reproduce.yml` 原为 `python-version: "3.12"` 且不安装依赖。CI 可能装到 numpy 2.x / pandas 3.x / pytest 8.x，与 `validation/requirements-lock.txt` 记录的 Python 3.12.7 基线不一致。
 - **修正**：
-  - `validate-python.yml`：尝试固定 `ubuntu-24.04` + Python `3.12.7` + lock 后，CI 在 Linux x86_64 上 4 项既有测试因跨平台数值差异失败；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案恢复为 R13 之前的 `ubuntu-latest` + `python-version: "3.12"` + `validation/requirements.txt`；lock 文件与 `check_requirements_lock.py` 保留供本地/文档使用。
+  - `validate-python.yml`：尝试固定 `ubuntu-24.04` + Python `3.12.7` + lock 后，CI 在 Linux x86_64 上 4 项既有测试因跨平台数值差异失败；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按维护者回退方案恢复为 R13 之前的 `ubuntu-latest` + `python-version: "3.12"` + `validation/requirements.txt`；lock 文件与 `check_requirements_lock.py` 保留供本地/文档使用。
   - `python-reproduce.yml`：`runs-on: ubuntu-24.04`；`python-version: "3.12.7"`；新增 `Install locked validation dependencies`（lock + `pip check` + `--check-installed`）；`Record the runtime` 增加 `pip freeze`；`timeout-minutes: 20`；保持 report-only（CI 已通过）。
 - **验证**：`validation/tests/test_r13_repro_infra.py::test_workflows_pin_reproduce_runtime_and_gates` 断言 `python-reproduce.yml` 固定 `runs-on: ubuntu-24.04`、精确 pin `3.12.7`、安装 lock 并运行 `--check-installed`；`validate-python.yml` 保持 `ubuntu-latest` + `"3.12"` + `validation/requirements.txt`。
 
@@ -77,7 +77,7 @@
 - **修正**：
   - `check-reproducible-build.js`：新增 `--out <path>`（默认不写文件，保持 `release.test.js` 行为）；计算排序 manifest 的 `aggregateSha256` 与 `core`/`web` 汇总；输出 `ecolab.reproducible-build` JSON（`schemaVersion: "1.0.0"`、`reproducible: true`、`files`、`bytes`、`nodeVersion`、`platform`、`arch`、`aggregateSha256`、`core`、`web`）；空构建或缺少 `core/package.json`/`web/index.html` 时拒绝；`--out` 拒绝写入 `dist/core`/`dist/web`；内层 build 超时保持 60 s（不超 `release.test.js` 外层 120 s）。
   - `audit-release.js`：新增 `--provenance-out`（默认 `dirname(manifestPath)/release-provenance.json`）；写出 `ecolab.release-provenance` JSON（`schemaVersion: "1.0.0"`、`applicationVersion`、`nodeVersion`、`platform`、`arch`、`manifestPath`、`manifestSha256`、`core`/`web` 的 `files`/`bytes`/`aggregateSha256`、`total`、`example` 的 `preset`/`presetFingerprint`/`scientificSha256`、`markdownCount`）；manifest 格式/排序/两空格不变；拒绝把 manifest/provenance 写入 `dist/core` 或 `dist/web`，且两者路径不得相同；所有审计通过后才写文件。
-- **验证**：本地 `check-reproducible-build.js --out ~/.capy/work/r13/repro-provenance.json` 输出 180 文件、core 73 / web 107、aggregate SHA-256 `396bde9b…`；`audit-release.js` 输出 `manifest SHA-256=396bde9b…`（与 aggregate 一致）、scientific SHA-256 `0d246a8d…` 不变、`dist/release-provenance.json` 写出；`dist/core` 与 `dist/web` SHA-256 清单与改动前 `diff` 无差异。
+- **验证**：本地 `check-reproducible-build.js --out scratch/r13/repro-provenance.json` 输出 180 文件、core 73 / web 107、aggregate SHA-256 `396bde9b…`；`audit-release.js` 输出 `manifest SHA-256=396bde9b…`（与 aggregate 一致）、scientific SHA-256 `0d246a8d…` 不变、`dist/release-provenance.json` 写出；`dist/core` 与 `dist/web` SHA-256 清单与改动前 `diff` 无差异。
 
 ### B3 数据集校验和测试
 
@@ -133,7 +133,7 @@
 | 方向 | 证据/收益 | 不落地原因 |
 | --- | --- | --- |
 | `aggregate` 排除测试文件 | 目录桶当前包含 95 个测试文件，`src` 行覆盖被 `real-dataset.test.js` 拉低；`--allow-loss` 已用 `max(fileLost, directoryLost)` 兜底 | 会改变全部目录百分比与基线数字，需 `--update` 重记基线，属独立轮次 |
-| `expectedTests` 更新到 992 | R13 新增 11 项 Node 测试；R13 时基线 977，R11 分支当时实际 1050（R11 合并后为 1061） | `data/derived/coverage-baseline.json` 属 `data/` 红线；需 Captain 批准后单独 `--update-tests`（含 R11 新增测试后以实际为准） |
+| `expectedTests` 更新到 992 | R13 新增 11 项 Node 测试；R13 时基线 977，R11 分支当时实际 1050（R11 合并后为 1061） | `data/derived/coverage-baseline.json` 属 `data/` 红线；需维护者批准后单独 `--update-tests`（含 R11 新增测试后以实际为准） |
 | `audit-release` Markdown 链接根扩展（C-13） | 可覆盖 `README.en.md`/`README.ja.md`/`SOURCE-README.md` | `release.test.js` fixture 只创建 `README.md`，扩展会破坏既有测试；R08 已记录为后续候选 |
 | action SHA pinning / Dependabot | 供应链加固 | 当前 5 个 workflow 的 major tag 一致（checkout@v7、setup-python@v7、setup-node@v7、upload-artifact@v7 等）；SHA pin 需网络与维护策略，未在本轮引入 |
 | lock 传递依赖与哈希 | `requirements-lock.txt` 只 pin 顶层 4 包 | 需 `pip download`/网络生成哈希与完整依赖树；本机不安装软件，保持顶层 pin + `pip check` |
@@ -150,7 +150,7 @@
 4. **`docs/maintenance.md` / `docs/coverage-report.md` 的旧计数与晋升条件**：已由 R12 统一修正（5 vs 10 次、expectedTests 977→1061、旧 742/954/965 等）；R13 文档记录 R13 当时实际计数（Node 992 tests、Python 351 passed、Markdown 93）。
 5. **`docs/archive/rounds/R08-optimization.md` 历史测试计数**（253 passed、979 pass + 2 skipped、225 JS 文件、Markdown 89）：为 R08 历史记录，不改写；R13 当前值为 351 passed、990 pass + 2 skipped（992 tests）、226 JS 文件、Markdown 93。
 6. **R13 初版基于 main `1221907`**：rebase 到 `cbd94d2`（R09 合并）后验证程序为 `1.7.0`，Python 计数含 R09 新增 8 项；R10 合并后再次 rebase 到 `3cbc52a`，验证程序为 `1.8.0`；R19（PR #3）合并后再次 rebase 到 `b055406`，验证程序仍为 `1.8.0`，Python 计数含 R09 新增 8 项、R10 新增 29 项、R19 新增 52 项与 R13 新增 9 项（7 项基础设施 + 2 项 Tobit 边界回归）；R14 §二 F 五项剩余问题已在后续提交修复。
-7. **R11 测试与 R13 语义冲突**：R11 的 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 且 `lossAllowances[1]` 不含 `directories`；Captain 已裁定以 R13 语义为准（`--allow-loss=0` 无损失 exit 2，allowance 记录 `directories`），R11 合并前更新自己的测试。另：R11 的 `r11-coverage-gate.test.js:194-195` 期望 `parseTestSummary` 对缺 `fail`/`cancelled` 的部分报告返回 `{fail:null,cancelled:null}`，而 R14 §二 F 要求缺失即不可解析；R13 按 R14 返回 `null`，R11 合并前需同步更新该断言。
+7. **R11 测试与 R13 语义冲突**：R11 的 `r11-coverage-gate.test.js` 期望 `--allow-loss=0` 无损失时 exit 0 且 `lossAllowances[1]` 不含 `directories`；维护者已裁定以 R13 语义为准（`--allow-loss=0` 无损失 exit 2，allowance 记录 `directories`），R11 合并前更新自己的测试。另：R11 的 `r11-coverage-gate.test.js:194-195` 期望 `parseTestSummary` 对缺 `fail`/`cancelled` 的部分报告返回 `{fail:null,cancelled:null}`，而 R14 §二 F 要求缺失即不可解析；R13 按 R14 返回 `null`，R11 合并前需同步更新该断言。
 
 ### 跨平台 Tobit 奇异信息矩阵修复（PR #12 CI 发现）
 
@@ -163,11 +163,11 @@
 
 ## 八、测试与验收
 
-- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，557.4 s / 9.3 min；`~/.capy/work/r13/r19-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r19-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
+- **Node 20.19.0**（`tools/node-v20.19.0-darwin-arm64`）：`npm test` → **990 pass / 0 fail / 2 skipped**（992 tests，557.4 s / 9.3 min；`scratch/r13/r19-npm-test.log`）；`node --test scripts/tests/coverage-gate.test.js scripts/tests/r13-gate-hardening.test.js scripts/tests/unloaded-files.test.js` → **38 passed**（21 + 11 + 6；`r19-targeted.log`）；`npm run check:syntax` → 226 个 JS 文件通过；`npm run check:version` 通过；`npm run audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变；Markdown 93 文件；Core 7.32 MiB / Web 7.89 MiB；写出 `dist/release-provenance.json`，manifest SHA-256 `396bde9b…`）；`npm run check:reproducible -- --out dist/reproducible-build.json` 通过（180 文件，aggregate SHA-256 `396bde9b…`）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：`pytest validation -q` → **351 passed**（75.30 s；基线 342（R10 290 + R19 52）+ R13 新增 9；`r19i-pytest.log`）；`validation/tools/check_requirements_lock.py --check-installed` 通过；`paper_number_check.py --self-check` 通过；`paper_number_check.py --root <R07 证据包>` 通过（exit 0，`all manuscript number checks passed`）。
 - **发布产物不变**：`dist/core`（73 文件 / 7,679,483 B）与 `dist/web`（107 文件 / 8,275,190 B）SHA-256 清单与改动前 `diff` 无差异（`baseline-dist.sha256` vs `r19-dist.sha256`）；`audit:release` scientific SHA-256 不变。
 - **其他检查**：`bash -n validation/research_replication/run_r07.sh` 通过；5 个 workflow 全部 `yaml.safe_load` 通过。
-- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按 Captain 回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`；随后修复 `tobit_slope` 奇异信息矩阵回退（见 §七），本地 `pytest validation -q` 351 passed；等待远程 CI 复验。
+- **CI 远程运行**：首次 `ubuntu-latest`（Ubuntu 26.04）无 Python 3.12.7 构建；第二次 `ubuntu-24.04` 上 `reproduce`/`coverage` 通过、`pytest` 因 Linux x86_64 与 macOS arm64 的 1-ulp/优化器收敛差异失败 4 项（`test_r03_upgrade` 1 项、`test_r08_optimization` 2 项、`test_r19_engine_fuzz` 1 项）；`macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`）；按维护者回退方案将 `validate-python.yml` 恢复为 R13 之前的 `ubuntu-latest` + Python `"3.12"` + `validation/requirements.txt`，`python-reproduce.yml` 保持 `ubuntu-24.04`；随后修复 `tobit_slope` 奇异信息矩阵回退（见 §七），本地 `pytest validation -q` 351 passed；等待远程 CI 复验。
 - **全量重跑说明**：R19 合并后低负载全量 `npm test` 为 990 pass / 0 fail / 2 skipped（992 tests，557.4 s，`r19-npm-test.log`）；此前 R10 合并后低负载重跑已全绿（990 pass / 0 fail / 2 skipped，992 tests，409.8 s，`r10-npm-test.log`），R19 合并后再次低负载重跑确认全绿。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/` 改动；既有测试文件零改动；`validation/models/two_stage_regoes.py` 仅改 `tobit_slope` 奇异信息矩阵回退；应用版本 6.2.1 不变；验证程序版本 1.8.0（R10 合并后保持）。
 
@@ -227,5 +227,4 @@ bash -n validation/research_replication/run_r07.sh
 
 - 源码树（分支 `r13-repro`，已 push 并开 PR #12，未合并；基于 main @ `b055406`；rebase 后提交 `56a4b16` + `8f5b13c` + `0ef4e31` + `9a55e1b` + 验证记录提交（R14 §二 F 后续提交、R10/R19 合并后计数更新与 Ubuntu 24.04 runner 固定））：上述修改文件（含 `validation/models/two_stage_regoes.py` 的 `tobit_slope` 奇异信息矩阵回退）+ 新增 `validation/tools/check_requirements_lock.py`、`scripts/tests/r13-gate-hardening.test.js`、`validation/tests/test_r13_repro_infra.py`、`validation/tests/test_r13_tobit_boundary.py`、`docs/archive/rounds/R13-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R13-立项.md`、`R13-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MAMS2MYQ8N94WVYZA4EWJQ72.md`。
-- 基准日志：`~/.capy/work/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、子代理报告）。
+- 基准日志：`scratch/r13/`（baseline/after pytest、npm test、audit-release、dist 哈希清单、repro provenance、审查报告）。

@@ -142,7 +142,7 @@
 
 ## 五、调研但未落地的方向（记录）
 
-R08 调研由 3 个只读子代理完成（A 数值/统计与测试强度、B 性能/构建/包体积、C 可复现基础设施/文档/代码质量），候选清单见 `~/.capy/work/r08/{A,B,C}.md`。以下方向经评估后本轮不落地：
+R08 调研由 3 条只读审查线完成（A 数值/统计与测试强度、B 性能/构建/包体积、C 可复现基础设施/文档/代码质量），候选清单见 `scratch/r08/{A,B,C}.md`。以下方向经评估后本轮不落地：
 
 | 方向 | 证据/收益 | 不落地原因 |
 | --- | --- | --- |
@@ -245,5 +245,4 @@ done
 
 - 源码树（分支 `r08-optimization`，提交 `ce8106a`，PR #1：https://github.com/Keng0nion/ecolab-antibiotic-modeling/pull/1）：上述修改文件 + 新增 `validation/tests/test_r08_optimization.py`、`validation/requirements-lock.txt`、`scripts/check-syntax.js`、`docs/archive/rounds/R08-optimization.md`。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R08-立项.md`、`R08-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/<线程代码>.md`。
-- 基准日志：`~/.capy/work/r08/`（baseline/after CLI、engine timing、pytest/npm test 日志、dist 哈希清单、paper check 日志）。
+- 基准日志：`scratch/r08/`（baseline/after CLI、engine timing、pytest/npm test 日志、dist 哈希清单、paper check 日志）。

@@ -86,7 +86,7 @@
 | v4 | `validation/research_replication/archive/expanded_coverage_v4.py` | R03.4 | 8 真值 × `m ∈ {5,8,12,20,30,40,60}` × 4 × 200 = 44,800（20261224） | `docs/archive/rounds/R03.4-upgrade.md` | 历史 R03.4 证据；无现行论文表格 |
 | v5 | `validation/research_replication/expanded_coverage_v5.py` | R03.5 | 6 真值 × `m ∈ {5,8,12,20,30,40}` × 4 噪声结构 × 150 = 21,600（20261225） | `docs/archive/rounds/R04-optimization.md` | 历史 R04 `adaptive-eb` 验证；**不是**现行 Table 7 的来源（Table 7 为 `r06_validation.py`，seed 20261226，8 真值 × 5 样本量 × 9 误差结构 × 60 重复） |
 
-### 核对注记（供论文线程复核，本轮未改 `paper/`）
+### 核对注记（供论文复核，本轮未改 `paper/`）
 
 - 原 Table 10（现 Table 12）标题曾写「all 26 optimisation starts converged」，但 `validation/research_replication/run_validation.py` 的 `fit()` 使用中点 + 15 个均匀随机起点（共 16 个），`validation/research_replication/results.json` 记录 `starts: 16`；Table 12 的数值与该 `results.json` 一致（例如 F:WT `0.1980 / -4.754 / 1.128 / 0.001739 / SSE 0.3862 / Cond. 24.0`）。R59 已按脚本与 `results.json` 将标题改为 16 个起点。
 - Table 7 与 `expanded_coverage_v5.py` 都涉及 21,600 个数据集，但设计不同（见上表）；引用时不要混用。

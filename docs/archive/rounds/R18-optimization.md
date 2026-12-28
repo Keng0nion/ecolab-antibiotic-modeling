@@ -2,7 +2,7 @@
 
 日期：2026-12-25（JST）　·　应用版本保持 `6.2.1`　·　验证程序保持 `1.6.0`（本轮不改版本号）
 工作树：`/Volumes/ボリューム/github任务/ecolab-optimization/worktrees/r18`（分支 `r18-js-tests`，本地提交 `0b17b73`，已 rebase 到 `main @ 3cbc52af610cdf02a2936043d2cadedc376c97b5`（R10 已合并）；原基于 `cbd94d2`）
-输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/覆盖率审计-2026-12-25.md`、R11 参考 lcov（`worktrees/r11/coverage.lcov`）与 `~/.capy/work/r18/gaps.json`、R18 调研（`~/.capy/work/r18/A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`）。
+输入：`data/derived/coverage-baseline.json`、`scripts/coverage-gate.js`、`docs/coverage-report.md`、`00-账本/覆盖率审计-2026-12-25.md`、R11 参考 lcov（`worktrees/r11/coverage.lcov`）与 `scratch/r18/gaps.json`、R18 调研（`scratch/r18/A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`）。
 范围：只新增测试文件（`src/analysis/tests/r18-*.test.js` 16 个、`src/app/tests/r18-*.test.js` 8 个，共 **158 项**），补 `src/analysis` 与 `src/app/research` 的边界/属性/回归测试；不改 `src/` 实现、不改既有测试文件/阈值/断言、不引入新依赖、不改 `data/`（含 `coverage-baseline.json`）、不改版本号。
 约束：不改 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试文件与版本号；不改 `docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`（由 R11/R12 统一同步，避免并行冲突）；不 push。
 
@@ -18,7 +18,7 @@
 | 覆盖率（Node） | 基线（`coverage-baseline.json`）：overall 行 94.39% / 分支 88.12% / 函数 95.75%，`branchesHit 10432/11838`；`src/analysis` 分支 88.55%（6302/7117）；`src/app/research` 分支 80.72%（1126/1395）。本轮 after 全量 lcov：**overall 行 96.69% / 分支 96.33% / 函数 96.54%，`branchesHit 14330/14876`（+3898）**；`src/analysis` 分支 **97.99%**（9165/9353，+2863）；`src/app/research` 分支 **98.89%**（1781/1801，+655）；生产文件口径 `src/analysis` 分支 **97.52%**（6174/6331，基线 4576，+1598）、`src/app/research` 分支 **98.89%**（1781/1801，基线 1126，+655）。 |
 | 契约 | `paper_number_check.py --root <R07 证据包 inspection>` 通过；`check:version` 通过；`build:core` + `build:web` + `audit:release` 通过（scientific SHA-256 `0d246a8de5dbaa668f279aebfeb21480a8c825283db268c04f2cf2d8b3f53a37` 不变）；`src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/`、既有测试零改动；应用 6.2.1、验证程序 1.6.0 不变。 |
 | 发现但未修复（记录） | 新测试暴露若干实现边界缺陷与不可达防御分支（见 §四）；按「只新增测试」约束不改实现，测试不把缺陷写成应然断言，留待后续轮次修复。 |
-| 第一轮检查 | 5 个只读 subagents（A1/A2 缺口定位、B1/B2/B3 测试设计）报告均含可复现用例、已验证输出与不可达分支说明；thread 逐份核对后采用，未驳回。B2 的 worker bootstrap 独立文件/无 query 要求、B3 的 growth/replay/upgrade 夹具均按报告落地并复跑通过。 |
+| 第一轮检查 | 5 条只读审查线（A1/A2 缺口定位、B1/B2/B3 测试设计）报告均含可复现用例、已验证输出与不可达分支说明；本轮逐份核对后采用，未驳回。B2 的 worker bootstrap 独立文件/无 query 要求、B3 的 growth/replay/upgrade 夹具均按报告落地并复跑通过。 |
 
 ---
 
@@ -140,15 +140,15 @@
    - `src/analysis/kill-workflow.js:256` `UNIT_TIME_NOT_IN_STRAIN_GRID`：`assertKillDataset` 已保证 unit 时间在 strain 网格内，公开 API 不可达。
    - `src/analysis/research-workflow.js:315` 观测级 `MISSING_REQUIRED_CONDITION`：metadata 完整时逐观测条件缺失会先由回退/上层校验处理，公开路径不可达（`199` 的 metadata 级检查可达并已覆盖）。
    - `src/analysis/research-replay.js` 部分防御分支（B3 报告 §9 列出的 `checked()` 之外的内部不变量分支）与 `analysis-plan.js:150`（`cloneJson` 先拦截不安全键）、`identifiability.js:289/290`（满秩时协方差对角线必正）、`model-evaluator.js:351`（`simulatePiecewise` 返回所有 sampleTimes）等，均按不可达记录，不为覆盖率硬造测试。
-6. **调研脚本与实现差异（非产品缺陷）**：B3 的 `verify-replay-small.mjs` 把 `artifacts` 误放进 `replay` 选项，导致 R4 的 `checked()` 捕获路径未触发；thread 复核后用顶层 `artifacts` 复现并落地到 `r18-replay-upgrade.test.js`。B3 的 U7 在 `populationSize: 4` 时 DE 未收敛，改用 `populationSize: 8` 后复现 DE 收敛/NM 未收敛并落地。
+6. **调研脚本与实现差异（非产品缺陷）**：B3 的 `verify-replay-small.mjs` 把 `artifacts` 误放进 `replay` 选项，导致 R4 的 `checked()` 捕获路径未触发；本轮复核后用顶层 `artifacts` 复现并落地到 `r18-replay-upgrade.test.js`。B3 的 U7 在 `populationSize: 4` 时 DE 未收敛，改用 `populationSize: 8` 后复现 DE 收敛/NM 未收敛并落地。
 
 ---
 
 ## 五、测试与验收
 
-- **Node 20.19.0**（本地副本 `~/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin/node`，官方 tarball 校验）：rebase 到 `3cbc52a` 后低负载（load 10–20）用 `run_locked.py`（flock `/tmp/ecolab-heavy.lock`）重跑 `npm test` → **1139 tests / 1137 pass / 0 fail / 2 skipped**（567.2 s，exit 0；`/tmp/r18-rebased-npm-test.txt`）。此前在 `cbd94d2` 上的全量覆盖率运行（`--test-concurrency=2 --test-timeout=1800000`，2461.1 s，load 173–249）为 1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped，8 fail + 2 cancelled 全部是既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试硬编码 600 s 超时（高负载下每个 audit-release 子测试 100 s+，父测试 600 s 被取消，后续子测试报 `test could not be started because its parent finished`），不是实现或新测试失败；低负载重跑已确认全绿。新增 24 个测试文件单独运行 **158 pass / 0 fail**（`r18-analysis-gaps` 6.8 s、`r18-replay-upgrade` 3.8 s、`r18-growth-comparison-gaps` 1.4 s、`r18-kill-workflow` 4.0 s，其余均 < 1 s；16 个 analysis 文件合并 110 pass / 7.0 s）。`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，Markdown 92 文件，见 §六）。
+- **Node 20.19.0**（本地副本 `scratch/r18/node20/node-v20.19.0-darwin-arm64/bin/node`，官方 tarball 校验）：rebase 到 `3cbc52a` 后低负载（load 10–20）用 `run_locked.py`（flock `/tmp/ecolab-heavy.lock`）重跑 `npm test` → **1139 tests / 1137 pass / 0 fail / 2 skipped**（567.2 s，exit 0；`/tmp/r18-rebased-npm-test.txt`）。此前在 `cbd94d2` 上的全量覆盖率运行（`--test-concurrency=2 --test-timeout=1800000`，2461.1 s，load 173–249）为 1139 tests / 1127 pass / 8 fail / 2 cancelled / 2 skipped，8 fail + 2 cancelled 全部是既有 `scripts/tests/release.test.js` 的 Stage 6 release audit 父测试硬编码 600 s 超时（高负载下每个 audit-release 子测试 100 s+，父测试 600 s 被取消，后续子测试报 `test could not be started because its parent finished`），不是实现或新测试失败；低负载重跑已确认全绿。新增 24 个测试文件单独运行 **158 pass / 0 fail**（`r18-analysis-gaps` 6.8 s、`r18-replay-upgrade` 3.8 s、`r18-growth-comparison-gaps` 1.4 s、`r18-kill-workflow` 4.0 s，其余均 < 1 s；16 个 analysis 文件合并 110 pass / 7.0 s）。`npm run check:version` 通过；`npm run build:core && npm run build:web && npm run audit:release` 通过（scientific SHA-256 不变，Markdown 92 文件，见 §六）。
 - **Python 3.12.7**（`/opt/anaconda3/bin/python3.12`）：rebase 后低负载 `pytest validation -q` → **290 passed**（70.07 s；R10 合并后基线 290 = 261 + R10 新增 29；本轮不改 Python；`/tmp/r18-rebased-pytest.txt`）。
-- **论文数值门禁**：`python validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
+- **论文数值门禁**：`python validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection` → 通过（exit 0，`all manuscript number checks passed`）。
 - **红线核对**：`git diff --name-only` 无 `src/`、`data/`、`paper/`、`index.html`、`schemas/`、`validation/` 改动；既有测试文件零改动；新增文件仅 `src/analysis/tests/r18-*.test.js`（16）、`src/app/tests/r18-*.test.js`（8）、`docs/archive/rounds/R18-optimization.md`；应用版本 6.2.1、验证程序 1.6.0 不变。
 
 ---
@@ -232,7 +232,7 @@
 
 ```bash
 # 环境
-# Node 20.19.0 本地副本：/Users/luna/.capy/work/r18/node20/node-v20.19.0-darwin-arm64/bin
+# Node 20.19.0 本地副本：scratch/r18/node20/node-v20.19.0-darwin-arm64/bin
 # Python 3.12.7：/opt/anaconda3/bin/python3.12（numpy 1.26.4 / scipy 1.13.1 / pandas 2.2.2 / pytest 7.4.4）
 
 # 新增测试（单独）
@@ -249,7 +249,7 @@ node --test --experimental-test-coverage --test-timeout=600000 --test-concurrenc
 node scripts/coverage-gate.js --lcov coverage.lcov --tests-report coverage-report.txt --report-only
 
 # 论文数值门禁与发布检查
-/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root ~/.capy/work/r08/r07-evidence/inspection
+/opt/anaconda3/bin/python3.12 validation/paper_number_check.py --root scratch/r08/r07-evidence/inspection
 npm run check:version
 npm run build:core && npm run build:web && npm run audit:release
 ```
@@ -260,5 +260,4 @@ npm run build:core && npm run build:web && npm run audit:release
 
 - 源码树（分支 `r18-js-tests`，worktree `worktrees/r18`）：本地提交 `0b17b73`（rebase 到 `3cbc52a`），新增 24 个测试文件、`docs/archive/rounds/R18-optimization.md`；未改 `src/` 实现、`data/`、既有测试与版本号；未 push。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R18-立项.md`、`R18-结果.md`。
-- 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAZACTRJJTT2TCS6GZAV.md`。
-- 调研与日志：`~/.capy/work/r18/`（`A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`、`gaps.json`、`parse_lcov.py`、`run_locked.py`、`node20/` 等）。
+- 调研与日志：`scratch/r18/`（`A1-analysis-gaps.md`、`A2-research-gaps.md`、`B1-analysis-design.md`、`B2-research-design.md`、`B3-analysis-props-design.md`、`gaps.json`、`parse_lcov.py`、`run_locked.py`、`node20/` 等）。
