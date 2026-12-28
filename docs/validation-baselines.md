@@ -8,16 +8,16 @@
 
 | 基线 | 位置 | 门控 / 平台 | 比较方式 | CI 作业 |
 | --- | --- | --- | --- | --- |
-| R02 五方法完整 JSON SHA | `validation/tests/test_r17_optimization.py` 的 `BASELINE_R02_JSON_SHA`（`OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`） | `PINNED_ENV`：`Darwin` + `arm64` + NumPy `1.26.4` / SciPy `1.13.1` | `json.dumps(results[method], sort_keys=True, allow_nan=False)` 的 SHA-256 | `validate-python-macos.yml` 的 `pinned-baselines`（`macos-26`，Python `3.12.7`，`validation/requirements-lock.txt`） |
+| R02 五方法完整 JSON SHA | `validation/tests/test_r17_optimization.py` 的 `BASELINE_R02_JSON_SHA`（`OLS`、`WLS`、`fixed`、`adaptive`、`adaptive-eb`） | `PINNED_ENV`：`Darwin` + `arm64` + NumPy `1.26.4` / SciPy `1.13.1` | `json.dumps(results[method], sort_keys=True, allow_nan=False)` 的 SHA-256 | 本地记录平台（macOS arm64 + anaconda 构建，OpenBLAS `0.3.29`）；CI 不运行（见 §2 注） |
 | Latent fit / profile 完整 JSON SHA | 同文件的 `BASELINE_PROFILE_JSON_SHA`（`fit`、`profile`） | 同上 `PINNED_ENV` | `json.dumps(fit/profiles, sort_keys=True, allow_nan=False)` 的 SHA-256 | 同上 |
-| R02 关键数值跨平台容差 | 同文件的 `BASELINE_ANALYZE` | `LOCKED_STACK`：NumPy `1.26.4` / SciPy `1.13.1`（任意 OS/arch） | 相对 `1e-9`（近零方差分量保留 `1e-8` 绝对下限） | `validate-python.yml` 的 `pytest`（`ubuntu-latest`，兼容范围）；`validate-python-macos.yml` 的 `pinned-baselines`（锁定栈） |
+| R02 关键数值跨平台容差 | 同文件的 `BASELINE_ANALYZE` | `LOCKED_STACK`：NumPy `1.26.4` / SciPy `1.13.1`（任意 OS/arch） | 相对 `1e-9`（近零方差分量保留 `1e-8` 绝对下限） | `validate-python.yml` 的 `pytest`（`ubuntu-latest`，兼容范围）；本地记录平台（锁定栈） |
 | Latent fit / profile 关键数值跨平台容差 | 同文件的 `BASELINE_LATENT_FIT`、`BASELINE_LATENT_PROFILE` | 同上 `LOCKED_STACK` | 相对 `1e-9` | 同上 |
 | OD 观测层 / 代数起点 / 全模型起点 | 同文件的 `BASELINE_OD_LAYER`、`BASELINE_ALGEBRAIC_R02`、`BASELINE_ALGEBRAIC_SYNTH`、`BASELINE_FULL_STARTS_COUNT` | 无平台门控（同文件测试） | 相对 `1e-12`（`atol=1e-15`）；起点数量精确相等；同文件另有逐字节参考实现比较 | 两个 pytest 作业 |
 | 无优化器脚本的逐字节比较 | `validation/accuracy/peak_decline.py --check`、`validation/accuracy/ridge_profile.py --check` | 任意平台（无多起点优化） | 与 `data/derived/accuracy-*.json` 逐字节比较 | `python-reproduce.yml`（`ubuntu-24.04`，Python `3.12.7`，lock，report-only） |
 | 结构 + 容差检查 | `validation/accuracy/sigma_audit.py --check`、`partial_pooling_n0.py --check`、`smoothing_vs_shape.py --check` | 任意平台 | 结构逐项相同 + 相对容差 `1e-6`（`validation/tools/reproduce.py`） | `python-reproduce.yml`（report-only） |
 | 已提交结果快照 | `validation/results/*.json`（1.0.0 历史基线）、`validation/research_replication/results.json`（六个 F: 组与十六个 A: 组） | 无逐字节门控 | 由测试与 `paper_number_check.py` 核对具体数值/一致性 | `pytest` 作业 |
 
-### 1.1 逐字节 SHA 基线值（记录于 macOS arm64 + NumPy 1.26.4 / SciPy 1.13.1）
+### 1.1 逐字节 SHA 基线值（记录于 macOS arm64 + anaconda NumPy 1.26.4 / SciPy 1.13.1，OpenBLAS 0.3.29）
 
 | 对象 | SHA-256 |
 | --- | --- |
@@ -36,15 +36,14 @@
 | 工作流 / 作业 | Runner | Python 与依赖 | 运行内容 |
 | --- | --- | --- | --- |
 | `validate-python.yml` / `pytest` | `ubuntu-latest` | Python `3.12` + `validation/requirements.txt`（兼容范围） | 数值容差版本：`pytest validation/tests -q` 与缩减规模的 `validation/run_validation.py all` |
-| `validate-python-macos.yml` / `pinned-baselines` | `macos-26`（arm64） | Python `3.12.7` + `validation/requirements-lock.txt`（NumPy `1.26.4` / SciPy `1.13.1` / pandas `2.2.2` / pytest `7.4.4`） | 先断言平台与栈满足 `PINNED_ENV`，运行 `pytest validation/tests/test_r17_optimization.py -q -k pinned` 并断言 `2 passed` 且无 skipped，再运行完整 `pytest validation/tests -q` |
 | `python-reproduce.yml` / `reproduce` | `ubuntu-24.04` | Python `3.12.7` + `validation/requirements-lock.txt` | 五个 `--check` 脚本（三个结构 + `1e-6` 容差，两个逐字节；report-only） |
 | `lint-python.yml` / `lint-python` | `ubuntu-24.04` | Python `3.12.7` + `ruff==0.17.8` | `python validation/tools/ruff_gate.py`（ruff 不得新增门禁，见 `ruff.toml` 与 `validation/ruff-baseline.json`） |
 
-> R13 曾记录 `macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`），当时把 `validate-python.yml` 回退为 `ubuntu-latest` + `requirements.txt`。R58 把 macOS 作业放在独立工作流 `validate-python-macos.yml`，不改变 `validate-python.yml` 的 Ubuntu 容差作业；`macos-14` 标签已于 2026-11-02 退役，该作业改用 `macos-26`（arm64）；若 runner 不可用，该作业会直接失败，不会静默跳过逐字节 pin。`lint-python.yml` 固定 `ubuntu-24.04`，因为 `ubuntu-latest`（Ubuntu 26.04）没有 Python `3.12.7` 构建。
+> R13 曾记录 `macos-14` runner 不可用（`The configuration 'macos-14-arm64-us-default' is not supported`），当时把 `validate-python.yml` 回退为 `ubuntu-latest` + `requirements.txt`。R58 新增独立工作流 `validate-python-macos.yml`（`pinned-baselines` 作业）尝试在 GitHub 托管 macOS arm64 runner 上验证逐字节 pin；R61 实测该作业无法通过并已移除，原因有三：(1) `macos-14` 标签已于 2026-11-02 退役；(2) `macos-26` arm64 runner 上 `validation/requirements-lock.txt` 安装的是 PyPI wheel（NumPy `1.26.4` / SciPy `1.13.1`，内置 OpenBLAS `0.3.23.dev`），与记录平台使用的 anaconda 构建（OpenBLAS `0.3.29`）浮点末位不同——同一台 macOS arm64 机器上用 PyPI wheel venv 复现出与 runner 完全相同的 SHA（`OLS` `40f3d520…` vs 基线 `7eb0a039…`；`fit` `37c6d6f9…` vs 基线 `99169e39…`），证明差异来自 BLAS 构建而非 OS/CPU；(3) macOS arm64 runner 容量受限（首次排队 15 分钟后被取消：`The job was not acquired by Runner of type hosted even after multiple attempts`）。因此逐字节 pin 仍由 `PINNED_ENV` 门控、只在记录平台（本机 macOS arm64 + anaconda 栈）上运行；CI 的 `validate-python.yml` 与 `python-reproduce.yml` 覆盖跨平台容差与结构检查。`lint-python.yml` 固定 `ubuntu-24.04`，因为 `ubuntu-latest`（Ubuntu 26.04）没有 Python `3.12.7` 构建。
 
 ## 3 更新方法
 
-逐字节 SHA 基线只能在记录平台（macOS arm64、Python `3.12.7`、`validation/requirements-lock.txt` 的精确栈）上更新：
+逐字节 SHA 基线只能在记录平台（macOS arm64、Python `3.12.7`、anaconda 构建的 NumPy `1.26.4` / SciPy `1.13.1`，OpenBLAS `0.3.29`）上更新。`validation/requirements-lock.txt` 的 PyPI wheel（OpenBLAS `0.3.23.dev`）即使版本号相同也会产生不同的浮点末位，不能用来复现或更新逐字节基线（见 §2 注）。
 
 ```bash
 python -m pip install -r validation/requirements-lock.txt
