@@ -38,8 +38,6 @@ Ecolab is a local-first, auditable, and reproducible *E. coli*–antibiotic popu
 ## Scientific manuscript
 
 - Author: Kengo Kubota.
-- The [English manuscript PDF](./paper/main.pdf) and its [Typst source](./paper/main.typ) are included in this repository.
-- Build instructions are in [`paper/README.md`](./paper/README.md).
 
 ## Version contract
 

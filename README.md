@@ -38,8 +38,6 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 ## 科学论文
 
 - 作者：Kengo Kubota。
-- [英文论文 PDF](./paper/main.pdf) 与 [Typst 源码](./paper/main.typ) 已随仓库提供。
-- 构建说明见 [`paper/README.md`](./paper/README.md)。
 
 ## 版本契约
 

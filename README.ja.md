@@ -38,8 +38,6 @@ Ecolab は、ローカル優先・監査可能・再現可能な *E. coli*–抗
 ## 科学論文
 
 - 著者：Kengo Kubota。
-- [英語論文 PDF](./paper/main.pdf) と [Typst ソース](./paper/main.typ) をこのリポジトリに含めています。
-- ビルド手順は [`paper/README.md`](./paper/README.md) を参照してください。
 
 ## バージョン契約
 

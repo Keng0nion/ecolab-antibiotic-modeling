@@ -284,4 +284,4 @@ python -m validation.models.two_stage_regoes validation/datasets/r02_synthetic.c
 
 ## 科学论文
 
-作者为 Kengo Kubota。英文论文 PDF、Typst 源码及所需图像保存在 `paper/`。使用 Typst 0.15.1，从该目录运行 `typst compile --diagnostic-format short main.typ main.pdf`。投稿仍需补充单位、通信邮箱、作者声明、目标期刊及归档 DOI 等作者输入；完整数值证据、执行日志和验收台账随检查材料单独归档。
+作者为 Kengo Kubota。论文稿件不随本仓库公开。投稿仍需补充单位、通信邮箱、作者声明、目标期刊及归档 DOI 等作者输入；完整数值证据、执行日志和验收台账随检查材料单独归档。
