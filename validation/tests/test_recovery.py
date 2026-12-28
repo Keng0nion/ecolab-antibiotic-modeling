@@ -7,6 +7,7 @@ import pytest
 from validation.parameter_recovery.run import Scenario, recover_scenario
 from validation.models.profile import LATENT_PARAMETER_NAMES
 from validation.models.registry import load_growth_model_parameters
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION
 
 PARAMETERS = load_growth_model_parameters()
 
@@ -56,7 +57,7 @@ def test_recovery_is_deterministic():
     second = recover_scenario(scenario, PARAMETERS, point_count=5, base_seed=13579)
     for name in LATENT_PARAMETER_NAMES:
         assert first["parameters"][name]["estimates"]["mean"] == pytest.approx(
-            second["parameters"][name]["estimates"]["mean"], rel=1e-12
+            second["parameters"][name]["estimates"]["mean"], rel=CLOSED_FORM
         )
 
 
@@ -71,5 +72,5 @@ def test_different_seeds_change_the_sample():
     first = recover_scenario(scenario, PARAMETERS, point_count=5, base_seed=1)
     second = recover_scenario(scenario, PARAMETERS, point_count=5, base_seed=2)
     assert first["records"][0]["estimates"][LATENT_PARAMETER_NAMES[0]] != pytest.approx(
-        second["records"][0]["estimates"][LATENT_PARAMETER_NAMES[0]], rel=1e-9
+        second["records"][0]["estimates"][LATENT_PARAMETER_NAMES[0]], rel=CROSS_PLATFORM_SERIALIZATION
     )

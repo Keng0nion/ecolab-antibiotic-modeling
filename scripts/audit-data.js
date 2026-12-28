@@ -88,6 +88,16 @@ async function readBundledFile(relativePath, label) {
   }
 }
 
+async function readOptionalBundledFile(relativePath, label) {
+  assertSafeBundledPath(relativePath, label);
+  try {
+    return await readFile(new URL(relativePath, root));
+  } catch (error) {
+    if (error?.code === "ENOENT") return null;
+    throw new Error(`${label} cannot read ${relativePath}: ${error.message}`);
+  }
+}
+
 function digest(algorithm, buffer) {
   return createHash(algorithm).update(buffer).digest("hex");
 }
@@ -273,16 +283,9 @@ async function auditBundledDataset(dataset, sourceById) {
     }
   }
 
+  const missingSourceFiles = [];
   const acquisitionByName = new Map((acquisition.files ?? []).map((file) => [file.name, file]));
   for (const sourceFile of checksums.source?.files ?? []) {
-    const buffer = await readBundledFile(sourceFile.path, `${dataset.id} source file`);
-    if (
-      buffer.length !== sourceFile.bytes ||
-      digest("md5", buffer) !== sourceFile.md5 ||
-      digest("sha256", buffer) !== sourceFile.sha256
-    ) {
-      throw new Error(`${dataset.id} source file ${sourceFile.path} failed size/hash verification.`);
-    }
     const acquired = acquisitionByName.get(sourceFile.path.split("/").at(-1));
     if (
       !acquired ||
@@ -292,6 +295,18 @@ async function auditBundledDataset(dataset, sourceById) {
       acquired.sha256 !== sourceFile.sha256
     ) {
       throw new Error(`${dataset.id} acquisition metadata disagrees for ${sourceFile.path}.`);
+    }
+    const buffer = await readOptionalBundledFile(sourceFile.path, `${dataset.id} source file`);
+    if (buffer === null) {
+      missingSourceFiles.push(sourceFile.path);
+      continue;
+    }
+    if (
+      buffer.length !== sourceFile.bytes ||
+      digest("md5", buffer) !== sourceFile.md5 ||
+      digest("sha256", buffer) !== sourceFile.sha256
+    ) {
+      throw new Error(`${dataset.id} source file ${sourceFile.path} failed size/hash verification.`);
     }
   }
   if ((checksums.source?.files ?? []).length !== acquisitionByName.size) {
@@ -369,6 +384,7 @@ async function auditBundledDataset(dataset, sourceById) {
   ) {
     throw new Error(`${dataset.id} checksum-manifest row counts do not match the registry.`);
   }
+  return missingSourceFiles;
 }
 
 const [models, parameters, sources, datasets, drugs] = await Promise.all([
@@ -387,13 +403,14 @@ assertUnique(drugs.records.map((drug) => ({ ...drug, version: drug.version ?? "1
 
 const sourceIds = new Set(sources.records.map((source) => source.id));
 const sourceById = new Map(sources.records.map((source) => [source.id, source]));
+const missingSourceFiles = [];
 for (const dataset of datasets.records) {
   for (const sourceId of dataset.sourceIds ?? []) {
     if (!sourceIds.has(sourceId)) {
       throw new Error(`${dataset.id} references unknown source ${sourceId}.`);
     }
   }
-  if (dataset.bundled) await auditBundledDataset(dataset, sourceById);
+  if (dataset.bundled) missingSourceFiles.push(...await auditBundledDataset(dataset, sourceById));
 }
 
 for (const parameterSet of parameters.records) {
@@ -420,6 +437,31 @@ for (const drug of drugs.records) {
   }
 }
 
-console.log(
-  `Data audit passed: ${models.records.length} model, ${parameters.records.length} parameter set, ${sources.records.length} sources, ${datasets.records.length} dataset records, ${drugs.records.length} drug records.`,
-);
+const requireSource = process.argv.includes("--require-source");
+const summary = `${models.records.length} model, ${parameters.records.length} parameter set, ${sources.records.length} sources, ${datasets.records.length} dataset records, ${drugs.records.length} drug records`;
+if (missingSourceFiles.length === 0) {
+  console.log(`Data audit passed: ${summary}.`);
+} else {
+  console.log(
+    `Data audit BLOCKED (not applicable in this public checkout): ${missingSourceFiles.length} raw source file(s) are not present.`,
+  );
+  for (const missingPath of missingSourceFiles) console.log(`  missing: ${missingPath}`);
+  console.log(
+    "Reason: the public repository tracks the acquisition manifest (data/raw/figshare-bw25113-growth-v1/acquisition.json)"
+    + " but not the raw Figshare workbooks; .gitignore excludes data/raw/* except acquisition.json, and the workbooks"
+    + " are not redistributed because their licence is unverified.",
+  );
+  console.log(
+    `Verified without the raw workbooks: ${summary}; registry, derived artifacts, checksums, acquisition manifest,`
+    + " licence metadata, observation counts and CSV/JSON agreement all passed.",
+  );
+  console.log("Not verified: raw workbook byte count, MD5 and SHA-256 against the acquisition manifest.");
+  console.log(
+    "To run the full audit, acquire the workbooks (byte count, MD5 and SHA-256 verified) and re-run:"
+    + " npm run data:acquire:figshare && npm run audit:data",
+  );
+  if (requireSource) {
+    console.error("Data audit failed: --require-source was given but raw source files are missing.");
+    process.exitCode = 1;
+  }
+}

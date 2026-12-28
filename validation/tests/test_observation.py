@@ -12,6 +12,7 @@ from validation.models.observation import (
     profile_od_layer,
     profile_od_layer_scipy,
 )
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION, TIGHT
 
 
 def test_latent_fraction_is_one_at_capacity():
@@ -38,10 +39,10 @@ def test_interior_solution_matches_scipy():
         analytic = profile_od_layer(fractions, observed)
         reference = profile_od_layer_scipy(fractions, observed)
         assert analytic.sum_squared_error == pytest.approx(
-            reference.sum_squared_error, abs=1e-10
+            reference.sum_squared_error, abs=TIGHT
         )
-        assert analytic.baseline_od == pytest.approx(reference.baseline_od, abs=1e-9)
-        assert analytic.scale_od == pytest.approx(reference.scale_od, abs=1e-9)
+        assert analytic.baseline_od == pytest.approx(reference.baseline_od, abs=CROSS_PLATFORM_SERIALIZATION)
+        assert analytic.scale_od == pytest.approx(reference.scale_od, abs=CROSS_PLATFORM_SERIALIZATION)
 
 
 def test_negative_baseline_is_projected_to_zero():
@@ -64,8 +65,8 @@ def test_constant_response_collapses_scale():
     fractions = np.linspace(0.0, 1.0, 30)
     observed = np.full(30, 0.11)
     layer = profile_od_layer(fractions, observed)
-    assert layer.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=1e-9)
-    assert layer.baseline_od == pytest.approx(0.11, abs=1e-12)
+    assert layer.scale_od == pytest.approx(MINIMUM_SCALE_OD, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert layer.baseline_od == pytest.approx(0.11, abs=CLOSED_FORM)
 
 
 def test_length_mismatch_rejected():
@@ -77,6 +78,6 @@ def test_perfect_fit_recovers_parameters():
     fractions = np.linspace(0.0, 1.0, 25)
     observed = 0.0827 + 0.2463 * fractions
     layer = profile_od_layer(fractions, observed)
-    assert layer.baseline_od == pytest.approx(0.0827, abs=1e-10)
-    assert layer.scale_od == pytest.approx(0.2463, abs=1e-10)
+    assert layer.baseline_od == pytest.approx(0.0827, abs=TIGHT)
+    assert layer.scale_od == pytest.approx(0.2463, abs=TIGHT)
     assert layer.sum_squared_error < 1e-20

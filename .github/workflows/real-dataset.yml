@@ -84,7 +84,7 @@ jobs:
           npm run check:version
 
       - name: Audit the payload and the derived artifacts
-        run: npm run audit:data
+        run: npm run audit:data -- --require-source
 
       - name: Full suite with the payload present
         run: node --test --test-timeout=600000 --test-concurrency=2 2>&1 | tee suite.log

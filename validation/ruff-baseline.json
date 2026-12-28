@@ -1,0 +1,367 @@
+{
+  "schema": 1,
+  "ruff_version": "0.17.8",
+  "select": [
+    "B",
+    "C90",
+    "F",
+    "PLW"
+  ],
+  "total": 388,
+  "by_rule": {
+    "B007": 18,
+    "B008": 3,
+    "B023": 89,
+    "B905": 174,
+    "C901": 55,
+    "F401": 26,
+    "F841": 4,
+    "PLW0108": 2,
+    "PLW1510": 7,
+    "PLW2901": 8,
+    "PLW3301": 2
+  },
+  "by_file_rule": {
+    "research-audit/audit_cross.py": {
+      "F401": 1
+    },
+    "research-audit/audit_r033.py": {
+      "B007": 1,
+      "B905": 2
+    },
+    "research-audit/m1_compare.py": {
+      "C901": 2,
+      "F841": 1
+    },
+    "research-audit/m1_ecolab_stage2.py": {
+      "C901": 1
+    },
+    "research-audit/m1_independent_scipy.py": {
+      "B023": 14,
+      "C901": 2
+    },
+    "research-audit/m1_physiofit_od.py": {
+      "F401": 1
+    },
+    "research-audit/m1_pypesto_foerster.py": {
+      "C901": 2
+    },
+    "research-audit/m2_analyze.py": {
+      "C901": 1
+    },
+    "research-audit/m4_misspecification.py": {
+      "B905": 1,
+      "C901": 1,
+      "F401": 1
+    },
+    "scripts/run-pytest-parallel.py": {
+      "B007": 1,
+      "C901": 1
+    },
+    "validation/accuracy/composition_parameter_model.py": {
+      "B023": 2,
+      "B905": 3,
+      "C901": 1
+    },
+    "validation/accuracy/hierarchical_few_curve.py": {
+      "C901": 1
+    },
+    "validation/accuracy/n0_information.py": {
+      "B905": 1,
+      "PLW2901": 1
+    },
+    "validation/accuracy/partial_pooling_n0.py": {
+      "B023": 1,
+      "B905": 2
+    },
+    "validation/accuracy/ridge_profile.py": {
+      "B023": 1,
+      "B905": 1
+    },
+    "validation/accuracy/shape_models.py": {
+      "B905": 12,
+      "C901": 2
+    },
+    "validation/accuracy/shared_n0.py": {
+      "B007": 1,
+      "B905": 4,
+      "C901": 1
+    },
+    "validation/accuracy/sigma_audit.py": {
+      "B905": 7
+    },
+    "validation/accuracy/smoothing_vs_shape.py": {
+      "B008": 2,
+      "B905": 11,
+      "C901": 1
+    },
+    "validation/experimental_design/run.py": {
+      "B905": 1,
+      "C901": 1
+    },
+    "validation/external_validation/run.py": {
+      "B905": 1
+    },
+    "validation/identifiability/run.py": {
+      "B905": 2
+    },
+    "validation/models/curve_meta.py": {
+      "B905": 1
+    },
+    "validation/models/growth_curves.py": {
+      "B905": 6
+    },
+    "validation/models/profile.py": {
+      "B905": 5,
+      "C901": 1
+    },
+    "validation/models/regoes_logistic.py": {
+      "B905": 1,
+      "C901": 1
+    },
+    "validation/models/two_stage_regoes.py": {
+      "B007": 3,
+      "B905": 9,
+      "C901": 13,
+      "PLW3301": 2
+    },
+    "validation/numerical_benchmark/run.py": {
+      "B007": 1,
+      "B023": 1,
+      "B905": 2
+    },
+    "validation/paper_number_check.py": {
+      "B905": 3
+    },
+    "validation/parameter_recovery/coverage.py": {
+      "B007": 1
+    },
+    "validation/parameter_recovery/heterogeneity.py": {
+      "B905": 1
+    },
+    "validation/parameter_recovery/run.py": {
+      "PLW2901": 1
+    },
+    "validation/replicates/run.py": {
+      "B905": 2
+    },
+    "validation/research_replication/archive/expanded_coverage.py": {
+      "B007": 1,
+      "B023": 10,
+      "B905": 1
+    },
+    "validation/research_replication/archive/expanded_coverage_v2.py": {
+      "B007": 1,
+      "B023": 10,
+      "B905": 2
+    },
+    "validation/research_replication/archive/expanded_coverage_v3.py": {
+      "B007": 1,
+      "B023": 10,
+      "B905": 3
+    },
+    "validation/research_replication/archive/expanded_coverage_v4.py": {
+      "B007": 1,
+      "B023": 10,
+      "B905": 5
+    },
+    "validation/research_replication/batch_resume.py": {
+      "B007": 1,
+      "B905": 2
+    },
+    "validation/research_replication/convert_timekill.py": {
+      "PLW2901": 1
+    },
+    "validation/research_replication/expanded_coverage_v5.py": {
+      "B007": 1,
+      "B023": 10,
+      "B905": 3,
+      "C901": 1
+    },
+    "validation/research_replication/expanded_recovery.py": {
+      "B007": 2,
+      "B905": 1
+    },
+    "validation/research_replication/foerster_raw_check.py": {
+      "B008": 1,
+      "PLW2901": 1
+    },
+    "validation/research_replication/formal_coverage.py": {
+      "B007": 1,
+      "B023": 9,
+      "C901": 1
+    },
+    "validation/research_replication/interval_check.py": {
+      "C901": 2
+    },
+    "validation/research_replication/paper_validation_sim.py": {
+      "B905": 1,
+      "C901": 1
+    },
+    "validation/research_replication/r05_validation.py": {
+      "B905": 1
+    },
+    "validation/research_replication/r06_real_data.py": {
+      "C901": 1
+    },
+    "validation/research_replication/r06_validation.py": {
+      "B905": 1
+    },
+    "validation/research_replication/r07_evidence.py": {
+      "B905": 1,
+      "C901": 1
+    },
+    "validation/research_replication/r07_pd_extra_check.py": {
+      "B905": 1,
+      "PLW2901": 1
+    },
+    "validation/research_replication/r07_tobit_lod.py": {
+      "C901": 1
+    },
+    "validation/research_replication/r16_boundary_simulation.py": {
+      "C901": 2
+    },
+    "validation/research_replication/real_dev_checks.py": {
+      "C901": 1
+    },
+    "validation/research_replication/recovery.py": {
+      "B905": 1
+    },
+    "validation/research_replication/restart_audit.py": {
+      "B023": 10,
+      "C901": 1
+    },
+    "validation/research_replication/software_benchmark.py": {
+      "B905": 2,
+      "PLW2901": 1
+    },
+    "validation/run_validation.py": {
+      "C901": 2
+    },
+    "validation/tests/test_convert_timekill.py": {
+      "F401": 1
+    },
+    "validation/tests/test_independent_recompute.py": {
+      "B905": 1
+    },
+    "validation/tests/test_models.py": {
+      "B905": 2
+    },
+    "validation/tests/test_r03_upgrade.py": {
+      "B905": 1
+    },
+    "validation/tests/test_r04_optimization.py": {
+      "F401": 1
+    },
+    "validation/tests/test_r05_optimization.py": {
+      "F401": 7,
+      "PLW2901": 1
+    },
+    "validation/tests/test_r06_optimization.py": {
+      "B905": 1,
+      "F401": 3,
+      "F841": 1
+    },
+    "validation/tests/test_r07_optimization.py": {
+      "B905": 3,
+      "F401": 3
+    },
+    "validation/tests/test_r08_optimization.py": {
+      "B905": 1,
+      "F401": 3
+    },
+    "validation/tests/test_r09_optimization.py": {
+      "B905": 1
+    },
+    "validation/tests/test_r10_optimization.py": {
+      "B905": 1,
+      "PLW1510": 2
+    },
+    "validation/tests/test_r13_repro_infra.py": {
+      "PLW1510": 1
+    },
+    "validation/tests/test_r15_optimization.py": {
+      "B905": 5
+    },
+    "validation/tests/test_r16_optimization.py": {
+      "B905": 3,
+      "PLW1510": 4
+    },
+    "validation/tests/test_r17_optimization.py": {
+      "B007": 1,
+      "B023": 1,
+      "B905": 12,
+      "F841": 1
+    },
+    "validation/tests/test_r19_engine_fuzz.py": {
+      "B905": 15,
+      "C901": 1,
+      "F841": 1
+    },
+    "validation/tests/test_r19_models_fuzz.py": {
+      "B905": 6,
+      "C901": 2,
+      "F401": 1
+    },
+    "validation/tests/test_r24_accuracy_fit.py": {
+      "B905": 2,
+      "F401": 1
+    },
+    "validation/tests/test_r24_accuracy_n0.py": {
+      "B905": 1
+    },
+    "validation/tests/test_r24_replication_r07b.py": {
+      "F401": 1
+    },
+    "validation/tests/test_r24_tools.py": {
+      "PLW0108": 2
+    },
+    "validation/tests/test_r32_accuracy_fit.py": {
+      "B905": 4
+    },
+    "validation/tests/test_r32_accuracy_info.py": {
+      "B905": 1
+    },
+    "validation/tests/test_r32_accuracy_misc.py": {
+      "B905": 1
+    },
+    "validation/tests/test_r41_tobit_status.py": {
+      "B905": 2,
+      "F401": 1
+    },
+    "validation/tests/test_r623_paper_number_check_full.py": {
+      "B905": 2,
+      "C901": 1
+    },
+    "validation/tests/test_rng_parity.py": {
+      "B905": 1
+    },
+    "validation/tests/test_two_stage_regoes.py": {
+      "F401": 1
+    },
+    "validation/tools/build_cond00003_replicates.py": {
+      "B905": 1,
+      "C901": 1
+    },
+    "validation/tools/build_cond00007_cross_round.py": {
+      "B905": 1
+    },
+    "validation/tools/build_external_dataset.py": {
+      "C901": 1
+    },
+    "validation/tools/build_foerster_dataset.py": {
+      "PLW2901": 1
+    },
+    "validation/tools/check_requirements_lock.py": {
+      "C901": 1
+    },
+    "validation/tools/reproduce.py": {
+      "B905": 2,
+      "C901": 1
+    },
+    "validation/tools/xlsx_table.py": {
+      "B905": 1,
+      "C901": 1
+    }
+  }
+}

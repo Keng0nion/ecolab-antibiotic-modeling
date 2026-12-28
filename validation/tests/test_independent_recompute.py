@@ -10,13 +10,14 @@ from validation.research_replication.independent_recompute import (
     coverage_counts, f_threshold, joint_coverage, mcse, ols_slope_variance,
     r06_wrong_threshold, threshold_df, wilson_interval,
 )
+from validation.tests._tol import CLOSED_FORM, EXACT, TIGHT
 
 
 def test_threshold_df_is_groups_minus_four_not_timepoints_minus_four():
     # 21 groups (one concentration each), m=5 time points: df must be 17, never 1.
     assert threshold_df(21) == 17
-    assert f_threshold(21) == pytest.approx(4.451321772468127, rel=1e-12)
-    assert r06_wrong_threshold(5) == pytest.approx(161.4476387975882, rel=1e-12)
+    assert f_threshold(21) == pytest.approx(4.451321772468127, rel=CLOSED_FORM)
+    assert r06_wrong_threshold(5) == pytest.approx(161.4476387975882, rel=CLOSED_FORM)
     assert r06_wrong_threshold(5) != pytest.approx(f_threshold(21))
     # Reproduce the R06 failure mode explicitly for every m in the R06 design.
     for m in (5, 8, 12, 20, 40):
@@ -71,6 +72,6 @@ def test_stage_one_slope_and_variance_match_independent_ols():
         t = np.array([float(r["time_h"]) for r in rows if r["group"] == g["group"]])
         y = np.array([float(r["log10_cfu_ml"]) for r in rows if r["group"] == g["group"]])
         slope, var = ols_slope_variance(t, y)
-        assert g["slope"] == pytest.approx(slope, rel=1e-10, abs=1e-12)
-        assert g["variance"] == pytest.approx(var, rel=1e-10, abs=1e-14)
+        assert g["slope"] == pytest.approx(slope, rel=TIGHT, abs=CLOSED_FORM)
+        assert g["variance"] == pytest.approx(var, rel=TIGHT, abs=EXACT)
         assert g["df"] == len(t) - 2

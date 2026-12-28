@@ -131,6 +131,8 @@ npm run data:extract:figshare
 npm run audit:data
 ```
 
+公开克隆缺原始 XLSX 时，`npm run audit:data` 明确报告 `Data audit BLOCKED (not applicable in this public checkout)` 并退出 0（其余注册表、派生产物与清单仍校验）；完整审计需先取回载荷，`--require-source` 可让缺载荷失败。
+
 提取过程：
 
 1. 按字节数、MD5 和 SHA-256 验证原始文件；

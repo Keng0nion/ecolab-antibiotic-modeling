@@ -1,5 +1,40 @@
 # Ecolab release checklist / 发布检查表
 
+## 6.2.4 发布记录 / 6.2.4 release record
+
+更新：2026-12-28；应用 `6.2.4`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`，验证程序 `1.9.0`。发布说明见 [release-notes-6.2.4.md](./release-notes-6.2.4.md)。
+
+本轮是应用层版本升级，并纳入 6.2.3 代码审阅整改轮：方程、参数默认值、优化器、数据集、模型实现与分析算法均未改变；应用版本号、回放契约、版本化示例、审阅整改代码/测试/文档与论文版本/措辞同步。
+
+### 版本与契约
+
+- [x] 应用 `6.2.3` → `6.2.4`：`package.json`、`package-lock.json`、`src/app/version.js`、`scripts/check-version.js`、`scripts/audit-release.js`、回放契约（`research-upgrade.js` / `research-replay.js`）、`two-stage-ui.js`、`validation/local_research_server.py`、`validation/research_replication/http_check.py` 与全部相关测试同步。
+- [x] 回放契约现要求应用 `6.2.4` + 分析 `2.2.0`；`6.2.3` 生成的研究包在本构建下为 inspect-only，返回 `UNSUPPORTED_SOFTWARE_VERSION`。
+- [x] 当前示例改为 `data/examples/ecolab-stage6-research-6.2.4.{json,md}`（`precision` 预设、分析 `2.2.0`；scientific SHA-256 `a9ce96f4…`）。
+- [x] `6.2.3` 示例加入字节冻结集合（JSON `7c7e6999…`、MD `5711157b…`），`scripts/audit-release.js` 与生成脚本的冻结列表同步为 14 个历史文件；`5.0.0` / `6.0.0` / `6.1.0` / `6.2.0` / `6.2.1` / `6.2.2` 十二个历史文件字节未变。
+- [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留历史基准。
+- [x] 审阅整改：`paper_number_check` 扩展至 1,212 项；M5 新块 700–719 区间宽度实验；`_tol.py` 容差策略与 3 个脆弱测试修复；CI macOS arm64 作业；`audit:data` 显式 BLOCKED；ruff 门禁 388；docs 归档 7 份；论文措辞、表号（12–18）与 M5 结果。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（77 份顶层文档含索引，编号 1–76）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.4.md` 与现行说明文档同步；`paper/` 版本表述同步到 6.2.4 并重编 PDF。
+
+### 本轮验证
+
+本机 macOS（Darwin arm64，Node `v20.19.0`，Python 3.12.7）。
+
+| 命令 | 实际结果 |
+| --- | --- |
+| `npm run check:syntax` | 通过，303 个 JS 文件。 |
+| `npm run check:version` | 通过：应用 `6.2.4`、分析 `2.2.0` / `ecolab-research-analysis-v2`、核心 `2.0.0`、模型 `1.0.0`。 |
+| `npm test` | **1548 项：1545 通过 / 0 失败 / 0 取消 / 3 跳过**（Node 20.19.0，685.48 秒）。 |
+| `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | **799 passed**，5 warnings（179.09 秒）。 |
+| `build:clean` + `build:core` + `build:web` + `audit:release` | 通过（application 6.2.4）；`preset=precision`，科学回放匹配；scientific SHA-256 `a9ce96f4cb05be792067a76e24eca0db3340fc73bc8964e3c458235659d5fd0f`；manifest 180 文件，SHA-256 `6a3a22228e792be287b0c9f51e02049846785205d80b8f11a167b170bb8e17cc`；Markdown 链接检查 126 个文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
+| `paper_number_check.py --self-check` 与完整核对 | 通过：**1,212 OK / 0 FAIL**；`all manuscript number checks passed`。 |
+| Typst 0.15.1 重编 `paper/main.pdf` | 28 页，SHA-256 `81e90fc087921d280c61b4084908b885ece3b2546708609877d5237b2fcfd530`；无 `6.2.1`/`6.2.2`/`1.5.0`/`Figure 8`；`[待作者提供]` 3 处。 |
+
+### 分发
+
+- 本轮仅本地提交到 `r624-version`，未 push、未开 PR；论文不公开，后续 push/PR 线程会排除 `paper/`。
+- 离线压缩包与 Pages 部署沿用既有流程；本轮未重打交付物。
+
 ## 6.2.3 发布记录 / 6.2.3 release record
 
 更新：2026-12-27；应用 `6.2.3`，分析 `2.2.0`，教学核心 `2.0.0`，教学模型 `1.0.0`。发布说明见 [release-notes-6.2.3.md](./release-notes-6.2.3.md)。
@@ -27,6 +62,8 @@
 | `pytest validation -q`（系统 Python / numpy 1.26.4 / scipy 1.13.1） | rebase 到 `main @ 11888d8` 后实跑：**754 passed / 1 skipped**，5 warnings（240.72 秒；含 C1/C2/C3 新增测试）。 |
 | `build-core.js` + `build-web.js` + `audit:release` | rebase 到 `main @ 11888d8` 后实跑：通过（application 6.2.3）；`preset=precision`，科学回放匹配；scientific SHA-256 `d4432abc133772715b75b69e69af5b3cd70c31583c4764b5b1a3bcd33bddfda2`；manifest 180 文件，SHA-256 `9936d8005da2ba71918473f84b32356bd20f1334756e44109c2419c5bcb8f7ce`；Markdown 链接检查 119 个文件；Core 7.32 MiB、Web 7.90 MiB，最大单文件 4.10 MiB。 |
 
+> **R58 整改注记（2026-12-28）**：公开克隆缺原始 XLSX 时 `npm run audit:data` 现在明确报告 `Data audit BLOCKED (not applicable in this public checkout)` 并退出 0（`--require-source` 仍失败）；`npm run build` 单条命令不再因缺原始 XLSX 失败。详见 `docs/changelog.md` 与 `docs/validation-baselines.md`。
+
 ### 分发
 
 - 离线压缩包 `ecolab-6.2.3-dist.zip` 作为资产附加到 GitHub Release；内容为 `core/`、`web/` 与 `release-manifest.sha256`，由 `build-core` / `build-web` / `audit-release` 生成并校验。
@@ -47,7 +84,7 @@
 - [x] B4 直接导入：`src/app/research/controller.js` 与 `dataset-loader.js` 改从 `analysis/dataset-import.js`、`analysis/fingerprint.js` 直接导入；首屏闭包 66 → 33 模块（raw -55.4%）。
 - [x] 可选懒加载 controller：`src/app/main.js` 首次进入 `#/research` 动态导入；占位加载态、独立错误文案、焦点恢复、失败路由竞态守卫、enter token 去重、加载中禁用保存/恢复；首屏闭包 23 模块（raw -76.0%）。
 - [x] 派生数据：`data/derived/parameter-precision.json` 仅 `generatedFrom.applicationVersion` 一行变化；`prediction-band-coverage.json`、`external-model-test.json`、`claims-ledger.json` 保留 6.2.1 历史基准。
-- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（102 份顶层文档含索引，编号 1–101，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
+- [x] 文档：三份 README、`SOURCE-README.md`、`docs/INDEX.md`（102 份顶层文档含索引，编号 1–101，含 R16）、`docs/changelog.md`、`docs/release-checklist.md`、`docs/release-notes-6.2.2.md`、`docs/archive/rounds/R21-6.2.2-proposal.md` 与现行说明文档同步；`paper/` 未改。
 
 ### 本轮验证
 

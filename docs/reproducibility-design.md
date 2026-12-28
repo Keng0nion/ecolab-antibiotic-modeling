@@ -57,7 +57,7 @@
 
 ## 5 CI
 
-`.github/workflows/python-reproduce.yml`：Linux + Python **3.12.7**（`actions/setup-python` 精确 pin），安装 `validation/requirements-lock.txt` 并校验已安装版本，跑五个 `--check`，**report-only**（`continue-on-error: true`），不阻塞主分支。`validate-python.yml` 同样固定 Python 3.12.7 + lock，并运行 `validation/tools/check_requirements_lock.py` 与 `paper_number_check.py --self-check`。
+`.github/workflows/python-reproduce.yml`：Linux + Python **3.12.7**（`actions/setup-python` 精确 pin），安装 `validation/requirements-lock.txt` 并校验已安装版本，跑五个 `--check`，**report-only**（`continue-on-error: true`），不阻塞主分支。`validate-python.yml` 的 `pytest` 作业保持 `ubuntu-latest` + Python `3.12` + `validation/requirements.txt`（兼容范围，数值容差版本）；`validate-python-macos.yml` 的 `pinned-baselines` 作业在 `macos-14`（arm64）上固定 Python 3.12.7 + lock，运行 `PINNED_ENV` 门控的逐字节 JSON SHA pin 与完整验证套件（见 [validation-baselines.md](./validation-baselines.md)）。`lint-python.yml` 运行 ruff 不得新增门禁（`ruff.toml` + `validation/ruff-baseline.json`）。
 
 report-only 是刻意的：这个 job 的目的是**观测跨平台漂移**，不是执法。执法的是同一 workflow 的逐字节步骤（`peak_decline`、`ridge_profile`）、本地/Node 测试与台账校验。
 

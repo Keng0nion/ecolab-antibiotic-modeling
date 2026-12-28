@@ -59,7 +59,7 @@
 | 5.2 | 记录来源与校验和 | 更新 `data/raw/*/acquisition.json` |
 | 5.3 | 归一化为 `observation-dataset` | 参照 `scripts/extract-figshare-bw25113.js` |
 | 5.4 | 注册表登记 | `data/registry/datasets.json` + `sources.json` |
-| 5.5 | 审计 | `npm run audit:data` |
+| 5.5 | 审计 | `npm run audit:data`（公开克隆缺原始 XLSX 时报告 BLOCKED 并退出 0；完整审计先 `npm run data:acquire:figshare`，或加 `--require-source` 让缺载荷失败） |
 | 5.6 | 台账 | 若产生新的标志性数字，先加 `claims-ledger` 一行 |
 | 5.7 | 许可状态 | 不明确就写 `unverified_…`，**不要写 `redistributable`** |
 

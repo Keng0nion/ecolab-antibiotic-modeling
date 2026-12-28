@@ -18,12 +18,13 @@ from validation.models.profile import (
     profile_latent_model,
 )
 from validation.models.registry import load_growth_model_parameters
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION
 
 PARAMETERS = load_growth_model_parameters()
 
 
 def test_threshold_matches_chi_square_quantile():
-    assert PROFILE_THRESHOLD_95 == pytest.approx(0.5 * chi2.ppf(0.95, 1), rel=1e-12)
+    assert PROFILE_THRESHOLD_95 == pytest.approx(0.5 * chi2.ppf(0.95, 1), rel=CLOSED_FORM)
 
 
 def test_gaussian_nll_profiles_the_scale():
@@ -108,7 +109,7 @@ def test_delta_increases_away_from_the_estimate(synthetic_fit):
         estimate = fit["parameters"][name]
         deltas = [point["deltaNegativeLogLikelihood"] for point in points]
         nearest = int(np.argmin([abs(point["value"] - estimate) for point in points]))
-        assert deltas[nearest] == pytest.approx(0.0, abs=1e-9)
+        assert deltas[nearest] == pytest.approx(0.0, abs=CROSS_PLATFORM_SERIALIZATION)
         # Immediate neighbours on both sides carry positive support.
         if nearest > 0:
             assert deltas[nearest - 1] > 0.0

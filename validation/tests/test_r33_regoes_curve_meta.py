@@ -19,6 +19,7 @@ from validation.models.regoes_logistic import (
     simulate_piecewise,
 )
 from validation.models.registry import load_growth_model_parameters
+from validation.tests._tol import CLOSED_FORM, CROSS_PLATFORM_SERIALIZATION, TIGHT
 
 PARAMETERS = load_growth_model_parameters()
 
@@ -34,7 +35,7 @@ def test_r33_advance_population_log_odds_large_negative_argument():
     value = advance_population_log_odds(-10.0, 0.1, 1.0, 9.0)
     assert math.isfinite(value)
     assert value <= 9.0
-    assert value == pytest.approx(advance_population(-10.0, 0.1, 1.0, 9.0), abs=1e-10)
+    assert value == pytest.approx(advance_population(-10.0, 0.1, 1.0, 9.0), abs=TIGHT)
 
 
 def test_r33_simulate_piecewise_single_sample_across_multiple_segments():
@@ -46,7 +47,7 @@ def test_r33_simulate_piecewise_single_sample_across_multiple_segments():
     assert rows[0]["concentrationMgPerL"] == 0.0
     expected = no_drug_growth_curve([3.0], 5.0, PARAMETERS)
     assert rows[0]["log10PopulationDensity"] == pytest.approx(
-        float(np.asarray(expected)[0]), abs=1e-10
+        float(np.asarray(expected)[0]), abs=TIGHT
     )
 
 
@@ -73,11 +74,11 @@ def test_r33_random_effects_filters_none_zero_and_nonfinite():
 def test_r33_random_effects_hksj_dispersion_above_two():
     """HKSJ dispersion above 2.0 marks the per-curve variances as uncalibrated."""
     summary = random_effects([0.0, 10.0, 10.0], [23.0, 1.0, 1.0])
-    assert summary["remlHksj"]["betweenCurveVariance"] == pytest.approx(0.0, abs=1e-12)
-    assert summary["remlHksj"]["dispersion"] == pytest.approx(2.127659574468085, rel=1e-9)
+    assert summary["remlHksj"]["betweenCurveVariance"] == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert summary["remlHksj"]["dispersion"] == pytest.approx(2.127659574468085, rel=CROSS_PLATFORM_SERIALIZATION)
     assert summary["remlHksj"]["variancesCalibrated"] is False
-    assert summary["remlHksj"]["estimate"] == pytest.approx(9.787234042553191, rel=1e-9)
-    assert summary["remlHksj"]["standardError"] == pytest.approx(1.020389685811217, rel=1e-9)
+    assert summary["remlHksj"]["estimate"] == pytest.approx(9.787234042553191, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert summary["remlHksj"]["standardError"] == pytest.approx(1.020389685811217, rel=CROSS_PLATFORM_SERIALIZATION)
 
 
 def test_r33_random_effects_i_squared_half_boundary():
@@ -86,7 +87,7 @@ def test_r33_random_effects_i_squared_half_boundary():
     assert summary["iSquared"] == pytest.approx(0.5)
     assert summary["q"] == pytest.approx(2.0)
     assert summary["degreesOfFreedom"] == 1
-    assert summary["betweenCurveVariance"] == pytest.approx(1.0, abs=1e-12)
+    assert summary["betweenCurveVariance"] == pytest.approx(1.0, abs=CLOSED_FORM)
 
 
 def test_r33_pool_curves_handles_none_standard_errors(monkeypatch):

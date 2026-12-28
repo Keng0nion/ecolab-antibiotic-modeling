@@ -11,6 +11,7 @@ from scipy.optimize import brentq
 from validation.models.two_stage_regoes import (
     METHODS, NAMES, L, H, analyze, fit_f_dist, model_jac, predict, stage_one, weights, _adaptive_eb,
 )
+from validation.tests._tol import CLOSED_FORM, OPTIMIZER_STRICT, TIGHT
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 
@@ -39,7 +40,7 @@ def test_model_jac_matches_finite_differences():
 def test_fit_f_dist_homogeneous_returns_infinite_prior_df():
     s0, d0 = fit_f_dist(np.full(21, 0.012), np.full(21, 3))
     assert np.isinf(d0)
-    assert s0 == pytest.approx(0.012, rel=1e-12)
+    assert s0 == pytest.approx(0.012, rel=CLOSED_FORM)
 
 
 def test_fit_f_dist_matches_independent_smyth_formula():
@@ -56,8 +57,8 @@ def test_fit_f_dist_matches_independent_smyth_formula():
     y = brentq(lambda t: polygamma(1, t) - evar, 1e-4, 1e4)
     d0_ref = 2 * y
     s0_ref = np.exp(np.mean(e) + digamma(d0_ref / 2) - np.log(d0_ref / 2))
-    assert d0 == pytest.approx(d0_ref, rel=1e-8)
-    assert s0 == pytest.approx(s0_ref, rel=1e-10)
+    assert d0 == pytest.approx(d0_ref, rel=OPTIMIZER_STRICT)
+    assert s0 == pytest.approx(s0_ref, rel=TIGHT)
 
 
 def test_adaptive_eb_reports_prior_hyperparameters():

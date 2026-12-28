@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from validation.models.two_stage_regoes import METHODS, analyze, stage_one, weights
+from validation.tests._tol import CLOSED_FORM
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 
@@ -36,7 +37,7 @@ def test_adaptive_eb_design_prior_uses_sxx():
     ]
     w, lam = weights(groups, "adaptive-eb")
     assert lam == 1.0
-    assert w[1] / w[0] == pytest.approx(2.0, rel=1e-12)
+    assert w[1] / w[0] == pytest.approx(2.0, rel=CLOSED_FORM)
 
 
 def test_adaptive_eb_shrinks_when_heteroscedastic():
@@ -95,7 +96,7 @@ def test_fixture_generator_is_deterministic():
             for row_got, row_want in zip(got[1:], want[1:]):
                 assert row_got[0] == row_want[0] and row_got[4] == row_want[4]
                 for col in (1, 2, 3):
-                    assert float(row_got[col]) == pytest.approx(float(row_want[col]), rel=1e-12, abs=1e-12)
+                    assert float(row_got[col]) == pytest.approx(float(row_want[col]), rel=CLOSED_FORM, abs=CLOSED_FORM)
 
 
 def test_expanded_coverage_uses_production_weights():

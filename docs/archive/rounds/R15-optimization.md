@@ -283,7 +283,7 @@ done
 
 ## 十、交付物
 
-- 源码树（分支 `r15-tobit-se`，基于 main @ `a3c37de`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r15_optimization.py`、`docs/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`（`validation/__init__.py` 保持 1.9.0，未改）。
+- 源码树（分支 `r15-tobit-se`，基于 main @ `a3c37de`）：`validation/models/two_stage_regoes.py`、`validation/research_replication/r07_tobit_lod.py`、`validation/tests/test_r15_optimization.py`、`docs/archive/rounds/R15-optimization.md`、`docs/INDEX.md`、`docs/changelog.md`、`SOURCE-README.md`、`validation/README.md`、`validation/research_replication/README.md`（`validation/__init__.py` 保持 1.9.0，未改）。
 - 台账：`/Volumes/ボリューム/github任务/ecolab-optimization/00-账本/R15-立项.md`、`R15-结果.md`。
 - 报告：`~/.capy/artifacts/captain-ecolab-captain/reports/jam_01MANYCAB378HQ03BV4A63X55C.md`。
 - 基准/证据日志：`~/.capy/work/r15/`（`baseline-cli/`、`baseline-tobit/`、`A/`、`B/`、`C/`、`D/`、`main/` 等）。

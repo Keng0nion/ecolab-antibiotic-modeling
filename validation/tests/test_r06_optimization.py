@@ -16,6 +16,12 @@ from validation.models.two_stage_regoes import (
     model_jac, predict, profile_f_statistics, stage_one, weights,
 )
 from validation.research_replication.r06_validation import profile_f_critical_value
+from validation.tests._tol import (
+    CLOSED_FORM,
+    CROSS_PLATFORM_SERIALIZATION,
+    EXACT,
+    TIGHT,
+)
 
 DATASETS = Path(__file__).parents[1] / "datasets"
 FOERSTER = DATASETS / "foerster-2016-timekill-v1"
@@ -101,7 +107,7 @@ def test_dl_regression_denominator_matches_metafor_reference(case):
     df = case["n"] - case["p"]
     tau_general = max(0.0, (case["Q"] - df) / case["denom_general"])
     tau_shortcut = max(0.0, (case["Q"] - df) / case["denom_intercept_only"])
-    assert tau_general == pytest.approx(case["tau2"], rel=1e-10)
+    assert tau_general == pytest.approx(case["tau2"], rel=TIGHT)
     assert tau_shortcut < tau_general * 0.95
 
 
@@ -109,8 +115,8 @@ def test_engine_dl_uses_regression_denominator():
     rows = _rows("r02_synthetic.csv")
     r = analyze(rows, "WLS")
     het = r["heterogeneity"]
-    assert het["tau2_dl"] == pytest.approx(0.00039178744170511253, rel=1e-9)
-    assert het["tau2_dl_denominator"] == pytest.approx(24086.184994314084, rel=1e-9)
+    assert het["tau2_dl"] == pytest.approx(0.00039178744170511253, rel=CROSS_PLATFORM_SERIALIZATION)
+    assert het["tau2_dl_denominator"] == pytest.approx(24086.184994314084, rel=CROSS_PLATFORM_SERIALIZATION)
     # manual recomputation: denom = sum a_i (1 - h_ii), strictly below the intercept-only shortcut
     g = stage_one(rows)
     c = np.array([x["concentration"] for x in g]); y = np.array([x["slope"] for x in g])
@@ -119,10 +125,10 @@ def test_engine_dl_uses_regression_denominator():
     Ainv = np.linalg.inv(J.T @ J)
     h = np.einsum("ij,jk,ik->i", J, Ainv, J)
     a = w * w
-    assert np.sum(a * (1 - h)) == pytest.approx(het["tau2_dl_denominator"], rel=1e-10)
+    assert np.sum(a * (1 - h)) == pytest.approx(het["tau2_dl_denominator"], rel=TIGHT)
     shortcut = np.sum(a) - np.sum(a * a) / np.sum(a)
     assert het["tau2_dl_denominator"] < shortcut
-    assert het["tau2_dl"] == pytest.approx(max(0.0, (het["q_statistic"] - het["df"]) / het["tau2_dl_denominator"]), rel=1e-12)
+    assert het["tau2_dl"] == pytest.approx(max(0.0, (het["q_statistic"] - het["df"]) / het["tau2_dl_denominator"]), rel=CLOSED_FORM)
 
 
 # --------------------------------------------------------------------------- #
@@ -134,8 +140,8 @@ def test_familywise_intervals_nested_and_hit_thresholds():
     n = len(r["groups"]); df = n - 4
     thr_b = 0.5 * n * math.log1p(f_dist.ppf(1 - 0.05 / 4, 1, df) / df)
     thr_s = 0.5 * n * math.log1p(4 * f_dist.ppf(0.95, 4, df) / df)
-    assert r["familywise_thresholds"]["bonferroni"] == pytest.approx(thr_b, rel=1e-12)
-    assert r["familywise_thresholds"]["scheffe"] == pytest.approx(thr_s, rel=1e-12)
+    assert r["familywise_thresholds"]["bonferroni"] == pytest.approx(thr_b, rel=CLOSED_FORM)
+    assert r["familywise_thresholds"]["scheffe"] == pytest.approx(thr_s, rel=CLOSED_FORM)
     assert r["delta_nll_threshold"] < thr_b < thr_s
     for name in NAMES:
         iv = r["profile_intervals"][name]
@@ -144,7 +150,7 @@ def test_familywise_intervals_nested_and_hit_thresholds():
         assert bonf["low"] <= iv["low"] + 1e-9 and bonf["high"] >= iv["high"] - 1e-9
         assert sche["low"] <= bonf["low"] + 1e-9 and sche["high"] >= bonf["high"] - 1e-9
         assert bonf["low"] < r["parameters"][name] < bonf["high"]
-        assert sche["threshold"] == pytest.approx(thr_s, rel=1e-12)
+        assert sche["threshold"] == pytest.approx(thr_s, rel=CLOSED_FORM)
         assert bonf["family_size"] == 4 and bonf["confidence"] == 0.95
         assert bonf["type"] == "profile_F_bonferroni" and sche["type"] == "profile_F_scheffe"
         assert abs(bonf["delta_nll_low"] - thr_b) < 5e-3 and abs(bonf["delta_nll_high"] - thr_b) < 5e-3
@@ -157,9 +163,9 @@ def test_r06_profile_f_uses_group_level_df_for_every_time_grid():
     fcrit_m5 = profile_f_critical_value(5)
     fcrit_m40 = profile_f_critical_value(40)
     expected = f_dist.ppf(0.95, 1, 17)
-    assert fcrit_m5 == pytest.approx(4.451321772468133, abs=1e-12)
-    assert fcrit_m5 == pytest.approx(fcrit_m40, rel=0, abs=1e-14)
-    assert fcrit_m5 == pytest.approx(expected, rel=1e-14)
+    assert fcrit_m5 == pytest.approx(4.451321772468133, abs=CLOSED_FORM)
+    assert fcrit_m5 == pytest.approx(fcrit_m40, rel=0, abs=EXACT)
+    assert fcrit_m5 == pytest.approx(expected, rel=EXACT)
     assert (5.0 <= fcrit_m5) is False
 
 
@@ -203,8 +209,8 @@ def test_stage_one_hc3_variance_formula_and_inflation():
     e = y - y.mean() - slope * tc
     h = 1.0 / len(t) + tc ** 2 / sxx
     v_hc3 = np.sum(tc ** 2 * (e / (1 - h)) ** 2) / sxx ** 2
-    assert g["hc3_variance"] == pytest.approx(float(v_hc3), rel=1e-12)
-    assert g["hc3_ratio"] == pytest.approx(float(v_hc3 / g["variance"]), rel=1e-12)
+    assert g["hc3_variance"] == pytest.approx(float(v_hc3), rel=CLOSED_FORM)
+    assert g["hc3_ratio"] == pytest.approx(float(v_hc3 / g["variance"]), rel=CLOSED_FORM)
     assert g["hc3_ratio"] > 1.5
 
 
@@ -212,10 +218,10 @@ def test_stage_one_summary_and_variance_trend_in_analyze():
     r = analyze(_rows("r02_synthetic.csv"), "adaptive-eb")
     s1 = r["stage_one_diagnostics"]
     assert s1["groups"] == 21 and s1["n_repeated_minimum"] == 0
-    assert s1["median_durbin_watson"] == pytest.approx(2.618402751901606, rel=1e-9)
+    assert s1["median_durbin_watson"] == pytest.approx(2.618402751901606, rel=CROSS_PLATFORM_SERIALIZATION)
     vt = r["diagnostics"]["variance_trend"]
     assert vt["log_concentration"]["n"] == 20
-    assert vt["log_concentration"]["spearman_rho"] == pytest.approx(-0.20902255639097742, rel=1e-9)
+    assert vt["log_concentration"]["spearman_rho"] == pytest.approx(-0.20902255639097742, rel=CROSS_PLATFORM_SERIALIZATION)
 
 
 def test_variance_trend_detects_increasing_noise():
@@ -245,10 +251,10 @@ def test_aic_bic_aicc_follow_full_gaussian_likelihood():
     n = len(r["groups"]); sse = r["sse"]; w = np.array(r["weights"])
     ll = -0.5 * (n * (math.log(2 * math.pi * sse / n) + 1.0) + float(np.sum(np.log(1.0 / w))))
     k = 5
-    assert d["log_likelihood"] == pytest.approx(ll, rel=1e-12)
-    assert d["aic"] == pytest.approx(-2 * ll + 2 * k, rel=1e-12)
-    assert d["bic"] == pytest.approx(-2 * ll + k * math.log(n), rel=1e-12)
-    assert d["aicc"] == pytest.approx(d["aic"] + 2 * k * (k + 1) / (n - k - 1), rel=1e-12)
+    assert d["log_likelihood"] == pytest.approx(ll, rel=CLOSED_FORM)
+    assert d["aic"] == pytest.approx(-2 * ll + 2 * k, rel=CLOSED_FORM)
+    assert d["bic"] == pytest.approx(-2 * ll + k * math.log(n), rel=CLOSED_FORM)
+    assert d["aicc"] == pytest.approx(d["aic"] + 2 * k * (k + 1) / (n - k - 1), rel=CLOSED_FORM)
 
 
 def test_aicc_is_none_when_not_defined():
@@ -278,10 +284,10 @@ def test_analyze_groups_matches_analyze():
     rows = _rows("r02_synthetic.csv")
     a = analyze(rows, "adaptive-eb")
     b = _analyze_groups(stage_one(rows), "adaptive-eb")
-    assert a["sse"] == pytest.approx(b["sse"], rel=1e-14)
+    assert a["sse"] == pytest.approx(b["sse"], rel=EXACT)
     assert a["familywise_thresholds"] == b["familywise_thresholds"]
     for k in NAMES:
-        assert a["parameters"][k] == pytest.approx(b["parameters"][k], rel=1e-12)
+        assert a["parameters"][k] == pytest.approx(b["parameters"][k], rel=CLOSED_FORM)
 
 
 # --------------------------------------------------------------------------- #

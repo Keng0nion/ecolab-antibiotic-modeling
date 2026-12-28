@@ -268,6 +268,8 @@ async function auditPortfolioExample(packageVersion) {
     ["data/examples/ecolab-stage6-research-6.2.1.md", "0f97c872f5bac36d9b8552aa7085a2c22ed868ba51fbfd6ccced7ca36f9afcc0"],
     ["data/examples/ecolab-stage6-research-6.2.2.json", "b3136c3e04f510aba66ad69f799bcbd3edccdeaeb40b77ac612aa938cf1e8cfe"],
     ["data/examples/ecolab-stage6-research-6.2.2.md", "fce5e989dc69b8204bdfd88d594e3549e7a99cfc659e330f85af7a07a8df9413"],
+    ["data/examples/ecolab-stage6-research-6.2.3.json", "7c7e699986cdb5e5c5879c719767d5d94f312fd72f36769ae6cee4cb2e8b8363"],
+    ["data/examples/ecolab-stage6-research-6.2.3.md", "5711157be8adf0de8e174669aa1e65009305ed0152f5c20289cfef050bcd23e1"],
   ];
   assert(Array.isArray(artifact.historicalArtifacts) && artifact.historicalArtifacts.length === historical.length,
     "Example historical references must retain every frozen historical artifact.");
@@ -377,7 +379,7 @@ const [packageJson, corePackageJson, sourceVersion, builtVersion, headers, markd
   auditMarkdownLinks(),
   auditInlineHandlers(),
 ]);
-assert(packageJson.version === "6.2.3", `Stage 6.2 release must be 6.2.3, found ${packageJson.version}.`);
+assert(packageJson.version === "6.2.4", `Stage 6.2 release must be 6.2.4, found ${packageJson.version}.`);
 assert(sourceVersion.APPLICATION_VERSION === packageJson.version, "Source application version differs from package.json.");
 assert(builtVersion.APPLICATION_VERSION === packageJson.version, "Built application version differs from package.json.");
 assert(corePackageJson.version === packageJson.version, "Built core package version differs from package.json.");

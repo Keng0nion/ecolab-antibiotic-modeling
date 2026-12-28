@@ -25,6 +25,7 @@ from validation.research_replication import (
     r06_validation,
 )
 from validation.research_replication import r07_box_relaxation as box
+from validation.tests._tol import CLOSED_FORM, OPTIMIZER, STATISTICAL
 
 
 # --------------------------------------------------------------------------- #
@@ -215,7 +216,7 @@ def test_batch_resume_atomic_tasks_and_merge(tmp_path):
     first = summary.iloc[0]
     assert first["coverage_f"] == pytest.approx(1.0)
     assert first["coverage_lr"] == pytest.approx(1.0)
-    assert first["wilson_low"] == pytest.approx(0.2065, abs=1e-4)
+    assert first["wilson_low"] == pytest.approx(0.2065, abs=STATISTICAL)
     assert first["wilson_high"] == pytest.approx(1.0)
     assert first["bias"] == pytest.approx(0.0)
     assert first["rmse"] == pytest.approx(0.0)
@@ -228,20 +229,20 @@ def test_batch_resume_atomic_tasks_and_merge(tmp_path):
 def test_independent_recompute_error_and_boundary_paths():
     with pytest.raises(ValueError, match="at least five groups"):
         independent_recompute.threshold_df(4)
-    assert independent_recompute.f_threshold(21) == pytest.approx(4.451322, abs=1e-6)
-    assert independent_recompute.r06_wrong_threshold(12) == pytest.approx(5.317655, abs=1e-6)
+    assert independent_recompute.f_threshold(21) == pytest.approx(4.451322, abs=OPTIMIZER)
+    assert independent_recompute.r06_wrong_threshold(12) == pytest.approx(5.317655, abs=OPTIMIZER)
 
     assert all(math.isnan(v) for v in independent_recompute.wilson_interval(0, 0))
     lo, hi, centre, half = independent_recompute.wilson_interval(5, 10)
-    assert lo == pytest.approx(0.2366, abs=1e-4)
-    assert hi == pytest.approx(0.7634, abs=1e-4)
+    assert lo == pytest.approx(0.2366, abs=STATISTICAL)
+    assert hi == pytest.approx(0.7634, abs=STATISTICAL)
     assert centre == pytest.approx(0.5)
-    assert half == pytest.approx(0.2634, abs=1e-4)
+    assert half == pytest.approx(0.2634, abs=STATISTICAL)
     lo, hi, centre, half = independent_recompute.wilson_interval(0, 10)
-    assert lo == pytest.approx(0.0, abs=1e-12)
-    assert hi == pytest.approx(0.2775, abs=1e-4)
-    assert centre == pytest.approx(0.1388, abs=1e-4)
-    assert half == pytest.approx(0.1388, abs=1e-4)
+    assert lo == pytest.approx(0.0, abs=CLOSED_FORM)
+    assert hi == pytest.approx(0.2775, abs=STATISTICAL)
+    assert centre == pytest.approx(0.1388, abs=STATISTICAL)
+    assert half == pytest.approx(0.1388, abs=STATISTICAL)
 
     assert math.isnan(independent_recompute.mcse(0.5, 0))
 

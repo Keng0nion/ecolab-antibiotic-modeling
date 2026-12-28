@@ -741,7 +741,7 @@ def _write_markdown(path, payload):
 def _git_commit():
     try:
         proc = subprocess.run(["git", "-C", str(_ROOT), "rev-parse", "HEAD"],
-                              capture_output=True, text=True, timeout=10)
+                              capture_output=True, text=True, timeout=10, check=True)
         return proc.stdout.strip() if proc.returncode == 0 else None
     except Exception:
         return None
@@ -750,7 +750,7 @@ def _git_commit():
 def _git_dirty():
     try:
         proc = subprocess.run(["git", "-C", str(_ROOT), "status", "--porcelain"],
-                              capture_output=True, text=True, timeout=10)
+                              capture_output=True, text=True, timeout=10, check=True)
         return bool(proc.stdout.strip()) if proc.returncode == 0 else None
     except Exception:
         return None

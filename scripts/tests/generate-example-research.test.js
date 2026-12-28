@@ -26,9 +26,14 @@ const historicalPaths = [
   "data/examples/ecolab-stage6-research-6.2.2.json",
   "data/examples/ecolab-stage6-research-6.2.2.md",
 ];
-const defaultPaths = [
+const newHistoricalPaths = [
   "data/examples/ecolab-stage6-research-6.2.3.json",
   "data/examples/ecolab-stage6-research-6.2.3.md",
+];
+const allHistoricalPaths = [...historicalPaths, ...newHistoricalPaths];
+const defaultPaths = [
+  "data/examples/ecolab-stage6-research-6.2.4.json",
+  "data/examples/ecolab-stage6-research-6.2.4.md",
 ];
 const datasetPath = "data/datasets/figshare-bw25113-growth-v1/figshare-bw25113-growth-v1.json";
 const checksumsPath = "data/datasets/figshare-bw25113-growth-v1/checksums.json";
@@ -48,7 +53,7 @@ before(async () => {
       filter: (source) => !source.split(/[\\/]/u).includes("tests"),
     });
   }));
-  historicalBytes = await Promise.all(historicalPaths.map((path) => readFile(resolve(fixturePath, path))));
+  historicalBytes = await Promise.all(allHistoricalPaths.map((path) => readFile(resolve(fixturePath, path))));
 });
 after(async () => { if (fixturePath) await rm(fixturePath, { recursive: true, force: true }); });
 
@@ -58,7 +63,7 @@ function run(args = []) {
   });
 }
 async function assertHistoricalUnchanged() {
-  for (const [index, path] of historicalPaths.entries()) {
+  for (const [index, path] of allHistoricalPaths.entries()) {
     assert.deepEqual(await readFile(resolve(fixturePath, path)), historicalBytes[index], path);
   }
 }
@@ -85,9 +90,9 @@ test("default generation creates only the new Stage 6 paths and preserves both h
 test("both explicit output flags support absolute paths and produce a versioned exact-input package", async () => {
   const { artifact, markdown } = await example();
   assert.equal(artifact.kind, "ecolab-stage6-research-example");
-  assert.equal(artifact.artifactVersion, "6.2.3");
+  assert.equal(artifact.artifactVersion, "6.2.4");
   const origin = artifact.generatedFrom;
-  assert.equal(origin.applicationVersion, "6.2.3");
+  assert.equal(origin.applicationVersion, "6.2.4");
   assert.equal(origin.scientificCoreVersion, "2.0.0");
   assert.equal(origin.analysisEngineVersion, "2.2.0");
   assert.equal(origin.analysisEngineId, "ecolab.stage4.analysis");
@@ -99,7 +104,7 @@ test("both explicit output flags support absolute paths and produce a versioned 
   const pkg = artifact.researchPackage;
   const replay = pkg.contents.artifacts["research-replay-input"];
   assert.equal(replay.implementationId, origin.workflowImplementationId);
-  assert.equal(replay.options.runId, "ecolab-stage6-research-6.2.3");
+  assert.equal(replay.options.runId, "ecolab-stage6-research-6.2.4");
   assert.equal(replay.options.createdAt, "2026-09-07T12:00:00.000Z");
   assert.equal(replay.options.applicationVersion, origin.applicationVersion);
   assert.deepEqual(replay.options.optimizer, researchPreset("precision").optimizer);
@@ -236,6 +241,16 @@ test("either output flag refuses either historical path, including normalized re
         await assert.rejects(access(companion), { code: "ENOENT" });
         await assertHistoricalUnchanged();
       });
+    }
+  }
+  for (const [flagIndex, flag] of ["--json-out", "--markdown-out"].entries()) {
+    for (const [index, path] of newHistoricalPaths.entries()) {
+      const companion = resolve(fixturePath, `rejected-new-${flagIndex}-${index}.out`);
+      const otherFlag = flag === "--json-out" ? "--markdown-out" : "--json-out";
+      const destination = flagIndex === 0 ? resolve(fixturePath, path) : path.replace("data/examples/", "data/examples/../examples/");
+      await assert.rejects(run([flag, destination, otherFlag, companion]), /reserved historical artifact/i);
+      await assert.rejects(access(companion), { code: "ENOENT" });
+      await assertHistoricalUnchanged();
     }
   }
 });

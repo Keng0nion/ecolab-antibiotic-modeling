@@ -6,7 +6,7 @@
 - [英文版](README.en.md)
 - [日文版](README.ja.md)
 
-# Ecolab 6.2.3
+# Ecolab 6.2.4
 
 ![Ecolab 学习界面截图](./docs/screenshot.png)
 
@@ -43,14 +43,14 @@ Ecolab 是一个本地优先、可审计、可复现的 *E. coli*–抗生素种
 
 ## 版本契约
 
-- 应用：`6.2.3`
+- 应用：`6.2.4`
 - 科学核心：`2.0.0`（教学动力学不变）
 - 分析引擎：`2.2.0`（拟合识别性门槛、轮廓诊断、端点求根与相关残差敏感性）
 - 模型：`ecolab.single-population.regoes-logistic@1.0.0`
 
-根 `package.json` 是应用发布版本权威来源。6.2.3 是应用层版本升级：仅同步应用版本契约、回放契约（要求应用 6.2.3 + 分析 2.2.0）、版本化示例与发布文档；科学核心 `2.0.0`、分析引擎 `2.2.0`、模型 `1.0.0`、数据集、参数默认值与论文数值均未改变。6.2.2 引入的首屏 JS 优化（首屏闭包 66 → 23 模块，raw -76.0%；研究 controller 首次进入 `#/research` 时按需加载）保持不变。应用保留教学 Regoes/Logistic 模型，并提供直接 OD 尺度 Logistic/Gompertz、训练整曲线交叉验证、联合整曲线 bootstrap、独立整曲线 split-conformal 预测带，以及带校验和的研究包同版复算。原留出数据已被查看，新结果明确标为开发集比较，不是未触碰测试集或外部验证。
+根 `package.json` 是应用发布版本权威来源。6.2.4 是应用层版本升级：同步应用版本契约、回放契约（要求应用 6.2.4 + 分析 2.2.0）、版本化示例与发布文档，并纳入 6.2.3 代码审阅整改轮的内容——`paper_number_check` 扩展（1,212 项核对）、新块 700–719 的预注册 M5 区间宽度实验、测试容差策略与 3 个脆弱测试修复、CI macOS arm64 作业、`audit:data` 显式 BLOCKED 报告、ruff 门禁与文档归档，以及论文措辞、表号与 M5 结果更新。科学核心 `2.0.0`、分析引擎 `2.2.0`、模型 `1.0.0`、数据集与参数默认值不变；模型方程与分析算法未改。6.2.2 引入的首屏 JS 优化（首屏闭包 66 → 23 模块，raw -76.0%；研究 controller 首次进入 `#/research` 时按需加载）保持不变。应用保留教学 Regoes/Logistic 模型，并提供直接 OD 尺度 Logistic/Gompertz、训练整曲线交叉验证、联合整曲线 bootstrap、独立整曲线 split-conformal 预测带，以及带校验和的研究包同版复算。原留出数据已被查看，新结果明确标为开发集比较，不是未触碰测试集或外部验证。
 
-实际 `small` 示例（6.0.0/6.1.0 示例；当前 6.2.3 版本化示例为 `precision` 预设）中，训练交叉验证选中逐时间均值基线，开发集 macro RMSE 为 `0.00304756`；原潜在种群模型为 `0.00833386`，仍差于基线。参数模型未收敛、独立性与统计精度不足的警告均保留。未处理 OD600 数据不能验证五种抗生素药效，也不能识别绝对 CFU。
+实际 `small` 示例（6.0.0/6.1.0 示例；当前 6.2.4 版本化示例为 `precision` 预设）中，训练交叉验证选中逐时间均值基线，开发集 macro RMSE 为 `0.00304756`；原潜在种群模型为 `0.00833386`，仍差于基线。参数模型未收敛、独立性与统计精度不足的警告均保留。未处理 OD600 数据不能验证五种抗生素药效，也不能识别绝对 CFU。
 
 ## 命令
 
@@ -79,7 +79,7 @@ npm run ecolab -- help
 
 ## 代码原理
 
-以下按当前 `6.2.3` 源码解释实际数据流、数学计算和工程约束。链接指向具体实现；论文说明方法依据，不能替代本项目的条件匹配实验验证。应用不依赖 React、第三方优化器或远端计算服务，而是使用原生 JavaScript ES Modules、DOM/SVG、Web Worker 与 IndexedDB。
+以下按当前 `6.2.4` 源码解释实际数据流、数学计算和工程约束。链接指向具体实现；论文说明方法依据，不能替代本项目的条件匹配实验验证。应用不依赖 React、第三方优化器或远端计算服务，而是使用原生 JavaScript ES Modules、DOM/SVG、Web Worker 与 IndexedDB。
 
 ### 1. 分层结构与调用链
 
@@ -320,9 +320,9 @@ MAE         = ΣuΣj |euj| / Σu nu
 
 冻结选择后，候选在全部训练轨迹上重拟合；对选中模型做 bootstrap，最后与训练均值基线一起评价开发数据。源码保留历史 `validation` 角色字段，但当前结果明确为 `previously_viewed_development_only`，不是未触碰测试集。
 
-固定 `small`（6.0.0/6.1.0 示例；当前 6.2.3 版本化示例为 `precision` 预设）、种子 `123456789` 的实际记录：CV 选中均值基线，开发 macro RMSE 为 **0.00304756 OD**、MAE 为 **0.00239205 OD**；原潜在模型 macro RMSE 为 **0.00833386 OD**，且未收敛。直接 Logistic/Gompertz 也未在各 CV 折收敛，因此这不是新模型提高预测精度的证据。
+固定 `small`（6.0.0/6.1.0 示例；当前 6.2.4 版本化示例为 `precision` 预设）、种子 `123456789` 的实际记录：CV 选中均值基线，开发 macro RMSE 为 **0.00304756 OD**、MAE 为 **0.00239205 OD**；原潜在模型 macro RMSE 为 **0.00833386 OD**，且未收敛。直接 Logistic/Gompertz 也未在各 CV 折收敛，因此这不是新模型提高预测精度的证据。
 
-源码：[CV 与冻结比较](./src/analysis/growth-comparison.js)、[指标汇总](./src/analysis/metrics.js)、[版本化实际结果](./data/examples/ecolab-stage6-research-6.2.3.md)。
+源码：[CV 与冻结比较](./src/analysis/growth-comparison.js)、[指标汇总](./src/analysis/metrics.js)、[版本化实际结果](./data/examples/ecolab-stage6-research-6.2.4.md)。
 
 #### 4.4 拟合状态与拒绝条件
 
@@ -348,7 +348,7 @@ S1i = 1 - Σj [f(Bj) - f(A_Bi,j)]² / (2nV)
 
 Sobol 拒绝相关输入；这里使用伪随机抽样，不是 Sobol 低差异序列。配对行 bootstrap 对 A/B/全部混合矩阵使用相同行索引，重新估计指数而不再次调用模型。输出保留负指数、`S1>ST`、区间宽度和尾部样本警告，不裁剪成表面合理的结果，也不因精度不足自动追加样本。
 
-工作流中的 Morris 覆盖完整参数边界，MC/Sobol 使用拟合点附近独立三角工程范围；不能把不同范围得到的排名拼成一个通用生物学结论。`small` 预设（6.0.0/6.1.0 示例）只有 2 条 Morris 轨迹、8 个 Sobol 基础样本：Morris 观察到 `log10(N0)` 的 `μ*≈0.11151688` 最大，但不支持稳健排名。当前 6.2.3 版本化示例是 `precision` 预设（8 条 Morris 轨迹、64 个 Sobol 基础样本），Morris 的 `μ*` 最大为 `psiMax` `0.22295`、`log10(N0)` `0.14053`，legacy macro RMSE `0.00833389`。
+工作流中的 Morris 覆盖完整参数边界，MC/Sobol 使用拟合点附近独立三角工程范围；不能把不同范围得到的排名拼成一个通用生物学结论。`small` 预设（6.0.0/6.1.0 示例）只有 2 条 Morris 轨迹、8 个 Sobol 基础样本：Morris 观察到 `log10(N0)` 的 `μ*≈0.11151688` 最大，但不支持稳健排名。当前 6.2.4 版本化示例是 `precision` 预设（8 条 Morris 轨迹、64 个 Sobol 基础样本），Morris 的 `μ*` 最大为 `psiMax` `0.22295`、`log10(N0)` `0.14053`，legacy macro RMSE `0.00833389`。
 
 资源检查在不同层生效：例如公共 Sobol API 限制 bootstrap 最多 2000 次，并检查 `2×B×n×参数数×输出数 ≤ 100,000,000`；工作流另限制扫描、MC 和轨迹预算。这些是计算量约束，不是墙钟耗时保证。
 
@@ -475,7 +475,7 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 因此必须区分：**完整性通过 ≠ 来源真实；可复算 ≠ 复算匹配；复算匹配 ≠ 科学有效或参数已识别。** `replayable` 只表示可尝试，`matched` 才表示规定比较规则下的结果相符。
 
-浏览器导入版本化示例时，应使用 [6.2.3 示例 JSON](./data/examples/ecolab-stage6-research-6.2.3.json) 内的 `researchPackage`，而不是外层示例 wrapper；浏览器自己导出的研究包可直接导入。
+浏览器导入版本化示例时，应使用 [6.2.4 示例 JSON](./data/examples/ecolab-stage6-research-6.2.4.json) 内的 `researchPackage`，而不是外层示例 wrapper；浏览器自己导出的研究包可直接导入。
 
 源码：[严格检查、兼容判定和复算比较](./src/analysis/research-replay.js)、[封闭数值警告模板](./src/analysis/replay-warning-equivalence.js)。
 
@@ -517,7 +517,8 @@ UI 导入仅进行 inspect，用户再显式点击复算。包预览与当前数
 
 ## 文档
 
-- [本次详细更新说明](./docs/release-notes-6.2.3.md)
+- [本次详细更新说明](./docs/release-notes-6.2.4.md)
+- [6.2.3 历史更新说明](./docs/release-notes-6.2.3.md)
 - [6.2.2 历史更新说明](./docs/release-notes-6.2.2.md)
 - [6.2.1 历史更新说明](./docs/release-notes-6.2.1.md)
 - [6.0.0 历史更新说明](./docs/release-notes-6.0.0.md)
@@ -546,8 +547,10 @@ Ecolab 自有代码以 [MIT License](./LICENSE) 发布，版权所有 © 2026 Ke
 
 版本化生成示例：
 
-- [Current 6.2.3 Markdown](./data/examples/ecolab-stage6-research-6.2.3.md)
-- [Current 6.2.3 JSON](./data/examples/ecolab-stage6-research-6.2.3.json)
+- [Current 6.2.4 Markdown](./data/examples/ecolab-stage6-research-6.2.4.md)
+- [Current 6.2.4 JSON](./data/examples/ecolab-stage6-research-6.2.4.json)
+- [Historical 6.2.3 Markdown](./data/examples/ecolab-stage6-research-6.2.3.md)
+- [Historical 6.2.3 JSON](./data/examples/ecolab-stage6-research-6.2.3.json)
 - [Historical 6.2.2 Markdown](./data/examples/ecolab-stage6-research-6.2.2.md)
 - [Historical 6.2.2 JSON](./data/examples/ecolab-stage6-research-6.2.2.json)
 - [Historical 6.2.1 Markdown](./data/examples/ecolab-stage6-research-6.2.1.md)
